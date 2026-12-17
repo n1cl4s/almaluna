@@ -37,10 +37,11 @@
   #tc .dir{bottom:calc((max(16px,env(safe-area-inset-bottom)) + 0px) * var(--u));width:calc(98px * var(--u));height:calc(98px * var(--u));font-size:calc(32px * var(--u))}
   #tc .dl{left:calc((max(16px,env(safe-area-inset-left)) + 0px) * var(--u))}
   #tc .dr{left:calc((max(16px,env(safe-area-inset-left)) + 110px) * var(--u))}
-  #tc .jump{right:calc((max(18px,env(safe-area-inset-right)) + 0px) * var(--u));bottom:calc((max(16px,env(safe-area-inset-bottom)) + 0px) * var(--u));width:calc(130px * var(--u));height:calc(130px * var(--u));font-size:calc(19px * var(--u));border-width:2px;border-color:rgba(255,255,255,.75)}
-  #tc .bx{right:calc((max(18px,env(safe-area-inset-right)) + 144px) * var(--u));bottom:calc((max(16px,env(safe-area-inset-bottom)) + 2px) * var(--u));width:calc(92px * var(--u));height:calc(92px * var(--u));font-size:calc(16px * var(--u))}
-  #tc .act{right:calc((max(18px,env(safe-area-inset-right)) + 112px) * var(--u));bottom:calc((max(16px,env(safe-area-inset-bottom)) + 112px) * var(--u));width:calc(82px * var(--u));height:calc(82px * var(--u));font-size:calc(15px * var(--u))}
-  #tc .bc{right:calc((max(18px,env(safe-area-inset-right)) + 14px) * var(--u));bottom:calc((max(16px,env(safe-area-inset-bottom)) + 146px) * var(--u));width:calc(66px * var(--u));height:calc(66px * var(--u));font-size:calc(16px * var(--u))}
+  #tc .jump{right:calc((max(18px,env(safe-area-inset-right)) + 0px) * var(--u));bottom:calc((max(16px,env(safe-area-inset-bottom)) + 0px) * var(--u));width:calc(176px * var(--u));height:calc(176px * var(--u));font-size:calc(23px * var(--u));border-width:2px;border-color:rgba(255,255,255,.75)}
+  #tc .bx{display:none;right:calc((max(18px,env(safe-area-inset-right)) + 190px) * var(--u));bottom:calc((max(16px,env(safe-area-inset-bottom)) + 2px) * var(--u));width:calc(112px * var(--u));height:calc(112px * var(--u));font-size:calc(18px * var(--u))}
+  body[data-swim="1"][data-mode=play] #tc .bx{display:flex}
+  #tc .act{right:calc((max(18px,env(safe-area-inset-right)) + 190px) * var(--u));bottom:calc((max(16px,env(safe-area-inset-bottom)) + 2px) * var(--u));width:calc(94px * var(--u));height:calc(94px * var(--u));font-size:calc(15px * var(--u))}
+  #tc .bc{right:calc((max(18px,env(safe-area-inset-right)) + 10px) * var(--u));bottom:calc((max(16px,env(safe-area-inset-bottom)) + 192px) * var(--u));width:calc(70px * var(--u));height:calc(70px * var(--u));font-size:calc(16px * var(--u))}
   #tc .bup,#tc .bdn{display:none;left:calc(max(16px,env(safe-area-inset-left)) * var(--u));width:calc(84px * var(--u));height:calc(46px * var(--u));border-radius:calc(16px * var(--u));font-size:calc(13px * var(--u))}
   #tc .bup{bottom:calc((max(16px,env(safe-area-inset-bottom)) + 166px) * var(--u))}
   #tc .bdn{bottom:calc((max(16px,env(safe-area-inset-bottom)) + 112px) * var(--u))}
@@ -56,7 +57,7 @@
 </head>
 <body>
 <canvas id="c" width="1536" height="864"></canvas>
-<p>← → spring (startskärmen: ← → tjej, ↑ ↓ bana, S svårighet, R egen röst) &nbsp;·&nbsp; Mellanslag start/hoppa &nbsp;·&nbsp; X dash i luften, rulla på marken &nbsp;·&nbsp; Z kasta eller sparka &nbsp;·&nbsp; G lätt/full grafik &nbsp;·&nbsp; C byt tjej &nbsp;·&nbsp; M ljud av/på</p>
+<p>← → spring (startskärmen: ← → tjej, ↑ ↓ bana, S svårighet, R egen röst) &nbsp;·&nbsp; Mellanslag start/hoppa &nbsp;·&nbsp; Mellanslag två gånger: dash &nbsp;·&nbsp; ↓ dyk &nbsp;·&nbsp; Z kasta eller sparka &nbsp;·&nbsp; G lätt/full grafik &nbsp;·&nbsp; C byt tjej &nbsp;·&nbsp; M ljud av/på</p>
 <script>
 // visar ett fel på skärmen i stället för en tom sida, så att man kan berätta vad som hände
 (function () {
@@ -1079,6 +1080,11 @@ for (let i = MID.length - 1; i >= 0; i--) LEVELS.splice(i + 1, 0, MID[i]);   // 
 LEVELS.splice(LEVELS.findIndex(L => L.theme === 'innebandy'), 0, midLevel('it', 'Bellagio, Italien', 'bellagio', 'dag', 'Pizzabitar', null, c => c.flat(130).tokens(4).pizza().ball().solid('vespa').stairs('star').gap().blocks('?b?').snake().steps().cp().flat(20).duo('vespa').pizza().flat(50).bridge().stones(3).steps().high().cp().friend().elevators().flat(36).pizza().ferry().blocks('?b?b?').solid('vespa').ball().stairs().barrel().plant().snake().pizza().stones(2).blocks('?h?').pad().flat(20).cp().bird(112).lift(180).pizza().plant().solid('vespa').ball().friend().flat(40).lake().cp().tokens(4).pizza().blocks('b?h?b').stairs().bird().gap(52).ball().steps().plant().elevators('star').pizza().solid('vespa').snake().tokens(5).goal()));   // Italien: före innebandyn
 LEVELS.filter(L => L.mid).forEach((L, n) => { const land = L.apples.filter(q => q[1] < 180 && q[0] > 200 && q[0] < L.goal - 120), N = land.length; L.ord = n % 2 ? 'LUNA' : 'ALMA'; L.letters = [.12, .37, .62, .88].map(u => land[Math.floor(N * u)]); L.apples = L.apples.filter(q => !L.letters.includes(q)); L.tokN -= 4; });
 for (const L of LEVELS) { if (L.lake) L.tokN += L.pizzas.length * 8; L.shoes = []; }                                          // inga snabba skor på någon bana
+for (const L of LEVELS) if (L.theme === 'djungel' && (L.vines || []).length) {          // djupt badvatten under lianerna: kista, bananer och en av bokstäverna på botten
+  L.pools = L.ground.slice(1).map(([n], k) => ({ a: L.ground[k][1], b: n, d: 104, pool: true })).filter(q => L.vines.some(v => v.x > q.a && v.x < q.b));
+  for (const q of L.pools) { const w = q.b - q.a; q.kx = q.a + w * .62; for (const [u, y] of w > 200 ? [[.14, 236], [.24, 256], [.36, 268], [.8, 262], [.9, 240]] : [[.18, 236], [.3, 262], [.86, 246]]) L.apples.push([q.a + w * u - 4, y]); L.tokN = L.apples.length + L.blocks.filter(b => b.k === '?').length + 5 * L.pools.length; }
+  let best = [1e9]; L.letters.forEach((l, i) => L.pools.forEach(q => { const d = Math.abs(l[0] - (q.a + q.b) / 2); if (d < best[0]) best = [d, i, q]; })); L.letters[best[1]] = [best[2].a + (best[2].b - best[2].a) * .44, 252];
+}
 let puzzleOpen = false;
 const PIECE_KEY = 'alma-luna-pieces';
 let PIECES = new Set();
@@ -1180,47 +1186,27 @@ function newGame() {
   spawn();
 }
 // Lo: följer tjejernas spår ett stycke bakom dem, sitter när de står still
-function meow() { beep(880, .08, 'triangle', 260); beep(1040, .16, 'triangle', -420, .07); }
-function catGround(T, x, fRef) {                                   // markspår nära x, det som ligger närmast höjden fRef
-  let G = null, gd = 1e9;
-  for (let i = T.length - 1; i >= 0; i--) { const e = T[i]; if (e.air || Math.abs(e.x - x) > 10) continue; const d = Math.abs(e.f - fRef); if (d < gd) { gd = d; G = e; } }
-  return G;
+function meow() {                                                                // litet ljust kattungemjau: i-a-u genom ett filter som öppnas och stängs
+  if (muted || !audio) return;
+  const t = audio.currentTime + .02, b = 720 + Math.random() * 170, d = .34 + Math.random() * .16, o = audio.createOscillator(), o2 = audio.createOscillator(), f = audio.createBiquadFilter(), a = audio.createGain(), a2 = audio.createGain();
+  o.type = 'sawtooth'; o2.type = 'triangle'; a2.gain.value = .5; f.type = 'bandpass'; f.Q.value = 1.6;
+  for (const q of [o, o2]) { q.frequency.setValueAtTime(b * .82, t); q.frequency.linearRampToValueAtTime(b * 1.3, t + d * .3); q.frequency.linearRampToValueAtTime(b * 1.18, t + d * .6); q.frequency.linearRampToValueAtTime(b * .78, t + d); }
+  f.frequency.setValueAtTime(1100, t); f.frequency.linearRampToValueAtTime(2700, t + d * .35); f.frequency.linearRampToValueAtTime(900, t + d);
+  a.gain.setValueAtTime(.0001, t); a.gain.linearRampToValueAtTime(.11, t + d * .22); a.gain.linearRampToValueAtTime(.08, t + d * .6); a.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(f); o2.connect(a2).connect(f); f.connect(a).connect(audio.destination); for (const q of [o, o2]) { q.start(t); q.stop(t + d + .02); }
 }
-function catUpdate() {
+function catUpdate() {                                                          // Lo håller sig på marken. Hoppar man över ett hål stannar han vid kanten och väntar
   if (!LEVEL.cat) { S.cat = null; return; }
-  const p = S.p, T = S.ctrail, px = p.x + 6;
-  const lt = T[T.length - 1];
-  if (!lt || lt.x !== px || lt.f !== p.y + 22) { T.push({ x: px, f: p.y + 22, air: !p.ground }); if (T.length > 480) T.shift(); }   // inget nytt spår när hon står still
-  const C = S.cat = S.cat || { x: px - 30, f: p.y + 22, dir: p.face || 1, ph: 0, idle: 0, air: false, t: 0, airT: 0 };
-  // målet är alltid en punkt på marken minst 34 px bakom henne (aldrig en punkt mitt i ett hopp)
-  let tgt = null;
-  for (let i = T.length - 1; i >= 0; i--) if (!T[i].air && Math.abs(T[i].x - px) >= 34) { tgt = T[i]; break; }
-  if (!C.rescue && C.idle > 8 && !catGround(T, C.x, C.f)) {          // står still utan mark under sig: gå till närmaste mark
-    let n = null, nd = 1e9; for (const e of T) if (!e.air) { const d = Math.abs(e.x - C.x); if (d < nd) { nd = d; n = e; } }
-    C.rescue = n;
-  }
-  if (C.rescue) { if (Math.abs(C.rescue.x - C.x) < 2 || !T.includes(C.rescue)) C.rescue = null; else tgt = C.rescue; }
-  const ox = C.x;
-  if (tgt) { if (Math.abs(tgt.x - C.x) > 240) { C.x = tgt.x; C.f = tgt.f; C.air = false; } else C.x += Math.max(-3.6, Math.min(3.6, (tgt.x - C.x) * .22)); }
-  const mv = Math.abs(C.x - ox);
-  // loddrätt: Lo hoppar själv och lågt, han flyger inte med i tjejens höga hopp
-  const G = catGround(T, C.x, tgt ? tgt.f : C.f);
-  C.vy = C.vy || 0;
-  if (G) {
-    if (C.air) { C.vy += .28; C.f += C.vy; if (C.vy >= 0 && C.f >= G.f - .5) { C.f = G.f; C.vy = 0; C.air = false; } }
-    else if (G.f < C.f - 1.5) { C.vy = -Math.min(7.5, Math.sqrt(.56 * (C.f - G.f) + 8)); C.air = true; C.f += C.vy; }     // hoppar upp på en kant
-    else if (G.f > C.f + 1.5) { C.air = true; C.vy = 0; }                                                              // går ut över en kant och faller
-    else { C.f = G.f; C.vy = 0; }
-  } else {                                                                                                              // inget mark under: hoppa över hålet
-    if (!C.air) { C.air = true; C.vy = -3.4; }
-    C.vy += .14; C.f += C.vy; if (C.f > FLOOR) { C.f = FLOOR; C.vy = 0; }
-  }
-  C.airT = C.air && mv <= .3 ? C.airT + 1 : 0;
-  if (C.airT > 120) { let n = null, nd = 1e9; for (const e of T) if (!e.air) { const d = Math.abs(e.x - C.x); if (d < nd) { nd = d; n = e; } } if (n) { C.x = n.x; C.f = n.f; } C.air = false; C.vy = 0; C.airT = 0; }   // säkerhetsnät
-  if (mv > .3) { C.dir = C.x > ox ? 1 : -1; C.idle = 0; C.ph += .28 + mv * .22; } else { C.idle++; if (C.idle > 22 && !C.air) C.dir = px > C.x ? 1 : -1; }
+  const px = S.p.x + 6, seg = x => LEVEL.ground.find(([a, b]) => x >= a && x <= b) || null;
+  if (!S.cat) { let x = px - 26 * (S.p.face || 1); const q = seg(px); if (q) x = Math.max(q[0] + 12, Math.min(q[1] - 12, x)); S.cat = { x, f: FLOOR, dir: S.p.face || 1, ph: 0, idle: 0, air: false, t: 0, z: 2, v: 0, seg: q || [x - 1e4, x + 1e4], mj: 70 }; }
+  const C = S.cat, [a, b] = C.seg, with_ = px > a - 4 && px < b + 4, d = px - C.x, far = Math.abs(d) > 50;
+  const tx = Math.max(a + 12, Math.min(b - 12, far ? px - Math.sign(d) * 44 : C.x)), want = Math.max(-3.1, Math.min(3.1, (tx - C.x) * .16));
+  C.v += (want - C.v) * .25; if (Math.abs(C.v) < .08) C.v = 0; const ox = C.x; C.x = Math.max(a + 12, Math.min(b - 12, C.x + C.v)); const mv = Math.abs(C.x - ox);
+  const bak = LEVEL.solids.some(q => C.x > q.x - 16 && C.x < q.x + q.w + 16); C.z += ((bak ? -17 : 2) - C.z) * .16;            // går bakom bänkar och lådor
+  if (mv > .25) { C.dir = C.x > ox ? 1 : -1; C.idle = 0; C.ph += .34 + mv * .26; } else { C.idle++; if (C.idle > 14) C.dir = d > 0 ? 1 : -1; }
   C.t++;
-  if (C.t === 70) meow();
-  else if (C.t % 1200 === 0) { meow(); say(C.x - 6, C.f - 28, 'Mjau!'); }
+  if (with_ && Math.abs(d) < 150 && S.mode === 'play' && C.t >= C.mj) { meow(); C.mj = C.t + 240 + Math.random() * 200; C.say = (C.say || 0) + 1; C.mun = 22; if (C.say % 2) say(C.x - 6, C.f - 24, 'Mjau!'); }        // mjauar så länge han är med
+  if (C.mun > 0) C.mun--;
 }
 function spawn() {
   S.p = { x: S.checkpoint, y: FLOOR - 22, vx: 0, vy: 0, face: 1, ground: true, roll: 0, cool: 0, dash: 0, airDash: true, inv: 60, coyote: 0, buffer: 0, kb: 0, glide: false, squash: 0 };
@@ -1585,11 +1571,13 @@ function update() {
   if (pressed.KeyC) swap();
   const left = keys.ArrowLeft || keys.KeyA, right = keys.ArrowRight || keys.KeyD;
   const jumpHeld = keys.Space || keys.ArrowUp || keys.KeyW;
-  const jumpNew = pressed.Space || pressed.ArrowUp || pressed.KeyW;
+  let jumpNew = pressed.Space || pressed.ArrowUp || pressed.KeyW;
 
   if ((pressed.ArrowDown || pressed.KeyS) && S.riding && p.ground) { getOff(); beep(400, .1, 'triangle', -150); }
   if (p.cool > 0) p.cool--;
-  if (pressed.KeyX && p.cool === 0 && !S.riding && !S.swim && !S.vine && !S.cannon) {
+  const dubbel = jumpNew && p.airDash && !p.ground && !p.coyote && !S.riding && !S.swim && !S.vine && !S.cannon && p.cool === 0 && !nearLand(p);   // hopp en gång till i luften = dash
+  if (dubbel) jumpNew = false;
+  if ((pressed.KeyX || dubbel) && p.cool === 0 && !S.riding && !S.swim && !S.vine && !S.cannon) {
     if (p.ground) { p.roll = 24; p.cool = 40; beep(180, .15, 'triangle', 200); }
     else if (p.airDash) {                                        // dash i luften: en gång per hopp, fylls på när man landar eller slår ut något
       p.dash = 10; p.airDash = false; p.cool = 12; p.kb = 0; S.fly = false; S.df = 18; S.freeze = 2; S.shake = Math.max(S.shake, 5);
@@ -1641,7 +1629,7 @@ function update() {
   blockSides(p);
   if (!S.bonus && S.boss && S.boss.hp > 0 && p.x > S.boss.arena[1] - 2) { p.x = S.boss.arena[1] - 2; if (p.vx > 0) p.vx = 0; }   // avspärrat tills bossen är besegrad
   // markens kanter inne i gropar
-  if (p.y + 22 > FLOOR + .5) for (const [a, b] of LEVEL.ground) if (hit(p, a, FLOOR, b - a, LEVEL.lake ? 400 : 60)) p.x = p.x + 6 < (a + b) / 2 ? a - 12 : b;
+  if (p.y + 22 > FLOOR + .5) for (const [a, b] of LEVEL.ground) if (hit(p, a, FLOOR, b - a, LEVEL.lake || LEVEL.pools ? 400 : 60)) p.x = p.x + 6 < (a + b) / 2 ? a - 12 : b;
 
   // lodrät rörelse
   const oldFeet = p.y + 22, fall = p.vy, wasGround = p.ground;
@@ -1678,7 +1666,7 @@ function update() {
     burst(p.x + 6, FLOOR + 6, pit[1], 14, 2.2); say(p.x + 6, FLOOR - 16, pit[0]);
     if (LEVEL.theme === 'salvador') beep(180, .3, 'sawtooth', -120); else beep(520, .25, 'sine', -400);
   }
-  if (p.y > H + 20 && !(LEVEL.lake && p.x + 12 > LEVEL.lake.a && p.x < LEVEL.lake.b)) { sfx.hurt(); loseLife(); return; }
+  if (p.y > H + 20 && !poolAt(p.x + 6) && !(LEVEL.lake && p.x + 12 > LEVEL.lake.a && p.x < LEVEL.lake.b)) { sfx.hurt(); loseLife(); return; }
 
   // bollar och duvor
   const foe = (e, x, y, w, h) => {
@@ -2318,7 +2306,7 @@ function pitFill(cam) {                                                    // li
       for (let j = 0; j < 6; j++) { const t = (S.t * .02 + j / 6 + k * .3) % 1; disc(x + (rnd(j + k * 9) * .8 + .1) * w, y0 + 18 - t * 18, 1.2 + rnd(j) * 1.4, '#ffd060'); }
       glow(x + w / 2, y0, w * .8, '255,120,30', .4);
     } else if (pools().some(q => q.a === from)) {                            // badvatten: ljust, glittrande och med näckrosblad
-      const y = FLOOR + LAKE_TOP, gr = g.createLinearGradient(0, y, 0, y + 60); gr.addColorStop(0, '#7ff0e89c'); gr.addColorStop(.35, '#35c4d08c'); gr.addColorStop(1, '#1c86a8c0'); g.fillStyle = gr;
+      const y = FLOOR + LAKE_TOP, gr = g.createLinearGradient(0, y, 0, y + 110); gr.addColorStop(0, '#7ff0e88c'); gr.addColorStop(.3, '#35c4d060'); gr.addColorStop(1, '#1c86a848'); g.fillStyle = gr;
       const yy = q => y + Math.sin((q + from) / 17 + S.t / 22) * 1.2 + Math.sin(q / 7 - S.t / 31) * .5;
       g.beginPath(); g.moveTo(x, y + 300); for (let q = 0; q < w; q += 6) g.lineTo(x + q, yy(q)); g.lineTo(x + w, yy(w)); g.lineTo(x + w, y + 300); g.closePath(); g.fill();
       g.lineWidth = 1.5; g.strokeStyle = '#f0fffcd0'; g.beginPath(); for (let q = 0; q < w; q += 6) q ? g.lineTo(x + q, yy(q)) : g.moveTo(x, yy(0)); g.lineTo(x + w, yy(w)); g.stroke();
@@ -2364,6 +2352,10 @@ function hitBlock(b, i, p) {                                                   /
   if (b.k === 'b') { for (let k = 0; k < 10; k++) S.fx.push({ x: b.x + 4 + (k % 3) * 4, y: b.y + 4 + (k % 4) * 3, vx: (k - 4.5) * .42, vy: -2.6 - (k % 3) * .7, life: 34, color: LEVEL.theme === 'stad' || LEVEL.theme === 'bellagio' ? '#b0573a' : '#b98a52' }); }
   else if (b.k === 'h' && S.lives[S.active] < MAX_LIVES) { S.lives[S.active]++; sfx.star(); burst(b.x + 8, b.y - 6, '#ff8fc0', 14, 2); say(b.x + 8, b.y - 12, '+1 liv'); }
   else { S.apples += b.k === 'h' ? 5 : 1; sfx.item(); burst(b.x + 8, b.y - 6, '#ffe066', 10, 1.6); flash(b.x + 8, b.y - 4, '255,225,110', 1.2); S.fx.push({ pop: true, x: b.x + 8, y: b.y - 10, vx: 0, vy: -1.1, life: 14 }); }
+}
+function nearLand(p) {                                                          // strax före landning betyder Hopp "hoppa igen", inte dash
+  if (p.vy <= 0) return false; const f = p.y + 22, r = Math.max(10, p.vy * 6), on = (x, w, y) => p.x + 12 > x && p.x < x + w && y >= f - 1 && y - f < r;
+  return LEVEL.ground.some(([a, b]) => on(a, b - a, FLOOR)) || LEVEL.solids.some(q => on(q.x, q.w, FLOOR - q.h)) || LEVEL.ledges.some(l => on(l.x, l.w, l.y)) || S.blocks.some(b => !b.used && on(b.x, 16, b.y)) || S.lifts.some(l => on(l.cx, l.w, l.cy));
 }
 const HEAD = () => S.active ? 18 : 15;                                          // så långt sticker huvudet upp ovanför träffrutan
 function blockSides(p) {                                                       // lådorna är fasta från sidan också, och nästan-hopp räddas upp på dem
@@ -2443,7 +2435,7 @@ function bgStad(cam) {
 }
 Object.assign(BG, { djungel: bgDjungel, safari: bgSafari, stad: bgStad });
 /* ---------- Bellagio: bada i Comosjön, äta pizza ---------- */
-const pools = () => LEVEL.pools || (LEVEL.pools = theme().pit !== 'river' ? [] : LEVEL.ground.slice(1).map(([n], k) => ({ a: LEVEL.ground[k][1], b: n, d: 42, pool: true })).filter(q => (LEVEL.vines || []).some(v => v.x > q.a && v.x < q.b)));
+const pools = () => LEVEL.pools || [];
 const poolAt = x => pools().find(q => x > q.a && x < q.b);
 const LAKE_TOP = 8;                                                             // vattenytan ligger lite under kajen
 const inLake = (x, feet) => { const k = LEVEL.lake || poolAt(x); return !!k && x > k.a && x < k.b && feet > FLOOR + LAKE_TOP; };
@@ -2457,17 +2449,22 @@ function swimUpdate(p, dir, jumpHeld, jumpNew, down) {                          
   S.swim = !S.leap && !S.vine && !S.cannon && inLake(p.x + 6, p.y + 22);
   if (S.swim && !was) { plask(p.x + 6); S.sw = { x: p.vx * .6, y: Math.min(2.4, p.vy * .7) }; p.roll = 0; S.fly = false; p.kb = 0; }
   S.badM = S.swim && LEVEL.lake ? 110 : Math.max(0, (S.badM || 0) - 1);                        // musiken stannar kvar en liten stund
-  const deep = LEVEL.lake && (S.swim || inLake(p.x + 6, p.y + 22)) ? Math.max(0, Math.min(k.d - 22, p.y - 146)) : 0; S.dive = (S.dive || 0) + (deep - (S.dive || 0)) * .07; if (S.dive < .05) S.dive = 0;
+  const deep = !k || !S.swim && !inLake(p.x + 6, p.y + 22) ? 0 : k.pool ? Math.max(0, Math.min(94, (p.y - 197) * 1.35)) : Math.max(0, Math.min(k.d - 22, p.y - 146)); S.dive = (S.dive || 0) + (deep - (S.dive || 0)) * .07; if (S.dive < .05) S.dive = 0;
   if (!S.swim) { S.swimP = (S.swimP || 0) * .8; return; }
-  if (LEVEL.lake) S.bad = (S.bad || 0) + 1;                                                     // badtid räknas inte i banans tid
+  if (LEVEL.lake || p.y > 200) S.bad = (S.bad || 0) + 1;                                                     // badtid räknas inte i banans tid
   const w = S.sw, feet = p.y + 22, top = FLOOR + LAKE_TOP + (k.pool ? 21 - 7 * Math.min(1, Math.abs(w.x) / 1.2) : 9);
   w.x += (dir * 1.75 - w.x) * .06; w.y += jumpHeld ? -.15 : down ? .13 : .022; w.y *= .965; w.y = Math.max(-2.5, Math.min(1.9, w.y));
   if (feet < top + 4 && !down) { if (jumpHeld || jumpNew) { p.vx = w.x * 1.1; p.vy = k.pool ? -7.2 : -6.7; p.bounce = 1; p.buffer = p.coyote = 0; S.swim = false; S.leap = 22; plask(p.x + 6, 16); sfx.jump(); return; } w.y += (top + Math.sin(S.t / 18) * 1.4 - feet) * .02; }
   else if (!jumpHeld && !down && feet < top + 26) w.y -= .03;                     // flyter upp till ytan av sig själv när man är nära
-  if (k.pool) { if (feet > FLOOR + k.d) w.y = Math.min(w.y, -.25); if (Math.abs(w.x) > .8 && S.t % 7 === 0) burst(p.x + 6 - p.face * 12, FLOOR + LAKE_TOP + 1, '#e4fbff', 3, 1.2); }
+  if (k.pool) {
+    if (!jumpHeld && !down && feet >= top) w.y -= feet < top + 26 ? .03 : .045;                         // släpper man Dyk flyter man sakta upp
+    if (feet > FLOOR + k.d - 2 && w.y > 0) w.y = 0;
+    const id = 'k' + k.a; if (!S.taken.has(id) && Math.abs(p.x + 6 - k.kx) < 20 && feet > FLOOR + k.d - 26) { S.taken.add(id); S.apples += 5; sfx.fan(); burst(k.kx, FLOOR + k.d - 14, '#ffd83d', 22, 2.4); flash(k.kx, FLOOR + k.d - 14, '255,220,110', 2); say(k.kx, FLOOR + k.d - 40, '+5'); }
+  }
+  if (k.pool && feet < top + 12) { if (Math.abs(w.x) > .8 && S.t % 7 === 0) burst(p.x + 6 - p.face * 12, FLOOR + LAKE_TOP + 1, '#e4fbff', 3, 1.2); }
   p.vx = w.x; p.vy = w.y; p.bounce = 1; p.glide = false; p.buffer = p.coyote = 0;
   const lay = Math.min(1, Math.abs(w.x) / .9); S.swimP = (S.swimP || 0) + (lay * 1.2 + Math.max(-.5, Math.min(.5, w.y * .28)) + .1 - (S.swimP || 0)) * .1;
-  if (LEVEL.lake && S.t % 13 === 0) S.fx.push({ x: p.x + 6 + p.face * 7, y: p.y + 4, vx: (Math.random() - .5) * .3, vy: -.7, life: 46, bub: 1 + Math.random() * 1.6, dust: true, color: '#e8fbffb0' });
+  if ((LEVEL.lake || p.y > 198) && S.t % 13 === 0) S.fx.push({ x: p.x + 6 + p.face * 7, y: p.y + 4, vx: (Math.random() - .5) * .3, vy: -.7, life: 46, bub: 1 + Math.random() * 1.6, dust: true, color: '#e8fbffb0' });
   if (S.t % 260 === 30) beep(660 + Math.random() * 200, .18, 'sine', 160);
 }
 function pizzaUpdate(p) {                                                       // hela pizzor på kaféborden: stå kvar och ät upp bit för bit
@@ -2479,7 +2476,7 @@ function pizzaUpdate(p) {                                                       
   });
 }
 function lakeFill(cam) {                                                        // vattnet framför dem som badar
-  const k = LEVEL.lake; if (!k) return; const x = k.a - cam, w = k.b - k.a, y = FLOOR + LAKE_TOP, h = k.d + 60; if (x > W / Math.min(1, ZOOM) + 10 || x + w < -10) return;
+  const k = LEVEL.lake; if (!k) return LEVEL.pools && bubblor(cam); const x = k.a - cam, w = k.b - k.a, y = FLOOR + LAKE_TOP, h = k.d + 60; if (x > W / Math.min(1, ZOOM) + 10 || x + w < -10) return;
   g.save(); g.beginPath(); g.rect(x, y - 4, w, h); g.clip();
   const gr = g.createLinearGradient(0, y, 0, y + k.d); gr.addColorStop(0, '#8ff0f040'); gr.addColorStop(.3, '#5fc8ec1c'); gr.addColorStop(1, '#2a78c81a'); g.fillStyle = gr;
   g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, y); for (let q = 0; q <= w; q += 8) g.lineTo(x + q, y + Math.sin(q / 17 + S.t / 22) * 1.3 + Math.sin(q / 7 - S.t / 31) * .6); g.lineTo(x + w, y + h); g.closePath(); g.fill();
@@ -2488,6 +2485,9 @@ function lakeFill(cam) {                                                        
   g.globalCompositeOperation = 'source-over'; g.lineWidth = 1.5; g.strokeStyle = '#f4ffffd0'; g.beginPath(); for (let q = 0; q <= w; q += 6) { const yy = y + Math.sin(q / 17 + S.t / 22) * 1.3 + Math.sin(q / 7 - S.t / 31) * .6; if (q) g.lineTo(x + q, yy); else g.moveTo(x + q, yy); } g.stroke();
   for (let q = 0; q < 12; q++) { const u = (q * 41 + S.t * .12) % w; g.globalAlpha = .35 + .3 * Math.sin(S.t / 20 + q * 1.3); R(x + u, y + 3 + (q % 3) * 2.4, 9 + (q % 4) * 3, .8, '#ffffff'); }
   g.restore();
+  bubblor(cam);
+}
+function bubblor(cam) {
   for (const f of S.fx) if (f.bub) { g.globalAlpha = .7; g.lineWidth = .6; g.strokeStyle = '#ffffff'; g.beginPath(); g.arc(f.x - cam, f.y, f.bub, 0, 7); g.stroke(); disc(f.x - cam - f.bub * .3, f.y - f.bub * .3, f.bub * .28, '#ffffff'); g.globalAlpha = 1; }
 }
 function bgBellagio(cam) {                                                      // Comosjön i eftermiddagssol: berg, byar, båtar och glitter
@@ -3341,7 +3341,7 @@ function draw() {
   if (D3) D3.draw(cam, zoom, camY);                                        // banan och tjejerna i riktig 3D
   near(() => { if (LEVEL.theme === 'mall') fountainWater(cam); else pitFill(cam); effects(cam); });
   near(() => lakeFill(cam));
-  if (!S.dive && !LEVEL.lake) foreground(cam * zoom);
+  if (!LEVEL.lake && !(S.dive > 30)) { g.save(); g.translate(0, (S.dive || 0) * 4); foreground(cam * zoom); g.restore(); }
   lighting(cam);
   PB = [];
   if (S.mode === 'title') { frontBackdrop(); return screenUI(titleScreen); }
@@ -5793,8 +5793,22 @@ Object.assign(PLANTS, { djungel: ['#2fa84a', '#e83a6a', '#ffffff'], safari: ['#4
 // --- leksakerna ---
 const tunnaGeo = () => geo('tunna', () => lathe([[.1, -11], [7.6, -11], [8.2, -10.4], [10.2, -4], [10.6, 0], [10.2, 4], [8.2, 10.4], [7.8, 11], [6.4, 11], [6, 6], [.1, 5]], 32));
 const bokstav = {}, bokTex = c => bokstav[c] || (bokstav[c] = tex(128, 128, q => { q.font = '900 112px "Arial Black", Arial, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.lineJoin = 'round'; q.lineWidth = 22; q.strokeStyle = '#5a1c08'; q.strokeText(c, 64, 68); q.fillStyle = '#ffd23d'; q.fillText(c, 64, 68); }));
+function pool3d(q) {                                                           // botten under lianerna: sand, stenar, sjögräs, fiskar och en skattkista
+  const t = S.t, w = q.b - q.a, m = (q.a + q.b) / 2, D = q.d, open = S.taken.has('k' + q.a);
+  panel(m, -D / 2 - 12, -22, w + 2, D - 4, TEX.djup, { glow: .7 });
+  for (const e of [-1, 1]) Bx((e < 0 ? q.a : q.b) + e * 170, -92, -9, 340, 132, 40, 1, '#ffffff', { tex: TEX.jord, planar: 84, cast: false });      // jorden fortsätter ner bredvid vattnet
+  Bx(m, -D - 9, -12, w + 4, 18, 50, 3, '#f0dca8', { cast: false, rim: .2, glow: .2 });
+  for (let k = 0, x = q.a + 10; x < q.b - 8; x += 24 + rnd(k) * 26, k++) { const r = 4 + rnd(k + 4) * 5; E(x, -D + r * .25, -15 - rnd(k) * .1, r, r * .72, r * .8, ['#8aa0a8', '#a8988a', '#7a8a96'][k % 3], { fur: STONE }); }
+  for (let k = 0; k < w / 22; k++) { const x = q.a + 8 + k * 22 + rnd(k) * 8, h = 14 + rnd(k + 3) * 26, z = -17 + rnd(k + 5) * 5; let p = [x, -D, z]; for (let i = 1; i < 5; i++) { const n = [x + Math.sin(t / 30 + k + i * .8) * i * 1.1, -D + h * i / 4, z]; Cap(p, n, 1.6 - i * .22, 1.4 - i * .24, k % 2 ? '#3fae6a' : '#6fc04a', { cast: false }); p = n; } }
+  for (let k = 0; k < (w > 200 ? 5 : 3); k++) { const n = w - 40, u = (t * (.3 + rnd(k) * .3) + rnd(k + 4) * 700) % (2 * n), r = u < n; at(mm(T(q.a + 20 + (r ? u : 2 * n - u), -34 - rnd(k + 9) * (D - 60) + Math.sin(t / 34 + k) * 3, -13 + rnd(k + 2) * 5), Ry(r ? 0 : Math.PI), Sc(.8 + rnd(k + 6) * .4)), () => put(fisk(k % 5), I, '#ffffff', { spec: .8, rim: .8 })); }
+  const X = q.kx, Y = -D, wood = { fur: [.1, .7, .7, 1] };                               // kistan
+  Bx(X, Y + 6, -6, 24, 12, 15, 1.6, '#8a5526', wood); for (const d of [-8, 8]) Bx(X + d, Y + 6.2, -6, 2.8, 12.6, 15.8, .6, '#ffc83a', { spec: 1 });
+  at(mm(T(X, Y + 12, -13), Rx(open ? -1.15 : -.06 - .05 * Math.max(0, Math.sin(t / 9)))), () => { Bx(0, 2.4, 7, 24, 5, 15, 2, '#9a6230', wood); for (const d of [-8, 8]) Bx(d, 2.6, 7, 2.8, 5.6, 15.8, .6, '#ffc83a', { spec: 1 }); if (!open) Bx(0, .6, 14.8, 5, 5, 1.6, .6, '#ffe07a', { spec: 1 }); });
+  if (open) { for (let i = 0; i < 5; i++) E(X - 7 + i * 3.5, Y + 11.8, -5 + (i % 2) * 3, 2.6, 1.2, 2.6, '#ffd23d', { spec: 1, cast: false }); } else halo(X, Y + 12, -4, 30, '#ffe07a', .45 + .15 * Math.sin(t / 14));
+}
 function toys3d(on) {
   const L = LEVEL, th = L.theme, t = S.t;
+  for (const q of L.pools || []) if (on(q.a - 20, q.b - q.a + 40)) pool3d(q);
   (L.letters || []).forEach(([x, y], i) => { if (S.taken.has('l' + i) || !on(x - 8, 24)) return; const Y = FLOOR - y - 2 + Math.sin(t / 14 + i) * 1.6; halo(x + 4, Y, -5, 17, '#ffd870', .6); put(QUAD(), mm(T(x + 4, Y, 3), Ry(Math.sin(t / 20 + i) * .5), Sc(19)), '#ffffff', { tex: bokTex(L.ord[i]), two: 1, glow: .6, a: .99, cast: false }); });
   for (const v of L.vines || []) if (on(v.x - 90, 180)) {                              // lian med blad och knut
     const q = vineAt(v), P = u => { const z = vineP(v, u); return [z[0], FLOOR - z[1], 1.4]; }; v.spand = (v.spand || 0) + ((S.vine === v ? 1 : 0) - (v.spand || 0)) * .25; let a = P(0);
@@ -5930,7 +5944,7 @@ function ball3d(x, y, wrap) {                              // fotbollen som spar
 }
 
 /* ---------- Lo, bengalkatten som följer med tjejerna ---------- */
-const CATC = { fur: '#b9b4ab', fur2: '#dcd8cf', white: '#f4f2ec', spot: '#464c57', dark: '#2a2e36', ear: '#d9a9a4', nose: '#d99a94', eye: '#bcd9c2' };
+const CATC = { fur: '#fff8ee', fur2: '#ffffff', white: '#ffffff', spot: '#d9ccbc', dark: '#8a7470', ear: '#f6b3ba', nose: '#f0929e', eye: '#8fe0d0' };
 function catStripes(cx, cy, cz, rx, ry, rz, n, x0, x1) {                // tigerränder tvärs över ryggen och nedåt sidorna
   for (const side of [-1, 1]) for (let i = 0; i < n; i++) {
     const u = x0 + (x1 - x0) * (n > 1 ? i / (n - 1) : .5), k = Math.sqrt(Math.max(0, 1 - u * u)), pts = [];
@@ -5943,19 +5957,18 @@ function catHead(blink) {                                                       
   put(clay('katthuvud', () => {
   E(0, 0, 0, 4.5, 4, 3.95, C.fur);
   for (const s of [-1, 1]) E(.7, -1.6, s * 2.7, 2.4, 1.8, 1.6, C.fur2, { rim: .4 });                                  // runda kinder
-  E(3.3, -1.3, 0, 2, 1.5, 1.9, C.white, { k: 1 }); for (const s of [-1, 1]) Cap([-.9, 3, s * 2.4], [-1.7, 5.9, s * 3.2], 1.75, .45, C.fur, { k: 1 });
+  E(3.3, -1.3, 0, 2, 1.5, 1.9, C.white, { k: 1 }); for (const s of [-1, 1]) Cap([-.6, 2.9, s * 2.3], [-1, 4.5, s * 2.85], 1.3, .5, C.fur, { k: 1 });
   }, 1.4, .45), I, '#ffffff', { fur: FURH, rim: .5 }); E(4.9, -.75, 0, .65, .5, .75, C.nose, { cast: false });
-  Cap([4.9, -1.2, -.2], [4.5, -2.1, -.9], .12, .12, C.dark, { cast: false }); Cap([4.9, -1.2, .2], [4.5, -2.1, .9], .12, .12, C.dark, { cast: false });   // liten mun
+  if (S.cat && S.cat.mun > 0) E(4.5, -2.1, 0, .6, .5 + .7 * Math.sin(S.cat.mun / 22 * Math.PI), .8, '#d8606e', { cast: false }); Cap([4.9, -1.2, -.2], [4.5, -2.1, -.9], .12, .12, C.dark, { cast: false }); Cap([4.9, -1.2, .2], [4.5, -2.1, .9], .12, .12, C.dark, { cast: false });   // liten mun
   for (const s of [-1, 1]) {
     at(mm(T(3.5, .8, s * 1.75), Ry(s * .75)), () => {                                                        // stora ögon, nära varandra och riktade framåt
-      E(0, 0, 0, 1.35, blink ? .18 : 1.7, .75, C.eye, { rim: .3, cast: false });
-      if (!blink) { E(.15, 0, s * .55, .62, 1.2, .3, '#14110f', { cast: false }); E(.45, .75, s * .72, .27, .27, .2, '#ffffff', { glow: .3, cast: false }); }
+      E(0, 0, 0, 1.2, blink ? .2 : 1.72, .7, C.eye, { rim: .3, cast: false });
+      if (!blink) { E(.15, 0, s * .55, 1, 1.46, .4, '#1c1614', { cast: false }); E(.5, .7, s * .86, .46, .5, .2, '#ffffff', { glow: .4, cast: false }); E(-.1, -.7, s * .86, .22, .24, .16, '#ffffff', { glow: .4, cast: false }); }
     });
 
-    E(.5, -1, s * 3.55, 1.2, .8, .3, '#f0a8a8', { cast: false });                                                      // rosiga kinder
-    Cap([2.2, 3.1, s * 1.1], [3.8, 2.7, s * 1.9], .2, .2, C.dark, { cast: false });                                       // ögonbryn
+    E(1, -1.2, s * 3.5, 1.3, .9, .4, '#ffb3bd', { cast: false });                                                      // rosiga kinder
     Cap([2.2, .1, s * 3.5], [.8, -.9, s * 3.9], .2, .2, C.spot, { cast: false }); Cap([2, -.7, s * 3.3], [.7, -1.7, s * 3.6], .2, .2, C.spot, { cast: false });   // kindränder
-    Cap([-.8, 3.2, s * 2.75], [-1.5, 5.3, s * 3.3], 1.0, .25, C.ear, { cast: false });
+    Cap([-.2, 3.3, s * 2.5], [-.6, 4.3, s * 2.85], .62, .25, C.ear, { cast: false });
     for (let j = 0; j < 3; j++) Cap([4.2, -.9 + (j - 1) * .5, s * 1.1], [7.3, -.6 + (j - 1) * 1.5, s * (3 + j * .6)], .07, .07, '#ffffff', { cast: false });
   }
   for (const k of [-1, 0, 1]) Cap([-1.2, 3.7, k * 1.4], [1.6, 3.4, k * 1.2], .3, .24, C.spot, { cast: false });         // pannränder
@@ -5963,25 +5976,25 @@ function catHead(blink) {                                                       
 function catTail(pts, tip) {
   const C = CATC;
   for (let i = 0; i < pts.length - 1; i++) {
-    const t = i / (pts.length - 1), dark = i >= pts.length - 3, col = dark ? C.dark : i % 2 ? C.spot : C.fur;
+    const t = i / (pts.length - 1), dark = i >= pts.length - 3, col = dark ? C.spot : i % 2 ? C.spot : C.fur;
     Cap(pts[i], pts[i + 1], 1.9 - t * .2, 1.85 - t * .2, col, { rim: .55 });
   }
-  const e = pts[pts.length - 1]; E(e[0], e[1], e[2], 1.65, 1.65, 1.65, C.dark, { rim: .5 });
+  const e = pts[pts.length - 1]; E(e[0], e[1], e[2], 1.65, 1.65, 1.65, C.spot, { rim: .5 });
 }
 function catModel(C0) {
   const C = CATC, t = S.t, mode = C0.air ? 'jump' : C0.idle > 22 ? 'sit' : 'run', ph = C0.ph, blink = (t + 37) % 210 < 7;
-  contact(C0.x, C0.f, mode === 'sit' ? 7 : 9, 2);
+  contact(C0.x, C0.f, mode === 'sit' ? 5 : 6.5, C0.z);
   const yaw = mode === 'sit' ? (C0.dir > 0 ? -.85 : Math.PI + .85) : (C0.dir > 0 ? -.12 : Math.PI + .12);
-  at(mm(T(C0.x, FLOOR - C0.f, 2), Ry(yaw), Sc(1.2)), () => {
+  at(mm(T(C0.x, FLOOR - C0.f, C0.z), Ry(yaw), Sc(.84)), () => {
     if (mode === 'sit') {
       put(clay('kattsitter', () => {
       E(-2.4, 3.7, 0, 5.3, 3.8, 4.1, C.fur); catStripes(-2.4, 3.7, 0, 5.3, 3.8, 4.1, 3, -.55, .3); E(0, 13, 0, 2.6, 2.6, 2.4, C.fur); for (const s of [-1, 1]) E(-1.6, 3.4, s * 3, 3.6, 3, 1.8, C.fur);
       E(.8, 8.6, 0, 4.3, 5.5, 3.6, C.fur, { rim: .5 });
       E(2.4, 8.4, 0, 3.5, 5, 3, C.white, { rim: .45 });
-      for (const yy of [4.6, 6.6, 8.6, 10.6]) { const q = Math.sqrt(1 - Math.pow((yy - 8.6) / 5.5, 2)); E(.5, yy, 0, 4.3 * q + .5, .5, 3.6 * q + .5, C.spot, { cast: false }); }   // ränder runt kroppen
+      for (const yy of [6.2, 9.4]) { const q = Math.sqrt(1 - Math.pow((yy - 8.6) / 5.5, 2)); E(.5, yy, 0, 4.3 * q + .5, .5, 3.6 * q + .5, C.spot, { cast: false }); }   // ränder runt kroppen
       E(3.6, 8.4, 0, 2.6, 4.6, 2, C.white, { paint: 1 });
       }, 2, .55), I, '#ffffff', { fur: FURH, rim: .5 });
-      at(mm(T(2.9, 15.9 + Math.sin(t / 40) * .25, 0), Sc(1.18)), () => catHead(blink));
+      at(mm(T(2.9, 16.6 + Math.sin(t / 40) * .25, 0), Rz(C0.mun > 0 ? .12 : 0), Sc(1.5)), () => catHead(blink));
       for (const s of [-1, 1]) { Cap([2.9, 7.2, s * 1.8], [3.3, 1, s * 1.8], 1.5, 1.1, C.fur2, { rim: .5 }); E(4, .95, s * 1.8, 2.1, 1, 1.4, C.fur2, { rim: .4 }); for (const yy of [2.6, 4.4]) E(3.1, yy, s * 1.8, 1.62, .3, 1.62, C.spot, { cast: false }); }
       const wv = k => [Math.sin(t / 7 - k * 1.1) * .9 * k / 5, Math.abs(Math.sin(t / 7 - k * 1.1)) * 1.1 * k / 5];
       const tp = [[-6.8, 1.7, .5], [-8.8, 1.2, 3.3], [-5.5, 1, 6.2], [0, .9, 6.5], [5.2, 1, 5.2], [7.6, 1.2, 3.4]]; tp.forEach((q, k) => { const [dz, dy] = wv(k); q[2] += dz * 1.6; q[1] += dy; }); catTail(tp);
@@ -5993,7 +6006,7 @@ function catModel(C0) {
         E(4.9, 9.4, 0, 4.4, 4.4, 3.2, C.fur2, { rim: .5 }); E(-4.8, 9.5, 0, 4.4, 4.3, 3.4, C.fur, { rim: .5 }); E(0, 7.4, 0, 6, 2.3, 2.7, C.white, { rim: .4 });
         E(8, 10.9, 0, 3.2, 3.2, 2.6, C.fur); for (const s of [-1, 1]) { E(4.7, 7.6, s * 1.9, 2, 2.8, 1.5, C.fur); E(-4.9, 7.6, s * 1.9, 2.4, 3, 1.7, C.fur); }
         }, 2, .55), I, '#ffffff', { fur: FURH, rim: .5 });
-        at(mm(T(11.4, 12.4, 0), Sc(1.15)), () => catHead(blink));
+        at(mm(T(11, 13.4, 0), Ry(C0.dir > 0 ? -.6 : .6), Rz(C0.mun > 0 ? .12 : 0), Sc(1.46)), () => catHead(blink));
         const tail = []; for (let i = 0; i < 11; i++) { const u = i / 10, ph2 = t * .17 - u * 5.2; tail.push([-8 - 12.5 * u, 9.8 + (air ? 3 : 4.2) * u - 2.5 * u * u + Math.sin(ph2) * 3.4 * u, Math.cos(ph2) * 2.8 * u]); }
         catTail(tail);
       });
@@ -6354,7 +6367,7 @@ setInterval(() => { if (S && document.body.dataset.mode !== S.mode) document.bod
   bar.innerHTML = '<button class="dir dl" data-k="ArrowLeft" aria-label="Vänster"><svg viewBox="0 0 24 24"><path d="M15 4.5L7.5 12l7.5 7.5"/></svg></button><button class="dir dr" data-k="ArrowRight" aria-label="Höger"><svg viewBox="0 0 24 24"><path d="M9 4.5l7.5 7.5L9 19.5"/></svg></button>' +
     '<button class="bup" data-k="ArrowUp">▲ bana</button><button class="bdn" data-k="ArrowDown">▼ bana</button>' +
     '<button class="jump" data-k="Space"><svg viewBox="0 0 24 24"><path d="M12 20V5M5 11.5L12 4.5l7 7"/></svg><span>Hopp</span></button><button class="act" data-k="KeyZ"><span>Spark</span></button>' +
-    '<button class="bx" data-k="KeyX"><svg viewBox="0 0 24 24"><path d="M4 5l7 7-7 7M12.5 5l7 7-7 7"/></svg><span>Dash</span></button><button class="bc" data-k="KeyC"><span>Byt</span></button>' +
+    '<button class="bx" data-k="ArrowDown"><svg viewBox="0 0 24 24"><path d="M12 4v15M5 12.5l7 7 7-7"/></svg><span>Dyk</span></button><button class="bc" data-k="KeyC"><span>Byt</span></button>' +
     '<button class="bm" data-k="KeyM">♪</button><button class="bg" data-k="KeyG">⚙</button><button class="bf" id="fs">⛶</button>';
   document.body.appendChild(bar);
   const press = k => {
@@ -6410,8 +6423,8 @@ setInterval(() => { if (S && document.body.dataset.mode !== S.mode) document.bod
   addEventListener('pointerup', autoFs, { once: true });
   const bmBtn = bar.querySelector('.bm');
   setInterval(() => { const sym = muted ? '✕' : '♪'; if (bmBtn.textContent !== sym) bmBtn.textContent = sym; if (document.body.dataset.mode !== S.mode) document.body.dataset.mode = S.mode; const put = (b, t) => { const q = b.querySelector('span'); if (q.textContent !== t) q.textContent = t; };
-    const act = S.hold ? (S.hold === 'ball' ? 'Skjut' : 'Kasta') : S.active === 0 && !S.riding && !S.swim ? 'Spark' : ''; if (document.body.dataset.act !== act) document.body.dataset.act = act; if (act) put($('.act'), act);
-    put(jb, S.mode === 'title' || S.mode === 'intro' ? 'Start' : 'Hopp'); xb.classList.toggle('off', !!S.p && S.mode === 'play' && (S.riding || S.swim || !S.p.ground && !S.p.airDash)); $('.bc').classList.toggle('off', !S.partner); }, 120);
+    const sw = S.swim ? '1' : ''; if (document.body.dataset.swim !== sw) document.body.dataset.swim = sw; const act = S.swim ? '' : S.hold ? (S.hold === 'ball' ? 'Skjut' : 'Kasta') : S.active === 0 && !S.riding && !S.swim ? 'Spark' : ''; if (document.body.dataset.act !== act) document.body.dataset.act = act; if (act) put($('.act'), act);
+    put(jb, S.mode === 'title' || S.mode === 'intro' ? 'Start' : S.swim ? 'Upp' : S.mode === 'play' && S.p && !S.p.ground && S.p.airDash && !S.vine && !S.cannon && !S.riding ? 'Dash' : 'Hopp'); $('.bc').classList.toggle('off', !S.partner); }, 120);
 })();
 newGame();
 requestAnimationFrame(frame);
