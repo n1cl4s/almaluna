@@ -406,7 +406,7 @@ document.addEventListener('visibilitychange', () => { try { if (audio) { if (doc
 /* ---------- poängtavla (sparas i den här telefonen/webbläsaren) ---------- */
 const BOARD_KEY = 'alma-luna-top-v1', NAME_KEY = 'alma-luna-name';
 let boardMem = null, playerName = '';
-try { playerName = localStorage.getItem(NAME_KEY) || ''; } catch (e) {}
+
 function board() { if (boardMem) return boardMem; try { boardMem = JSON.parse(localStorage.getItem(BOARD_KEY)) || {}; } catch (e) { boardMem = {}; } if (!boardMem.v3) { boardMem.v3 = 1; for (const L of LEVELS) for (const p of ['', 'p']) { const m = boardMem['m' + L.id + p]; if (m && !Array.isArray(m) && !boardMem['mv3_' + L.id + p]) boardMem['mv3_' + L.id + p] = m; } } return boardMem; }
 function saveBoard() { try { localStorage.setItem(BOARD_KEY, JSON.stringify(boardMem)); } catch (e) {} }
 const fmtTime = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
@@ -6342,22 +6342,7 @@ function fitView() {
 }
 addEventListener('resize', fitView); addEventListener('orientationchange', fitView); try { visualViewport.addEventListener('resize', fitView); } catch (e) {} setInterval(fitView, 500);
 const screenUI = fn => { g.save(); g.translate(192, (VT + VB) / 2); g.scale(UIK, UIK); g.translate(-192, -108); fn(); g.restore(); };
-/* ---------- namnruta för poängtavlan ---------- */
-(function () {
-  const box = document.createElement('div'); box.id = 'nb';
-  box.innerHTML = '<span>Namn</span><input id="nm" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false">';
-  document.body.appendChild(box);
-  const inp = document.getElementById('nm');
-  inp.value = playerName;
-  inp.addEventListener('input', () => {
-    playerName = inp.value;
-    try { localStorage.setItem(NAME_KEY, playerName); } catch (e) {}
-    if (S && S.mode === 'win' && S.result) { S.result.entry.n = currentName(); saveBoard(); }
-  });
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
-  inp.placeholder = 'Alma / Luna';
-  setInterval(() => { if (S && document.body.dataset.mode !== S.mode) document.body.dataset.mode = S.mode; }, 120);
-})();
+setInterval(() => { if (S && document.body.dataset.mode !== S.mode) document.body.dataset.mode = S.mode; }, 120);
 /* ---------- touch-knappar för mobil och surfplatta ---------- */
 (function () {
   const show = () => document.body.classList.add('touch');          // knapparna visas på allt som kan trycka, och så fort en pekning sker
