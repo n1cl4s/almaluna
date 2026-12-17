@@ -57,7 +57,7 @@
 </head>
 <body>
 <canvas id="c" width="1536" height="864"></canvas>
-<p>← → spring (startskärmen: ← → tjej, ↑ ↓ bana, S svårighet, R egen röst) &nbsp;·&nbsp; Mellanslag start/hoppa &nbsp;·&nbsp; Mellanslag två gånger: dash &nbsp;·&nbsp; ↓ dyk &nbsp;·&nbsp; Z kasta eller sparka &nbsp;·&nbsp; G lätt/full grafik &nbsp;·&nbsp; C byt tjej &nbsp;·&nbsp; M ljud av/på</p>
+<p>← → spring (startskärmen: ← → tjej, ↑ ↓ bana, S svårighet, R egen röst) &nbsp;·&nbsp; Mellanslag start/hoppa &nbsp;·&nbsp; ↓ dyk &nbsp;·&nbsp; Z kasta eller sparka &nbsp;·&nbsp; G lätt/full grafik &nbsp;·&nbsp; C byt tjej &nbsp;·&nbsp; M ljud av/på</p>
 <script>
 // visar ett fel på skärmen i stället för en tom sida, så att man kan berätta vad som hände
 (function () {
@@ -1003,7 +1003,7 @@ const MAIN = LEVELS.slice(); MAIN.forEach((L, i) => { L.id = i; });          // 
 const FLYT = 42;                                                              // så många bildrutor tar en tunnflygtur
 const shotOf = b => ({ vx: (b.to[0] - b.x) / FLYT, vy: (b.to[1] - b.y - .28 * FLYT * (FLYT + 1) / 2) / FLYT });
 function midLevel(id, name, theme, bgv, coin, look, build) {
-  const L = { id, mid: 1, name, theme, bgv, coin, look, ground: [], solids: [], ledges: [], apples: [], chocolates: [], milks: [], stars: [], shoes: [], balls: [], snakes: [], plants: [], birds: [], friendBoxes: [], lifts: [], blocks: [], barrels: [], vines: [], cps: [] };
+  const L = { id, mid: 1, name, theme, bgv, coin, look, ground: [], solids: [], ledges: [], apples: [], chocolates: [], milks: [], stars: [], shoes: [], balls: [], snakes: [], plants: [], birds: [], friendBoxes: [], lifts: [], blocks: [], barrels: [], vines: [], bars: [], cps: [] };
   let x = 0, g0 = 0, n = 0;
   const pit = w => { L.ground.push([g0, x]); x += w; g0 = x; };
   const arc = (a, b, top, q = 5) => { for (let k = 0; k < q; k++) { const u = k / (q - 1); L.apples.push([a + (b - a) * u - 4, 166 - (166 - top) * 4 * u * (1 - u)]); } };
@@ -1030,6 +1030,9 @@ function midLevel(id, name, theme, bgv, coin, look, build) {
     shoe() { L.shoes.push([x + 8, 166]); x += 40; return c; },
     lift(w = 160) { const a = x; pit(w); L.lifts.push({ x: a + w / 2 - 29, y: 180, w: 58, ax: w / 2 - 36, ay: 0, per: 290, ph: -1.57 }); for (let k = 0; k < 4; k++) L.apples.push([a + 24 + k * (w - 56) / 3, 138]); x += 46; return c; },
     elevators(top) { const a = x, w = 150; pit(w); L.lifts.push({ x: a + 12, y: 140, w: 52, ax: 0, ay: 36, per: 230, ph: 1.57 }, { x: a + 86, y: 128, w: 52, ax: 0, ay: 48, per: 230, ph: -1.57 }); if (top === 'star') L.stars.push([a + 70, 62]); else treat(a + 68, 88); L.apples.push([a + 32, 92], [a + 110, 76]); x += 46; return c; },
+    bars(w = 230) {                                                             // armgång över en skumgrop
+      const a = x; pit(w); L.bars.push({ x: a - 12, w: w + 26, y: 96 }); for (let k = 0, q = Math.floor((w - 50) / 26); k <= q; k++) L.apples.push([a + 24 + k * 26, 122]); x += 120; return c;
+    },
     vine(q = 1) { const a = x, w = 8 + q * 136; pit(w); for (let k = 0; k < q; k++) { L.vines.push({ x: a + 72 + k * 136, y: 22, len: 106, amp: .74, per: 168, ph: k % 2 ? 3.14 : 0 }); L.apples.push([a + 50 + k * 136, 146], [a + 68 + k * 136, 150], [a + 86 + k * 136, 146]); } x += 50; return c; },
     barrel(w = 230) { const b = { x: x - 24, y: 160, to: [x + w + 40, 162] }; L.barrels.push(b); path(b); pit(w); x += 120; return c; },
     barrels(top) {                                                            // två tunnor: upp genom luften och vidare
@@ -1095,7 +1098,7 @@ const NYTT = {
   0: c => c.flat(30).high().stones(3).duo('bench').blocks('b?b').bridge().plant().friend().cp().elevators().flat(36).solid('bike').ball().stairs().barrel().blocks('?h?').stones(2).duo('bike').lift().island().flat(40),
   1: c => c.flat(30).duo('cart').ferry().blocks('?b?b?').solid('planter').high().friend().cp().stones(3).solid('gifts').elevators().flat(36).ball().ball().bridge().plant().blocks('b?h?b').stairs().lift(180).duo('bench').flat(40),
   2: c => c.flat(30).ball().ball().solid('ad').stones(4).high().blocks('b?b').friend().cp().ferry().duo('pile').bridge().stairs().ball().plant().elevators().flat(36).blocks('?h?').solid('dug').stones(3).ball().island().flat(40),
-  3: c => c.flat(30).pad().stones(3).elevators().flat(36).duo('cube').ferry().blocks('?b?b?').cp().friend().high().solid('foam').bridge().pad().lift(190).ball().ball().stones(3).blocks('?h?').elevators().flat(36).plant().solid('cube').flat(40),
+  3: c => c.flat(30).pad().bars(210).stones(3).elevators().flat(36).duo('cube').ferry().blocks('?b?b?').cp().friend().high().solid('foam').bridge().pad().bars(300).ball().ball().stones(3).blocks('?h?').elevators().flat(36).plant().solid('cube').flat(40),
   4: c => c.flat(30).barrel().duo('crates').high().bird(112).bridge().blocks('b?b?b').cp().friend().stones(4).solid('stall').ball().elevators().flat(36).stairs().plant().ferry().blocks('?h?').duo('bench').barrels().flat(40),
   5: c => c.flat(30).vine(2).duo('rock').bridge().snake().high().cp().friend().barrels().solid('log').ball().ferry().blocks('b?h?b').stones(3).bird(112).stairs().vine().duo('crates').elevators().flat(36).flat(40),
   6: c => c.flat(30).duo('bank').stones(3).ball().ball().blocks('?b?b?').high().solid('mal').cp().friend().bridge().duo('mal').elevators().flat(36).ball().ferry().blocks('?h?').stairs().solid('bank').stones(4).ball().ball().flat(40),
@@ -1114,7 +1117,7 @@ function stretch(L, build) {
   const mv = x => x >= at ? x + D : x, add = x => x + at;
   for (const k of ['apples', 'chocolates', 'milks', 'stars', 'plants', 'birds', 'friendBoxes', 'chips']) L[k] = [...(L[k] || []).map(q => [mv(q[0]), ...q.slice(1)]), ...(N[k] || []).map(q => [add(q[0]), ...q.slice(1)])];
   for (const k of ['balls', 'snakes']) L[k] = [...(L[k] || []).map(([x, a, b]) => x >= at ? [x + D, a + D, b + D] : [x, a, b]), ...N[k].map(([x, a, b]) => [add(x), add(a), add(b)])];
-  for (const k of ['solids', 'ledges', 'lifts', 'blocks', 'vines']) L[k] = [...(L[k] || []).map(q => ({ ...q, x: mv(q.x) })), ...N[k].map(q => ({ ...q, x: add(q.x) }))];
+  for (const k of ['solids', 'ledges', 'lifts', 'blocks', 'vines', 'bars']) L[k] = [...(L[k] || []).map(q => ({ ...q, x: mv(q.x) })), ...N[k].map(q => ({ ...q, x: add(q.x) }))];
   L.barrels = [...(L.barrels || []).map(b => ({ ...b, x: mv(b.x), to: [mv(b.to[0]), b.to[1]] })), ...N.barrels.map(b => ({ ...b, x: add(b.x), to: [add(b.to[0]), b.to[1]] }))];
   const gr = []; for (const [a, b] of L.ground) { if (b <= at) gr.push([a, b]); else if (a >= at) gr.push([a + D, b + D]); else gr.push([a, at], [at + D, b + D]); }
   for (const [a, b] of N.ground) gr.push([add(a), add(b)]);
@@ -1133,8 +1136,8 @@ const THEMES = {
               flare: ['rgba(255,214,236,.30)', 'rgba(255,190,220,.10)'], grade: ['#ffb45a', '#ff9d6a', '#3346b8'], fall: null, fg: null, token: 'coin', pit: 'water' },
   camp:     { fog: [.30, .27, .52], lo: [.11, .10, .20], hi: [.22, .28, .58], sun: [1.5, 1.42, 1.25], tint: '#2a2a7a22', dark: '#0a0a2c50', haze: '#8c9cff', ray: [200, 215, 255, .07],
               flare: ['rgba(205,220,255,.34)', 'rgba(150,170,255,.11)'], grade: ['#9aa6ff', '#ff7aa8', '#2a1f9a'], fall: null, fg: null, token: 'ball', pit: null },
-  zone:     { fog: [.22, .10, .42], lo: [.13, .07, .22], hi: [.30, .22, .58], sun: [1.25, 1.05, 1.5], tint: '#7a2aa024', dark: '#14083a40', haze: null, ray: [255, 150, 240, .08],
-              flare: ['rgba(255,150,240,.30)', 'rgba(120,200,255,.10)'], grade: ['#ff7ad8', '#7a5aff', '#2fd0ff'], fall: null, fg: 'bokeh', token: 'ring', pit: 'foam' },
+  zone:     { fog: [.36, .37, .41], lo: [.17, .165, .17], hi: [.38, .40, .46], sun: [1.42, 1.36, 1.3], tint: '#ffffff06', dark: '#08090c20', haze: null, ray: [255, 244, 238, .06],
+              flare: ['rgba(255,240,235,.28)', 'rgba(220,225,235,.10)'], grade: ['#fff6ee', '#d4d8e2', '#4a505e'], fall: null, fg: null, token: 'ring', pit: 'foam', ljus: .95 },
   chile:    { fog: [.80, .62, .52], lo: [.18, .12, .12], hi: [.30, .36, .58], sun: [1.5, 1.3, .95], tint: '#e8a05a14', dark: '#3a1c1a2c', haze: '#ffd2a0', ray: [255, 226, 160, .12],
               flare: ['rgba(255,225,150,.40)', 'rgba(255,190,110,.14)'], grade: ['#ffc060', '#ff9a60', '#3a50b8'], fall: null, fg: 'vine', token: 'empanada', pit: 'river' },
   salvador: { fog: [.70, .34, .26], lo: [.20, .09, .10], hi: [.34, .26, .46], sun: [1.6, 1.15, .8], tint: '#d0402a1c', dark: '#2a0a1456', haze: '#ff8a5a', ray: [255, 170, 110, .10],
@@ -1160,7 +1163,7 @@ let bonusTheme = null, bonusThemeOf = '';
 const theme = () => {
   const T = LEVEL.look ? LEVEL.lookT || (LEVEL.lookT = { ...THEMES[LEVEL.theme], ...LEVEL.look }) : THEMES[LEVEL.theme];
   if (!(S && S.bonus)) return T;
-  if (bonusThemeOf !== LEVEL.theme) { bonusTheme = { ...T, ...BONUS_LOOK }; bonusThemeOf = LEVEL.theme; }
+  if (bonusThemeOf !== LEVEL.theme) { bonusTheme = { ...T, ...BONUS_LOOK, ...(LEVEL.theme === 'zone' ? { ljus: 0, fog: [.20, .07, .50], lo: [.16, .06, .40], hi: [.28, .18, .80], sun: [.85, .62, 1.45], grade: ['#c070ff', '#5a7aff', '#14063a'] } : {}) }; bonusThemeOf = LEVEL.theme; }
   return bonusTheme;
 };
 let LEVEL, levelNo = 0;                   // levelNo = vald bana
@@ -1571,20 +1574,10 @@ function update() {
   if (pressed.KeyC) swap();
   const left = keys.ArrowLeft || keys.KeyA, right = keys.ArrowRight || keys.KeyD;
   const jumpHeld = keys.Space || keys.ArrowUp || keys.KeyW;
-  let jumpNew = pressed.Space || pressed.ArrowUp || pressed.KeyW;
+  const jumpNew = pressed.Space || pressed.ArrowUp || pressed.KeyW;
 
   if ((pressed.ArrowDown || pressed.KeyS) && S.riding && p.ground) { getOff(); beep(400, .1, 'triangle', -150); }
   if (p.cool > 0) p.cool--;
-  const dubbel = jumpNew && p.airDash && !p.ground && !p.coyote && !S.riding && !S.swim && !S.vine && !S.cannon && p.cool === 0 && !nearLand(p);   // hopp en gång till i luften = dash
-  if (dubbel) jumpNew = false;
-  if ((pressed.KeyX || dubbel) && p.cool === 0 && !S.riding && !S.swim && !S.vine && !S.cannon) {
-    if (p.ground) { p.roll = 24; p.cool = 40; beep(180, .15, 'triangle', 200); }
-    else if (p.airDash) {                                        // dash i luften: en gång per hopp, fylls på när man landar eller slår ut något
-      p.dash = 10; p.airDash = false; p.cool = 12; p.kb = 0; S.fly = false; S.df = 18; S.freeze = 2; S.shake = Math.max(S.shake, 5);
-      p.dd = (keys.ArrowLeft || keys.KeyA) ? -1 : (keys.ArrowRight || keys.KeyD) ? 1 : p.face; p.face = p.dd;
-      beep(240, .16, 'sawtooth', 620); beep(1500, .1, 'sine', -1000, .02); burst(p.x + 6 - p.dd * 6, p.y + 10, DCOL[S.active], 9, 1.5);
-    }
-  }
   if (S.df > 0) S.df--;
   if (p.roll > 0) p.roll--;
 
@@ -1773,7 +1766,7 @@ function update() {
   if (p.inv > 0) p.inv--;
   for (const f of S.fx) { f.x += f.vx; f.y += f.vy; if (!f.msg && !f.pop && !f.dust && !f.note) f.vy += .09; f.life--; }
   S.fx = S.fx.filter(f => f.life > 0);
-  S.trail.push({ x: p.x, y: p.y, face: p.face, ground: p.ground, vx: p.vx, swim: S.swim, pitch: S.swimP });
+  S.trail.push({ x: p.x, y: p.y, face: p.face, ground: p.ground, vx: p.vx, swim: S.swim, bar: !!S.bar, arm: S.armP, pitch: S.swimP });
   if (S.trail.length > 18) S.trail.shift();
   catUpdate(); recordStep(p);
   const vw = W / ZOOM;
@@ -2149,26 +2142,12 @@ function paintZoneSign() {                                                 // 24
   g.shadowColor = '#ff3fd0'; g.shadowBlur = 8; g.fillStyle = '#ffd6f8'; g.fillText('EXTREME ZONE', 120, 21);
   g.shadowColor = '#35e8ff'; g.shadowBlur = 6; g.lineWidth = .8; g.strokeStyle = '#8af4ff'; g.strokeText('EXTREME ZONE', 120, 21); g.shadowBlur = 0; g.textBaseline = 'alphabetic';
 }
-function bgZone(cam) {
-  shade(0, 0, W, FLOOR, ['#0b0522', '#1f0f4c', '#3a1b7a']);
-  R(0, 0, W, 28, '#07031a'); repeat(cam * .1, 56, x => stroke(`M${x} 0L${x + 28} 28L${x + 56} 0`, '#3b2a78', 1.2));
-  repeat(cam * .1, 200, (x, i) => { const c = [['#ff3fd0', '255,63,208'], ['#35e8ff', '53,232,255'], ['#ffe14d', '255,225,77'], ['#7dff6a', '125,255,106']][((i % 4) + 4) % 4]; R(x, 22, 160, 2.4, c[0]); glow(x + 80, 23, 90, c[1], .22); });
-  repeat(cam * .28, 46, (x, i) => {                                         // vadderade väggpaneler
-    const c = ['#7a1f68', '#176e82', '#7a6a14', '#3a7a2a', '#4a2a8a'][((i % 5) + 5) % 5];
-    box(x + 2, 74, 42, 112, 6, c); box(x + 4, 76, 38, 6, 3, '#ffffff30'); R(x + 22.6, 82, .8, 100, '#00000030');
-  });
-  repeat(cam * .3, 760, x => cached('zonesign', x + 60, 42, 240, 40, paintZoneSign));
-  repeat(cam * .36, 470, (x, i) => {                                        // basketkorgar
-    box(x, 104, 30, 20, 2, '#ece8f4'); R(x + 10, 111, 10, 8, '#e8363e'); box(x + 8, 124, 14, 2.4, 1.2, '#ff8a2a');
-    for (let k = 0; k < 5; k++) stroke(`M${x + 9 + k * 3} 126L${x + 11 + k * 2} 136`, '#ffffffcc', .6);
-  });
-  for (let i = 0; i < 3; i++) {                                              // strålkastarkäglor som svänger
-    const x = ((i * 140 - cam * .15 + Math.sin(S.t / 70 + i * 2) * 40) % 460 + 460) % 460 - 40;
-    const gr = g.createLinearGradient(x, 28, x + Math.sin(S.t / 70 + i * 2) * 30, FLOOR);
-    gr.addColorStop(0, ['#ff8aeaaa', '#7af0ffaa', '#fff08aaa'][i]); gr.addColorStop(1, '#ffffff00');
-    g.fillStyle = gr; g.beginPath(); g.moveTo(x - 3, 28); g.lineTo(x + 3, 28); g.lineTo(x + 50, FLOOR); g.lineTo(x - 40, FLOOR); g.fill();
-  }
-  for (let i = 0; i < 16; i++) disc((rnd(i) * W + S.t * .12 * (1 + rnd(i + 3))) % W, 34 + rnd(i + 20) * 130 + Math.sin(S.t / 25 + i) * 4, 1 + rnd(i + 8) * 1.2, ['#ff7af0', '#7af4ff', '#fff08a', '#9aff8a'][i % 4] + '99');
+function bgZone(cam) {                                                       // ljus hall med vitt undertak och stålbalkar
+  shade(0, 0, W, FLOOR, ['#e6e2e0', '#a9acb4', '#5c616c']);
+  repeat(cam * .1, 34, x => stroke(`M${x} 0L${x + 10} 34`, '#c6c2c0', .6)); for (const y of [9, 20, 33]) R(0, y, W, .6, '#c9c5c3');
+  repeat(cam * .1, 150, x => { box(x, 12, 46, 5, 1.5, '#ffffff'); glow(x + 23, 14, 44, '255,250,244', .4); });
+  repeat(cam * .2, 60, x => { R(x, 38, 60, 1.6, '#3a3d45'); R(x, 48, 60, 1.6, '#3a3d45'); stroke(`M${x} 48L${x + 15} 39L${x + 30} 48L${x + 45} 39L${x + 60} 48`, '#3a3d45', 1); });
+  repeat(cam * .28, 46, (x, i) => { box(x + 1, 60, 44, 126, 2, i % 2 ? '#3d4149' : '#474b54'); });
 }
 
 /* --- Santiago: Anderna, Gran Torre och färgglada hus --- */
@@ -2297,8 +2276,8 @@ function pitFill(cam) {                                                    // li
     const from = LEVEL.ground[k][1], w = next - from, x = from - cam, y0 = FLOOR + 10, wv = Math.sin(S.t / 9) * 1.5; if (LEVEL.lake && from === LEVEL.lake.a) return;
     if (x > W / ZOOM || x + w < 0) return;
     if (kind === 'foam') {                                                   // skumgrop med färgade kuber
-      R(x, y0, w, 300, '#2a1458d8');
-      for (let r = 0; r < 6; r++) for (let c = 0; c * 7 < w; c++) { const v = rnd(c * 3 + r * 17 + k * 5); if (r > 0 || v > .35) box(x + c * 7 + (r % 2) * 3, y0 + r * 5.5 - 2 + Math.sin(S.t / 14 + c) * .6 * (r === 0), 7, 6, 1.6, ['#ff3fa4', '#29d3ff', '#ffd23d', '#7dff5a', '#a46bff'][(c + r * 2 + k) % 5]); }
+      const xz = LEVEL.theme === 'zone'; R(x, y0, w, 300, xz ? '#17181cf0' : '#2a1458d8');
+      for (let r = 0; r < 6; r++) for (let c = 0; c * 7 < w; c++) { const v = rnd(c * 3 + r * 17 + k * 5); if (r > 0 || v > .35) box(x + c * 7 + (r % 2) * 3, y0 + r * 5.5 - 2 + Math.sin(S.t / 14 + c) * .6 * (r === 0), 7, 6, 1.6, (xz ? ['#cfcac3', '#b5b0a9', '#e0dbd4', '#9d9993', '#c2bdb6'] : ['#ff3fa4', '#29d3ff', '#ffd23d', '#7dff5a', '#a46bff'])[(c + r * 2 + k) % 5]); }
     } else if (kind === 'lava') {
       const gr = g.createLinearGradient(0, y0, 0, y0 + 300); gr.addColorStop(0, '#ffd84af0'); gr.addColorStop(.25, '#ff7a1af0'); gr.addColorStop(1, '#b01808f0');
       g.fillStyle = gr; g.fillRect(x, y0, w, 300);
@@ -2322,7 +2301,7 @@ function pitFill(cam) {                                                    // li
 const vineAt = v => { const a = v.amp * Math.sin(S.clock / v.per * 6.2832 + v.ph); return { a, x: v.x + Math.sin(a) * v.len, y: v.y + Math.cos(a) * v.len, w: v.amp * Math.cos(S.clock / v.per * 6.2832 + v.ph) * 6.2832 / v.per }; };
 function toySpawn() {
   S.lifts = (LEVEL.lifts || []).map(l => ({ ...l, cx: l.x, cy: l.y, dx: 0, dy: 0 })); S.blocks = (LEVEL.blocks || []).map((b, i) => ({ ...b, bump: 0, used: S.taken.has('q' + i) }));
-  S.lift = S.cannon = S.vine = S.lastVine = null; S.fly = false; S.toyCool = 0;
+  S.bar = null; S.barCool = 0; S.armP = 0; S.lift = S.cannon = S.vine = S.lastVine = null; S.fly = false; S.toyCool = 0;
 }
 function toyUpdate(p, jumpNew, dir) {                                          // flyttar hissarna och håller fast den som sitter i en tunna eller lian
   for (const l of S.lifts) { const u = Math.sin(S.clock / l.per * 6.2832 + (l.ph || 0)), nx = l.x + u * l.ax, ny = l.y + u * l.ay; l.dx = nx - l.cx; l.dy = ny - l.cy; l.cx = nx; l.cy = ny; }
@@ -2330,6 +2309,17 @@ function toyUpdate(p, jumpNew, dir) {                                          /
   for (const b of S.blocks) if (b.bump > 0) b.bump = Math.max(0, b.bump - .09);
   if (S.toyCool > 0) S.toyCool--;
   if (S.fly && p.ground) { S.fly = false; p.kb = 0; }
+  if (S.barCool > 0) S.barCool--;
+  const barY = b => b.y + (21.6 + AV.hy) * (S.active ? .935 : .869) - 22;
+  if (S.bar) {                                                                  // går på händerna: pil = framåt, Hopp = släpp och hoppa, ned = släpp
+    const b = S.bar; p.vx = p.vy = 0; p.ground = false; p.glide = false; p.roll = 0; p.buffer = p.coyote = 0; p.y = barY(b);
+    if (dir) { p.face = dir; p.x += dir * 1.3; S.armP += .105; if (Math.floor(S.armP / Math.PI) !== Math.floor((S.armP - .105) / Math.PI)) beep(250, .05, 'triangle', 60); }
+    const off = p.x + 6 < b.x + 2 || p.x + 6 > b.x + b.w - 2;
+    if (jumpNew) { p.vx = dir * 2; p.vy = -4.6; p.bounce = 1; S.bar = null; S.barCool = 26; sfx.jump(); }
+    else if (off || keys.ArrowDown || keys.KeyS) { p.vx = dir * 1.3; S.bar = null; S.barCool = 26; }
+    return;
+  }
+  if (!S.barCool && !p.ground && !S.riding && !S.cannon && !S.vine && p.vy > -3.6) for (const b of LEVEL.bars || []) if (p.x + 6 > b.x + 3 && p.x + 6 < b.x + b.w - 3 && Math.abs(p.y - barY(b)) < 11) { S.bar = b; S.fly = false; sfx.swap(); break; }
   if (!S.cannon && !S.vine && !S.riding) {
     if (!S.toyCool) for (const b of LEVEL.barrels || []) if (Math.abs(p.x + 6 - b.x) < 14 && Math.abs(p.y + 11 - b.y) < 17) { S.cannon = { b, t: 0 }; S.fly = false; sfx.swap(); beep(160, .1, 'triangle', 60); break; }
     if (!S.cannon && !p.ground) for (const v of LEVEL.vines || []) { if (v === S.lastVine ? S.toyCool : S.toyCool > 20) continue; const q = vineAt(v); if (Math.abs(p.x + 6 - q.x) < 15 && Math.abs(p.y + 5 - q.y) < 20) { S.vine = S.lastVine = v; S.fly = false; sfx.swap(); break; } }
@@ -2357,6 +2347,7 @@ function nearLand(p) {                                                          
   if (p.vy <= 0) return false; const f = p.y + 22, r = Math.max(10, p.vy * 6), on = (x, w, y) => p.x + 12 > x && p.x < x + w && y >= f - 1 && y - f < r;
   return LEVEL.ground.some(([a, b]) => on(a, b - a, FLOOR)) || LEVEL.solids.some(q => on(q.x, q.w, FLOOR - q.h)) || LEVEL.ledges.some(l => on(l.x, l.w, l.y)) || S.blocks.some(b => !b.used && on(b.x, 16, b.y)) || S.lifts.some(l => on(l.cx, l.w, l.cy));
 }
+const AV = { len: 1.5, head: 1, hy: 25.5 };                                      // armgångens mått: armlängd, huvud, handhöjd
 const HEAD = () => S.active ? 18 : 15;                                          // så långt sticker huvudet upp ovanför träffrutan
 function blockSides(p) {                                                       // lådorna är fasta från sidan också, och nästan-hopp räddas upp på dem
   if (p.ground || S.vine || S.cannon || S.fly) return;
@@ -2510,7 +2501,7 @@ function token2d(cx, cy, kind, i = 0) {                                    // f�
   if (kind === 'apple') { disc(cx, cy, 5, '#e8343f'); R(cx, cy - 8, 1, 3, '#57b456'); }
   else if (kind === 'coin') { disc(cx, cy, 5.5, '#f2b626'); disc(cx, cy, 3.2, '#ffdc62'); }
   else if (kind === 'ball') { disc(cx, cy, 5.6, '#f4f4f8'); disc(cx, cy, 2, '#1b1b24'); for (let k = 0; k < 5; k++) disc(cx + Math.cos(k * 1.257) * 4.2, cy + Math.sin(k * 1.257) * 4.2, 1.2, '#1b1b24'); }
-  else if (kind === 'ring') { glow(cx, cy, 9, '90,240,255', .5); g.lineWidth = 2; g.strokeStyle = '#5ef0ff'; g.beginPath(); g.ellipse(cx, cy, 2 + spin * 3.2, 4.8, 0, 0, 7); g.stroke(); }
+  else if (kind === 'ring') { glow(cx, cy, 9, '255,90,90', .5); g.lineWidth = 2; g.strokeStyle = '#ff3a46'; g.beginPath(); g.ellipse(cx, cy, 2 + spin * 3.2, 4.8, 0, 0, 7); g.stroke(); }
   else if (kind === 'floorball') { disc(cx, cy, 5.2, '#ffffff'); g.lineWidth = .5; g.strokeStyle = '#8a92a4'; g.beginPath(); g.arc(cx, cy, 5.2, 0, 7); g.stroke(); for (const [dx, dy] of [[0, 0], [-2.6, -1.4], [2.6, -1.4], [0, 2.8], [-2.8, 1.8], [2.8, 1.8]]) disc(cx + dx, cy + dy, 1, '#3a4050'); }
   else if (kind === 'pepparkaka') { disc(cx, cy - 3.6, 2.2, '#b8742f'); R(cx - 3, cy - 1.4, 6, 5, '#b8742f'); R(cx - 6, cy - 1, 12, 2.4, '#b8742f'); R(cx - 3, cy + 3, 2.4, 4, '#b8742f'); R(cx + .6, cy + 3, 2.4, 4, '#b8742f'); disc(cx, cy + .6, .6, '#ffffff'); }
   else if (kind === 'empanada') { oval(cx, cy + 1, 6, 4, '#e0a04a', 0); oval(cx - 1, cy - .4, 4, 1.8, '#f2c070', 0); for (let k = 0; k < 6; k++) disc(cx - 5 + k * 2, cy - 2.6 + Math.abs(k - 2.5) * .5, .8, '#b87428'); }
@@ -2947,6 +2938,7 @@ function bossWarn(cam) {                                                // varni
   }
 }
 function bonusBackground(cam) {                                      // natthimmel i blått och lila med lysande kullar
+  if (LEVEL.theme === 'zone') { shade(0, 0, W, FLOOR, ['#0d0430', '#2a0f72', '#5a22c0']); return; }
   shade(0, 0, W, FLOOR, ['#1b1260', '#3b2aa8', '#7a52e0', '#b99cff']);
   for (let i = 0; i < 60; i++) {
     const x = (((rnd(i) * 520 - cam * (.04 + rnd(i + 3) * .08)) % 520) + 520) % 520 - 60, tw = .5 + .5 * Math.sin(S.t / 20 + i);
@@ -2977,7 +2969,7 @@ function butterflies(cam) {                                          // massor a
   }
 }
 function effects(cam) {
-  if (S.bonus) { try { butterflies(cam); } catch (e) { console.error(e); } }
+  if (S.bonus && LEVEL.theme !== 'zone') { try { butterflies(cam); } catch (e) { console.error(e); } }
   try { npcFx(cam); } catch (e) { console.error(e); }
   for (const f of S.fx) {
     if (f.bubble) {                                // pratbubbla som följer tjejen
@@ -3827,8 +3819,8 @@ const legTo = (side, hips, foot, bend) => {
   const hip = [hips[0] + side * 2.15, hips[1], hips[2]], [knee, ankle] = ik(hip, foot, 9.2, 9, bend);
   return { side, hip, knee, ankle, shin: Math.atan2(ankle[2] - knee[2], knee[1] - ankle[1]) };
 };
-const armTo = (side, target, bend) => {                  // överkroppens koordinater
-  const sh = [side * 4.55, 9.5, 0], [elbow, wrist] = ik(sh, step3(target, norm(sub3(sh, target)), 1.25), 5.9, 5.3, bend);
+const armTo = (side, target, bend, len = 1) => {                  // överkroppens koordinater
+  const sh = [side * 4.55, 9.5, 0], [elbow, wrist] = ik(sh, step3(target, norm(sub3(sh, target)), 1.25), 5.9 * len, 5.3 * len, bend);
   return { side, sh, elbow, wrist, hand: step3(wrist, norm(sub3(wrist, elbow)), 1.35) };
 };
 const vineP = (v, u) => { const q = vineAt(v), c = .45 * (1 - (v.spand || 0)), a = q.a * (1 - c + c * u); return [v.x + Math.sin(a) * v.len * u, v.y + Math.cos(a) * v.len * u]; };   // lianen är spänd när någon hänger i den
@@ -3837,6 +3829,12 @@ function hangAt(v, face) {                                // var kroppen ska var
   return { x: h[0] - face * out * Math.cos(f) + up * Math.sin(f) - 6, y: h[1] + up * Math.cos(f) + face * out * Math.sin(f), f, roll: -f * face / .45 };
 }
 const RIG = {
+  armgang(i, st) {                                       // en hand i taget längs armgången, benen pendlar
+    const a = st.arm || 0, w = Math.sin(a), hips = [0, 21, -w * .8];
+    return { hips, lean: .05 + w * .05, tilt: Math.cos(a) * .07,
+      legs: [-1, 1].map(side => legTo(side, hips, [side * 2.3, 3.6 + (side > 0 ? 1.4 : 0), -2 - w * 2.6 + side * 1.4], [side * .2, 0, 1])),
+      arms: [-1, 1].map(side => armTo(side, [side * 6.4, AV.hy + Math.max(0, Math.cos(a) * side) * .9, 1 + side * w * 7], [side * 1, -.2, .2], AV.len)) };
+  },
   hang(i, st) {                                          // båda händerna runt lianen, benen dinglar
     const w = st.swing || 0;
     return { hips: [0, 20.6, 0], lean: .04, tilt: 0,
@@ -3973,7 +3971,7 @@ function girlModel(i, st) {                              // fötterna i (0, 0, 0
           E(top[0], top[1] + 6.4, top[2], .7, 1.1, .7, '#3c3f4a');
         }
       }
-      at(mm(T(0, HEADY, .4), Rz((rig && rig.tilt || 0) + (st.sway || 0)), Rx(-lean * .75 - (st.swim ? (st.pitch || 0) * .95 : 0)), Ry(-(st.yaw || 0) * (st.swim ? .6 : .38)), Sc(HEADS, HEADS / BODYY, HEADS)), () => head(i, st));  // hon tittar lite mot oss
+      const hs = st.pose === 'armgang' ? AV.head : 1; at(mm(T(0, HEADY - (1 - hs) * 7, .4), Sc(hs), Rz((rig && rig.tilt || 0) + (st.sway || 0)), Rx(-lean * .75 - (st.swim ? (st.pitch || 0) * .95 : 0)), Ry(-(st.yaw || 0) * (st.swim ? .6 : .38)), Sc(HEADS, HEADS / BODYY, HEADS)), () => head(i, st));  // hon tittar lite mot oss
     });
     if (rig && rig.ball) football(rig.ball, st.t);
   });
@@ -4443,19 +4441,17 @@ Object.assign(TEX, {
       fill(c, 0, y + 15, 256, 1.4, '#00000070');
     }
   }),
-  mat: tex(256, 256, c => {
-    fill(c, 0, 0, 256, 256, '#171248');
-    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
-      c.fillStyle = (i + j) % 2 ? '#241d6a' : '#2b2482'; c.beginPath(); c.roundRect(i * 32 + 2, j * 32 + 2, 28, 28, 5); c.fill();
-      fill(c, i * 32 + 6, j * 32 + 5, 16, 2, '#ffffff22');
-    }
-    c.strokeStyle = '#7a6cff66'; c.lineWidth = 1; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { c.beginPath(); c.arc(i * 32 + 16, j * 32 + 16, 4, 0, 7); c.stroke(); }
+  mat: tex(256, 256, c => {                                // ljusgrå mattor med sömmar
+    fill(c, 0, 0, 256, 256, '#b9b5ae');
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { fill(c, i * 128 + 2, j * 128 + 2, 124, 124, (i + j) % 2 ? '#c8c4bd' : '#bfbbb4'); fill(c, i * 128 + 2, j * 128 + 2, 124, 3, '#ffffff44'); fill(c, i * 128, j * 128 + 125, 128, 3, '#6a676288'); fill(c, i * 128 + 125, j * 128, 3, 128, '#6a676288'); }
+    for (let i = 0; i < 500; i++) dot(c, rnd(i) * 256, rnd(i + 9) * 256, 1, 1, i % 2 ? '#ffffff1c' : '#0000000c');
   }),
-  padwall: tex(256, 128, c => {
-    fill(c, 0, 0, 256, 128, '#1a1a1a');
-    for (let k = 0; k < 4; k++) { fill(c, k * 64, 14, 64, 114, ['#d8239a', '#1fb7d6', '#f2c316', '#58c93a'][k]); fill(c, k * 64 - 1.5, 14, 3, 114, '#00000066'); fill(c, k * 64 + 6, 22, 52, 6, '#ffffff44'); }
-    for (let x = -16; x < 256; x += 22) { c.fillStyle = '#ffd400'; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 11, 0); c.lineTo(x + 5, 13); c.lineTo(x - 6, 13); c.fill(); }
+  padwall: tex(256, 128, c => {                            // mörkgrå vaddering med röd kant
+    fill(c, 0, 0, 256, 128, '#1b1c20');
+    for (let k = 0; k < 4; k++) { fill(c, k * 64, 12, 64, 116, k % 2 ? '#3b3e46' : '#444750'); fill(c, k * 64 - 1.5, 12, 3, 116, '#00000077'); fill(c, k * 64 + 6, 22, 52, 4, '#ffffff22'); }
+    fill(c, 0, 0, 256, 11, '#d8202a');
   }),
+  neonmat: tex(256, 256, c => { fill(c, 0, 0, 256, 256, '#1c1050'); for (let i = 0; i < 260; i++) dot(c, rnd(i) * 256, rnd(i + 9) * 256, 3 + rnd(i + 4) * 14, 2 + rnd(i + 5) * 8, i % 2 ? '#2a1a7a55' : '#12093a66'); for (let i = 0; i < 70; i++) dot(c, rnd(i + 40) * 256, rnd(i + 60) * 256, 1.2, 1.2, ['#ff5ad8', '#5ae8ff', '#7dff9a'][i % 3]); }),
   cobble: tex(256, 256, c => {
     fill(c, 0, 0, 256, 256, '#3c343c');
     for (let r = 0; r < 8; r++) for (let k = -1; k < 8; k++) {
@@ -4520,7 +4516,14 @@ Object.assign(TEX, {
   adB: board('FORÇA!', 256, '#a50044', '#ffffff', '#ffd23d'),
   adC: board('GOL!', 256, '#ffd23d', '#1b3fa0', '#1b3fa0'),
   signCamp: board('CAMP NOU', 512, '#1b3fa0', '#ffd23d', '#a50044'),
-  zone: neonSign('EXTREME ZONE', 768, 128, '#ff3fd0'),
+  zone: tex(512, 256, c => {                               // svart kryss i sprejfärg, vit och röd text
+    fill(c, 0, 0, 512, 256, '#6f747f'); fill(c, 255, 0, 2, 256, '#00000022'); c.save(); c.translate(256, 128); c.lineCap = 'butt';
+    for (const q of [-1, 1]) for (let k = 0; k < 9; k++) { c.strokeStyle = '#101114'; c.lineWidth = 7 + rnd(k + q) * 12; const o = (k - 4) * 9; c.beginPath(); c.moveTo(-104 * q + o + rnd(k) * 14, -122 + rnd(k + 5) * 22); c.lineTo(104 * q + o - rnd(k + 2) * 14, 122 - rnd(k + 7) * 22); c.stroke(); }
+    c.transform(1, 0, -.08, 1, 0, 0); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.strokeStyle = '#101114'; c.lineWidth = 20;
+    c.font = '900 76px "Arial Black", Arial, sans-serif'; c.strokeText('EXTREME', 0, -34, 430); c.fillStyle = '#ffffff'; c.fillText('EXTREME', 0, -34, 430);
+    c.font = '900 92px "Arial Black", Arial, sans-serif'; c.strokeText('ZONE', 0, 44, 330); c.fillStyle = '#e8242e'; c.fillText('ZONE', 0, 44, 330); c.restore();
+  }),
+  xznat: tex(64, 64, c => { fill(c, 0, 0, 64, 64, '#2b2d33'); c.strokeStyle = '#43464f'; c.lineWidth = 1; for (let k = -64; k < 64; k += 8) { c.beginPath(); c.moveTo(k, 0); c.lineTo(k + 64, 64); c.moveTo(k + 64, 0); c.lineTo(k, 64); c.stroke(); } }),
   signSantiago: board('SANTIAGO', 512, '#1c3f94', '#ffffff', '#d4202c'),
   signSalvador: board('SAN SALVADOR', 512, '#0f47af', '#ffffff', '#ffd23d'),
   // Barças märke (handritat, ritas av crestPaint i spelkoden) på skylt, banderoll, flagga och tröja
@@ -4596,9 +4599,12 @@ function campGround(a, b) {
   groundTop(a, b, TEX.pitch, 72, { rim: .15 }); groundFace(a, b, TEX.bgstripe, 112);
   Bx((a + b) / 2, -.1, 11.2, b - a, .5, 1.1, .2, '#ffffff', { cast: false, glow: .2 });                 // sidlinjen
 }
+const inRoom = x => bldL && x >= bldL.rx - 160;                                  // bonusrummet byggs i neon
+const NEON = ['#ff3a4a', '#2affa0', '#35b8ff'];
 function zoneGround(a, b) {
-  groundTop(a, b, TEX.mat, 64, { spec: .5 }); groundFace(a, b, TEX.padwall, 120, { spec: .25 });
-  Bx((a + b) / 2, -.1, 11.4, b - a, .6, 1.4, .25, '#ffe14d', { cast: false, glow: .5 });                // gul kantlist
+  if (inRoom(a)) { groundTop(a, b, TEX.neonmat, 120, { spec: .8, glow: .3 }); groundFace(a, b, TEX.neonmat, 120, { glow: .2 }); Bx((a + b) / 2, .2, 11.2, b - a, 1.6, 2, .6, '#ff3a4a', { cast: false, glow: 1 }); return; }
+  groundTop(a, b, TEX.mat, 96, { spec: .2 }); groundFace(a, b, TEX.padwall, 120, { spec: .25 });
+  Bx((a + b) / 2, -.1, 11.4, b - a, .8, 1.6, .25, '#d8202a', { cast: false, glow: .25 });
 }
 function chileGround(a, b) {
   groundTop(a, b, TEX.cobble, 72); groundFace(a, b, TEX.wall, 96);
@@ -4637,12 +4643,12 @@ Object.assign(solidModels, {
   },
   foam(x, w, h) {                                         // skumblock
     const mid = x + w / 2;
-    Bx(mid, 5, 0, w, 10, 14, 3.4, '#ff3fa4', { spec: .3, rim: .8 }); Bx(mid, 13, 0, w - 1.6, 6, 12.6, 2.6, '#29d3ff', { spec: .3, rim: .8 });
+    Bx(mid, 5, 0, w, 10, 14, 3, '#4a4d55', { spec: .3, rim: .6 }); Bx(mid, 13, 0, w - 1.6, 6, 12.6, 2.6, '#d8202a', { spec: .3, rim: .8 });
     for (const [dx, dy] of [[.25, 5], [.7, 4], [.45, 13]]) E(x + w * dx, dy, 7.1, 1.1, 1.1, .5, '#ffffff', { cast: false });
   },
   cube(x, w, h) {                                         // stor mjuk kub
-    const mid = x + w / 2, col = ['#ffd23d', '#7dff5a', '#35e8ff'][Math.floor(x / 9) % 3];
-    Bx(mid, h / 2, 0, w, h, 14, 3.4, col, { spec: .5, rim: .9 }); Bx(mid, h / 2, 7.2, w - 6, h - 6, .8, 1.4, '#ff8a2a', { glow: .12, cast: false });
+    const mid = x + w / 2, col = ['#d8202a', '#50535c', '#d8202a'][Math.floor(x / 9) % 3];
+    Bx(mid, h / 2, 0, w, h, 14, 3.4, col, { spec: .5, rim: .9 }); Bx(mid, h / 2, 7.2, w - 6, h - 6, .8, 1.4, '#22242a', { cast: false });
   },
   bar(x, w, h) {                                          // vadderad stolpe
     put(geo('padbar', () => lathe([[.1, 0], [6.6, 0], [7, 1], [7, 17.4], [6.4, 18.6], [.1, 19]], 22)), T(x + 7, 0, 0), '#ffd23d', { spec: .4, rim: .7 });
@@ -4715,9 +4721,10 @@ const LEDGES = {
     for (const px of [x + 5, x + w - 6]) { Cap([px, 0, -7], [px, y - 7, -7], 1.5, 1.5, '#aab0c8', { spec: .8 }); E(px, .8, -7, 3.4, 1.4, 3.4, '#6a6f90'); }
   },
   zone(l) {
-    const y = FLOOR - l.y, x = l.x, w = l.w, mid = x + w / 2, col = ['#ff3fd0', '#35e8ff', '#ffe14d', '#7dff5a'][Math.floor(x / 11) % 4];
-    Bx(mid, y - 3.8, 0, w + 4, 7.6, 22, 3, '#2a2470', { spec: .5, rim: .7 }); Bx(mid, y - .6, 0, w + 3, 1.6, 21, .7, col, { glow: .5, spec: .8 }); Bx(mid, y - 5.6, 11.4, w + 2, 1.4, 1, .4, col, { glow: .9, cast: false });
-    for (const px of [x + 6, x + w - 7]) { Cap([px, 0, -6], [px, y - 7, -6], 1.4, 1.4, '#8a90b8', { spec: .8 }); put(torus(2.6, .6), mm(T(px, y - 11, -6), Rx(Math.PI / 2)), col, { glow: .8, cast: false }); }
+    const y = FLOOR - l.y, x = l.x, w = l.w, mid = x + w / 2, R_ = inRoom(x), col = R_ ? NEON[Math.floor(x / 124) % 3] : '#e0222c';
+    if (R_) { Bx(mid, y - 3, 0, w, 6, 20, 2, '#1a1048', { glow: .15 }); for (const z of [-10, 10]) Bx(mid, y - 1, z, w + 4, 5, 2.6, 1, col, { glow: .95, spec: .5 }); for (const q of [x - 1, x + w + 1]) Bx(q, y - 1, 0, 2.6, 5, 21, 1, col, { glow: .95 }); return; }
+    Bx(mid, y - 3.8, 0, w + 4, 7.6, 22, 3, '#34363d', { spec: .5, rim: .7 }); Bx(mid, y - .6, 0, w + 3, 1.6, 21, .7, col, { glow: .12, spec: .5 });
+    for (const px of [x + 6, x + w - 7]) { Cap([px, 0, -6], [px, y - 7, -6], 1.6, 1.6, '#1d1e22', { spec: .8 }); }
   },
   chile(l) {
     const y = FLOOR - l.y, x = l.x, w = l.w, mid = x + w / 2;
@@ -4791,22 +4798,41 @@ function decorCamp(L) {
   for (const x of [gx + 4, gx + 44]) at(mm(T(x, 18, gz - 13), Ry(Math.PI / 2)), () => panel(0, 0, 0, 26, 36, TEX.net, { two: 1 }));
   panel(px, 45, gz - 1, 40, 9, TEX.adC, { glow: .5 }); panel(px, 71, gz - 1, 28, 32, TEX.crest, { glow: .3 });
 }
-function decorZone(L) {
-  const gx = L.goal, WX = L.width + 300, cx = L.width / 2, px = gx + 24, cols = ['#d8239a', '#1fb7d6', '#f2c316', '#58c93a'], neon = ['#ff3fd0', '#35e8ff', '#ffe14d', '#7dff5a'];
-  for (let x = -20, k = 0; x < WX; x += 40, k++) Bx(x + 20, 48, -50, 38.4, 96, 5, 2, cols[k % 4], { spec: .3, rim: .5 });
-  Bx(cx, 1, -46.8, WX, 5, 1, .3, '#ffd400', { glow: .35, cast: false }); Bx(cx, 98, -50, WX, 8, 6, 1.2, '#141040', { spec: .3 });
-  for (let x = 0, k = 0; x < WX; x += 56, k++) { const yy = 80 + (k % 2) * 8; Cap([x, yy, -43], [x + 46, yy, -43], .9, .9, neon[k % 4], { glow: 1, cast: false }); }
-  for (let x = 150; x < L.width; x += 900) panel(x, 72, -44, 124, 20.7, TEX.zone, { glow: 1 });
-  for (let x = 330; x < L.width - 150; x += 470) {                                       // basketkorgar
-    Bx(x, 56, -42, 26, 18, 1.6, .5, '#f4f4fa', { spec: .6 }); Bx(x, 54, -41, 9, 7, .6, .3, '#e8363e'); put(torus(4.2, .6), mm(T(x, 46, -35), Rx(Math.PI / 2)), '#ff8a2a', { spec: .8 });
-    put(frust(.55), span([x, 46, -35], [x, 39, -35], 4), '#f4f4fa', { two: 1, cast: false });
+function decorZone(L) {                                                         // trampolinhallen: mörkgrå vaddering, röd list, nät, klättervägg, ringar och skumblock
+  const gx = L.goal, X1 = L.mainW + 70, px = gx + 24;
+  for (let x = -30, k = 0; x < X1; x += 60, k++) { Bx(x + 30, 30, -50, 59, 64, 5, 1.6, k % 2 ? '#6a6f7a' : '#767b87', { spec: .25, rim: .4, glow: .06 }); Cap([x, 62, -48], [x, 104, -48], 1, 1, '#1b1c20', { spec: .8 }); panel(x + 30, 83, -48.6, 57, 34, TEX.xznat, { glow: .1 }); }
+  Bx(X1 / 2 - 15, 63, -48, X1 + 30, 3, 8, 1, '#d8202a', { spec: .4, rim: .5 }); Cap([-30, 103, -48], [X1, 103, -48], 1.1, 1.1, '#1b1c20', { spec: .8 });
+  for (let x = 170, k = 0; x < X1 - 60; x += 420, k++) panel(x, 34, -46.6, 92, 46, TEX.zone, { glow: .22 });
+  for (let x = 330, k = 0; x < X1 - 90; x += 420, k++) {
+    if (k % 3 === 0) {                                                             // klättervägg med röda grepp
+      Bx(x, 40, -45, 64, 84, 5, 1.4, '#3a3d45', { spec: .2, rim: .5 }); for (let q = 0; q < 26; q++) { const a = x - 27 + rnd(q + k) * 54, b = 5 + rnd(q + 30 + k) * 72; E(a, b, -41.6, 2.4, 1.8, 1.7, '#e0222c', { spec: .5, cast: false }); }
+    } else if (k % 3 === 1) {                                                      // romerska ringar i rep från taket
+      for (let q = 0; q < 4; q++) { const a = x - 30 + q * 20; for (const d of [-3, 3]) { Cap([a + d, 118, -34], [a + d, 63, -34], .45, .45, '#1b1c20'); put(torus(3.4, .6), mm(T(a + d, 59, -34), Ry(.5)), '#15161a', { spec: .8 }); } }
+      Bx(x, 120, -34, 84, 3, 4, .8, '#2a2c32', { spec: .7 });
+    } else {                                                                       // stora mjuka block, rött och grått
+      Bx(x - 18, 9, -38, 34, 18, 14, 2, '#5a5e68', { spec: .3, rim: .6 }); Bx(x + 16, 14, -38, 28, 28, 14, 2, '#d8202a', { spec: .3, rim: .6 }); Bx(x - 18, 24, -38, 24, 12, 12, 2, '#d8202a', { spec: .3, rim: .6 });
+    }
   }
-  for (let x = 420, k = 0; x < L.width; x += 610, k++) {                                 // discokulor
-    Cap([x, 125, -30], [x, 93, -30], .25, .25, '#8a90b8'); E(x, 88, -30, 6, 6, 6, '#dfe6ff', { spec: 1, rim: 1, glow: .08 });
-    for (let q = 0; q < 14; q++) { const a = q * 2.4, b = Math.acos(1 - (q + .5) / 7); Bx(x + Math.cos(a) * Math.sin(b) * 6.1, 88 + Math.cos(b) * 6.1, -30 + Math.sin(a) * Math.sin(b) * 6.1, 1.8, 1.8, .6, .2, neon[q % 4], { glow: .7, cast: false }); }
+  for (let x = 90; x < X1; x += 260) Bx(x, 124, -30, 60, 2, 8, .6, '#ffffff', { glow: 1, cast: false });
+  Bx(px, 22, -22, 28, 44, 3, 1.4, '#1b1c20', { spec: .4 }); Bx(px, 20.5, -20, 22, 39, 1.4, .8, '#3dff8a', { glow: .7, cast: false }); panel(px, 51, -18, 26, 6.5, TEX.exit, { glow: 1, a: undefined });
+  for (const dx of [-17, 17]) Cap([px + dx, 0, -22], [px + dx, 46, -22], 1.6, 1.6, '#d8202a', { spec: .5 });
+  neonGolf(L.rx - 150, L.width + 60);
+}
+function neonGolf(x0, x1) {                                                      // bonusrummet: minigolf i svart ljus, palmer, grotta, tunnbord och ljusslingor
+  const w = x1 - x0; Bx((x0 + x1) / 2, 40, -62, w, 120, 6, 1, '#24105c', { glow: .22 });
+  for (let x = x0, k = 0; x < x1; x += 26 + rnd(k) * 16, k++) { const r = 15 + rnd(k + 3) * 13; E(x, 4 + rnd(k + 5) * 16, -54, r, r * 1.1, 9, ['#3a1a86', '#4a1f9a', '#2c1470'][k % 3], { fur: STONE, glow: .16 }); E(x + 8, 112 - rnd(k + 8) * 12, -52, r * .8, r * .7, 9, '#3a1880', { fur: STONE, glow: .14 }); Cap([x, 108, -46], [x + 2, 92 - rnd(k + 2) * 16, -46], 4, .4, '#5a2ab8', { glow: .2, cast: false }); }
+  for (let x = x0 + 90, k = 0; x < x1; x += 250, k++) { E(x, 46, -50, 44, 30, 3, '#ff5ad0', { glow: .55, cast: false }); E(x, 43, -48.5, 36, 23, 3, '#7a2ad0', { glow: .5, cast: false }); for (const d of [-9, 4, 15]) { Cap([x + d, 34, -45], [x + d, 58 - Math.abs(d) * .5, -45], .7, .5, '#2a0f5a'); Bx(x + d, 48, -44.6, 10, 11, .6, .4, '#c89aff', { glow: .4, cast: false }); } Bx(x + 3, 32, -45, 36, 6, 4, 2, '#2a0f5a'); }       // skeppet i månsken
+  for (let x = x0 + 30, k = 0; x < x1; x += 118, k++) {                              // palmer med lysande blad
+    const c = ['#2affc0', '#35d8ff'][k % 2], top = 66 + rnd(k) * 12; let p = [x, 0, -32]; for (let q = 1; q < 6; q++) { const n = [x + Math.sin(q * .5) * 5, top * q / 5, -32]; Cap(p, n, 3 - q * .22, 2.7 - q * .22, q % 2 ? '#6a3ab0' : '#5a2f9c', { glow: .15 }); p = n; }
+    for (let q = 0; q < 8; q++) { const a = q / 8 * TAU + k; let o = p; for (let j = 1; j < 5; j++) { const n = [p[0] + Math.cos(a) * j * 6.4, p[1] + 5 * Math.sin(j * .8) - j * j * .75, p[2] + Math.sin(a) * j * 3]; Cap(o, n, 1.9 - j * .2, 1.7 - j * .3, c, { glow: .75, cast: false }); o = n; } }
   }
-  Bx(px, 22, -22, 28, 44, 3, 1.4, '#0b3a22', { spec: .4 }); Bx(px, 20.5, -20, 22, 39, 1.4, .8, '#3dff8a', { glow: .8, cast: false }); panel(px, 51, -18, 26, 6.5, TEX.exit, { glow: 1, a: undefined });
-  for (const dx of [-17, 17]) Cap([px + dx, 0, -22], [px + dx, 46, -22], 1.4, 1.4, '#ffe14d', { glow: .5, cast: false });
+  for (let x = x0 + 60, k = 0; x < x1 - 60; x += 150, k++) {                           // banor med lysande sarg, hål, flagga och boll
+    const c = NEON[k % 3], L_ = 84; Bx(x + L_ / 2, .5, -19, L_, 1, 14, .4, '#140c3c', { glow: .1, cast: false });
+    for (const z of [-26.5, -11.5]) Bx(x + L_ / 2, 2.2, z, L_ - 10, 4.4, 2.6, 1, c, { glow: 1, cast: false }); for (const [dx, d] of [[0, 1], [L_, -1]]) Bx(x + dx, 2.2, -19, 2.6, 4.4, 11, 1, c, { glow: 1, cast: false });
+    E(x + L_ - 16, 1.3, -19, 3.2, .4, 2.4, '#000000', { cast: false }); Cap([x + L_ - 16, 1, -19], [x + L_ - 16, 22, -19], .5, .5, '#ffffff', { glow: .6 }); Bx(x + L_ - 11, 19, -19, 9, 6, .6, .3, '#ffe14d', { glow: .9, cast: false }); E(x + 20, 3, -18, 2, 2, 2, '#ffffff', { glow: .9, cast: false });
+  }
+  for (let x = x0 + 170, k = 0; x < x1 - 40; x += 300, k++) { put(tunnaGeo(), mm(T(x, 10, -34), Sc(.95)), '#7a4a6a', { two: 1 }); Bx(x, 21.4, -34, 28, 2, 18, 1, '#3a1f5a', { spec: .5 }); Cap([x, 22, -34], [x, 26, -34], 1.4, 1.4, '#ffe0a0', { glow: 1 }); }
+  for (let x = x0; x < x1; x += 60) { let p = [x, 98, -38]; for (let q = 1; q < 7; q++) { const n = [x + q * 10, 98 - 9 * Math.sin(q / 6 * Math.PI), -38]; Cap(p, n, .25, .25, '#1a0c3a', { cast: false }); E(n[0], n[1] - 1.6, -38, 1.5, 1.8, 1.5, '#ffd890', { glow: 1, cast: false }); p = n; } }
 }
 function decorChile(L) {
   const gx = L.goal, WX = L.width + 300, px = gx + 24, pal = ['#f0d9a0', '#f0a58a', '#8fcfc0', '#f4e7c4', '#e0a468', '#a9bde8', '#f2c35a', '#e58a8a'];
@@ -5154,8 +5180,8 @@ function buildWorld(n) {
 /* ---------- nya miljöer: saker att samla, fiender, ormar, plantor, studsmattor och bossar ---------- */
 function ballItem(x, y, i) { at(mm(T(x, y, 0), Ry(S.t / 30 + i), Sc(1.35)), () => { halo(0, 0, -3, 11, '#ffffff', .4); football([0, 0, 0], S.t + i * 9); }); }
 function ringItem(x, y, i) { at(mm(T(x, y, 0), Ry(S.t / 14 + i * .5)), () => {
-  halo(0, 0, -3, 13, '#35e8ff', .5);
-  put(torus(4.4, 1), I, '#35e8ff', { glow: .9, spec: 1, rim: .4 }); put(torus(2.1, .55), I, '#ff3fd0', { glow: .9, spec: 1 });
+  halo(0, 0, -3, 12, '#ff9a90', .4);
+  put(torus(4.4, 1.1), I, '#ff2a36', { glow: .55, spec: 1, rim: .6 }); put(torus(2.1, .6), I, '#ffffff', { glow: .6, spec: 1 });
 }); }
 function empanada(x, y, i) { at(mm(T(x, y, 0), Ry(Math.sin(S.t / 20 + i) * .7), Rz(.15)), () => {
   halo(0, 0, -4, 11, '#ffe0a0', .4);
@@ -5267,7 +5293,7 @@ const robin = b => birdModel(b, BIRDS.robin);
 /* --- ormar: kryper, reser sig, väser och hugger --- */
 const SNAKES = {
   skola: ['#3f9a3c', '#1f5a2a', '#e8d78a'], mall: ['#d0502a', '#1a1218', '#f4e8c8'], camp: ['#1b3fa0', '#a50044', '#f2c21a'],
-  zone: ['#7dff5a', '#ff3fd0', '#fff08a'], chile: ['#a07a4a', '#4a3424', '#e8d4a8'], salvador: ['#e83a2a', '#1a1218', '#ffd23d'],
+  zone: ['#4a4d55', '#e0222c', '#ffffff'], chile: ['#a07a4a', '#4a3424', '#e8d4a8'], salvador: ['#e83a2a', '#1a1218', '#ffd23d'],
   innebandy: ['#ffd23d', '#1d4ea0', '#ffffff'], jul: ['#d8202a', '#2a8a4a', '#ffffff'],
 };
 function snakeModel(s) {
@@ -5354,7 +5380,7 @@ function icicleModel(pl) {                                  // jul: isspik som s
 const PLANTFN = { innebandy: coneModel, jul: icicleModel };
 const PLANTS = {
   skola: ['#2fa84a', '#d02838', '#ffffff'], mall: ['#7a3ac8', '#ff5ab8', '#ffe0f4'], camp: ['#1f8a3c', '#e83a2a', '#ffd23d'],
-  zone: ['#35e8ff', '#ff3fd0', '#ffffff'], chile: ['#3a8a4a', '#d4202c', '#ffffff'], salvador: ['#2a7a3a', '#ffb020', '#ff5a3a'],
+  zone: ['#4a4d55', '#e0222c', '#ffffff'], chile: ['#3a8a4a', '#d4202c', '#ffffff'], salvador: ['#2a7a3a', '#ffb020', '#ff5a3a'],
   innebandy: ['#1d4ea0', '#ffd23d', '#ffffff'], jul: ['#1f7a3a', '#d8202a', '#ffffff'],
 };
 function plantModel(pl) {
@@ -5379,12 +5405,12 @@ function plantModel(pl) {
 
 /* --- studsmattor --- */
 function padModel(s) {
-  const x = s.x, w = s.w, mid = x + w / 2, k = s.k || 0, press = Math.abs(Math.sin(k * 7)) * k * 3.2, col = ['#2b6ad8', '#d8239a', '#f2a010'][Math.floor(x / 13) % 3];
+  const x = s.x, w = s.w, mid = x + w / 2, k = s.k || 0, press = Math.abs(Math.sin(k * 7)) * k * 3.2, col = ['#2b6ad8', '#d8202a', '#f2a010'][Math.floor(x / 13) % 3];
   for (const lx of [x + 3.5, x + w - 3.5]) for (const z of [-5.4, 5.4]) Cap([lx, 0, z], [lx, 6, z], .9, .9, '#8a90b8', { spec: .8 });
   Bx(mid, 7, 7.2, w, 3.4, 3.6, 1.4, col, { spec: .4 }); Bx(mid, 7, -7.2, w, 3.4, 3.6, 1.4, col, { spec: .4 });
   for (const lx of [x + 1.6, x + w - 1.6]) Bx(lx, 7, 0, 3.4, 3.4, 10.8, 1.4, col, { spec: .4 });
-  Bx(mid, 8.4 - press, 0, w - 5, 1, 11, .4, '#0e1030', { glow: .08 }); Bx(mid, 8.9 - press, 5.5, w - 6, .5, .7, .2, '#35e8ff', { glow: 1, cast: false });
-  Bx(mid, 9 - press, 0, 3.4, .25, 3.4, .1, '#ffe14d', { glow: .8, cast: false });
+  Bx(mid, 8.4 - press, 0, w - 5, 1, 11, .4, '#0e1030', { glow: .08 }); Bx(mid, 8.9 - press, 5.5, w - 6, .5, .7, .2, '#e8e6e2', { glow: 1, cast: false });
+  Bx(mid, 9 - press, 0, 3.4, .25, 3.4, .1, '#ffffff', { glow: .8, cast: false });
 }
 
 /* --- bossar: jättebollen, skumklumpen, pumen och jätteormen. Framåt = +z, marken i y = 0 --- */
@@ -5514,8 +5540,8 @@ const LIVE = {
     for (let x = 160; x < L.width + 300; x += 520) if (on(x - 30, 60)) halo(x, 98, -40, 42 + Math.sin(S.t / 30 + x) * 1.5, '#fff6d8', .5);
   },
   zone(L, on, x0, x1) {                                                                // neonskyltar som pulserar
-    for (let x = 150; x < L.width; x += 900) if (on(x - 70, 140)) halo(x, 72, -42, 92 + Math.sin(S.t / 18 + x) * 4, '#ff3fd0', .22);
-    for (let x = 420, k = 0; x < L.width; x += 610, k++) if (on(x - 20, 40)) for (let q = 0; q < 3; q++) if ((S.t + q * 17 + k * 9) % 50 < 4) halo(x + (q - 1) * 9, 88 + (q % 2) * 6, -23, 6, ['#ffffff', '#ff9af0', '#9af4ff'][q], .9);
+    if (x1 > L.rx - 160) for (let x = L.rx - 60, k = 0; x < L.width; x += 150, k++) if (on(x - 70, 200)) halo(x + 12, 6, -14, 62, NEON[k % 3], .3 + .06 * Math.sin(S.t / 22 + k));
+    else for (let x = 90; x < L.mainW; x += 260) if (on(x - 60, 120)) halo(x, 120, -28, 46, '#fff4ec', .3);
   },
   chile() {},
   salvador(L, on, x0, x1) {                                                            // fackelsken och het lava
@@ -5810,6 +5836,11 @@ function toys3d(on) {
   const L = LEVEL, th = L.theme, t = S.t;
   for (const q of L.pools || []) if (on(q.a - 20, q.b - q.a + 40)) pool3d(q);
   (L.letters || []).forEach(([x, y], i) => { if (S.taken.has('l' + i) || !on(x - 8, 24)) return; const Y = FLOOR - y - 2 + Math.sin(t / 14 + i) * 1.6; halo(x + 4, Y, -5, 17, '#ffd870', .6); put(QUAD(), mm(T(x + 4, Y, 3), Ry(Math.sin(t / 20 + i) * .5), Sc(19)), '#ffffff', { tex: bokTex(L.ord[i]), two: 1, glow: .6, a: .99, cast: false }); });
+  for (const b of L.bars || []) if (on(b.x - 20, b.w + 40)) {                           // armgång: svart stege på högkant med röda stolpar
+    const y = FLOOR - b.y, x0 = b.x, x1 = b.x + b.w; for (const z of [-11, 11]) Cap([x0, y, z], [x1, y, z], 1.3, 1.3, '#1b1c20', { spec: .9, rim: .8 });
+    for (let x = x0 + 5; x < x1 - 2; x += 13) Cap([x, y, -11], [x, y, 11], .95, .95, '#5a5d66', { spec: 1, rim: .7 });
+    for (const x of [x0 + 1, x1 - 1]) { for (const z of [-12, 12]) { Cap([x, y + 1, z], [x, y + 40, z * .9], .7, .7, '#2a2b30', { spec: .8 }); } Bx(x, y, 0, 3.6, 4.6, 27, 1.4, '#d8202a', { spec: .5, rim: .7 }); }
+  }
   for (const v of L.vines || []) if (on(v.x - 90, 180)) {                              // lian med blad och knut
     const q = vineAt(v), P = u => { const z = vineP(v, u); return [z[0], FLOOR - z[1], 1.4]; }; v.spand = (v.spand || 0) + ((S.vine === v ? 1 : 0) - (v.spand || 0)) * .25; let a = P(0);
     for (let k = 1; k <= 16; k++) { const b = P(k / 16); Cap(a, b, 1.25, 1.2, k % 2 ? '#5f8f3a' : '#4f7d32', { fur: [.8, .3, .8, .8], rim: .5 }); if (k % 2 && k < 15) leafAt2(b[0], b[1], 2, (k % 4 === 1 ? -.35 : Math.PI + .35) + q.a, 7, '#6fc04a', .5); a = b; }
@@ -5818,6 +5849,7 @@ function toys3d(on) {
   for (const l of S.lifts || []) if (on(l.cx - 6, l.w + 12)) {
     const y = FLOOR - l.cy, mid = l.cx + l.w / 2, vert = l.ay > 0;
     if (th === 'bellagio' && l.ax) batModel(l.cx, y, l.w);
+    else if (th === 'zone') { Bx(mid, y - 3, 0, l.w, 6, 20, 2, '#3a3d45', { spec: .4, rim: .6 }); Bx(mid, y - .6, 0, l.w + 1, 1.6, 20.6, .7, '#d8202a', { spec: .5 }); for (const px of [l.cx + 5, l.cx + l.w - 5]) Cap([px, y, -6], [px, 190, -6], .5, .5, '#1b1c20', { cast: false }); }
     else if (th === 'stad') { Bx(mid, y - 2.8, 0, l.w, 5.6, 19, 1.6, '#e8eaf2', { spec: .8, rim: .6 }); for (let k = 0; k < 6; k++) Bx(l.cx + 4 + k * (l.w - 8) / 5, y - 3, 9.7, l.w / 8, 3.6, .6, .2, k % 2 ? '#23252f' : '#ffc22a', { cast: false }); E(mid, y - 6.6, 0, 6, 2.4, 5, '#5a6276', { spec: .8 }); E(mid, y - 9, 0, 2.2 + Math.sin(t / 3) * .4, 3, 2.2, '#8fe8ff', { glow: 1, a: .7, cast: false }); }
     else { for (let k = 0; k < 3; k++) Cap([l.cx + 2.8, y - 2.8, -6 + k * 6], [l.cx + l.w - 2.8, y - 2.8, -6 + k * 6], 2.8, 2.8, k % 2 ? '#b98246' : '#9a6834', { fur: [.12, .6, .6, 1], rim: .6 }); for (const px of [l.cx + 6, l.cx + l.w - 6]) { E(px, y - 2.8, 0, 1.1, 3.2, 9.4, '#e8d090'); if (vert && th !== 'bellagio') Cap([px, y, -4], [px, 190, -4], .4, .4, '#c9b07a', { cast: false }); } }
   }
@@ -6143,7 +6175,7 @@ function photoGirls(still) {                              // bilden före banan:
 function activeGirl(still) {
   if (closeUp()) return photoGirls(still);
   const p = S.p, i = S.active, down = p.squash / 9, up = !p.ground && p.vy < -2.5 ? 1 : 0, show = performance_();
-  const pose = S.riding ? 'ride' : S.swim ? 'swim' : S.vine ? 'hang' : show >= 0 ? (i ? 'sing' : 'ball') : p.glide ? 'glide' : poseOf(p.ground, p.vx);
+  const pose = S.riding ? 'ride' : S.swim ? 'swim' : S.vine ? 'hang' : S.bar ? 'armgang' : show >= 0 ? (i ? 'sing' : 'ball') : p.glide ? 'glide' : poseOf(p.ground, p.vx);
   const breathe = p.ground && !p.vx && pose === 'stand' ? Math.sin(S.t / 18) * .35 : 0, soft = S.riding ? .4 : 1;
   // levande rörelser: studs i steget, huvudet vaggar, och en glädjehopp-puls när man plockar något
   const got = S.apples + S.stars + S.lives[0] + S.lives[1]; if (S.lastGot !== undefined && got > S.lastGot) S.cheer = 16; S.lastGot = got;
@@ -6151,7 +6183,7 @@ function activeGirl(still) {
   const run = pose === 'run' && !S.riding ? Math.sin(S.t * .55) * .035 : 0;
   const sway = pose === 'run' ? Math.sin(S.t * .275) * .06 : pose === 'stand' ? Math.sin(S.t / 55) * .035 : 0;
   const hg = S.vine ? hangAt(S.vine, p.face) : null;
-  girlAt(i, hg ? hg.x : p.x, hg ? hg.y : p.y + breathe, { pose, t: show >= 0 ? show : S.t, face: p.face, roll: hg ? hg.roll : p.roll, swing: hg ? vineAt(S.vine).w * 30 * p.face : 0, still, fast: S.boost > 0, blink: blinks(i), sway,
+  girlAt(i, hg ? hg.x : p.x, hg ? hg.y : p.y + breathe, { pose, t: show >= 0 ? show : S.t, face: p.face, arm: S.armP, roll: hg ? hg.roll : p.roll, swing: hg ? vineAt(S.vine).w * 30 * p.face : 0, still, fast: S.boost > 0, blink: blinks(i), sway,
     dash: p.dash > 0, swim: S.swim, happy: pose === 'jump' || pose === 'ball' || pose === 'swim' || S.fx.some(f => f.bubble), odo: S.odo, pitch: p.dash > 0 ? .62 : S.swim ? S.swimP : S.riding && !p.ground ? Math.max(-.26, Math.min(.16, p.vy * .045)) : 0,
     squeeze: [1 + (.16 * down - .06 * up) * soft - run * .6 - ch * .04, 1 - (.13 * down - .07 * up) * soft + run + ch * .07] });
 }
@@ -6165,8 +6197,8 @@ function friend(still) {
   const o = S.riding ? S.trail[Math.max(0, S.trail.length - 11)] : f;                        // på cykel håller hon jämn lucka
   const goal = S.riding ? p.x - p.face * 38 - f.x : -f.face * (show >= 0 ? 27 : 19);
   if (lag === null || Math.abs(goal - lag) > 140) lag = goal; else if (!still) lag += (goal - lag) * .14;
-  const pose = S.riding ? 'ride' : f.swim ? 'swim' : show >= 0 ? (i ? 'sing' : 'ball') : poseOf(f.ground, f.vx);
-  girlAt(i, f.x + lag, o.y, { pose, t: show >= 0 ? show : S.t + 7, face: S.riding ? p.face : f.face, z: show >= 0 ? -3 : -9, still, blink: blinks(i),
+  const pose = S.riding ? 'ride' : f.swim ? 'swim' : f.bar ? 'armgang' : show >= 0 ? (i ? 'sing' : 'ball') : poseOf(f.ground, f.vx);
+  girlAt(i, f.x + lag, o.y + (pose === 'armgang' ? (21.6 + AV.hy) * (i ? .066 : -.066) : 0), { pose, t: show >= 0 ? show : S.t + 7, face: S.riding ? p.face : f.face, arm: (f.arm || 0) + 1.2, z: show >= 0 ? -3 : -9, still, blink: blinks(i),
     swim: f.swim, happy: pose === 'ball' || pose === 'swim', odo: S.odo + 9, pitch: f.swim ? f.pitch : S.riding && !o.ground ? -.14 : 0 });
 }
 const every = (a, d, L, f) => { const o = []; for (let x = a, k = 0; x < L.width; x += d, k++) o.push(f(x, k)); return o; };
@@ -6174,7 +6206,7 @@ const LAMPS = {                                          // [x, y, z, storlek, f
   skola: L => every(190, 330, L, x => [x + 11, 59, -33, 22, '#ffd08a', .36]),
   mall: L => every(130, 260, L, x => [x, 92, -34, 30, '#ffdfae', .4, 1]),
   camp: L => every(150, 420, L, x => [x, 100, -30, 40, '#e6efff', .34, 1]),
-  zone: L => every(51, 112, L, (x, k) => [x, 84, -36, 24, ['#35e8ff', '#ffe14d', '#ff3fd0', '#7dff5a'][k % 4], .34, 1]),
+  zone: L => every(51, 190, L, (x, k) => x > L.rx - 160 ? [x, 60, -36, 34, NEON[k % 3], .4, 1] : [x, 100, -36, 26, '#fff0e8', .22, 1]),
   chile: L => every(90, 230, L, x => [x, 52, -27, 26, '#ffcd82', .62]),
   salvador: L => every(210, 340, L, x => [x, 30, -24, 22, '#ff8a3a', .42, 1]),
   innebandy: L => every(130, 260, L, x => [x, 90, -34, 30, '#fff0cc', .34, 1]),
@@ -6424,7 +6456,7 @@ setInterval(() => { if (S && document.body.dataset.mode !== S.mode) document.bod
   const bmBtn = bar.querySelector('.bm');
   setInterval(() => { const sym = muted ? '✕' : '♪'; if (bmBtn.textContent !== sym) bmBtn.textContent = sym; if (document.body.dataset.mode !== S.mode) document.body.dataset.mode = S.mode; const put = (b, t) => { const q = b.querySelector('span'); if (q.textContent !== t) q.textContent = t; };
     const sw = S.swim ? '1' : ''; if (document.body.dataset.swim !== sw) document.body.dataset.swim = sw; const act = S.swim ? '' : S.hold ? (S.hold === 'ball' ? 'Skjut' : 'Kasta') : S.active === 0 && !S.riding && !S.swim ? 'Spark' : ''; if (document.body.dataset.act !== act) document.body.dataset.act = act; if (act) put($('.act'), act);
-    put(jb, S.mode === 'title' || S.mode === 'intro' ? 'Start' : S.swim ? 'Upp' : S.mode === 'play' && S.p && !S.p.ground && S.p.airDash && !S.vine && !S.cannon && !S.riding ? 'Dash' : 'Hopp'); $('.bc').classList.toggle('off', !S.partner); }, 120);
+    put(jb, S.mode === 'title' || S.mode === 'intro' ? 'Start' : S.swim ? 'Upp' : 'Hopp'); $('.bc').classList.toggle('off', !S.partner); }, 120);
 })();
 newGame();
 requestAnimationFrame(frame);
