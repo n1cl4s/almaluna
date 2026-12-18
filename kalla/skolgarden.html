@@ -1423,7 +1423,7 @@ function damageBoss(B, top, last) {                                     // ett t
   const oldPhase = phaseOf(B);
   B.hp--; sfx.stomp(); burst(mid, top, '#fff3a0', 14, 2); S.freeze = 6; S.shake = 18;
   S.fx.push({ pop: true, x: mid, y: top, vx: 0, vy: 0, life: 16 });
-  if (B.hp <= 0) { B.state = 'dead'; B.dying = 0; sfx.win(); say(mid, FLOOR - 50, B.name + ' besegrad!'); burst(mid, FLOOR - 14, '#ffd83d', 30, 3); S.freeze = 14; S.slow = 66; S.shake = 40; flash(mid, FLOOR - 16, '255,255,255', 4); confetti(mid, FLOOR - 24, 60); }
+  if (B.hp <= 0) { B.state = 'dead'; B.dying = 0; S.apples += 20; sfx.win(); say(mid, FLOOR - 50, B.name + ' besegrad! +20'); burst(mid, FLOOR - 14, '#ffd83d', 30, 3); S.freeze = 14; S.slow = 66; S.shake = 40; flash(mid, FLOOR - 16, '255,255,255', 4); confetti(mid, FLOOR - 24, 60); }
   else {
     B.state = 'stun'; B.t = 0; B.cyc = 0;
     const np = phaseOf(B);
