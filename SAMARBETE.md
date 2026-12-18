@@ -32,3 +32,35 @@ Ett plattformsspel för två systrar: Alma (11) och Luna (14). De spelar på iPh
 - Luna: starkast, kan sväva – knuffar tunga lådor mot höga murar (`c.crate()`).
 - Byt tjej med Byt-knappen. Uppdrag med samlarföremål (`L.quest`, se Bellagio).
 - Banbitar: se `midLevel(...)` och `NYTT[...]` i huvudfilen.
+
+---
+
+# Så tänker Claude (läs innan du ändrar något)
+
+## Vad spelet ska vara
+- **Inte en Mario-kopia.** Inga ?-lådor, inga snabba skor/fart-power-ups, inget som bygger på att hoppa på fiender för poäng (kombo, sköld osv.).
+- **Utforska, inte bara springa höger.** Höga och låga vägar, gömda ställen, uppdrag ("hitta 5 X").
+- **Två olika tjejer.** Alma (minst) kryper genom tunnlar. Luna (starkast) knuffar lådor och kan sväva. Bra hinder kräver att man byter tjej.
+- **Barn spelar på iPhone.** Bara knapparna ←, →, Hopp, Byt finns. En förmåga som kräver en tangent (X, Shift…) finns inte för dem.
+- **Lite text på skärmen.** Inga förklaringar, inga "KOMBO x3"-skyltar. Ett kort ord när något roligt händer räcker.
+- **Rättvist, inte för lätt.** Tydliga faror, sparplatser före svåra partier. Hellre ett hinder som kräver tajming än tio som är triviala.
+
+## Innan du skriver kod – fråga dig själv
+1. Ändrar jag i `kalla/skolgarden.html`? (Aldrig `index.html`.)
+2. Går det att göra med bara ←, →, Hopp, Byt på en telefon?
+3. Gör det spelet *mindre* likt Mario, eller mer?
+4. Lägger det till text på skärmen? Kan det visas med en bild/effekt i stället?
+5. Kan något bli omöjligt? (Ett hinder man inte kan ta sig förbi, en låda som fastnar, en bana utan väg vidare.)
+6. Blir det tyngre för mobilen? (Många nya 3D-objekt i varje bild = hack.)
+
+## Hur man ändrar
+- **Små ändringar, en sak per gren.** Inte tio idéer i samma gren – då kan bara allt eller inget tas in.
+- **Bygg på det som finns:** banbitar i `midLevel(...)`/`NYTT[...]`, `say()`, `burst()`, `sfx.*`. Hitta inte på nya system om ett befintligt räcker.
+- **Mät innan du väljer siffror.** Exempel: tjejerna hoppar ca 59 px högt, så en mur på 72 px går inte att hoppa över, men en låda på 26 px + hopp räcker.
+- **Testa.** Minst `node tester/check.js kalla/skolgarden.html` (ska ge `errors 0`). Skriv i pull requesten vad du testat – och ärligt vad du *inte* kunnat testa.
+- **Ändra inte bossarnas svårighet** utan att säga det tydligt; de är finjusterade.
+
+## Det bästa du kan göra
+- **Banplaner** (`planer/<bana>.md`) – som `fyrons-hemlighet.md`: en berättelse, ett uppdrag, två vägar, var Alma och Luna behövs. Den var mycket bra.
+- **Bilder** (`bilder/`).
+- Idéer där du är osäker: skriv dem som en plan i stället för kod.
