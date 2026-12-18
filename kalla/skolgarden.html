@@ -1386,7 +1386,9 @@ function updateBoss(p, oldFeet, jumpHeld) {
   else if (B.state === 'chase') {                                     // hunden jagar och hoppar
     if (B.force > 0 && pc > a0 && pc < a1) B.force = 0;                          // tjejen är tillbaka i arenan: jaga henne igen
     if (B.force > 0) B.force--; else if (Math.abs(pc - mid) > 8) toward();      // är hon utanför arenan går den fram och tillbaka i stället för att stå still
-    const sp = (B.hgt > 0 ? K.air : K.spd) * hurry;
+    const surge = B.phase >= 2 && B.t % 150 >= 112 && B.t % 150 < 132;
+    if (surge && B.t % 150 === 112) { B.warn = 3; sfx.zoom(); S.shake = Math.max(S.shake, 4); }
+    const sp = (B.hgt > 0 ? K.air : K.spd) * hurry * (surge ? 1.85 : 1);
     B.x += B.dir * sp;
     if (B.x < a0 || B.x + B.w > a1) { B.dir = B.x < a0 ? 1 : -1; if (B.force <= 0) B.force = 100; }   // vänder vid väggen
     B.face = B.dir;
