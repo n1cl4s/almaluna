@@ -1107,7 +1107,7 @@ const EMPORIA = midLevel('emporia', 'Emporia, Malmö', 'mall', 'dag', 'Shoppingp
     .steps().tokens(4).solid('stall').flat(24).elevators('smak').flat(20)
     .pad('smak').flat(24).high().solid('stall').flat(30).cp()
     .stairs().tokens(4).crate().flat(24).bridge('smak').flat(24)
-    .solid('planter').steps().tokens(4).pad('smak').flat(30).goal());
+    .solid('planter').steps().tokens(4).pad('smak').flat(18).pad('smak').flat(30).goal());
 EMPORIA.questIntro = 'Hitta fem borttappade shoppingpåsar!';
 EMPORIA.questDone = 'Alla shoppingpåsar hittade!';
 LEVELS.splice(LEVELS.findIndex(L => L.theme === 'innebandy') + 1, 0, EMPORIA);
