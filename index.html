@@ -946,6 +946,11 @@ const ROOM = 780;                                                     // bonusru
 (function buildLevels() {
   const WID = { apples: 8, chocolates: 14, milks: 10, shoes: 15, birds: 14, friendBoxes: 16, plants: 16 };
   LEVELS.forEach((L, n) => {
+    // Säkerställ att listor som byggs om nedan alltid är arrayer.
+    L.solids = Array.isArray(L.solids) ? L.solids.filter(Boolean) : [];
+    L.ledges = Array.isArray(L.ledges) ? L.ledges.filter(Boolean) : [];
+    L.stars = Array.isArray(L.stars) ? L.stars : [];
+    L.ground = Array.isArray(L.ground) ? L.ground : [];
     const spans = [];
     L.solids.forEach(s => spans.push([s.x - 16, s.x + s.w + 16]));
     L.ledges.forEach(l => spans.push([l.x - 16, l.x + l.w + 16]));
@@ -965,7 +970,8 @@ const ROOM = 780;                                                     // bonusru
       L.balls = patrol(L.balls, 12); if (L.snakes) L.snakes = patrol(L.snakes, 24);
       L.stars = L.stars.map(s => (s[0] >= x1 ? [s[0] + D, s[1]] : s));                      // stjärnor kopieras inte: fortfarande 3 per bana
       L.solids = [...L.solids.map(s => (s.x >= x1 ? { ...s, x: s.x + D } : s)), ...L.solids.filter(s => s.x >= x0 && s.x + s.w <= x1).map(s => ({ ...s, x: m(s.x, s.w) }))];
-      L.ledges = [...L.ledges.map(l => (l.x >= x1 ? { ...l, x: l.x + D } : l)), ...L.ledges.filter(l => l.x >= x0 && l.x + l.w <= x1).map(l => ({ ...l, x: m(l.x, l.w) }))];
+      const ledges = Array.isArray(L.ledges) ? L.ledges.filter(l => l && Number.isFinite(l.x) && Number.isFinite(l.w)) : [];
+      L.ledges = [...ledges.map(l => (l.x >= x1 ? { ...l, x: l.x + D } : l)), ...ledges.filter(l => l.x >= x0 && l.x + l.w <= x1).map(l => ({ ...l, x: m(l.x, l.w) }))];
       const gr = [];
       for (const [a, b] of L.ground) {
         if (b <= x1) gr.push([a, b]); else if (a >= x1) gr.push([a + D, b + D]); else { gr.push([a, x1]); gr.push([x1 + D, b + D]); }
