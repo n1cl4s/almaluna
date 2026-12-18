@@ -1530,6 +1530,7 @@ function getOff() {                        // cykeln ställs där man står, red
 }
 function hurt(src) {                      // src = fiendens mitt i x, så att knuffen går bort från den
   const p = S.p;
+  if (S.comboShield > 0) { S.comboShield = 0; p.inv = 75; p.vy = -3.2; p.vx = (p.x + 6 < src ? -1 : 1) * 2.2; sfx.star(); burst(p.x + 6, p.y + 8, '#8cecff', 18, 2); say(p.x + 6, p.y - 28, 'SKÖLDEN HÖLL!'); return; }
   if (p.inv > 0) return;
   p.dash = 0; S.hurts++;
   S.hits = (S.hits || 0) + 1;
@@ -1604,7 +1605,7 @@ function update() {
   }
 
   const p = S.p, girl = GIRLS[S.active];
-  S.clock++; if (S.comboTimer > 0 && --S.comboTimer === 0) finishCombo(); if (S.fade > 0) S.fade--; if (S.cine > 0) S.cine--;
+  S.clock++; if (S.comboShield > 0) S.comboShield--; if (S.comboTimer > 0 && --S.comboTimer === 0) finishCombo(); if (S.fade > 0) S.fade--; if (S.cine > 0) S.cine--;
   if (pressed.KeyR) { restart(); return; }
   if (pressed.Escape) { newGame(); return; }
   if (pressed.KeyC) swap();
@@ -3092,6 +3093,7 @@ function hud() {
   token2d(W - 92, 16.5, theme().token);
   text(`${S.apples}`, W - 83, 20, 11, '#fff', 'left');
   text(`★ ${S.stars}/3`, W - 13, 20, 11, '#ffd83d', 'right');
+  if (S.comboShield > 0) { box(244, 48, 48, 13, 6, 'rgba(8,13,30,.76)'); text('SKÖLD ' + Math.ceil(S.comboShield / 60), 268, 57.5, 8, '#8cecff'); }
   if (S.comboTimer > 0 && S.combo >= 2) {
     const k = S.comboTimer / 105;
     box(149, 48, 86, 15, 7, 'rgba(8,13,30,.76)');
