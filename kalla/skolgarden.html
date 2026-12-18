@@ -1296,6 +1296,10 @@ const say = (x, y, msg) => S.fx.push({ x, y, vx: 0, vy: -.5, life: 60, msg });
 function chainHit(x, y) {
   S.combo = (S.combo || 0) + 1;
   S.comboTimer = 105;
+  // En stark stomp laddar en kort fartförmåga – kedjan blir ett aktivt val, inte bara poäng.
+  if (S.combo === 3) { S.boost = Math.max(S.boost || 0, Math.round(BOOST * .38)); say(x, y - 22, 'FARTKICK!'); flash(x, y, '255,225,90', 1.5); }
+  // Stompen skickar en stöt genom närliggande studsmattor.
+  for (const pad of LEVEL.solids) if (pad.kind === 'pad' && Math.abs(pad.x + pad.w / 2 - x) < 54) { pad.k = 1; S.fx.push({ x: pad.x + pad.w / 2, y: FLOOR - 12, vx: 0, vy: -.7, life: 22, color: '#ffe16a' }); }
   if (S.combo === 2) { say(x, y - 10, 'KOMBO!'); beep(520, .07, 'triangle', 120); }
   else if (S.combo > 2) { say(x, y - 10, 'x' + S.combo); beep(620 + Math.min(5, S.combo) * 55, .055, 'triangle', 90); }
 }
@@ -1390,7 +1394,7 @@ function updateBoss(p, oldFeet, jumpHeld) {
     if (B.force > 0) B.force--; else if (Math.abs(pc - mid) > 8) toward();      // är hon utanför arenan går den fram och tillbaka i stället för att stå still
     const surge = B.phase >= 2 && B.t % 150 >= 112 && B.t % 150 < 132;
     if (surge && B.t % 150 === 112) { B.warn = 3; sfx.zoom(); S.shake = Math.max(S.shake, 4); }
-    const sp = (B.hgt > 0 ? K.air : K.spd) * hurry * (surge ? 1.85 : 1);
+    const sp = (B.hgt > 0 ? K.air : K.spd) * hurry * (surge ? 2.05 : 1);
     B.x += B.dir * sp;
     if (B.x < a0 || B.x + B.w > a1) { B.dir = B.x < a0 ? 1 : -1; if (B.force <= 0) B.force = 100; }   // vänder vid väggen
     B.face = B.dir;
@@ -1817,7 +1821,7 @@ function update() {
     LEVEL.quest.forEach(([x, y], i) => {
       if (S.taken.has('g' + i) || !grab(x, y, 12, 12)) return;
       S.taken.add('g' + i); const n = LEVEL.quest.filter((q, k) => S.taken.has('g' + k)).length; sfx.star(); burst(x + 6, y + 6, SMAK[i % 5], 16, 2); flash(x + 6, y + 6, '255,230,240', 1.6);
-      if (n === LEVEL.quest.length) { S.apples += 25; sfx.fan(); confetti(x + 6, y, 90); say(x + 6, y - 12, 'Alla smaker!'); tell('Glassbutiken har alla smaker igen!', 4000); } else say(x + 6, y - 12, 'Smak ' + n + ' av ' + LEVEL.quest.length);
+      if (n === LEVEL.quest.length) { S.apples += 25; sfx.fan(); confetti(x + 6, y, 90); say(x + 6, y - 12, 'Alla smaker!'); tell('Glassbutiken har alla smaker igen!', 4000); } else { say(x + 6, y - 12, 'Smak ' + n + ' av ' + LEVEL.quest.length); tell(['En smak hittad!', 'Bra! Fortsätt leta.', 'Snart är samlingen komplett.', 'Bara en kvar!'][Math.min(3, n - 1)], 1800); }
     });
   }
   for (const b of S.boxes) if (!b.used && !S.partner && grab(b.x, b.y, 16, 16)) { b.used = true; S.partner = true; S.lives[1 - S.active] = Math.max(1, S.lives[1 - S.active]); S.trail = []; sfx.star(); burst(b.x + 8, b.y + 8, '#ff9ccc', 14); }
