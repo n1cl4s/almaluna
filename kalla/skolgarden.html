@@ -1821,7 +1821,7 @@ function update() {
     LEVEL.quest.forEach(([x, y], i) => {
       if (S.taken.has('g' + i) || !grab(x, y, 12, 12)) return;
       S.taken.add('g' + i); const n = LEVEL.quest.filter((q, k) => S.taken.has('g' + k)).length; sfx.star(); burst(x + 6, y + 6, SMAK[i % 5], 16, 2); flash(x + 6, y + 6, '255,230,240', 1.6);
-      if (n === LEVEL.quest.length) { S.apples += 25; sfx.fan(); confetti(x + 6, y, 90); say(x + 6, y - 12, 'Alla smaker!'); tell('Glassbutiken har alla smaker igen!', 4000); } else { say(x + 6, y - 12, 'Smak ' + n + ' av ' + LEVEL.quest.length); tell(['En smak hittad!', 'Bra! Fortsätt leta.', 'Snart är samlingen komplett.', 'Bara en kvar!'][Math.min(3, n - 1)], 1800); }
+      if (n === LEVEL.quest.length) { S.apples += 25; sfx.fan(); confetti(x + 6, y, 90); say(x + 6, y - 12, 'Alla smaker!'); tell('Glassbutiken har alla smaker igen!', 4000); } else if (n === Math.ceil(LEVEL.quest.length / 2)) { S.apples += 8; sfx.star(); confetti(x + 6, y, 28); say(x + 6, y - 12, 'Halvvägs! +8'); tell('Halva samlingen är räddad – fortsätt!', 2600); } else { say(x + 6, y - 12, 'Smak ' + n + ' av ' + LEVEL.quest.length); tell(['En smak hittad!', 'Bra! Fortsätt leta.', 'Snart är samlingen komplett.', 'Bara en kvar!'][Math.min(3, n - 1)], 1800); }
     });
   }
   for (const b of S.boxes) if (!b.used && !S.partner && grab(b.x, b.y, 16, 16)) { b.used = true; S.partner = true; S.lives[1 - S.active] = Math.max(1, S.lives[1 - S.active]); S.trail = []; sfx.star(); burst(b.x + 8, b.y + 8, '#ff9ccc', 14); }
