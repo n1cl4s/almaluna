@@ -2402,6 +2402,7 @@ function hitBlock(b, i, p) {                                                   /
   if (b.k === 'b') { for (let k = 0; k < 10; k++) S.fx.push({ x: b.x + 4 + (k % 3) * 4, y: b.y + 4 + (k % 4) * 3, vx: (k - 4.5) * .42, vy: -2.6 - (k % 3) * .7, life: 34, color: LEVEL.theme === 'stad' || LEVEL.theme === 'bellagio' ? '#b0573a' : '#b98a52' }); }
   else if (b.k === 'h' && S.lives[S.active] < MAX_LIVES) { S.lives[S.active]++; sfx.star(); burst(b.x + 8, b.y - 6, '#ff8fc0', 14, 2); say(b.x + 8, b.y - 12, '+1 liv'); }
   else { S.apples += b.k === 'h' ? 5 : 1; sfx.item(); burst(b.x + 8, b.y - 6, '#ffe066', 10, 1.6); flash(b.x + 8, b.y - 4, '255,225,110', 1.2); S.fx.push({ pop: true, x: b.x + 8, y: b.y - 10, vx: 0, vy: -1.1, life: 14 }); }
+  if (b.k === 'b') S.blocks.forEach((q, j) => { if (q !== b && !q.used && Math.abs(q.x - b.x) <= 38 && Math.abs(q.y - b.y) <= 18) hitBlock(q, j, p); });
 }
 function nearLand(p) {                                                          // strax före landning betyder Hopp "hoppa igen", inte dash
   if (p.vy <= 0) return false; const f = p.y + 22, r = Math.max(10, p.vy * 6), on = (x, w, y) => p.x + 12 > x && p.x < x + w && y >= f - 1 && y - f < r;
