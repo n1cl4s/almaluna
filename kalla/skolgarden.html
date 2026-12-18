@@ -1359,6 +1359,7 @@ function updateBoss(p, oldFeet, jumpHeld) {
   if (B.hp <= 0) { if (++B.dying > 110) B.gone = true; return; }
   if (B.inv > 0) B.inv--;
   B.warn = 0; B.phase = Math.min(3, phaseOf(B) + (PLUS ? 1 : 0));          // Svår omstart: bossen börjar redan i fas 2
+  if (B.phase !== B.storyPhase) { B.storyPhase = B.phase; if (B.phase === 2) { say(mid, FLOOR - 58, 'Nu blir det allvar!'); sfx.zoom(); } else if (B.phase === 3) { say(mid, FLOOR - 58, 'Sista chansen!'); sfx.fan(); } }
   const hurry = Math.min(1.35, 1 + (B.max - B.hp) * .2) * DSPEED(), toward = () => {
     B.dir = pc > mid ? 1 : -1;
     if (charge && (pc < a0 || pc > a1)) B.dir = mid < (a0 + a1) / 2 ? 1 : -1;     // tjejen är utanför arenan: svep över hela arenan i stället för några steg mot väggen
