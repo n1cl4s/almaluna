@@ -979,7 +979,7 @@ const ROOM = 780;                                                     // bonusru
       }
       gr.sort((p, q) => p[0] - q[0]);
       L.ground = gr.reduce((o, s) => { const l = o[o.length - 1]; if (l && s[0] <= l[1] + .5) l[1] = Math.max(l[1], s[1]); else o.push([s[0], s[1]]); return o; }, []);
-      L.boss = { ...L.boss, arena: L.boss.arena.map(v => v + D), x: L.boss.x + D };
+      if (L.boss?.arena) L.boss = { ...L.boss, arena: L.boss.arena.map(v => v + D), x: L.boss.x + D };
       if (L.npc) L.npc = { ...L.npc, x: L.npc.x + D };
       L.cps = [x1, L.checkpoint + D]; L.checkpoint += D; L.goal += D; L.width += D;
     } else L.cps = [L.checkpoint];
@@ -1145,7 +1145,7 @@ function stretch(L, build) {
   L.ground = gr.sort((p, q) => p[0] - q[0]).reduce((o, q) => { const l = o[o.length - 1]; if (l && q[0] <= l[1] + .5) l[1] = Math.max(l[1], q[1]); else o.push([q[0], q[1]]); return o; }, []);
   L.cps = [...L.cps.map(mv), ...N.cps.map(add)]; L.cps.push(at + 10); L.cps = [...new Set(L.cps)].sort((p, q) => p - q);
   for (const k of ['goal', 'width', 'mainW', 'rx', 'checkpoint']) L[k] += D;
-  L.boss = { ...L.boss, arena: L.boss.arena.map(v => v + D), x: L.boss.x + D }; if (L.npc) L.npc = { ...L.npc, x: L.npc.x + D };
+  if (L.boss?.arena) L.boss = { ...L.boss, arena: L.boss.arena.map(v => v + D), x: L.boss.x + D }; if (L.npc) L.npc = { ...L.npc, x: L.npc.x + D };
   L.door = { ...L.door, x: mv(L.door.x) }; L.exit = { ...L.exit, x: L.exit.x + D }; delete L.lampor;
   L.tokN = L.apples.length + L.blocks.filter(b => b.k === '?').length;
 }
