@@ -3092,7 +3092,8 @@ function hud() {
     box(149, 48, 86, 15, 7, 'rgba(8,13,30,.76)');
     text('KOMBO x' + S.combo, 192, 58.5, 9, '#ffe16a');
     box(153, 60, 78, 2.2, 1.1, '#ffffff30'); box(153, 60, 78 * k, 2.2, 1.1, '#ffd83d');
-  }\n  if (S.boost > 0 && (S.boost > 120 || S.t % 16 < 9)) {                      // hur länge skorna räcker
+  }
+  if (S.boost > 0 && (S.boost > 120 || S.t % 16 < 9)) {                      // hur länge skorna räcker
     box(14, 42, 76, 9, 4.5, '#2a1830cc'); box(29, 44.5, 57 * S.boost / BOOST, 4, 2, '#ffe14d'); shoe(14, 40);
   }
   if (S.hold) {                                                              // kakan eller bollen man bär
