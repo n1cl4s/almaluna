@@ -3269,6 +3269,41 @@ function fancy(txt, x, y, size) {                                  // samma stil
 }
 // bakgrunden ritas i lägre upplösning, så den blir mjuk som med kameraoskärpa
 const BACK = document.createElement('canvas'); BACK.width = W * 1.7; BACK.height = H * 1.7;
+/* --- global atmosfär: mjukt ljus, djup och levande luft i alla världar --- */
+function globalAtmosphere(cam) {
+  const palette = {
+    mall: ['255,190,115', '117,92,255'], camp: ['255,205,135', '255,105,145'],
+    zone: ['80,235,255', '255,65,205'], chile: ['255,218,155', '105,175,255'],
+    salvador: ['255,190,105', '120,220,165'], innebandy: ['170,205,255', '255,220,150'],
+    jul: ['190,220,255', '120,255,210'], bellagio: ['255,210,145', '90,220,220'],
+    djungel: ['190,255,125', '80,220,170'], safari: ['255,210,125', '245,145,80'],
+    stad: ['210,220,255', '255,185,145']
+  };
+  const colors = palette[LEVEL.theme] || ['255,225,170', '125,205,255'];
+  g.save();
+  g.globalCompositeOperation = 'screen';
+  let sky = g.createRadialGradient(W * .72, H * .12, 2, W * .72, H * .12, W * .82);
+  sky.addColorStop(0, 'rgba(' + colors[0] + ',.13)');
+  sky.addColorStop(.42, 'rgba(' + colors[1] + ',.055)');
+  sky.addColorStop(1, 'rgba(' + colors[1] + ',0)');
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  // A small number of deterministic drifting motes: atmospheric, never gameplay objects.
+  for (let i = 0; i < 13; i++) {
+    const x = (rnd(i * 19 + 7) * (W + 24) - (cam * (.018 + (i % 3) * .009) + S.t * (.035 + (i % 4) * .012))) % (W + 24);
+    const y = 24 + rnd(i * 31 + 11) * (H * .66);
+    const pulse = .35 + .35 * Math.sin(S.t / (19 + i % 7) + i * 2.1);
+    g.globalAlpha = pulse * .42;
+    g.fillStyle = i % 3 ? '#fff2d2' : 'rgba(' + colors[1] + ',1)';
+    g.beginPath(); g.arc((x + W + 24) % (W + 24) - 12, y, .55 + (i % 3) * .28, 0, Math.PI * 2); g.fill();
+  }
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-over';
+  const vignette = g.createRadialGradient(W * .5, H * .43, H * .2, W * .5, H * .43, W * .78);
+  vignette.addColorStop(0, 'rgba(8,10,28,0)');
+  vignette.addColorStop(1, 'rgba(8,10,28,.19)');
+  g.fillStyle = vignette; g.fillRect(0, 0, W, H);
+  g.restore();
+}
 let backAt = -9, backLevel = -1, backSkip = false;      // backSkip: på en seg dator ritas bakgrunden bara om varannan bildruta
 function softBackground(cam) {
   const s = D3 ? 1.3 : 1.7;                                                   // suddigare bakom 3D-banan, så att den lyfter fram
@@ -3277,6 +3312,7 @@ function softBackground(cam) {
   backAt = S.t; backLevel = levelNo;
   const screen = g; g = BACK.getContext('2d'); g.setTransform(s, 0, 0, s, 0, 0);
   background(cam);
+  globalAtmosphere(cam);
   const T = theme();
   if (T.haze) shade(0, 120, W, 66, [T.haze + '00', T.haze + (D3 ? '66' : '8c')]);   // dis som skiljer bakgrund och bana
   if (D3) R(0, 0, W, H, T.tint);
