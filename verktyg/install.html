@@ -1,0 +1,70 @@
+<style>
+  #ins{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(4,8,24,.62);touch-action:auto}
+  #ins.open{display:flex}
+  #ins .k{box-sizing:border-box;width:min(400px,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:#0b1a40;border:1px solid rgba(255,255,255,.35);border-radius:18px;padding:16px 18px;color:#fff;font:400 16px/1.35 -apple-system,"Segoe UI",system-ui,sans-serif}
+  #ins .h{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+  #ins .h img{width:54px;height:54px;border-radius:13px;display:block}
+  #ins .h b{display:block;font-size:19px;font-weight:700}
+  #ins .h span{font-size:14px;color:rgba(255,255,255,.75)}
+  #ins ol{list-style:none;margin:0 0 12px;padding:0}
+  #ins li{display:flex;align-items:center;gap:11px;padding:8px 0;border-top:1px solid rgba(255,255,255,.16)}
+  #ins li i{flex:none;width:34px;height:34px;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center}
+  #ins li small{display:block;font-size:13.5px;color:rgba(255,255,255,.75)}
+  #ins button{display:block;width:100%;min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.45);background:none;color:#fff;font:600 16px -apple-system,"Segoe UI",system-ui,sans-serif;touch-action:manipulation}
+  #ins button.p{background:#ffc21a;border-color:#ffc21a;color:#3a1008;margin-bottom:8px}
+  #insb{position:fixed;z-index:8;display:none;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);min-height:40px;padding:0 16px;border-radius:20px;border:0;background:#ffc21a;color:#3a1008;font:700 14px -apple-system,"Segoe UI",system-ui,sans-serif;white-space:nowrap;touch-action:manipulation}
+  body.kan[data-mode=title] #insb{display:block}
+  @media (orientation:portrait){ body.touch #nb{left:8px;transform:none} body.touch #insb{top:calc(env(safe-area-inset-top) + 66px);bottom:auto} }
+  @media (min-aspect-ratio:16/9) and (max-height:480px){ #insb{left:max(8px,env(safe-area-inset-left));top:46px;bottom:auto;transform:none;min-height:34px;padding:0 12px;font-size:13px}
+    #ins .k{width:min(640px,100%)} #ins ol{display:grid;grid-template-columns:repeat(3,1fr);gap:10px} #ins li{flex-direction:column;align-items:flex-start;gap:6px;font-size:15px} }
+  body.app #tc .bf{display:none}
+  #vrid{position:fixed;left:0;right:0;bottom:66%;z-index:4;display:none;text-align:center;color:#fff;font:600 16px -apple-system,"Segoe UI",system-ui,sans-serif;pointer-events:none}
+  @media (orientation:portrait){ body.touch.app[data-mode=title] #vrid{display:block} }
+</style>
+<div id="ins" role="dialog" aria-modal="true" aria-label="Lägg till spelet på hemskärmen"><div class="k">
+  <div class="h"><img src="ikon-180.png" alt=""><div><b>Lägg till på hemskärmen</b><span id="inst">Då får spelet en egen ikon och fyller hela skärmen.</span></div></div>
+  <ol id="insl"></ol>
+  <button class="p" id="insp"></button>
+  <button id="insn">Inte nu, spela här</button>
+</div></div>
+<button id="insb">Lägg till på hemskärmen</button>
+<div id="vrid">Vrid telefonen på sidan</div>
+<script>
+// installationshjälp: iPhone får en bild-för-bild-hjälp, Android får telefonens egen ruta
+(function () {
+  const $ = id => document.getElementById(id), ua = navigator.userAgent, KEY = 'alma-luna-install';
+  const app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const inbyggd = ios && !/Safari\//.test(ua) || /FBAN|FBAV|Instagram|Snapchat|Messenger|TikTok|musical_ly/.test(ua);   // sidor som öppnas inne i andra appar
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  if (app) { document.body.classList.add('app'); return; }
+  const ico = p => '<i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a66e0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg></i>';
+  const DELA = ico('<path d="M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2"/>'), PLUS_ = ico('<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>'), KLAR = ico('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), KOMP = ico('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>');
+  const rad = (i, t, s) => '<li>' + i + '<div>' + t + (s ? '<small>' + s + '</small>' : '') + '</div></li>';
+  let fraga = null;
+  const open = () => {
+    if (fraga) { $('insl').innerHTML = ''; $('insp').textContent = 'Lägg till nu'; $('insp').style.display = ''; }
+    else if (inbyggd) {
+      $('inst').textContent = 'Det går bara från Safari. Öppna spelet där först.';
+      $('insl').innerHTML = rad(DELA, 'Kopiera länken', 'Tryck på knappen här nedanför') + rad(KOMP, 'Öppna Safari', 'Klistra in länken högst upp eller längst ner') + rad(PLUS_, 'Följ hjälpen som kommer upp där');
+      $('insp').textContent = 'Kopiera länken'; $('insp').style.display = '';
+    } else {
+      $('insl').innerHTML = rad(DELA, 'Tryck på <b>Dela</b>', 'Syns den inte? Tryck först på ⋯') + rad(PLUS_, 'Välj <b>Lägg till på hemskärmen</b>', 'Rulla ner, eller tryck på Visa mer') + rad(KLAR, 'Tryck på <b>Lägg till</b>', 'Öppna sedan spelet från ikonen');
+      $('insp').style.display = 'none';
+    }
+    $('ins').classList.add('open');
+  };
+  const close = () => { $('ins').classList.remove('open'); try { localStorage.setItem(KEY, '1'); } catch (e) {} };
+  for (const id of ['ins', 'insb']) for (const t of ['pointerdown', 'pointerup', 'touchstart', 'click']) $(id).addEventListener(t, e => e.stopPropagation());   // trycken ska inte starta spelet
+  $('insb').addEventListener('click', open); $('insn').addEventListener('click', close);
+  $('insp').addEventListener('click', async () => {
+    if (fraga) { const f = fraga; fraga = null; close(); f.prompt(); try { const r = await f.userChoice; if (r.outcome === 'accepted') document.body.classList.remove('kan'); } catch (e) {} return; }
+    try { await navigator.clipboard.writeText(location.href); $('insp').textContent = 'Kopierad'; } catch (e) { $('insp').textContent = location.href; }
+  });
+  let sett = false; try { sett = localStorage.getItem(KEY) === '1'; } catch (e) {}
+  window.visaInstall = ios ? open : null;
+  if (ios) { document.body.classList.add('kan'); if (!sett) open(); }
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); fraga = e; document.body.classList.add('kan'); if (!sett && matchMedia('(pointer: coarse)').matches) open(); });
+  addEventListener('appinstalled', () => { document.body.classList.remove('kan'); $('ins').classList.remove('open'); });
+})();
+</script>
