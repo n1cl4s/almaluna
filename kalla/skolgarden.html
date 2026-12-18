@@ -1301,6 +1301,7 @@ function chainHit(x, y) {
 }
 function finishCombo() {
   const n = S.combo || 0;
+  if (n >= 5) { S.comboShield = 210; say(S.p.x + 6, S.p.y - 44, 'SKYDD!'); flash(S.p.x + 6, S.p.y + 8, '120,220,255', 1.8); beep(880, .16, 'sine', 180); }
   if (n >= 3) {
     const bonus = n * 2;
     S.apples += bonus;
