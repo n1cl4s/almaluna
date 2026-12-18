@@ -1603,7 +1603,7 @@ function update() {
     p.vx += (target - p.vx) * (!dir ? (p.ground ? .035 : .01) : p.vx * dir < 0 ? .16 : .07);
   } else {
     const target = p.roll ? p.face * (fast ? 4.2 : 3.2) : dir * girl.speed * PACE * (fast ? 1.7 : 1);       // PACE: lite lugnare takt
-    if (p.kb > 0) p.kb--; else p.vx += (target - p.vx) * (p.ground ? .22 : .16);        // under knuffen styr man inte
+    if (p.kb > 0) p.kb--; else p.vx += (target - p.vx) * (p.ground ? .27 : .18);        // under knuffen styr man inte
   }
   if (p.dash > 0) {
     p.dash--; p.vx = p.dd * (p.dash ? 5.3 : 2.7);
@@ -1611,8 +1611,8 @@ function update() {
   }
   if (Math.abs(p.vx) < .05) p.vx = 0;
 
-  p.coyote = p.ground ? 9 : Math.max(0, p.coyote - 1);          // hoppa en liten stund efter kanten
-  p.buffer = jumpNew ? 12 : Math.max(0, p.buffer - 1);          // hopp som trycks lite för tidigt sparas
+  p.coyote = p.ground ? 10 : Math.max(0, p.coyote - 1);          // hoppa en liten stund efter kanten
+  p.buffer = jumpNew ? 14 : Math.max(0, p.buffer - 1);          // hopp som trycks lite för tidigt sparas
   if (p.buffer && p.coyote) { p.vy = -5.8; p.buffer = p.coyote = 0; p.ground = false; sfx.jump(); burst(p.x + 6, p.y + 21, '#e9e2d0', 6, .9); }
   if (!jumpHeld && p.vy < -2.2 && !p.bounce) p.vy = -2.2;
   if (p.vy >= 0) p.bounce = 0;
