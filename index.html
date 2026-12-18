@@ -1332,7 +1332,7 @@ function spawnWave(B) {
 }
 function updateWaves(p) {                                               // stötvågen går längs marken och ska hoppas över
   const B = S.boss, ws = S.waves; if (!ws) return;
-  if (!B || B.hp <= 0) { ws.length = 0; return; }
+  if (!B || !B.arena || B.hp <= 0) { ws.length = 0; return; }
   for (let i = ws.length - 1; i >= 0; i--) {
     const w = ws[i];
     if (w.wait > 0) { w.wait--; continue; }
@@ -1344,7 +1344,7 @@ function updateWaves(p) {                                               // stöt
 }
 function updateBoss(p, oldFeet, jumpHeld) {
   const B = S.boss;
-  if (!B || B.gone) return;
+  if (!B || B.gone || !B.arena) return;
   const [a0, a1] = B.arena, K = BOSS[B.kind], charge = K.mode === 'charge', mid = B.x + B.w / 2, pc = p.x + 6;
   B.t++;
   if (B.hp <= 0) { if (++B.dying > 110) B.gone = true; return; }
@@ -1661,7 +1661,7 @@ function update() {
     p.x = p.x + 6 < c.x + c.w / 2 ? c.x - 12 : c.x + c.w;
   }
   blockSides(p);
-  if (!S.bonus && S.boss && S.boss.hp > 0 && p.x > S.boss.arena[1] - 2) { p.x = S.boss.arena[1] - 2; if (p.vx > 0) p.vx = 0; }   // avspärrat tills bossen är besegrad
+  if (!S.bonus && S.boss?.arena && S.boss.hp > 0 && p.x > S.boss.arena[1] - 2) { p.x = S.boss.arena[1] - 2; if (p.vx > 0) p.vx = 0; }   // avspärrat tills bossen är besegrad
   // markens kanter inne i gropar
   if (p.y + 22 > FLOOR + .5) for (const [a, b] of LEVEL.ground) if (hit(p, a, FLOOR, b - a, LEVEL.lake || LEVEL.pools ? 400 : 60)) p.x = p.x + 6 < (a + b) / 2 ? a - 12 : b;
 
@@ -3172,7 +3172,7 @@ function introScreen() {                                                       /
   g.save(); g.globalAlpha = slide; plain(LEVEL.name, 192, y - 10, 9, '#ffffff', 700);
   box(x0, y - 1.5, w, 3, 1.5, 'rgba(255,255,255,.35)'); box(x0, y - 1.5, Math.max(3, w * u), 3, 1.5, '#ffd83d');
   for (const q of LEVEL.cps) disc(at(q), y, 2.3, at(q) <= x0 + w * u ? '#ffd83d' : '#ffffff');
-  if (LEVEL.boss) { const bx = at(LEVEL.boss.arena[0]); disc(bx, y, 4.4, '#e0483f'); plain('!', bx, y + 2.4, 7, '#ffffff', 900); }
+  if (LEVEL.boss?.arena) { const bx = at(LEVEL.boss.arena[0]); disc(bx, y, 4.4, '#e0483f'); plain('!', bx, y + 2.4, 7, '#ffffff', 900); }
   disc(x0 + w, y, 3.2, '#8ef0a0'); disc(x0 + w * u, y, 4, '#ffffff'); g.restore();
 }
 const UIFONT = '"Inter", "Segoe UI Variable Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif';
@@ -6336,7 +6336,7 @@ function things(x0, x1) {                                // allt rörligt som sy
     sh(L.chips, 'p', 9, 5, 3);
     sh(L.apples, 'a', 10, 5, 3.4); sh(L.stars, 's', 14, 5.5, 4); sh(L.milks, 'm', 12, 13, 4); sh(L.shoes, 'f', 20, 5, 4.6); sh(L.chocolates, 'c', 16, 5, 4.6);
   } catch (e) {}
-  if (S.boss && S.boss.hp > 0 && on(S.boss.arena[1], 30)) {                        // avspärrning tills bossen är besegrad
+  if (S.boss?.arena && S.boss.hp > 0 && on(S.boss.arena[1], 30)) {                        // avspärrning tills bossen är besegrad
     const bx = S.boss.arena[1] + 14;
     for (const z of [-10, 10]) Cap([bx, 0, z], [bx, 27, z], 1.3, 1.3, '#dfe2ea', { spec: .6 });
     for (let q = 0; q < 5; q++) Bx(bx, 13 + (q % 2) * 7, -8 + q * 4, 2.2, 3.4, 4.2, .5, q % 2 ? '#f4f4f6' : '#e23a3a', { rim: .5 });
