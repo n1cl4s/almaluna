@@ -1094,6 +1094,24 @@ const MID = [
 ];
 for (let i = MID.length - 1; i >= 0; i--) LEVELS.splice(i + 1, 0, MID[i]);   // en mellan varje
 LEVELS.splice(LEVELS.findIndex(L => L.theme === 'innebandy'), 0, midLevel('it', 'Bellagio, Italien', 'bellagio', 'dag', 'Pizza & gelato', null, c => c.flat(130).tokens(4).pizza().ball().solid('vespa').stairs('star').gap().blocks('?b?').snake().steps().cp().flat(20).duo('vespa').pizza().flat(50).bridge().stones(3).steps().roof().cp().friend().elevators('smak').flat(36).pizza().ferry().blocks('?b?b?').solid('vespa').ball().stairs().barrel().plant().snake().pizza().stones(2).blocks('?h?').pad('smak').flat(20).cp().bird(112).lift(180).pizza().plant().solid('vespa').ball().friend().flat(40).lake().cp().tokens(4).pizza().blocks('b?h?b').roof().bird().gap(52).ball().steps().plant().elevators('star').pizza().solid('vespa').snake().tokens(5).goal()));   // Italien: före innebandyn
+// Emporia, Malmö: köpcentrum med flera plan, öppna atrium och utforskbara butiksrum.
+const EMPORIA = midLevel('emporia', 'Emporia, Malmö', 'mall', 'dag', 'Shoppingpåsar',
+  { fog: [.72, .70, .66], lo: [.22, .17, .15], hi: [.42, .43, .58], sun: [1.62, 1.48, 1.22], tint: '#f5d6a018', dark: '#30201830', haze: '#ffe2b0', ray: [255, 226, 180, .09], flare: ['rgba(255,220,170,.38)', 'rgba(170,220,210,.13)'], grade: ['#f5c46b', '#a8d9c0', '#315b83'] },
+  c => c.flat(90).tokens(4).solid('stall').flat(28).tunnel().flat(20)
+    .tokens(3).solid('stall').cp().flat(24)
+    .steps().tokens(4).solid('planter').flat(24).stairs('star').flat(18)
+    .tunnel().tokens(3).crate().flat(26).elevators('smak').flat(24)
+    .solid('stall').tokens(4).stairs().flat(24).steps().solid('stall').flat(22)
+    .pad('smak').flat(20).crate().flat(22).elevators().flat(24)
+    .solid('planter').tokens(4).stairs('star').flat(22).tunnel().flat(28)
+    .steps().tokens(4).solid('stall').flat(24).elevators('smak').flat(20)
+    .pad('smak').flat(24).high().solid('stall').flat(30).cp()
+    .stairs().tokens(4).crate().flat(24).bridge('smak').flat(24)
+    .solid('planter').steps().tokens(4).pad('smak').flat(30).goal());
+EMPORIA.questIntro = 'Hitta fem borttappade shoppingpåsar!';
+EMPORIA.questDone = 'Alla shoppingpåsar hittade!';
+LEVELS.splice(LEVELS.findIndex(L => L.theme === 'innebandy') + 1, 0, EMPORIA);
+
 LEVELS.filter(L => L.mid).forEach((L, n) => { const land = L.apples.filter(q => q[1] < 180 && q[0] > 200 && q[0] < L.goal - 120), N = land.length; L.ord = n % 2 ? 'LUNA' : 'ALMA'; L.letters = [.12, .37, .62, .88].map(u => land[Math.floor(N * u)]); L.apples = L.apples.filter(q => !L.letters.includes(q)); L.tokN -= 4; });
 for (const L of LEVELS) { if (L.lake) L.tokN += L.pizzas.length * 8; L.shoes = []; }                                          // inga snabba skor på någon bana
 for (const L of LEVELS) if (L.theme === 'djungel' && (L.vines || []).length) {          // djupt badvatten under lianerna: kista, bananer och en av bokstäverna på botten
@@ -1790,11 +1808,11 @@ function update() {
     if (!S.taken.has('s' + i) && grab(x, y, 11, 11)) { S.taken.add('s' + i); S.stars++; sfx.star(); sfx.fan(); burst(x + 5, y + 5, '#ffe066', 14, 2); flash(x + 5, y + 5, '255,235,120', 1.6); confetti(x + 5, y + 5, S.stars === 3 ? 70 : 36); say(x + 5, y - 12, S.stars === 3 ? 'Alla tre stjärnorna!' : 'Stjärna ' + S.stars + '!'); S.shake = Math.max(S.shake, 4); }
   });
   if (LEVEL.quest) {
-    if (!S.taken.has('qt') && S.mode === 'play') { S.taken.add('qt'); tell('Glassbutiken har tappat 5 smaker. Hitta dem!', 5000); }
+    if (!S.taken.has('qt') && S.mode === 'play') { S.taken.add('qt'); tell(LEVEL.questIntro || 'Glassbutiken har tappat 5 smaker. Hitta dem!', 5000); }
     LEVEL.quest.forEach(([x, y], i) => {
       if (S.taken.has('g' + i) || !grab(x, y, 12, 12)) return;
       S.taken.add('g' + i); const n = LEVEL.quest.filter((q, k) => S.taken.has('g' + k)).length; sfx.star(); burst(x + 6, y + 6, SMAK[i % 5], 16, 2); flash(x + 6, y + 6, '255,230,240', 1.6);
-      if (n === LEVEL.quest.length) { S.apples += 25; sfx.fan(); confetti(x + 6, y, 90); say(x + 6, y - 12, 'Alla smaker!'); tell('Glassbutiken har alla smaker igen!', 4000); } else say(x + 6, y - 12, 'Smak ' + n + ' av ' + LEVEL.quest.length);
+      if (n === LEVEL.quest.length) { S.apples += 25; sfx.fan(); confetti(x + 6, y, 90); say(x + 6, y - 12, 'Alla smaker!'); tell(LEVEL.questDone || 'Glassbutiken har alla smaker igen!', 4000); } else say(x + 6, y - 12, 'Smak ' + n + ' av ' + LEVEL.quest.length);
     });
   }
   for (const b of S.boxes) if (!b.used && !S.partner && grab(b.x, b.y, 16, 16)) { b.used = true; S.partner = true; S.lives[1 - S.active] = Math.max(1, S.lives[1 - S.active]); S.trail = []; sfx.star(); burst(b.x + 8, b.y + 8, '#ff9ccc', 14); }
