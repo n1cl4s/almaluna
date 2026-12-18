@@ -1229,7 +1229,7 @@ function spawn() {
   S.p = { x: S.checkpoint, y: FLOOR - 22, vx: 0, vy: 0, face: 1, ground: true, roll: 0, cool: 0, dash: 0, airDash: true, inv: 60, coyote: 0, buffer: 0, kb: 0, glide: false, squash: 0 };
   S.active = first; S.partner = true; S.trail = []; S.fx = []; S.cam = Math.max(0, S.checkpoint - 140);
   S.camY = H - H / ZOOM; S.boost = 0;
-  S.riding = false; S.tip = 0; S.odo = 0; S.idle = 0;
+  S.riding = false; S.tip = 0; S.odo = 0; S.idle = 0; S.combo = 0; S.comboTimer = 0;
   S.bonus = false; S.doorCool = 40; S.got = S.got || null;
   if (S.lives[S.active] <= 0) S.active = 1 - S.active;                 // en tjej utan hjärtan kan inte vara med
   S.partner = S.lives[1 - S.active] > 0;
@@ -1292,6 +1292,24 @@ function burst(x, y, color, n = 8, spread = 1.6) {
 }
 const flash = (x, y, c = '255,240,170', k = 1) => S.fx.push({ flash: true, c, k, x, y, vx: 0, vy: 0, life: 16 });   // ljuset blänker till när man plockar något
 const say = (x, y, msg) => S.fx.push({ x, y, vx: 0, vy: -.5, life: 60, msg });
+// Belönar en följd av rena fiendestomps. Timern gör att spelaren måste hålla tempot.
+function chainHit(x, y) {
+  S.combo = (S.combo || 0) + 1;
+  S.comboTimer = 105;
+  if (S.combo === 2) { say(x, y - 10, 'KOMBO!'); beep(520, .07, 'triangle', 120); }
+  else if (S.combo > 2) { say(x, y - 10, 'x' + S.combo); beep(620 + Math.min(5, S.combo) * 55, .055, 'triangle', 90); }
+}
+function finishCombo() {
+  const n = S.combo || 0;
+  if (n >= 3) {
+    const bonus = n * 2;
+    S.apples += bonus;
+    sfx.star(); confetti(S.p.x + 6, S.p.y - 12, Math.min(70, 18 + n * 5));
+    flash(S.p.x + 6, S.p.y + 8, '255,220,90', 1.8);
+    say(S.p.x + 6, S.p.y - 30, 'KOMBO x' + n + '  +' + bonus);
+  }
+  S.combo = 0;
+}
 function confetti(x, y, n = 48) {
   const cols = ['#ff4d6d', '#ffd23d', '#3fc8ff', '#7ddc5a', '#ff9f43', '#ffffff', '#c58bff'];
   for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 1 + Math.random() * 3.2; S.fx.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2.2, life: 60 + (Math.random() * 40 | 0), color: cols[i % cols.length], conf: true }); }
@@ -1582,7 +1600,7 @@ function update() {
   }
 
   const p = S.p, girl = GIRLS[S.active];
-  S.clock++; if (S.fade > 0) S.fade--; if (S.cine > 0) S.cine--;
+  S.clock++; if (S.comboTimer > 0 && --S.comboTimer === 0) finishCombo(); if (S.fade > 0) S.fade--; if (S.cine > 0) S.cine--;
   if (pressed.KeyR) { restart(); return; }
   if (pressed.Escape) { newGame(); return; }
   if (pressed.KeyC) swap();
@@ -1700,7 +1718,7 @@ function update() {
     if (stomp || p.roll || p.dash > 0 || fast || (S.riding && Math.abs(p.vx) > 2)) {   // med snabba skor eller cykel i full fart välter man dem
       e.dead = 1; p.airDash = true; p.cool = Math.min(p.cool, 4); sfx.stomp(); burst(x + w / 2, y + h / 2, '#fff3a0');
       S.fx.push({ pop: true, x: x + w / 2, y: y + h / 2, vx: 0, vy: 0, life: 14 });
-      if (stomp) { p.vy = jumpHeld ? -5.6 : -3.6; S.freeze = 2; }
+      if (stomp) { p.vy = jumpHeld ? -5.6 : -3.6; S.freeze = 2; chainHit(x + w / 2, y); }
     } else hurt(x + w / 2);
   };
   for (const b of S.balls) {
@@ -3069,7 +3087,7 @@ function hud() {
   token2d(W - 92, 16.5, theme().token);
   text(`${S.apples}`, W - 83, 20, 11, '#fff', 'left');
   text(`★ ${S.stars}/3`, W - 13, 20, 11, '#ffd83d', 'right');
-  if (S.boost > 0 && (S.boost > 120 || S.t % 16 < 9)) {                      // hur länge skorna räcker
+  if (S.comboTimer > 0 && S.combo >= 2) {\n    const k = S.comboTimer / 105;\n    box(104, 7, 86, 15, 7, 'rgba(8,13,30,.76)');\n    text('KOMBO x' + S.combo, 147, 17.5, 9, '#ffe16a');\n    box(108, 19, 78, 2.2, 1.1, '#ffffff30'); box(108, 19, 78 * k, 2.2, 1.1, '#ffd83d');\n  }\n  if (S.boost > 0 && (S.boost > 120 || S.t % 16 < 9)) {                      // hur länge skorna räcker
     box(14, 42, 76, 9, 4.5, '#2a1830cc'); box(29, 44.5, 57 * S.boost / BOOST, 4, 2, '#ffe14d'); shoe(14, 40);
   }
   if (S.hold) {                                                              // kakan eller bollen man bär
