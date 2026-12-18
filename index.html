@@ -1020,7 +1020,7 @@ function midLevel(id, name, theme, bgv, coin, look, build) {
     },
     island() { L.ledges.push(...ledges([[x + 10, 140, 70]])); treat(x + 38, 140); L.apples.push([x + 18, 122], [x + 62, 122]); x += 100; return c; },
     pad(top) { L.solids.push(...solids([[x + 14, 'pad']])); L.ledges.push(...ledges([[x + 62, 76, 64]])); if (top === 'star') L.stars.push([x + 88, 50]); else treat(x + 88, 76); L.apples.push([x + 27, 120], [x + 27, 98], [x + 70, 58], [x + 114, 58]); x += 156; return c; },
-    blocks(pat) { [...pat].forEach((k, i) => { if (k !== '.') L.blocks.push({ x: x + 14 + i * 17, y: 114, k }); }); x += pat.length * 17 + 46; return c; },
+    blocks(pat) { const n = pat.length; [...pat].forEach((k, i) => { if (k !== '.') L.apples.push([x + 18 + i * 17, 128 - Math.sin((i + .5) / n * Math.PI) * 22]); }); x += n * 17 + 46; return c; },
     ball() { L.balls.push([x + 62, x + 34, x + 92]); x += 140; return c; },
     snake() { L.snakes.push([x + 60, x + 40, x + 92]); x += 156; return c; },
     plant() { L.plants.push([x + 26, Math.floor(x * 7 % 170)]); x += 74; return c; },
@@ -5107,6 +5107,7 @@ function decorStad(L) {
 Object.assign(GROUNDS, { djungel: djungelGround, safari: safariGround, stad: stadGround }); Object.assign(DECOR, { djungel: decorDjungel, safari: decorSafari, stad: decorStad });
 /* ====================== Bellagio vid Comosjön ====================== */
 Object.assign(TEX, {
+  tegel: tex(64, 64, c => { fill(c, 0, 0, 64, 64, '#b8552f'); for (let k = 0; k < 4; k++) { fill(c, k * 16 + 2, 0, 9, 64, k % 2 ? '#d0693c' : '#c86436'); fill(c, k * 16 + 3, 0, 3, 64, '#ffffff22'); } for (let j = 0; j < 4; j++) fill(c, 0, j * 16, 64, 1.6, '#00000030'); }),
   villa: tex(256, 256, c => {                                                   // putsad fasad med gröna fönsterluckor och små balkonger
     fill(c, 0, 0, 256, 256, '#ffffff'); for (let i = 0; i < 240; i++) dot(c, rnd(i) * 256, rnd(i + 9) * 256, 5 + rnd(i + 3) * 16, 3 + rnd(i) * 5, i % 2 ? '#00000009' : '#ffffff60');
     for (let r = 0; r < 2; r++) for (let k = 0; k < 3; k++) {
@@ -5131,18 +5132,41 @@ const blomRanka = (x, y, z, s, c) => put(clay('ranka' + c, () => { for (const [a
 function villaHus(x, w, h, k) {
   const c = ['#f2b25a', '#f0a088', '#f6d88a', '#e88a5c', '#f4e0c0', '#e8b4a0'][k % 6], mid = x + w / 2, z = -58;
   Bx(mid, h / 2 + 6, z, w - 1.6, h + 12, 34, 1.2, c, { tex: TEX.villa, planar: 78, rim: .4, cast: false }); Bx(mid, 12, z + 16.6, w - 2, 26, 2.4, .8, ['#c9853a', '#b86a54', '#c8a04a', '#a85c38', '#c8b08a', '#b88070'][k % 6]);
-  at(mm(T(mid, h + 13, z + 9), Rx(.42)), () => { Bx(0, 0, 0, w + 5, 2.6, 25, 1, '#b8552f'); for (let q = -w / 2; q < w / 2 + 2; q += 4.4) Cap([q, 1.4, -11], [q, 1.4, 12.6], 1.5, 1.5, (q / 4.4 | 0) % 2 ? '#d0693c' : '#c05c34', { rim: .5, cast: false }); });       // tegeltak
+  at(mm(T(mid, h + 13, z + 9), Rx(.42)), () => { Bx(0, 0, 0, w + 5, 2.6, 25, 1, '#b8552f'); Bx(0, 1.7, .8, w + 4, 2.4, 23.6, 1, '#ffffff', { tex: TEX.tegel, planar: 17.6, rim: .5, cast: false }); });       // tegeltak
   if (k % 3 === 1) { Bx(mid - w * .25, h + 24, z, 7, 15, 7, .8, '#d8a070'); Bx(mid - w * .25, h + 32, z, 9, 2.4, 9, .6, '#b8552f'); }
   const n = w > 84 ? 2 : 1; for (let q = 0; q < n; q++) { const ax = n === 1 ? mid : mid + (q - .5) * w * .46; Bx(ax, 9, z + 18.2, 17, 18, .8, .4, '#3a2418', { cast: false }); E(ax, 18, z + 18.2, 8.5, 8, .5, '#3a2418', { cast: false }); Bx(ax, 9, z + 18.7, 13, 17, .5, .3, '#ffdf9a', { glow: .4, cast: false }); E(ax, 17.6, z + 18.7, 6.5, 6, .4, '#ffdf9a', { glow: .4, cast: false }); }
   const s = ['PIZZERIA', 'GELATO', 'CAFÉ', 'VINO'][k % 4]; for (let q = 0, m = Math.floor((w - 10) / 6.6); q < m; q++) at(mm(T(x + 8 + q * 6.6, 30, z + 22), Rx(.62)), () => Bx(0, 0, 0, 6.6, 1.1, 12, .4, q % 2 ? '#fffaf0' : ['#2f9a52', '#e8404f', '#2f6ab8', '#8a2f4a'][k % 4], { rim: .5 }));
   Bx(mid, 37.5, z + 18.6, 44, 8.4, 1.4, .8, ['#1f6a3a', '#c8304a', '#244a86', '#6a2040'][k % 4]); panel(mid, 37.3, z + 19.5, 40, 10, TEX['it' + s], { glow: .5 });
+  
+  if (k % 2 === 0) { Cap([mid + w * .42, 30, z + 18], [mid + w * .42, 30, z + 25], .45, .45, '#1e2224', { cast: false }); Cap([mid + w * .42, 30, z + 25], [mid + w * .42, 27, z + 25], .3, .3, '#1e2224', { cast: false }); Bx(mid + w * .42, 24.6, z + 25, 3.4, 4.6, 3.4, 1, '#fff0c8', { glow: .9, cast: false }); }
+  if (k % 3 === 0) for (const dx of [-w * .4, -w * .4 + 9]) put(tunnaGeo(), mm(T(mid + dx, 6.2, z + 23), Sc(.56)), '#8a5a34', { two: 1 });
+  if (k % 3 === 2) Bx(mid, 26, z + 24, w * .7, 1.4, 9, .6, '#2fa0a0', { rim: .5, cast: false });
   if (k % 2) blomRanka(x + 7, h * .78, z + 19, 1.15, 'r'); else if (k % 3 === 0) blomRanka(x + w - 8, h * .6, z + 19, 1, 'l');
+}
+function strandPark(x, w, k) {                                                     // strandpromenad: blommande oleander, rabatter, bänk och räcke mot sjön
+  const m = x + w / 2; Bx(m, -5.4, -80, w + .6, 2, 52, .6, '#3f8ab0', { spec: 1, rim: .6, cast: false });
+  Cap([x, 10, -50], [x + w, 10, -50], .55, .55, '#1e2224', { spec: .8, cast: false }); Cap([x, 4, -50], [x + w, 4, -50], .4, .4, '#1e2224', { cast: false }); for (let q = 6; q < w; q += 16) Cap([q + x, -1, -50], [q + x, 10, -50], .45, .45, '#1e2224', { cast: false });
+  for (const [dx, c] of [[.28, k % 2 ? 'r' : 'v'], [.74, k % 2 ? 'v' : 'r']]) { const tx = x + w * dx; Cap([tx, -1, -36], [tx + 1.5, 14, -36], 1.4, 1, '#6a5a48'); put(clay('olea' + c, () => { E(0, 0, 0, 13, 9, 10, '#3f8a34'); E(-8, 3, 2, 8, 7, 7, '#4f9a3a'); E(8, 2, 1, 8, 7, 7, '#4f9a3a'); for (let q = 0; q < 16; q++) E(Math.cos(q * 2.4) * (4 + q % 4 * 2.4), 2 + Math.sin(q * 1.7) * 6, 6 + (q % 3), 2.4, 2.2, 1.6, c === 'r' ? '#ff5aa8' : '#ffffff'); }, 2.6, 1.2, .5, .4), T(tx, 20, -36), '#ffffff', { fur: [.8, .8, .8, 1], rim: .7 }); }
+  Bx(m, .8, -22, w * .5, 2.4, 9, 1, '#e8e0d0', { cast: false }); for (let q = 0; q < 9; q++) E(m - w * .22 + q * w * .055, 2.6, -22 + (q % 2) * 2, 2.4, 1.8, 2.4, ['#e8303a', '#ffd23d', '#ff7a2a'][q % 3], { cast: false });
+  if (k % 2) { Bx(m + 4, 3.2, -44, 16, 1, 4, .4, '#8a5a3a'); Bx(m + 4, 6, -45.8, 16, 4, .8, .3, '#8a5a3a'); for (const q of [-6, 6]) Cap([m + 4 + q, 0, -44], [m + 4 + q, 3, -44], .5, .5, '#1e2224', { cast: false }); }
+}
+function hamn(x, w, k) {                                                           // hamnen: brygga, pollare, färjan och vattnet bakom
+  const m = x + w / 2; Bx(m, -3.2, -36, w + .6, 4, 18, .6, '#ffffff', { tex: TEX.cobble, planar: 70, cast: false }); Bx(m, -1.4, -45.4, w + .6, 1.2, 1.6, .4, '#e8dcc4', { cast: false }); Bx(m, -4, -90, w + .6, 2, 88, .6, '#3f8ab0', { spec: 1, rim: .6, cast: false });
+  for (let q = 8; q < w; q += 22) { Cap([x + q, -1, -46], [x + q, 4, -46], 1.6, 1.6, '#2a2c30', { spec: .6 }); E(x + q, 4.4, -46, 2, 1, 2, '#2a2c30'); }
+  if (k % 2) { Bx(m, -1.4, -66, 14, 1.6, 34, .4, '#9a7048', { cast: false }); for (const z of [-52, -64, -78]) for (const dx of [-6, 6]) Cap([m + dx, -8, z], [m + dx, -1, z], .9, .9, '#5a4030', { cast: false }); }
+  else at(mm(T(m, -3.4, -84), Sc(1.6)), () => {                                                     // färjan
+    Bx(0, 2, 0, w * .82, 6, 14, 2, '#f4f6f8', { spec: .6 }); Bx(0, -.6, 0, w * .84, 1.6, 14.4, .6, '#2f9a5a'); Bx(-4, 8, 0, w * .5, 6, 11, 1.4, '#ffffff', { spec: .5 });
+    for (let q = 0; q < 6; q++) Bx(-4 - w * .21 + q * w * .084, 8.6, 5.6, 4, 2.6, .4, .3, '#2a3a4a', { cast: false }); Bx(-4, 11.6, 0, w * .54, 1, 12, .4, '#d8303a');
+  });
 }
 function decorBellagio(L) {
   const WX = L.width + 300, K = L.lake, clear = (a, b) => b < K.a - 8 || a > K.b + 8;
   for (let x = -30, k = 0; x < WX; k++) {
     const w = 70 + rnd(k + 2) * 32, open = k % 4 === 3;
     if (!clear(x, x + w)) { x = K.b + 12; continue; }
+    const zon = x < L.mainW * .3 ? 'grand' : x < L.mainW * .5 ? 'park' : x < K.a - 30 ? 'hamn' : 'grand';
+    if (zon === 'park') { Bx(x + w / 2, -3.2, -54, w + .6, 4, 52, .6, '#ffffff', { tex: TEX.cobble, planar: 70, cast: false }); (zon === 'park' ? strandPark : hamn)(x, w, k); x += w; continue; }
+    if (zon === 'hamn') { hamn(x, w, k); x += w; continue; }
     Bx(x + w / 2, -3.2, -54, w + .6, 4, 52, .6, '#ffffff', { tex: TEX.cobble, planar: 70, cast: false }); Bx(x + w / 2, -40, -54, w + .6, 72, 50, 1, '#c8bcae', { tex: TEX.wall, planar: 90, cast: false });
     if (open) {                                                                  // öppen utsikt mot sjön: räcke, cypresser och citronträd
       for (let q = 3; q < w; q += 7) Cap([x + q, 0, -33], [x + q, 11, -33], .9, .7, '#f4ead6'); Cap([x, 12, -33], [x + w, 12, -33], 1.3, 1.3, '#fff8ea'); cypress(x + 14, -44, 1.05); cypress(x + w - 16, -48, 1.25);
@@ -5151,7 +5175,7 @@ function decorBellagio(L) {
     x += w;
   }
   const tx = K.b + 210; Bx(tx, 70, -92, 26, 146, 26, 1, '#f0dcb8', { tex: TEX.wall, planar: 120 }); for (const y of [104, 126]) { Bx(tx, y, -78.6, 8, 14, .8, .4, '#3a2a20', { cast: false }); E(tx, y + 7, -78.6, 4, 4, .5, '#3a2a20', { cast: false }); } Bx(tx, 144, -92, 30, 4, 30, 1, '#fff4dc'); put(geo('torntak', () => lathe([[21, 0], [.1, 26]], 4)), mm(T(tx, 146, -92), Ry(Math.PI / 4)), '#b8552f'); E(tx, 88, -78.4, 7, 7, 1, '#ffffff', { glow: .2, cast: false }); Cap([tx, 88, -77.2], [tx, 92.6, -77.2], .5, .4, '#2a1c16', { cast: false }); Cap([tx, 88, -77.2], [tx + 3, 88, -77.2], .5, .4, '#2a1c16', { cast: false });       // klocktornet
-  for (let x = 60; x < WX; x += 250) bunting(x, x + 230, 82, -27, 9, ['#2f9a52', '#ffffff', '#e8404f']);
+  for (const x of [Math.round(L.width * .12), Math.round(L.width * .8)]) bunting(x, x + 200, 82, -27, 9, ['#2f9a52', '#ffffff', '#e8404f']);   // bara två flaggspel
   for (let x = 190; x < L.width; x += 300) if (clear(x - 20, x + 20)) { Cap([x, -2, -29], [x, 44, -29], 1.3, .9, '#23302c', { spec: .6 }); for (const s of [-1, 1]) { Cap([x, 42, -29], [x + s * 7, 46, -29], .7, .6, '#23302c'); E(x + s * 7.4, 48.4, -29, 2.7, 3, 2.7, '#fff0c0', { glow: .9, cast: false }); } E(x, 47, -29, 1.6, 1.6, 1.6, '#23302c'); }
   // sjön: botten, väggar och det som ligger där nere
   const a = K.a, b = K.b, w = b - a, m = (a + b) / 2, D = K.d;
