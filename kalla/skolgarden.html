@@ -1113,7 +1113,8 @@ function stretch(L, build) {
   for (const k of ['apples', 'chocolates', 'milks', 'stars', 'birds', 'plants', 'friendBoxes']) for (const q of L[k] || []) inWay.push([q[0] - 8, q[0] + 26]);
   for (const x of L.cps) inWay.push([x - 20, x + 30]);
   let at = null;
-  for (const pad of [60, 34, 20]) { for (let d = 0; d < 900 && at === null; d += 2) for (const x of [L.cps[0] + 40 + d, L.cps[0] + 40 - d]) if (at === null && x < L.boss.arena[0] - 320 && x > 500 && L.ground.some(([a, b]) => x > a + pad && x < b - pad) && !inWay.some(([a, b]) => x > a && x < b)) at = x; if (at !== null) break; }
+  const bossStart = L.boss?.arena?.[0] ?? L.goal;
+  for (const pad of [60, 34, 20]) { for (let d = 0; d < 900 && at === null; d += 2) for (const x of [L.cps[0] + 40 + d, L.cps[0] + 40 - d]) if (at === null && x < bossStart - 320 && x > 500 && L.ground.some(([a, b]) => x > a + pad && x < b - pad) && !inWay.some(([a, b]) => x > a && x < b)) at = x; if (at !== null) break; }
   if (at === null) throw new Error('ingen plats på ' + L.name);
   const mv = x => x >= at ? x + D : x, add = x => x + at;
   for (const k of ['apples', 'chocolates', 'milks', 'stars', 'plants', 'birds', 'friendBoxes', 'chips']) L[k] = [...(L[k] || []).map(q => [mv(q[0]), ...q.slice(1)]), ...(N[k] || []).map(q => [add(q[0]), ...q.slice(1)])];
@@ -1125,7 +1126,7 @@ function stretch(L, build) {
   L.ground = gr.sort((p, q) => p[0] - q[0]).reduce((o, q) => { const l = o[o.length - 1]; if (l && q[0] <= l[1] + .5) l[1] = Math.max(l[1], q[1]); else o.push([q[0], q[1]]); return o; }, []);
   L.cps = [...L.cps.map(mv), ...N.cps.map(add)]; L.cps.push(at + 10); L.cps = [...new Set(L.cps)].sort((p, q) => p - q);
   for (const k of ['goal', 'width', 'mainW', 'rx', 'checkpoint']) L[k] += D;
-  L.boss = { ...L.boss, arena: L.boss.arena.map(v => v + D), x: L.boss.x + D }; if (L.npc) L.npc = { ...L.npc, x: L.npc.x + D };
+  if (L.boss?.arena) L.boss = { ...L.boss, arena: L.boss.arena.map(v => v + D), x: L.boss.x + D }; if (L.npc) L.npc = { ...L.npc, x: L.npc.x + D };
   L.door = { ...L.door, x: mv(L.door.x) }; L.exit = { ...L.exit, x: L.exit.x + D }; delete L.lampor;
   L.tokN = L.apples.length + L.blocks.filter(b => b.k === '?').length;
 }
