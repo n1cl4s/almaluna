@@ -1115,7 +1115,7 @@ function stretch(L, build) {
   let at = null;
   const bossStart = L.boss?.arena?.[0] ?? L.goal;
   for (const pad of [60, 34, 20]) { for (let d = 0; d < 900 && at === null; d += 2) for (const x of [L.cps[0] + 40 + d, L.cps[0] + 40 - d]) if (at === null && x < bossStart - 320 && x > 500 && L.ground.some(([a, b]) => x > a + pad && x < b - pad) && !inWay.some(([a, b]) => x > a && x < b)) at = x; if (at !== null) break; }
-  if (at === null) throw new Error('ingen plats på ' + L.name);
+  if (at === null) { console.warn('Hoppar över förlängning av banan – ingen säker plats på ' + L.name); return; }
   const mv = x => x >= at ? x + D : x, add = x => x + at;
   for (const k of ['apples', 'chocolates', 'milks', 'stars', 'plants', 'birds', 'friendBoxes', 'chips']) L[k] = [...(L[k] || []).map(q => [mv(q[0]), ...q.slice(1)]), ...(N[k] || []).map(q => [add(q[0]), ...q.slice(1)])];
   for (const k of ['balls', 'snakes']) L[k] = [...(L[k] || []).map(([x, a, b]) => x >= at ? [x + D, a + D, b + D] : [x, a, b]), ...N[k].map(([x, a, b]) => [add(x), add(a), add(b)])];
