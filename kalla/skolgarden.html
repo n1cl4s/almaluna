@@ -958,13 +958,14 @@ const ROOM = 780;                                                     // bonusru
       }
       gr.sort((p, q) => p[0] - q[0]);
       L.ground = gr.reduce((o, s) => { const l = o[o.length - 1]; if (l && s[0] <= l[1] + .5) l[1] = Math.max(l[1], s[1]); else o.push([s[0], s[1]]); return o; }, []);
-      L.boss = { ...L.boss, arena: L.boss.arena.map(v => v + D), x: L.boss.x + D };
+      if (L.boss?.arena) L.boss = { ...L.boss, arena: L.boss.arena.map(v => v + D), x: L.boss.x + D };
       if (L.npc) L.npc = { ...L.npc, x: L.npc.x + D };
       L.cps = [x1, L.checkpoint + D]; L.checkpoint += D; L.goal += D; L.width += D;
     } else L.cps = [L.checkpoint];
     // hemlig dörr: på en hög hylla mitt i banan
-    const lg = L.ledges.filter(l => l.y >= 100 && l.y <= 114 && l.w >= 48 && l.x > L.width * .3 && l.x < L.boss.arena[0] - 300).sort((p, q) => Math.abs(p.x - L.width * .5) - Math.abs(q.x - L.width * .5))[0]
-      || L.ledges.filter(l => l.w >= 48 && l.x > L.width * .3 && l.x < L.boss.arena[0] - 300)[0] || L.ledges[0];
+    const bossStart = L.boss?.arena?.[0] ?? L.goal;
+    const lg = L.ledges.filter(l => l.y >= 100 && l.y <= 114 && l.w >= 48 && l.x > L.width * .3 && l.x < bossStart - 300).sort((p, q) => Math.abs(p.x - L.width * .5) - Math.abs(q.x - L.width * .5))[0]
+      || L.ledges.filter(l => l.w >= 48 && l.x > L.width * .3 && l.x < bossStart - 300)[0] || L.ledges[0];
     const dx = lg.x + lg.w - 18, dy = lg.y;
     for (const k of ['apples', 'chocolates', 'milks', 'shoes']) L[k] = L[k].filter(([x, y]) => !(x > dx - 14 && x < dx + 22 && y > dy - 46 && y < dy + 4));
     L.stars = L.stars.filter(([x, y]) => !(x > dx - 14 && x < dx + 22 && y > dy - 46 && y < dy + 4));
@@ -972,7 +973,7 @@ const ROOM = 780;                                                     // bonusru
     // bonusrummet: långt bort till höger, utan fiender och utan tidspress
     L.mainW = L.width; const rx = L.width + 200; L.rx = rx;                 // bakom banans slut: kameran visar aldrig hit från banan
     L.ground = [...L.ground, [rx - 150, rx + ROOM + 60]];
-    const hs = [[142, 108, 76, 108, 142], [142, 110, 142, 110, 142], [138, 104, 72, 104, 138], [142, 100, 142, 100, 142], [142, 112, 82, 112, 142], [142, 106, 74, 106, 142], [142, 104, 78, 104, 142], [140, 108, 76, 108, 140]][n];
+    const hs = [[142, 108, 76, 108, 142], [142, 110, 142, 110, 142], [138, 104, 72, 104, 138], [142, 100, 142, 100, 142], [142, 112, 82, 112, 142], [142, 106, 74, 106, 142], [142, 104, 78, 104, 142], [140, 108, 76, 108, 140]][n % 8];
     hs.forEach((y, i) => L.ledges.push({ x: rx + 110 + i * 124, y, w: 70 }));
     const chips = [];
     for (let x = rx + 60; x < rx + ROOM - 40; x += 38) chips.push([x, 166]);                       // rad på marken
