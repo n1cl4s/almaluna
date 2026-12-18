@@ -987,7 +987,7 @@ const ROOM = 780;                                                     // bonusru
     // bonusrummet: långt bort till höger, utan fiender och utan tidspress
     L.mainW = L.width; const rx = L.width + 200; L.rx = rx;                 // bakom banans slut: kameran visar aldrig hit från banan
     L.ground = [...L.ground, [rx - 150, rx + ROOM + 60]];
-    const hs = [[142, 108, 76, 108, 142], [142, 110, 142, 110, 142], [138, 104, 72, 104, 138], [142, 100, 142, 100, 142], [142, 112, 82, 112, 142], [142, 106, 74, 106, 142], [142, 104, 78, 104, 142], [140, 108, 76, 108, 140]][n];
+    const hs = [[142, 108, 76, 108, 142], [142, 110, 142, 110, 142], [138, 104, 72, 104, 138], [142, 100, 142, 100, 142], [142, 112, 82, 112, 142], [142, 106, 74, 106, 142], [142, 104, 78, 104, 142], [140, 108, 76, 108, 140]][n % 8];
     hs.forEach((y, i) => L.ledges.push({ x: rx + 110 + i * 124, y, w: 70 }));
     const chips = [];
     for (let x = rx + 60; x < rx + ROOM - 40; x += 38) chips.push([x, 166]);                       // rad på marken
