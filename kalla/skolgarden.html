@@ -1313,6 +1313,7 @@ function finishCombo() {
     flash(S.p.x + 6, S.p.y + 8, '255,220,90', 1.8);
     say(S.p.x + 6, S.p.y - 30, 'KOMBO x' + n + '  +' + bonus);
   }
+  if (n >= 8) { S.apples += 10; S.comboShield = Math.max(S.comboShield || 0, 300); sfx.fan(); confetti(S.p.x + 6, S.p.y - 20, 85); say(S.p.x + 6, S.p.y - 48, 'SUPERKOMBO! +10'); }
   S.combo = 0;
 }
 function confetti(x, y, n = 48) {
