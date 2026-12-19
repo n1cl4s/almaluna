@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#14121f">
-<title>Alma &amp; Luna – Emporia (2,5D-demo)</title>
+<title>Alma &amp; Luna – demo</title>
 <meta name="robots" content="noindex,nofollow">
 
 <style>
@@ -1158,21 +1158,25 @@ function stretch(L, build) {
 MAIN.forEach((L, i) => stretch(L, NYTT[i]));
 const KVAR = ['skola', 'bellagio', 'innebandy'].map(t => LEVELS.find(L => L.theme === t));   // spelets tre banor, i ordning
 LEVELS.splice(0, LEVELS.length, ...KVAR); MAIN.splice(0, MAIN.length, ...KVAR.filter(L => !L.mid));
-const GOFF = 6000, GD = 72;                                                   // butikernas spår: så långt bort i spelets x, och så långt in i bilden
+const GOFF = 10000, GD = 72;                                                   // butikernas spår: så långt bort i spelets x, och så långt in i bilden
 LEVELS.push((() => {
-  const L = midLevel('em', 'Emporia', 'mall', 'dag', 'Slantar', { ljus: .5, fog: [.90, .84, .76], lo: [.24, .20, .20], hi: [.42, .46, .58], sun: [1.55, 1.40, 1.16], tint: '#ffe8c00c', dark: '#2a1c1830' }, c => c.flat(1640).goal());
-  L.emp = true; L.rum = [{ k: 'leksak', a: 360, b: 800 }, { k: 'glass', a: 1190, b: 1630 }];
-  L.dorrar = [[410, 0], [750, 0], [1240, 1], [1580, 1]].map(([x, rum]) => ({ x, rum }));
+  const L = midLevel('em', 'Emporia', 'mall', 'dag', 'Slantar', { ljus: .5, fog: [.90, .84, .76], lo: [.24, .20, .20], hi: [.42, .46, .58], sun: [1.55, 1.40, 1.16], tint: '#ffe8c00c', dark: '#2a1c1830' }, c => c.flat(3640).goal());
+  L.emp = true; L.rum = [{ k: 'leksak', a: 360, b: 800 }, { k: 'glass', a: 1190, b: 1630 }, { k: 'sport', a: 2100, b: 2600 }, { k: 'bio', a: 3060, b: 3560 }];
+  L.dorrar = [[410, 0], [750, 0], [1240, 1], [1580, 1], [2150, 2], [2550, 2], [3110, 3], [3510, 3]].map(([x, rum]) => ({ x, rum }));
   const I = x => x + GOFF, rad = (x, y, n, d = 17) => { for (let k = 0; k < n; k++) L.apples.push([x + k * d, y]); };
-  L.goal = 1830; L.width = L.mainW = 2010; L.ground = [[0, 925], [981, 2010], ...L.rum.map(r => [I(r.a), I(r.b)])];
-  L.solids = [{ x: 545, kind: 'bygge', w: 70, h: 420 }, { x: 850, kind: 'planter', w: 30, h: 15 }, { x: 1690, kind: 'planter', w: 30, h: 15 }, { x: 1385, kind: 'soffa', w: 50, h: 16 },
+  L.goal = 3820; L.width = L.mainW = 4000; L.ground = [[0, 925], [981, 1720], [2020, 2640], [2696, 2960], [3016, 3620], [3676, 4000], ...L.rum.map(r => [I(r.a), I(r.b)])];
+  L.solids = [{ x: 545, kind: 'bygge', w: 70, h: 420 }, { x: 850, kind: 'planter', w: 30, h: 15 }, { x: 2300, kind: 'bygge', w: 70, h: 420 }, { x: 3290, kind: 'bygge', w: 70, h: 420 }, { x: 2872, kind: 'paket', w: 34, h: 24 }, { x: 3730, kind: 'planter', w: 30, h: 15 },
+    { x: I(2196), kind: 'bankbox', w: 30, h: 13 }, { x: I(2296), kind: 'plint', w: 38, h: 36 }, { x: I(2370), kind: 'klatter', w: 30, h: 72 }, { x: I(3396), kind: 'stolar', w: 62, h: 18 }, { x: 1385, kind: 'soffa', w: 50, h: 16 },
     { x: I(478), kind: 'kloss', w: 30, h: 28 }, { x: I(508), kind: 'kloss2', w: 30, h: 56 }, { x: I(650), kind: 'pad', w: 26, h: 12 }, { x: I(1320), kind: 'disk', w: 76, h: 26 }, { x: I(1476), kind: 'pad', w: 26, h: 12 }];
-  L.ledges = [{ x: 1020, y: 138, w: 56 }, { x: 1096, y: 104, w: 56 }, { x: 1400, y: 112, w: 70 }, { x: I(556), y: 100, w: 78 }, { x: I(672), y: 64, w: 62 }, { x: I(1404), y: 116, w: 70 }, { x: I(1506), y: 70, w: 50 }];
-  rad(150, 166, 4); rad(230, 150, 4); rad(350, 166, 2); rad(640, 166, 4); rad(931, 124, 4, 13); rad(1034, 122, 3); rad(1290, 166, 4); rad(1416, 96, 3); rad(1480, 166, 4); rad(1740, 166, 4);
+  L.ledges = [{ x: 1020, y: 138, w: 56 }, { x: 1096, y: 104, w: 56 }, { x: 1400, y: 112, w: 70 }, { x: I(556), y: 100, w: 78 }, { x: I(672), y: 64, w: 62 }, { x: I(1404), y: 116, w: 70 }, { x: I(1506), y: 70, w: 50 },
+    { x: I(2428), y: 84, w: 68 }, { x: 2716, y: 142, w: 54 }, { x: 2784, y: 108, w: 54 }, { x: 2852, y: 76, w: 60 }, { x: I(3256), y: 84, w: 96 }, { x: I(3404), y: 124, w: 46 }, { x: I(3462), y: 90, w: 46 }];
+  L.lifts = [{ x: 1768, y: 180, w: 54, ax: 34, ay: 0, per: 260, ph: -1.57 }, { x: 1918, y: 172, w: 54, ax: 34, ay: 0, per: 260, ph: 1.57 }, { x: I(3186), y: 130, w: 54, ax: 0, ay: 42, per: 250, ph: 1.57 }];
+  rad(150, 166, 4); rad(230, 150, 4); rad(350, 166, 2); rad(640, 166, 4); rad(931, 124, 4, 13); rad(1034, 122, 3); rad(1290, 166, 4); rad(1416, 96, 3); rad(1480, 166, 4); [[1760, 138], [1800, 134], [1926, 130], [1966, 130]].forEach(q => L.apples.push(q)); rad(2040, 166, 3); rad(2240, 166, 3); rad(2420, 166, 4); rad(2642, 124, 4, 13); rad(2728, 126, 3, 15); rad(2796, 92, 3, 15); rad(2962, 124, 4, 13); rad(3170, 166, 4); rad(3400, 166, 4); rad(3622, 124, 4, 13); rad(3770, 166, 3);
+  rad(I(2282), 166, 4); rad(I(2410), 166, 5); rad(I(2436), 66, 2); rad(I(2482), 66, 1); rad(I(3206), 78, 1); rad(I(3262), 66, 2); rad(I(3322), 66, 2); rad(I(3412), 108, 2); rad(I(3300), 166, 4);
   rad(I(440), 166, 2); rad(I(484), 140, 2); rad(I(566), 84, 4); rad(I(684), 46, 3); rad(I(1270), 166, 3); rad(I(1332), 140, 4); rad(I(1412), 100, 4); rad(I(1511), 52, 3, 15);
-  L.quest = [[I(516), 110], [I(696), 26], [1116, 84], [I(1436), 80], [I(1526), 32]];
-  L.stars = [[1428, 72]]; L.milks = [[I(600), 70]]; L.chocolates = [[I(1356), 124]];
-  L.balls = [[1060, 1030, 1150], [1520, 1470, 1560]]; L.birds = []; L.cps = [830, 1170]; L.checkpoint = 830;
+  L.quest = [[I(696), 26], [I(1526), 32], [I(2460), 54], [2876, 46], [I(3480), 60]];
+  L.stars = [[1116, 82], [1865, 88], [I(3300), 56]]; L.milks = [[I(600), 70], [I(2380), 76]]; L.chocolates = [[I(1356), 124], [I(3422), 136]];
+  L.balls = [[1060, 1030, 1150], [1520, 1470, 1560], [I(2460), I(2430), I(2510)], [2800, 2736, 2880], [I(3320), I(3282), I(3372)]]; L.birds = []; L.cps = [830, 1170, 1640, 2046, 2612, 3030, 3580]; L.checkpoint = 830;
   L.ord = ''; L.letters = []; L.rx = 1e6; L.tokN = L.apples.length; L.lampor = [];
   return L;
 })());
@@ -2107,7 +2111,9 @@ function shoe(x, y) {                                          // snabba skor me
   stroke(`M${x + 6} ${y + 2.5}L${x + 5} ${y + 4}M${x + 7.5} ${y + 4}L${x + 6.5} ${y + 5.5}`, '#ffffff', .8);
   shape(`M${x + 11.5} ${y + 5}L${x + 8.5} ${y + 7.8}L${x + 10} ${y + 7.8}L${x + 9} ${y + 10}L${x + 13} ${y + 6.8}L${x + 11.2} ${y + 6.8}Z`, '#ffe14d', .3);
 }
-function fountainWater(cam) {                                                       // ligger framför den som ramlar i
+function fountainWater(cam) {
+  if (LEVEL.emp) return pitFill(cam);                                                        // ritas i pitFill
+                                                       // ligger framför den som ramlar i
   LEVEL.ground.slice(1).forEach(([next], k) => {
     const from = LEVEL.ground[k][1], w = next - from, x = from - cam;
     if (x > W / ZOOM || x + w < 0) return;
@@ -2382,7 +2388,7 @@ function pitFill(cam) {                                                    // li
   const kind = theme().pit;
   if (!kind) return;
   LEVEL.ground.slice(1).forEach(([next], k) => {
-    const from = LEVEL.ground[k][1], w = next - from, x = from - cam, y0 = FLOOR + 10, wv = Math.sin(S.t / 9) * 1.5; if (LEVEL.lake && from === LEVEL.lake.a) return;
+    const from = LEVEL.ground[k][1], w = next - from, x = from - cam, y0 = FLOOR + 10, wv = Math.sin(S.t / 9) * 1.5; if (LEVEL.emp && next > GOFF) return; if (LEVEL.lake && from === LEVEL.lake.a) return;
     if (x > W / ZOOM || x + w < 0) return;
     if (kind === 'foam') {                                                   // skumgrop med färgade kuber
       const xz = LEVEL.theme === 'zone'; R(x, y0, w, 300, xz ? '#17181cf0' : '#2a1458d8');
@@ -5503,8 +5509,14 @@ Object.assign(TEX, {
   stjarnvagg: tex(256, 256, c => { fill(c, 0, 0, 256, 256, '#3f74c8'); for (let i = 0; i < 16; i++) { const x = (i % 4) * 64 + (i >> 2) % 2 * 32 + 16, y = (i >> 2) * 64 + 30; c.fillStyle = ['#ffd85a', '#8fc4ff', '#ffffff'][i % 3]; c.beginPath(); for (let k = 0; k < 10; k++) { const a = k * .6283 - 1.57, r = k % 2 ? 5 : 11; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } c.fill(); } }),
   randvagg: tex(256, 64, c => { for (let k = 0; k < 8; k++) fill(c, k * 32, 0, 32, 64, k % 2 ? '#ffe3ea' : '#f9b9cb'); }),
   rafflor: tex(128, 128, c => { fill(c, 0, 0, 128, 128, '#e0a050'); c.strokeStyle = '#b87428'; c.lineWidth = 6; for (let k = -4; k < 8; k++) { c.beginPath(); c.moveTo(k * 32, 0); c.lineTo(k * 32 + 128, 128); c.moveTo(k * 32 + 128, 0); c.lineTo(k * 32, 128); c.stroke(); } }),
+  sportgolv: tex(256, 256, c => { fill(c, 0, 0, 256, 256, '#e0a862'); for (let i = 0; i < 8; i++) { fill(c, 0, i * 32, 256, 2, '#b97f40'); fill(c, (i * 97) % 256, i * 32, 2, 32, '#b97f40'); } fill(c, 124, 0, 8, 256, '#ffffff'); }),
+  sportvagg: tex(256, 256, c => { fill(c, 0, 0, 256, 256, '#2f9a68'); for (let k = 0; k < 4; k++) fill(c, k * 64, 0, 32, 256, '#38a974'); fill(c, 0, 176, 256, 10, '#ffffff'); fill(c, 0, 192, 256, 5, '#ffd23d'); }),
+  biogolv: tex(256, 256, c => { fill(c, 0, 0, 256, 256, '#7a1830'); for (let i = 0; i < 16; i++) dot(c, (i % 4) * 64 + (i >> 2) % 2 * 32 + 16, (i >> 2) * 64 + 32, 9, 9, i % 2 ? '#c8923a' : '#a02a44'); }),
+  biovagg: tex(256, 256, c => { for (let k = 0; k < 8; k++) fill(c, k * 32, 0, 32, 256, k % 2 ? '#3a1f5c' : '#472a6e'); for (let i = 0; i < 10; i++) dot(c, rnd(i + 40) * 256, rnd(i + 70) * 256, 2, 2, '#ffe9a0'); }),
+  film: tex(512, 256, c => { const q = c.createLinearGradient(0, 0, 0, 256); q.addColorStop(0, '#ff9a5a'); q.addColorStop(.6, '#ffd98a'); q.addColorStop(1, '#ffeec0'); c.fillStyle = q; c.fillRect(0, 0, 512, 256); dot(c, 256, 150, 62, 62, '#fff6d0'); dot(c, 120, 262, 190, 80, '#3f8f86'); dot(c, 400, 270, 220, 84, '#2f7078');
+    for (const [x, h, f, k] of [[78, 92, '#2a1c34', '#5a3520'], [126, 72, '#2a1c34', '#1c1420']]) { fill(c, x - 11, 204 - h + 26, 22, h - 40, f); fill(c, x - 9, 186, 7, 22, f); fill(c, x + 2, 186, 7, 22, f); dot(c, x, 204 - h + 14, 15, 16, k); fill(c, x - 15, 204 - h + 14, 30, 24, k); } for (const [x, y] of [[70, 50], [430, 60], [350, 34], [150, 84]]) { dot(c, x, y, 34, 11, '#ffffffc0'); dot(c, x + 14, y - 9, 19, 12, '#ffffffc0'); } }),
   byggrand: tex(256, 64, c => { fill(c, 0, 0, 256, 64, '#ffc93a'); c.fillStyle = '#2b2b33'; for (let k = -1; k < 5; k++) { c.beginPath(); c.moveTo(k * 64, 64); c.lineTo(k * 64 + 32, 64); c.lineTo(k * 64 + 64, 0); c.lineTo(k * 64 + 32, 0); c.fill(); } }),
-  sEmp: board('EMPORIA', 512, '#8a4a10', '#fff0c0', '#ffc860'), sLek: board('LEKSAKER', 512, '#e2403a', '#ffffff', '#ffd23d'), sGlass: board('GLASSBAR', 512, '#f07fa4', '#ffffff', '#fff3e0'),
+  sEmp: board('EMPORIA', 512, '#8a4a10', '#fff0c0', '#ffc860'), sLek: board('LEKSAKER', 512, '#e2403a', '#ffffff', '#ffd23d'), sSport: board('SPORT', 512, '#1f7a4e', '#ffffff', '#bff5d4'), sBio: board('BIOGRAF', 512, '#c8283c', '#fff0c0', '#ffd23d'), sGlass: board('GLASSBAR', 512, '#f07fa4', '#ffffff', '#fff3e0'),
 });
 const NC = { cast: false }, vitt = { spec: .5, rim: .4, cast: false }, stal = { spec: 1, rim: .6, cast: false };
 const REGN = ['#ff5f6d', '#ffc83d', '#46b8f0', '#6fd06a', '#b07af0', '#ff9a4a'];
@@ -5528,13 +5540,16 @@ function overvaning(a, b, z0, z1, y = 106) {                                    
   Bx((a + b) / 2, y + 70, z1 - 3.4, b - a, 132, 2, .6, '#f7efe2', vitt);
   for (let x = a, k = 0; x < b - 20; x += 74, k++) { const w = Math.min(70, b - x); Bx(x + w / 2, y + 48, z1 - 1, w, 84, 3, 1, ['#5a6f9a', '#b0607a', '#4f8f86', '#c08a4a', '#7a6aa8'][(k + Math.round(a / 100)) % 5], vitt); Bx(x + w / 2, y + 32, z1 + 1, w - 14, 44, 1, .4, '#ffe9bc', { glow: .75, cast: false }); for (let q = 0; q < 3; q++) E(x + 16 + q * (w - 32) / 2, y + 20, z1 + 3, 4, 9, 3, REGN[(q + k) % 6], NC); }
 }
+const BUTIK = { leksak: ['#f4b92e', '#e2403a', 'sLek', '#ffe0a0'], glass: ['#fff2e6', '#f07fa4', 'sGlass', '#ffd0dc'], sport: ['#f2fff6', '#1f8a56', 'sSport', '#e8ffe0'], bio: ['#e0a83a', '#8a1c34', 'sBio', '#b090ff'] };
 function fasad(r, n) {
-  const lek = r.k === 'leksak', c1 = lek ? '#f4b92e' : '#fff2e6', c2 = lek ? '#e2403a' : '#f07fa4', z = -36, dr = bldL.dorrar.filter(d => d.rum === n).map(d => d.x), mid = (r.a + r.b) / 2;
+  const lek = r.k === 'leksak', [c1, c2, skylt] = BUTIK[r.k], z = -36, dr = bldL.dorrar.filter(d => d.rum === n).map(d => d.x), mid = (r.a + r.b) / 2;
   const del = [r.a, ...dr.flatMap(x => [x - 20, x + 20]), r.b];
   for (let k = 0; k < del.length; k += 2) { const a = del[k], b = del[k + 1]; Bx((a + b) / 2, 5, z, b - a, 10, 6, 1.4, c2, vitt); const m = Math.max(1, Math.round((b - a) / 62)); for (let q = 0; q <= m; q++) Bx(a + (b - a) * q / m, 43, z, 4, 86, 5, 1.4, c1, vitt); }
   for (const x of dr) { for (const sx of [-20, 20]) Bx(x + sx, 34, z + 1, 5, 68, 8, 2, '#fff4d0', { glow: .5, cast: false }); Bx(x, 69, z + 1, 45, 6, 8, 2.4, '#fff4d0', { glow: .5, cast: false }); Bx(x, .5, z + 6, 34, 1, 16, .4, c2, NC); }
-  Bx(mid, 95, z, r.b - r.a, 20, 8, 2, c2, vitt); for (const x of lek ? [mid - 110, mid + 110] : [mid]) { Bx(x, 95, z + 5, 108, 19, 3, 1.4, '#ffffff', vitt); put(QUAD(), mm(T(x, 95, z + 7), Sc(100, 15, 1)), '#ffffff', { tex: lek ? TEX.sLek : TEX.sGlass, glow: .7, cast: false }); }
-  if (!lek) for (let x = r.a + 8, k = 0; x < r.b - 4; x += 14, k++) put(ROR(), mm(T(x, 82, z + 7), Rx(1.15), Sc(13, 18, 13)), k % 2 ? '#ffffff' : '#f07fa4', { rim: .5, cast: false });
+  Bx(mid, 95, z, r.b - r.a, 20, 8, 2, c2, vitt); for (const x of r.k !== 'glass' ? [mid - 110, mid + 110] : [mid]) { Bx(x, 95, z + 5, 108, 19, 3, 1.4, '#ffffff', vitt); put(QUAD(), mm(T(x, 95, z + 7), Sc(100, 15, 1)), '#ffffff', { tex: TEX[skylt], glow: .7, cast: false }); }
+  if (r.k === 'bio') for (let x = r.a + 8, k = 0; x < r.b; x += 15, k++) for (const y of [83, 107]) E(x, y, z + 6, 2.2, 2.2, 2.2, k % 2 ? '#fff0b0' : '#ffc040', { glow: 1, cast: false });
+  if (r.k === 'sport') for (const x of [r.a + 24, mid, r.b - 24]) fotboll(x, 92, z + 7, 5);
+  if (r.k === 'glass') for (let x = r.a + 8, k = 0; x < r.b - 4; x += 14, k++) put(ROR(), mm(T(x, 82, z + 7), Rx(1.15), Sc(13, 18, 13)), k % 2 ? '#ffffff' : '#f07fa4', { rim: .5, cast: false });
   overvaning(r.a, r.b, -28, -45);
 }
 function nalle(x, y, z, k, f, f2) { const e = (a, b, c, r, s, u, g, o) => E(a * k, b * k, c * k, r * k, s * k, u * k, g, o); at(T(x, y, z), () => { e(0, 9, 0, 8, 9, 7, f, { rim: .6, cast: false }); e(0, 9, 4.4, 5, 6, 4, f2, NC); e(0, 23, 0, 7.6, 7, 6.6, f, { rim: .6, cast: false }); for (const q of [-1, 1]) { e(q * 6, 29, 0, 3, 3, 2, f, NC); e(q * 8.6, 11, 3, 3, 5.6, 3, f, NC); e(q * 5, 1.6, 6, 3.6, 3.6, 5, f, NC); e(q * 2.6, 24.4, 6, .9, 1.1, .7, '#1c1420', { spec: 1, cast: false }); } e(0, 21, 6, 3.4, 2.7, 2.4, f2, NC); e(0, 22, 8.2, 1.2, .9, .8, '#1c1420', { spec: 1, cast: false }); }); }
@@ -5545,6 +5560,24 @@ function rumsskal(r, vagg, vt, golv) {
   Bx(mid, 110, -117, w, 226, 4, 1, '#ffffff', { tex: vt, planar: 90, cast: false }); Bx(mid, 6, -114, w, 12, 2, .6, '#ffffff', vitt);
   for (const q of [r.a - 3, r.b + 3]) Bx(q, 80, -88, 8, 290, 58, 1.5, vagg, NC);
   for (const d of bldL.dorrar.filter(d => bldL.rum[d.rum] === r)) { Bx(d.x, .4, -64, 36, 1, 13, .4, '#fff0b0', { glow: .55, cast: false }); for (const sx of [-18, 18]) Bx(d.x + sx, 1, -64, 2, 1.8, 13, .5, '#ffc94a', { glow: .8, cast: false }); }
+}
+function fotboll(x, y, z, k) { E(x, y, z, k, k, k, '#ffffff', { spec: .6, rim: .5, cast: false }); for (const [a, b] of [[0, 0], [.75, .35], [-.75, .3], [.1, -.8], [0, .85]]) { const c = Math.sqrt(Math.max(.1, 1 - a * a - b * b)); E(x + a * k, y + b * k, z + c * k * .86, k * .28, k * .28, k * .2, '#23232e', NC); } }
+function troja(x, y, z, f, f2, nr) { Bx(x, y, z, 19, 25, 4, 2, f, NC); for (const q of [-1, 1]) at(mm(T(x + q * 11, y + 7, z), Rz(q * .7)), () => Bx(0, 0, 0, 9, 8, 3.6, 1.4, f2, NC)); for (const q of [-6, 0, 6]) Bx(x + q, y, z + 2.2, 2.8, 24, .6, .2, f2, NC); E(x, y + 12, z + 1, 4, 2, 2.6, '#2a2a34', NC); Bx(x, y + 17, z - 1, 14, 1, 1, .4, '#d7dde6', NC); }
+function sportrum(r) {
+  rumsskal(r, '#1f7a4e', TEX.sportvagg, TEX.sportgolv);
+  [['#8fd0f4', '#ffffff'], ['#a01c44', '#2a3f9a'], ['#8fd0f4', '#ffffff'], ['#ffd23d', '#2a64c8'], ['#ffffff', '#e2403a'], ['#8fd0f4', '#ffffff']].forEach(([f, g], i) => troja(r.a + 100 + i * 30, 100, -110, f, g)); Bx(r.a + 175, 119, -111, 190, 2, 2, .8, '#c9d0da', NC);
+  for (let v = 0; v < 2; v++) { const y = 28 + v * 30; Bx(r.a + 175, y, -107, 196, 3, 16, 1, '#f6fff8', vitt); for (let k = 0; k < 10; k++) { const x = r.a + 88 + k * 19.4; if ((k + v) % 3 === 0) fotboll(x, y + 9, -105, 7); else if ((k + v) % 3 === 1) { E(x, y + 8.6, -105, 6.8, 6.8, 6.8, '#ff8a3a', { spec: .4, cast: false }); E(x, y + 8.6, -105, 7, .7, 7, '#5a2a14', NC); } else { Bx(x, y + 4, -105, 14, 5, 8, 2, REGN[(k + v * 2) % 6], vitt); Bx(x - 3, y + 8.5, -105, 7, 6, 7, 2, '#ffffff', vitt); } } }
+  const mx = r.b - 130; for (const q of [-58, 58]) Cap([mx + q, 0, -84], [mx + q, 62, -84], 2, 2, '#ffffff', vitt); Cap([mx - 58, 62, -84], [mx + 58, 62, -84], 2, 2, '#ffffff', vitt);                                              // fotbollsmålet
+  for (let k = -5; k <= 5; k++) Cap([mx + k * 10.5, 62, -85], [mx + k * 10.5, 0, -104], .4, .4, '#e6f2ee', NC); for (let k = 1; k < 7; k++) { const u = k / 7; Cap([mx - 57, 62 * (1 - u), -85 - 19 * u], [mx + 57, 62 * (1 - u), -85 - 19 * u], .4, .4, '#e6f2ee', NC); }
+  for (let k = 0; k < 6; k++) { const x = r.a + 14 + k * 9; Cap([x, 4, -104], [x + 5, 62, -111], 1.1, 1.1, REGN[k], NC); Bx(x - 2, 4, -102, 10, 5, 3, 1.4, '#24242e', NC); }                                                       // innebandyklubbor
+  for (let k = 0; k < 8; k++) { const x = r.a + 34 + k * 62; Bx(x, 168, -90, 40, 3, 10, 1.4, '#ffffff', { glow: .95, cast: false }); for (const q of [-15, 15]) Cap([x + q, 169, -90], [x + q, 226, -90], .3, .3, '#c9d0da', NC); }
+}
+function biorum(r) {
+  rumsskal(r, '#2c1848', TEX.biovagg, TEX.biogolv); const mid = (r.a + r.b) / 2;
+  Bx(mid, 98, -113, 246, 124, 4, 2, '#1a1028', NC); put(QUAD(), mm(T(mid, 98, -110.6), Sc(232, 112, 1)), '#ffffff', { tex: TEX.film, glow: .95, cast: false });
+  for (const q of [-1, 1]) for (let k = 0; k < 7; k++) Bx(mid + q * (132 + k * 9), 104, -108 + (k % 2) * 4, 10, 206, 8, 3.6, k % 2 ? '#c8283c' : '#a81c30', { rim: .5, cast: false }); for (let k = 0; k < 13; k++) E(mid - 186 + k * 31, 176, -102, 18, 13, 7, '#d83048', { rim: .6, cast: false }); Bx(mid, 184, -102, 400, 6, 6, 2, '#e0a83a', vitt);
+  for (let rad = 0; rad < 2; rad++) for (let k = 0; k < 13; k++) { const x = mid - 156 + k * 26 + rad * 8, z = -90 + rad * 13, y = 12 - rad * 5; Bx(x, y + 8, z, 21, 28, 5, 3, rad ? '#e2384e' : '#b8243c', { rim: .6, cast: false }); if ((k * 5 + rad * 3) % 4 === 0) { const f = ['#4a2c1a', '#d8a850', '#1c1420'][k % 3]; E(x, y + 28, z + 1, 5.6, 6.4, 5.6, f, { rim: .5, cast: false }); } }
+  for (const x of [r.a + 24, r.b - 24]) { Bx(x, 26, -100, 32, 52, 16, 3, '#e2403a', vitt); Bx(x, 66, -100, 30, 30, 14, 2, '#fff2c0', { glow: .75, cast: false }); for (let k = 0; k < 9; k++) E(x - 11 + (k % 5) * 5.4, 56 + Math.floor(k / 5) * 5, -93, 3.8, 3.4, 3, k % 2 ? '#ffffff' : '#ffe08a', NC); Bx(x, 84, -100, 36, 7, 18, 2.6, '#e0a83a', vitt); }
 }
 function leksaksrum(r) {
   rumsskal(r, '#2f5aa8', TEX.stjarnvagg, TEX.lekgolv);
@@ -5570,6 +5603,11 @@ function glassrum(r) {
 const EMPSOL = {
   bygge(x, w) { Bx(x + w / 2, 62, -8, w, 124, 40, 2, '#f1ede6', { spec: .2 }); for (const y of [12, 104]) Bx(x + w / 2, y, -8, w + 1, 16, 41, 2, '#ffffff', { tex: TEX.byggrand, planar: 60 }); for (const q of [12, w - 12]) { Cap([x + q, 124, 10], [x + q, 130, 10], 2, 2, '#3a3a44'); E(x + q, 134, 10, 4.4, 4.4, 4.4, '#ffa020', { glow: .9 }); }
     nalle(x + w / 2, 34, 13, 1.05, '#e0a860', '#fff0da'); E(x + w / 2, 64, 13, 8.6, 4.6, 8, '#ffd23d', { spec: .6 }); Bx(x + w / 2, 61, 16, 18, 1.2, 14, .5, '#ffd23d', { spec: .6 }); },
+  bankbox(x, w, h) { Bx(x + w / 2, h - 2, 0, w, 4, 16, 1.4, '#e0a862', { rim: .5 }); for (const q of [x + 4, x + w - 4]) Bx(q, (h - 4) / 2, 0, 3, h - 4, 13, 1, '#ffffff', { spec: .5 }); },
+  plint(x, w, h) { for (let k = 0; k < 3; k++) { Bx(x + w / 2, 4.6 + k * 9.4, 0, w - k * 2.4, 8.8, 22 - k * 1.6, 1.6, '#e8b878', { rim: .5 }); Bx(x + w / 2, 4.6 + k * 9.4, 11.4 - k * .8, 12, 2.6, .6, .3, '#7a4a24', NC); } Bx(x + w / 2, h - 4, 0, w - 4, 8, 20, 3.4, '#fff4e0', { rim: .7 }); },
+  klatter(x, w, h) { Bx(x + w / 2, h / 2, 0, w, h, 26, 3, '#8fa4b4', { spec: .2, rim: .5 }); Bx(x + w / 2, h - 1.5, 0, w + 2, 4, 28, 1.8, '#1f8a56', { rim: .6 }); for (let k = 0; k < 12; k++) E(x + 5 + rnd(k) * (w - 10), 7 + k * 5, 13.4, 2.8, 2.2, 2, REGN[k % 6], { spec: .5 }); },
+  stolar(x, w, h) { for (let k = 0; k < 3; k++) { const q = x + w / 6 + k * w / 3; Bx(q, h - 4, 0, w / 3 - 1, 8, 20, 3, '#e2384e', { rim: .6 }); Bx(q, h + 4, -10, w / 3 - 1, 24, 5, 3, '#b8243c', { rim: .6 }); Bx(q, 4, 0, 5, 9, 12, 1, '#2a1c34'); } },
+  paket(x, w, h) { Bx(x + w / 2, h / 2, 0, w, h, 24, 2, '#d8283c', { spec: .4, rim: .6 }); Bx(x + w / 2, h / 2, 0, 6, h + .8, 24.8, 1, '#ffd23d', { spec: .8 }); for (const q of [-1, 1]) put(torus(4, 1.4), mm(T(x + w / 2 + q * 5, h + 3, 0), Rz(q * .5), Sc(1.2, .8, 1)), '#ffd23d', { spec: .8 }); },
   soffa(x, w, h) { Bx(x + w / 2, h / 2 + 1, 0, w, h - 2, 20, 4, '#3f9a8a', { rim: .6 }); Bx(x + w / 2, h + 4, -10, w, 20, 6, 2.8, '#348577', { rim: .6 }); for (const q of [x + 13, x + w - 13]) Bx(q, h - 2, 1, 21, 5, 18, 2.2, '#58b8a6', { rim: .6 }); },
   kloss(x, w, h, f = '#e2403a') { Bx(x + w / 2, h / 2, 0, w, h, 26, 3, f, { spec: .5, rim: .6 }); Bx(x + w / 2, h / 2, 13.2, w - 9, h - 9, .8, .3, '#fff4dc', NC); E(x + w / 2, h / 2, 13.4, 6, 6, 1, f, NC); },
   kloss2(x, w) { EMPSOL.kloss(x, w, 28, '#2f8fe0'); at(T(0, 28, 0), () => EMPSOL.kloss(x, w, 28, '#4cb85a')); },
@@ -5579,48 +5617,69 @@ function empHylla(l) {
   const inne = l.x > GOFF / 2, r = inne ? bldL.rum.find(r => l.x - GOFF > r.a && l.x - GOFF < r.b).k : '', y = FLOOR - l.y, m = l.x + l.w / 2;
   if (r === 'leksak') { Bx(m, y - 3.5, 0, l.w + 4, 7, 22, 2.4, '#ffc83d', { rim: .6, spec: .3 }); for (const q of [l.x + 5, l.x + l.w - 5]) { Cap([q, 0, -7], [q, y - 6, -7], 2.6, 2.6, '#e2403a', { rim: .6 }); E(q, 2, -7, 4.4, 3, 4.4, '#2f8fe0'); } for (let q = l.x + 12; q < l.x + l.w - 6; q += 14) E(q, y - 3.5, 11, 2.2, 2.2, .8, '#ffffff', NC); }
   else if (r === 'glass') { Bx(m, y - 4, 0, l.w + 4, 8, 22, 2.4, '#ffffff', { tex: TEX.rafflor, planar: 26 }); Bx(m, y - 1, 0, l.w + 5, 3, 23, 1.4, '#ffe0ea', { spec: .6, rim: .6 }); for (let k = 0; k * 10 < l.w; k++) E(l.x + 4 + k * 10, y - 3, 11, 4.6, 3 + (k % 3) * 1.6, 1.8, '#ffe0ea', { spec: .6 }); for (const q of [l.x + 8, l.x + l.w - 8]) Cap([q, y - 8, -8], [q, 0, -8], 1.6, 1.6, '#ffffff', { spec: .6 }); }
+  else if (r === 'sport') { Bx(m, y - 4, 0, l.w + 4, 8, 22, 2, '#1f8a56', { rim: .6 }); Bx(m, y - .8, 0, l.w + 4, 1.8, 22, .8, '#ffffff', NC); for (const q of [l.x + 6, l.x + l.w - 6]) Cap([q, 0, -8], [q, y - 7, -8], 2, 2, '#ffd23d', { spec: .6 }); }
+  else if (r === 'bio') { Bx(m, y - 4, 0, l.w + 4, 8, 22, 2.4, '#b8243c', { rim: .7 }); Bx(m, y - 1, 0, l.w + 5, 2.4, 23, 1, '#e0a83a', { spec: .8, rim: .6 }); for (let k = 0; k * 11 < l.w; k++) E(l.x + 5 + k * 11, y - 4.6, 11.4, 2, 2, 1.4, '#fff0b0', { glow: 1, cast: false }); for (const q of [l.x + 6, l.x + l.w - 6]) Cap([q, y - 2, -8], [q, 230, -8], .6, .6, '#e0a83a', stal); }
   else { Bx(m, y - 3, 0, l.w + 4, 6, 22, 2.6, '#fffdf8', { spec: .6, rim: .6 }); Bx(m, y - 6.4, 0, l.w - 2, 1.6, 18, .7, '#ffb53a', { glow: .7 }); for (const q of [l.x + 6, l.x + l.w - 6]) Cap([q, y - 2, -8], [q, 230, -8], .45, .45, '#c9d0da', stal); }
+}
+function torgvagg(ta, tb, F) {                                                       // butiker längst in, i tre våningar
+  Bx((ta + tb) / 2, 52, -176, tb - ta, 108, 4, 1, '#f7efe2', vitt); const n = Math.round((tb - ta) / 76), d = (tb - ta) / n;
+  for (let k = 0; k < n; k++) { const x = ta + d * (k + .5); Bx(x, 44, -172, 62, 80, 3, 1.4, F[k % F.length], vitt); Bx(x, 34, -170, 52, 54, 2, .9, '#fff0c8', { glow: .7, cast: false }); for (let q = 0; q < 3; q++) { E(x - 15 + q * 15, 22, -166, 4, 11, 3, REGN[(k + q * 2) % 6], NC); E(x - 15 + q * 15, 37, -166, 3, 3.4, 3, '#f2cfae', NC); } }
+  overvaning(ta, tb, -138, -174); overvaning(ta, tb, -148, -184, 196);
+}
+function fontan(x, z) {
+  put(ROR(), mm(T(x, 8, z), Sc(120, 16, 56)), '#fbf6ec', vitt); put(ROR(), mm(T(x, 15.4, z), Sc(110, 3, 48)), '#a23ce0', { spec: 1, glow: .5, cast: false }); Cap([x, 10, z], [x, 48, z], 5, 3.4, '#fbf6ec', vitt); put(ROR(), mm(T(x, 48, z), Sc(46, 6, 26)), '#fbf6ec', vitt); put(ROR(), mm(T(x, 51, z), Sc(40, 2, 22)), '#c25cf4', { glow: .6, cast: false });
+}
+function julgran(x, z) {
+  Cap([x, 0, z], [x, 24, z], 6, 6, '#7a4a2a', NC); for (let k = 0; k < 6; k++) put(KON(), mm(T(x, 40 + k * 25, z), Sc(108 - k * 16, 46, 70 - k * 10)), k % 2 ? '#2f8a4a' : '#24763e', { rim: .8, cast: false });
+  for (let k = 0; k < 46; k++) { const u = k / 46, a = k * 2.4, R = 50 * (1 - u) + 5; if (Math.sin(a) < -.35) continue; E(x + Math.cos(a) * R, 24 + u * 148, z + Math.sin(a) * R * .65 + 2, 4, 4.2, 4, REGN[k % 6], { glow: .45, spec: 1, cast: false }); }
+  for (let k = 0; k < 5; k++) { const a = k * 1.2566 + Math.PI / 2; Cap([x, 196, z], [x + Math.cos(a) * 12, 196 + Math.sin(a) * 12, z], 4, .8, '#ffd84a', { glow: 1, cast: false }); }
+  for (const [d, w, h, f, g] of [[-62, 24, 20, '#2f8fe0', '#ffffff'], [-42, 18, 30, '#d8283c', '#ffd23d'], [44, 28, 22, '#6fd06a', '#ffffff'], [68, 20, 16, '#b07af0', '#ffd23d'], [40, 16, 12, '#ffc83d', '#d8283c']]) { const y = d === 40 ? 28 : h / 2; Bx(x + d, y, z + 26, w, h, 18, 1.6, f, vitt); Bx(x + d, y, z + 26, 4, h + .8, 18.8, .8, g, NC); }
 }
 function empWorld(L, bak) {                                                           // två delar: gatan (fram) och allt längre in (bak), så att gatan kan hoppas över inne i butikerna
   const spar = q => q.x > GOFF / 2 === bak;
   const golv = (a, b, z1) => { Bx((a + b) / 2, -1.5, (13 + z1) / 2, b - a, 3, 13 - z1, .8, '#ffffff', { tex: TEX.terrazzo, planar: 120, cast: false, spec: .5, rim: .2 }); Bx((a + b) / 2, -5, -8, b - a, 5, 43, 1, '#d8b878', { cast: false, spec: .8 }); Bx((a + b) / 2, -34, -9, b - a - 1, 56, 41, 3, '#cdbfae', { tex: TEX.stone, planar: 70, cast: false, spec: .2 }); };
+  const damm = (a, b, z) => { Bx((a + b) / 2, -1.5, (z - 54) / 2, b - a + 2, 3, -54 - z, .8, '#ffffff', { tex: TEX.terrazzo, planar: 120, cast: false, spec: .5 }); Bx((a + b) / 2, 2, -55, b - a + 2, 7, 5, 2, '#d8b878', { spec: .8 }); };
   for (const q of L.solids) if (q.kind !== 'pad' && spar(q)) at(bak ? T(-GOFF, 0, -GD) : I, () => (EMPSOL[q.kind] || solidModels[q.kind])(q.x, q.w, q.h));
   for (const l of L.ledges) if (spar(l)) at(bak ? T(-GOFF, 0, -GD) : I, () => empHylla(l));
   if (!bak) {
-  golv(0, 360, -118); golv(360, 800, -36); golv(1190, 1630, -36); golv(1630, 2010, -130);
+  golv(0, 360, -118); golv(360, 800, -36); golv(1190, 1630, -36); golv(2100, 2600, -36); golv(3060, 3560, -36); golv(3560, 3620, -130); golv(3676, 4000, -130); damm(3620, 3676, -130);
   // entrén: vit fasad och det gula glaset
   Bx(40, 110, -42, 150, 220, 10, 2, '#f4f1ec', vitt); for (let k = 0; k < 6; k++) for (let r = 0; r < 3; r++) Bx(-18 + k * 21, 36 + r * 46, -36.4, 17, 38, 1.4, .5, '#9fcdf0', { spec: 1, glow: .25, cast: false });
   glasvag(112, 350, 74, ['#ffb327', '#ff9a12', '#ffc850', '#f08a10', '#ffd978'], 5, 215);
   Bx(52, 84, -34, 96, 22, 5, 2, '#8a4a10', vitt); put(QUAD(), mm(T(52, 84, -31), Sc(90, 18, 1)), '#ffffff', { tex: TEX.sEmp, glow: .7, cast: false });
   L.rum.forEach(fasad);
   // utgången: det blå glaset
-  glasvag(1634, 2010, 60, ['#3fa8e8', '#2a8ad8', '#6cc8f4', '#1f74c4', '#9be0fa'], 5, 215);
+  glasvag(3564, 4000, 60, ['#3fa8e8', '#2a8ad8', '#6cc8f4', '#1f74c4', '#9be0fa'], 5, 215);
   Bx(L.goal + 24, 24, -26, 40, 50, 6, 2.6, '#eef4fa', vitt); Bx(L.goal + 24, 20, -22.6, 29, 40, 1, .2, '#dff4ff', { glow: .6, cast: false });
   return; }
   golv(800, 925, -170); golv(981, 1190, -170);
-  Bx(953, -1.5, -112, 58, 3, 116, .8, '#ffffff', { tex: TEX.terrazzo, planar: 120, cast: false, spec: .5 }); Bx(953, 2, -55, 58, 7, 5, 2, '#d8b878', { spec: .8 });       // bakom dammen
-  for (const r of L.rum) (r.k === 'leksak' ? leksaksrum : glassrum)(r);
+  damm(925, 981, -170); golv(1630, 1720, -170); golv(2020, 2100, -170); damm(1720, 2020, -170); golv(2600, 2640, -170); golv(2696, 2960, -170); golv(3016, 3060, -170); damm(2640, 2696, -170); damm(2960, 3016, -170);
+  for (const r of L.rum) ({ leksak: leksaksrum, glass: glassrum, sport: sportrum, bio: biorum })[r.k](r);
   // torget: våningar, rulltrappor, grön spiraltrappa och träd
-  const ta = 802, tb = 1188; Bx((ta + tb) / 2, 52, -176, tb - ta, 108, 4, 1, '#f7efe2', vitt);
-  for (let k = 0; k < 5; k++) { const x = ta + 40 + k * 76; Bx(x, 44, -172, 62, 80, 3, 1.4, ['#c85a4a', '#3f7fb0', '#e0a83a', '#5a9a6a', '#8a6ab0'][k], vitt); Bx(x, 34, -170, 52, 54, 2, .9, '#fff0c8', { glow: .7, cast: false }); for (let q = 0; q < 3; q++) { E(x - 15 + q * 15, 22, -166, 4, 11, 3, REGN[(k + q * 2) % 6], NC); E(x - 15 + q * 15, 37, -166, 3, 3.4, 3, '#f2cfae', NC); } }
-  overvaning(ta, tb, -138, -174); overvaning(ta, tb, -148, -184, 196);
+  torgvagg(802, 1188, ['#c85a4a', '#3f7fb0', '#e0a83a', '#5a9a6a', '#8a6ab0']); torgvagg(1632, 2098, ['#3f8fa0', '#7a6ac0', '#4aa08a', '#c07aa0']); torgvagg(2602, 3058, ['#a83a3a', '#3a7a52', '#c89a3a']);
+  fontan(1870, -112); julgran(2828, -112);
+  for (const x of [1650, 2082]) { Cap([x, 4, -80], [x + 5, 84, -80], 3.4, 2.2, '#a8794a', NC); Bx(x, 7, -80, 22, 14, 18, 4, '#fbf6ec', vitt); for (let k = 0; k < 8; k++) { const a = k * .785; let P = [x + 5, 84, -80]; for (let q = 1; q < 4; q++) { const N = [x + 5 + Math.cos(a) * q * 11, 84 + [0, 8, 4, -8][q], -80 + Math.sin(a) * q * 7]; Cap(P, N, 2.8 - q * .5, 2.2 - q * .5, k % 2 ? '#4fae52' : '#3a9148', NC); P = N; } } }       // palmer
+  for (let k = 0; k < 30; k++) { const u = (k % 10) / 9, v = Math.floor(k / 10), x = 2604 + v * 151 + u * 151; E(x, 176 - Math.sin(u * Math.PI) * 22, -60, 3, 3.4, 3, REGN[k % 6], { glow: .8, cast: false }); if (k % 10 < 9) { const n = (k % 10 + 1) / 9; Cap([x, 179 - Math.sin(u * Math.PI) * 22, -60], [2604 + v * 151 + n * 151, 179 - Math.sin(n * Math.PI) * 22, -60], .7, .7, '#2f7a44', NC); } }
   for (let k = 0; k < 2; k++) at(T(0, 0, -k * 17), () => { Cap([1032, -1, -104], [1152, 106, -104], 5, 5, '#7c8698', NC); for (const z of [-97.5, -110.5]) { Cap([1026, 24, z], [1036, 26, z], 1.6, 1.6, '#24242e', NC); Cap([1036, 26, z], [1152, 130, z], 1.6, 1.6, '#24242e', NC); } });
   Cap([858, 0, -100], [858, 190, -100], 3.4, 3.4, '#f4f1ea', vitt);
   for (let k = 0; k < 44; k++) { const a = k * .36, y = 2 + k * 2.6, b = a + .36; at(mm(T(858, y, -100), Ry(-a)), () => { Bx(14, 0, 0, 22, 1.8, 9, .7, '#63b84a', { rim: .6, cast: false }); Cap([24, 0, 0], [24, 17, 0], .5, .5, '#3f8a34', NC); }); if (k < 43) Cap([858 + Math.cos(a) * 24, y + 17, -100 + Math.sin(a) * 24], [858 + Math.cos(b) * 24, y + 19.6, -100 + Math.sin(b) * 24], 1.5, 1.5, '#3f8a34', NC); }
-  for (const [x, z] of [[908, -76], [1016, -72], [1178, -84], [1660, -70], [1700, -84], [1990, -50], [8, -22]]) { Bx(x, 6, z, 18, 12, 18, 4, '#fbf6ec', vitt); Cap([x, 10, z], [x + 1, 42, z], 1.6, 1.1, '#8a5f3a', NC); for (let k = 0; k < 7; k++) E(x + Math.cos(k * 2.4) * 8, 46 + (k % 3) * 7, z + Math.sin(k * 2.4) * 7, 10, 8.4, 10, k % 2 ? '#4fae52' : '#3a9148', { rim: .7, cast: false }); }
+  for (const [x, z] of [[908, -76], [1016, -72], [1178, -84], [3600, -70], [3720, -84], [3980, -50], [8, -22]]) { Bx(x, 6, z, 18, 12, 18, 4, '#fbf6ec', vitt); Cap([x, 10, z], [x + 1, 42, z], 1.6, 1.1, '#8a5f3a', NC); for (let k = 0; k < 7; k++) E(x + Math.cos(k * 2.4) * 8, 46 + (k % 3) * 7, z + Math.sin(k * 2.4) * 7, 10, 8.4, 10, k % 2 ? '#4fae52' : '#3a9148', { rim: .7, cast: false }); }
 }
 function empLive(x0, x1) {
   const on = (x, w) => x + w > x0 && x < x1, L = LEVEL, t = S.t, inne = S.dj || 0, ute = S.rum == null;
-  if (inne < .5) for (let x = 160; x < 2000; x += 130) if (on(x, 60)) glows.push([x, 74, x < 350 ? -50 : -20, 40, x < 350 ? '#ffb040' : x > 1640 ? '#80ccff' : '#fff0d0', .34, 1]);
+  if (inne < .5) for (let x = 160; x < 4000; x += 130) if (on(x, 60)) glows.push([x, 74, x < 350 ? -50 : -20, 40, x < 350 ? '#ffb040' : x > 3560 ? '#80ccff' : '#fff0d0', .34, 1]);
   L.rum.forEach((r, n) => {
     if (!on(r.a, r.b - r.a)) return;
-    for (let x = r.a + 60; x < r.b; x += 110) glows.push([x, 60, -78, 44, r.k === 'leksak' ? '#ffe0a0' : '#ffd0dc', .5, 1]);
+    for (let x = r.a + 60; x < r.b; x += 110) glows.push([x, 60, -78, 44, BUTIK[r.k][3], r.k === 'bio' ? .34 : .5, 1]);
     if (inne < .95) { const dr = L.dorrar.filter(d => d.rum === n).map(d => d.x), del = [r.a, ...dr.flatMap(x => [x - 20, x + 20]), r.b]; for (let k = 0; k < del.length; k += 2) if (on(del[k], del[k + 1] - del[k])) Bx((del[k] + del[k + 1]) / 2, 47, -36, del[k + 1] - del[k], 76, .6, .2, '#bfe6ff', { a: .13, spec: 1, cast: false }); }
+    if (r.k === 'bio') for (let k = 0; k < 9; k++) { const u = (t * .004 + k / 9) % 1, x = r.a + 24 + (k % 2) * (r.b - r.a - 48) + Math.sin(k * 5 + u * 4) * 11; E(x, 60 + Math.sin(u * Math.PI) * 17, -92, 2.8, 2.6, 2.6, k % 3 ? '#ffffff' : '#ffe08a', NC); }      // popcorn som poppar
     if (r.k !== 'leksak') return;
     const lop = r.b - r.a - 20; Bx((r.a + r.b) / 2, 133, -92, r.b - r.a, 2, 12, .6, '#c9834a', NC);                              // leksakståget under taket
     for (let k = 0; k < 4; k++) { const x = r.a + 10 + ((t * .55 - k * 19) % lop + lop) % lop; Bx(x, 141, -92, 15, k ? 8 : 10, 9, 2, REGN[k], { rim: .6, cast: false }); if (!k) { Cap([x + 4, 145, -92], [x + 4, 152, -92], 1.6, 2, '#2b2b36', NC); Bx(x - 4, 149, -92, 6, 7, 8, 1.4, '#2f8fe0', NC); } for (const q of [-4, 4]) E(x + q, 136.6, -87, 2.4, 2.4, 1, '#24242e', NC); }
   });
   for (const d of L.dorrar) if (on(d.x - 10, 20) && (ute || S.rum === d.rum)) { const y = (ute ? 58 : 66) + Math.sin(t / 14) * 2.2, z = ute ? -30 : -62; put(KON(), mm(T(d.x, y, z), Rx(Math.PI), Sc(11, 10, 11)), '#ffb020', { glow: .85, cast: false }); halo(d.x, y, z - 2, 16, '#ffc84a', .5); }
+  if (on(1800, 140)) { for (let k = 0; k < 30; k++) { const u = (t * .014 + k / 30 * 5) % 1, a = k % 6 / 6 * 6.2832 + .4; E(1870 + Math.cos(a) * u * 44, 52 + u * 46 - u * u * 82, -112 + Math.sin(a) * u * 19, 2.6, 3.4, 2.6, '#dc9cff', { glow: .6, cast: false }); } glows.push([1870, 40, -100, 70, '#c060ff', .4, 1]); }
+  if (on(2740, 170)) { glows.push([2828, 196, -104, 40, '#ffe080', .6 + .2 * Math.sin(t / 16), 1]); for (let k = 0; k < 7; k++) glows.push([2828 + Math.sin(k * 2.4) * (42 - k * 5), 34 + k * 21, -76, 13, REGN[(k + Math.floor(t / 28)) % 6], .7, 1]); }
   if (on(1020, 150)) for (let k = 0; k < 16; k++) for (const s of [0, 1]) { const u = ((k / 16 + (s ? -1 : 1) * t * .0016) % 1 + 1) % 1, px = 1032 + u * 116, z = -104 - s * 17, py = 13 + u * 104; Bx(px, py - 3, z, 7.4, 4, 10, .6, '#dfe5ee', stal); if (k % 8 === 2) { E(px, py + 9, z, 3.6, 8, 3, REGN[(k + s * 2) % 6], NC); E(px, py + 20, z, 3.4, 3.8, 3.4, '#f2cfae', NC); E(px, py + 21.6, z - .8, 3.7, 3.4, 3.6, ['#4a2c1a', '#d8a850'][s], NC); } }
 }
 function buildWorld(n) {
