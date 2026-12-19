@@ -10,4 +10,6 @@ const v = require('crypto').createHash('sha256').update(s).digest('hex').slice(0
 fs.writeFileSync(path.join(OUT, 'sw.js'), fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8').replace('__V__', v));
 fs.copyFileSync(path.join(__dirname, 'manifest.webmanifest'), path.join(OUT, 'manifest.webmanifest'));
 for (const n of [180, 192, 512]) { const f = path.join(__dirname, `ikon-${n}.png`); if (fs.existsSync(f)) fs.copyFileSync(f, path.join(OUT, `ikon-${n}.png`)); }
+const prototype3d = path.join(__dirname, '..', 'kristalloarna-3d.html');
+if (fs.existsSync(prototype3d)) fs.copyFileSync(prototype3d, path.join(OUT, 'kristalloarna-3d.html'));
 console.log('klart', v, fs.readdirSync(OUT).join(' '));
