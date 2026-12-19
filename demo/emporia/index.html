@@ -47,7 +47,7 @@
   body[data-act^="Gå"] #tc .act{background:rgba(255,176,32,.92);color:#3a1c00;border-color:#fff3c8;font-size:calc(25px * var(--u));width:calc(118px * var(--u));height:calc(118px * var(--u))}
   body[data-act=""] #tc .act,body[data-mode=title] #tc .act,body[data-mode=title] #tc .bx,body[data-mode=title] #tc .bc,body[data-mode=intro] #tc .act,body[data-mode=intro] #tc .bx,body[data-mode=intro] #tc .bc,body[data-mode=intro] #tc .dir{display:none}
   body[data-mode=win] #tc .dir,body[data-mode=win] #tc .jump,body[data-mode=win] #tc .act,body[data-mode=win] #tc .bx,body[data-mode=win] #tc .bc,body[data-mode=over] #tc .dir,body[data-mode=over] #tc .jump,body[data-mode=over] #tc .act,body[data-mode=over] #tc .bx,body[data-mode=over] #tc .bc{display:none}
-  body[data-mode=title] #tc .bup,body[data-mode=title] #tc .bdn{display:flex}
+  body[data-mode=title] #tc .dir,body[data-mode=karta] #tc .dir,body[data-mode=karta] #tc .jump,body[data-mode=karta] #tc .act,body[data-mode=karta] #tc .bx,body[data-mode=karta] #tc .bc{display:none}
   #tc .bm,#tc .bf,#tc .bg{top:max(8px,env(safe-area-inset-top));width:40px;height:40px;font-size:18px;opacity:.8;z-index:7}
   #tc .bm{right:max(10px,env(safe-area-inset-right))}
   #tc .bf{right:calc(max(10px,env(safe-area-inset-right)) + 48px)}
@@ -57,7 +57,7 @@
 </head>
 <body>
 <canvas id="c" width="1536" height="864"></canvas>
-<p>← → spring (startskärmen: ← → tjej, ↑ ↓ bana, S svårighet, R egen röst) &nbsp;·&nbsp; Mellanslag start/hoppa &nbsp;·&nbsp; ↓ dyk &nbsp;·&nbsp; Z kasta eller sparka &nbsp;·&nbsp; G lätt/full grafik &nbsp;·&nbsp; C byt tjej &nbsp;·&nbsp; M ljud av/på</p>
+<p>← → spring (kartan: pilarna åt alla håll) &nbsp;·&nbsp; Mellanslag start/hoppa &nbsp;·&nbsp; ↓ dyk &nbsp;·&nbsp; Z kasta eller sparka &nbsp;·&nbsp; G lätt/full grafik &nbsp;·&nbsp; C byt tjej &nbsp;·&nbsp; M ljud av/på</p>
 <script>
 // visar ett fel på skärmen i stället för en tom sida, så att man kan berätta vad som hände
 (function () {
@@ -206,6 +206,9 @@ const TRACKS = {
     mel: ['5..3.5.7..5.3..2', '4..5.7.5..4.5..4', '3..4.5.4..3.4..5', '2..3.4.3..2.3..1', '5..7.8.7..5.7..8', '7..5.7.8..7.5..7', '5..4.3.4..5.7..5', '3..2.3.2..0.2.3.'],
     bass: [[0, 0], [3, 0], [6, 7], [8, 0], [11, 0], [14, 7]],
     drums: { kick: [0, 8], wood: [4, 12], shk: [0, 2, 4, 6, 8, 10, 12, 14], shkv: .6 } },
+  karta: { bpm: 108, key: 50, scale: PENT_MAJ, swing: .16, lead: 'marimba', comp: 'arp', pad: 1, prog: [[0, 'maj'], [9, 'm7'], [5, 'maj'], [7, 'sus']],
+    mel: ['5...7.8...7.5...', '4...5.7...5.....', '3...5.7...8.7...', '5...4.3...2.....', '5...7.8...9.8...', '7...8.9...7.....', '8...7.5...4.3...', '5...............'],
+    bass: [[0, 0], [6, 7], [8, 0], [14, 7]], drums: { kick: [0, 8], wood: [4, 11, 14], shk: [0, 2, 4, 6, 8, 10, 12, 14], shkv: .4 } },
   // 1 Burlöv Center: funkig och svängig
   mall: { bpm: 106, key: 50, scale: PENT_MIN, swing: .22, lead: 'marimba', comp: 'chop', pad: 1,
     prog: [[0, 'm7'], [5, 'dom'], [10, 'maj'], [7, 'm7']],
@@ -400,6 +403,7 @@ function makeMusic(ctx, dest) {
 let musicEngine = null;
 function musicWanted() {
   if (muted || !S) return null;
+  if (S.mode === 'karta') return 'karta';
   if (S.mode === 'title' || S.mode === 'intro') return 'title';
   if (S.mode !== 'play') return null;
   const B = S.boss;
@@ -442,7 +446,7 @@ function finishRun() {
   if (KLKRAV.some(k => k > before && k <= topN())) tell('Nya kläder upplåsta!', 5000);
   if (!S.gh || S.clock < S.gh.c) saveGhost();
   S.result = { grade, dt, raw: S.clock / 60, entry, rank: idx >= 0 ? idx + 1 : 0, newTime, secs, score, medals, saved };
-  if (levelNo === LEVELS.length - 1 && !PLUS_OPEN) { PLUS_OPEN = true; try { localStorage.setItem('alma-luna-plus', '1'); } catch (e) {} S.result.unlocked = true; }   // Svår omstart öppnas
+  if ([0, 1, 2, 3].every(i => B['rv3_' + LEVELS[i].id]) && !PLUS_OPEN) { PLUS_OPEN = true; try { localStorage.setItem('alma-luna-plus', '1'); } catch (e) {} S.result.unlocked = true; }   // Svår omstart öppnas
 }
 const fmtT = s => { s = Math.max(0, s); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') + '.' + Math.floor(s * 10 % 10); };
 /* spöket: din snabbaste runda sparas i telefonen och springer med nästa gång */
@@ -502,7 +506,7 @@ function winPanel(next) {
   });
   const news = R_.unlocked ? 'Svår omstart är upplåst' : R_.rank === 1 ? 'Nytt rekord på banan' : R_.newTime ? 'Ny bästa tid' : '';
   if (news) plain(news, 250, 162, 8, '#8ef0a0', 700);
-  pbtn('Meny', 'Esc', 46, 180, 74, 'Escape'); pbtn('Kör igen', 'R', 126, 180, 84, 'KeyR'); pbtn(next ? 'Nästa bana' : 'Klar', 'Mellanslag', 216, 180, 122, 'Space', true);
+  if (D3) { pbtn('Kör igen', 'R', 46, 180, 110, 'KeyR'); pbtn('Till kartan', 'Mellanslag', 164, 180, 174, 'Space', true); } else { pbtn('Meny', 'Esc', 46, 180, 74, 'Escape'); pbtn('Kör igen', 'R', 126, 180, 84, 'KeyR'); pbtn(next ? 'Nästa bana' : 'Klar', 'Mellanslag', 216, 180, 122, 'Space', true); }
 }
 function recordLine() {
   const B = board(), top = (B[LK()] || [])[0], bt = B['t' + LK()];
@@ -1279,9 +1283,18 @@ LEVELS.forEach(L => {
   if (L.emp) L.upp = ['5 kassar är borta! Leta i hela Emporia.', 'Kasse', 'Alla kassar!'];
   L.cps.sort((a, b) => a - b); L.tokN = L.apples.length; L.lookK = L.lookT = null;
 });
+{ const kopia = (i, id, name, o) => { const L = JSON.parse(JSON.stringify(LEVELS[i])); Object.assign(L, { id, name, lookK: null, lookT: null, variant: i + 1, grad: [-900, -800] }, o); for (const k of ['lampor', 'lov']) delete L[k]; LEVELS.push(L); return L; };
+  kopia(0, 'v0', 'Skolgården, vinter', { theme: 'jul', is: 1, coin: 'Pepparkakor', looks: { fog: [.50, .64, .90], lo: [.18, .19, .30], hi: [.40, .50, .80], sun: [1.6, 1.55, 1.6], tint: '#3a5ad818', dark: '#06103a18', haze: '#bcd4ff', ray: [215, 230, 255, .10], ljus: .9 } });
+  { const L = kopia(1, 'v1', 'Bellagio, vågen', { flod: 1, looks: { fog: [.36, .44, .78], lo: [.16, .15, .26], hi: [.34, .40, .70], sun: [1.3, 1.15, 1.25], tint: '#16207a6c', dark: '#08104030', haze: '#6a80e8', ray: [190, 210, 255, .05], ljus: .6 } });
+    rensa(L, 3735, 5600, [[4040, 52], [4330, 56], [4640, 54], [4960, 58], [5270, 54]]); L.jakt = [3800, 5560]; L.cps.push(3745, 5580); L.cps.sort((a, b) => a - b); L.letters = L.letters.filter(q => q[0] < 3735 || q[0] > 5602);
+    for (const [x, kind] of [[3930, 'vespa'], [4190, 'steg1'], [4500, 'vespa'], [4800, 'steg1'], [5130, 'vespa'], [5420, 'steg1']]) { const q = LEVELS[1].solids.find(v => v.kind === kind); if (q) L.solids.push({ ...q, x }); }
+    for (const [x, w] of [[4040, 52], [4330, 56], [4640, 54], [4960, 58], [5270, 54]]) bage(L, x, w, 136, 3); L.tokN = L.apples.length; }
+  { const L = kopia(2, 'v2', 'Månhallen', { mane: 1, looks: { fog: [.34, .16, .62], lo: [.20, .12, .30], hi: [.42, .28, .80], sun: [1.45, 1.2, 1.7], tint: '#6a1ac850', dark: '#10042c30', ray: [220, 150, 255, .09], ljus: .9 } }); delete L.mork; L.apples.forEach((q, k) => { if (k % 2) q[1] = Math.max(34, q[1] - 46); }); }
+  kopia(3, 'v3', 'Emporia, rea', { rea: 240 }); }
 const zonNu = () => LEVEL.zoner && S && S.p && S.rum == null && LEVEL.zoner.find(z => S.p.x > z.a - 60 && S.p.x < z.b + 60) || null;
 const bitar = () => MAIN.filter(L => PIECES.has(L.id)).length;                               // pusselbitar från banorna som finns
 const THEMES = {
+  karta: { fog: [.55, .80, .95], lo: [.22, .20, .25], hi: [.33, .41, .56], sun: [1.36, 1.17, .92], ljus: .72 },
   skola:    { fog: [.96, .78, .58], lo: [.23, .17, .19], hi: [.34, .42, .62], sun: [1.78, 1.40, .92], tint: '#ffb04a0a', dark: '#20103008', haze: '#ffe2b0', ray: [255, 222, 150, .13],
               flare: ['rgba(255,232,160,.46)', 'rgba(255,196,110,.15)'], grade: ['#ffd27a', '#ffb478', '#4a5cb0'], fall: 'leaf', fg: 'host', token: 'apple', pit: null, ljus: 1 },
   mall:     { fog: [.70, .66, .62], lo: [.20, .15, .14], hi: [.34, .38, .56], sun: [1.5, 1.32, 1.04], tint: '#ffe8c012', dark: '#2a1c1844', haze: null, ray: [255, 224, 160, .05],
@@ -1680,7 +1693,7 @@ function nyttFore(p) {                                                          
   if (LEVEL.mote && !S.mott && S.clock % 210 === 40 && Math.abs(p.x - LEVEL.mote) < 560) say(LEVEL.mote + 6, 48, 'Hjälp! Här uppe!');
 }
 function markStuds(p, feet0, hall) {                                                // markiser och trampoliner: man studsar av sig själv
-  LEVEL.mark.forEach((m, i) => { if (S.mk[i] > 0) S.mk[i] = Math.max(0, S.mk[i] - .06); if (p.vy >= 0 && !p.ground && p.x + 11 > m.x && p.x + 1 < m.x + m.w && feet0 <= m.y + 5 && p.y + 22 >= m.y) { p.y = m.y - 22; p.vy = hall ? -8.4 : -6.9; p.bounce = 1; S.mk[i] = 1; sfx.boing(); burst(p.x + 6, m.y, '#ffffff', 7, 1.5); } });
+  LEVEL.mark.forEach((m, i) => { if (S.mk[i] > 0) S.mk[i] = Math.max(0, S.mk[i] - .06); if (p.vy >= 0 && !p.ground && p.x + 11 > m.x && p.x + 1 < m.x + m.w && feet0 <= m.y + 5 && p.y + 22 >= m.y) { p.y = m.y - 22; p.vy = (hall ? -8.4 : -6.9) * (LEVEL.mane ? .74 : 1); p.bounce = 1; S.mk[i] = 1; sfx.boing(); burst(p.x + 6, m.y, '#ffffff', 7, 1.5); } });
 }
 function npcUpdate(p) {
   const N = S.npc, B = S.boss;
@@ -1811,6 +1824,7 @@ function swap() {
 }
 
 const DCOL = ['#8fd8ff', '#ffa0dc'];
+const tillKartan = () => { if (D3) { K.inne = true; kartaStart(); } else { zoomBack(); newGame(); } };
 function restart() { newGame(); S.mode = 'play'; }          // kör banan igen direkt, utan bild och meny
 function update() {
   S.t++;
@@ -1826,7 +1840,7 @@ function update() {
     if (pressed.ArrowLeft || pressed.KeyA) { first = 0; speak(first); }   // hon hälsar när man väljer
     if (pressed.ArrowRight || pressed.KeyD) { first = 1; speak(first); }
     if (pressed.KeyC) { first = 1 - first; speak(first); }
-    if (pressed.ArrowUp || pressed.ArrowDown) {
+    if (!D3 && (pressed.ArrowUp || pressed.ArrowDown)) {
       levelNo = (levelNo + (pressed.ArrowDown ? 1 : LEVELS.length - 1)) % LEVELS.length;
       newGame(); sfx.swap();
     }
@@ -1835,17 +1849,19 @@ function update() {
     if (pressed.KeyK) nextKl(first);
     if (pressed.KeyT || pressed.KeyS) { setDiff(DIFF + 1); sfx.swap(); }
     if (pressed.KeyH && PLUS_OPEN) { PLUS = !PLUS; sfx.swap(); }
-    if (go) startLevel();
+    if (go) { if (D3) { K.inne = false; kartaStart(); } else startLevel(); }
     return;
   }
-  if (S.mode === 'intro') { if (pressed.Escape) { zoomBack(); newGame(); return; } introStep(go); return; }   // bilden och turen före banan
+  if (S.mode === 'karta') return kartaSteg(go);
+  if (S.mode === 'intro') { if (pressed.Escape) { tillKartan(); return; } introStep(go); return; }   // bilden och turen före banan
   if (S.mode === 'oops')  { if (S.t > 22) { spawn(); S.mode = 'play'; S.fade = 14; } return; }
   if (S.mode === 'over' || S.mode === 'win') {
     if (S.mode === 'win') { for (const f of S.fx) { f.x += f.vx; f.y += f.vy; if (!f.msg && !f.pop && !f.dust && !f.note) f.vy += .09; f.life--; } S.fx = S.fx.filter(f => f.life > 0); }
-    if (S.t > 40 && pressed.Escape) { newGame(); return; }
+    if (S.t > 40 && pressed.Escape) { tillKartan(); return; }
     if (S.t > 40 && pressed.KeyR) { restart(); return; }
     if (!go || S.t <= (LEVEL.mid && S.mode === 'win' ? 90 : 40)) return;
     if (S.mode === 'over') restart();
+    else if (D3) kartaStart();
     else if (levelNo < LEVELS.length - 1) {                      // nästa bana, liven följer med
       const lives = PLUS ? mkLives() : S.lives.map(v => Math.max(1, v)); levelNo++; newGame(); S.lives = lives; startLevel();
     } else { levelNo = 0; PLUS = false; newGame(); }
@@ -1853,8 +1869,9 @@ function update() {
   }
 
   const p = S.p, girl = GIRLS[S.active];
-  S.clock++; if (S.fade > 0) S.fade--; if (S.cine > 0) S.cine--;
-  if (pressed.Escape) { zoomBack(); newGame(); return; }
+  S.clock++; if (LEVEL.rea && !S.dia && !S.film) { if (S.rea === undefined) S.rea = LEVEL.rea * 60 * [1.3, 1, .8][DIFF]; const n = LEVEL.quest.filter((q, k) => S.taken.has('g' + k)).length; if (n > (S.reaN || 0)) { S.reaN = n; S.rea += 1200; say(p.x, p.y - 20, '+20 s'); } if (--S.rea < 600 && S.rea % 60 < 1) beep(880, .07, 'triangle'); if (S.rea <= 0) { S.mode = 'over'; S.t = 0; S.tidSlut = 1; return; } }
+  if (S.fade > 0) S.fade--; if (S.cine > 0) S.cine--;
+  if (pressed.Escape) { tillKartan(); return; }
   if (S.film) { filmUpdate(go); return; }
   if (S.dia) { pratUpdate(); return; }
   if (pressed.KeyR) { restart(); return; }
@@ -1891,7 +1908,8 @@ function update() {
   if (p.buffer && p.coyote) { p.vy = -5.8; p.buffer = p.coyote = 0; p.ground = false; sfx.jump(); burst(p.x + 6, p.y + 21, '#e9e2d0', 6, .9); }
   if (!jumpHeld && p.vy < -2.2 && !p.bounce) p.vy = -2.2;
   if (p.vy >= 0) p.bounce = 0;
-  p.vy = Math.min(p.vy + (jumpHeld && Math.abs(p.vy) < 1.2 && !p.glide && !S.fly ? .16 : .28), 6);   // lite svävande högst upp i hoppet, lättare att landa
+  if (LEVEL.is) S.hal = 1;
+  p.vy = Math.min(p.vy + (jumpHeld && Math.abs(p.vy) < 1.2 && !p.glide && !S.fly ? .16 : .28) * (LEVEL.mane && !S.fly ? .52 : 1), LEVEL.mane ? 3.6 : 6);   // lite svävande högst upp i hoppet, lättare att landa
   p.glide = girl.glide && !S.riding && !S.fly && jumpHeld && !p.ground && p.vy > .9;
   if (p.glide) p.vy = .9;
   if (p.dash > 0) { p.vy = 0; p.glide = false; }
@@ -3544,6 +3562,105 @@ function logo() {                                                       // samma
   const y = Math.sin(performance.now() / 700) * 1.2;
   if (splash) { g.save(); g.translate(192, 5 + y); g.scale(1.06, 1.06); cached('nyLogo', -160, 0, 320, 62, () => nyLogo()); g.restore(); } else { g.save(); g.translate(192, 1 + y * .5); g.scale(.66, .66); cached('nyLogo', -160, 0, 320, 62, () => nyLogo()); g.restore(); }
 }
+/* ---------- KARTAN: en ö man går runt på mellan banorna ---------- */
+const KBAS = 4, KL3 = [460, 360], KVY = 20, KZ = .94;                              // fyra banor, deras varianter ligger på plats 4–7
+const KPORT = [[-300, 110], [300, 122], [-190, -108], [225, -100]];                // var man går in i banorna
+const KBLOB = [[0, 40, 230, 150], [-290, 60, 190, 150], [-200, -170, 190, 130], [40, -160, 170, 120], [230, -170, 190, 130], [270, 70, 150, 130], [-620, 60, 85, 72], [560, 70, 85, 72], [25, -400, 92, 70], [560, -180, 82, 74]];
+const KBRO = [{ x0: -552, z0: 48, x1: -462, z1: 72, n: 2 }, { x0: 404, z0: 58, x1: 492, z1: 82, n: 4 }, { x0: 18, z0: -346, x1: 42, z1: -262, n: 6 }, { x0: 404, z0: -192, x1: 496, z1: -168, n: 8 }];
+const KTASS = [[-398, -2], [-300, -44], [-205, -262], [232, -256], [312, -14], [112, 142], [-652, 36], [592, 104], [-18, -424], [592, -212]];
+const KSPAK = [{ x: -622, z: 62, text: 'Vinter på Skolgården!' }, { x: 562, z: 62, text: 'Vågen kommer till Bellagio!' }, { x: 25, z: -396, text: 'Månhallen är öppen!' }, { x: 560, z: -182, text: 'Rea på Emporia!' }];
+const KRUTA = [[-388, -22, -212, 42], [214, 8, 402, 64], [-284, -244, -114, -150], [146, -238, 314, -150], [-36, -10, 36, 44]];      // hus man inte går igenom
+const KSTIG = [[[0, 78], [-60, 92], [-150, 132], [-300, 124]], [[0, 78], [90, 88], [190, 128], [300, 130]], [[-60, 92], [-66, 10], [-110, -70], [-190, -100]], [[90, 88], [84, 0], [130, -70], [225, -92]], [[-110, -70], [-20, -84], [84, -62]], [[-300, 124], [-410, 96], [-470, 60], [-620, 62]], [[300, 130], [396, 92], [420, 70], [562, 66]], [[-20, -84], [20, -170], [30, -262], [28, -396]], [[225, -92], [350, -120], [402, -180], [560, -182]]];
+const kbrus = (x, z) => Math.sin(x * .043 + z * .021) * 4 + Math.sin(x * .017 - z * .051) * 4 + Math.sin(x * .11 + z * .09) * 1.4;
+const kf = (x, z) => {                                                              // hur långt in på land man är (minus = vatten)
+  let e = 0; for (const [a, b, c, d] of KBLOB) { const v = (1 - Math.hypot((x - a) / c, (z - b) / d)) * Math.min(c, d); e += Math.exp(v / 11); } return Math.log(e) * 11 + kbrus(x, z);
+};
+const kstig = (x, z) => { let m = 1e9; for (const S_ of KSTIG) for (let i = 1; i < S_.length; i++) { const [a, b] = S_[i - 1], [c, d] = S_[i], u = Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); m = Math.min(m, Math.hypot(x - a - (c - a) * u, z - b - (d - b) * u)); } return m; };
+const KSAKER = (() => {                                                            // träd, buskar och blommor på lediga ställen
+  const o = []; const fritt = (x, z, r) => kf(x, z) > 24 && kstig(x, z) > 15 + r && !KRUTA.some(q => x > q[0] - r - 12 && x < q[2] + r + 12 && z > q[1] - r - 10 && z < q[3] + r + 14) && !KPORT.some(q => Math.hypot(q[0] - x, q[1] - z) < 44 + r) && !KTASS.some(q => Math.hypot(q[0] - x, q[1] - z) < 20 + r) && !KSPAK.some(q => Math.hypot(q.x - x, q.z - z) < 34 + r) && Math.hypot(x + 92, z - 138) > 0 && Math.hypot(x - 84, z - 118) > 34 && Math.hypot(x - 338, z + 232) > 40 && Math.hypot(x, z - 84) > 40;
+  for (let k = 0; k < 900 && o.length < 92; k++) { const x = -720 + rnd(k * 3 + 1) * 1380, z = -470 + rnd(k * 3 + 2) * 660; if (fritt(x, z, 7) && !o.some(q => Math.hypot(q.x - x, q.z - z) < 25)) { const om = x < -110 && z > -60 ? 0 : x > 180 && z > -20 ? 1 : x < -60 ? 2 : x > 130 ? 3 : 4; if (om === 3 && rnd(k) < .35) continue; o.push({ x, z, om, k, s: .8 + rnd(k + 77) * .5 }); } }
+  return o;
+})();
+const KRING = [[84, 118, 15], [338, -232, 20], [-622, 62 - 26, 0], ...KSAKER.map(q => [q.x, q.z, 6])];
+let KS = { t: [], v: [] };
+try { const q = JSON.parse(localStorage.getItem('alma-luna-karta')); if (q && Array.isArray(q.t) && Array.isArray(q.v)) KS = { t: q.t.filter(v => v >= 0 && v < KTASS.length), v: q.v.filter(v => v >= 0 && v < 4), f: !!q.f }; } catch (e) {}
+const kspara = () => { try { localStorage.setItem('alma-luna-karta', JSON.stringify(KS)); } catch (e) {} };
+const K = { x: 0, z: 88, vx: 0, vz: 0, yaw: 0, cx: 0, cz: 88, spar: [], bro: [0, 0, 0, 0], mal: null, kam: null, fest: 0, spak: [0, 0, 0, 0], gnist: [] };
+KBRO.forEach((b, i) => { if (KS.t.length >= b.n) K.bro[i] = 1; });
+const kklar = i => { const b = board(); return !!(b['rv3_' + LEVELS[i].id] || b['rv3_' + LEVELS[i].id + 'p']); };
+const kmott = () => kklar(0);                                                        // systern följer med på kartan när man har räddat henne
+function kartaStart() {
+  zoomBack(); const nu = levelNo % KBAS, vann = S && S.mode === 'win', bana = levelNo; newGame(); S.mode = 'karta'; S.active = first; S.fade = 14; note = null;
+  if (K.inne) { K.x = KPORT[nu][0]; K.z = KPORT[nu][1] + 26; K.yaw = 0; K.cx = K.x; K.cz = K.z; K.spar = []; K.inne = false; }
+  K.mal = null; K.kort = null; K.f2 = K.f3 = null; K.vx = K.vz = 0;
+  if (vann) { kgnist(KPORT[nu][0], KPORT[nu][1], 50); sfx.fan(); if (bana === 0 && !K.sagt) { K.sagt = 1; } if (!KS.f && [0, 1, 2, 3].every(kklar)) { KS.f = true; kspara(); K.fest = 420; } }
+}
+const kgnist = (x, z, n) => { for (let k = 0; k < n; k++) { const a = Math.random() * 7, v = .6 + Math.random() * 1.6; K.gnist.push({ x, y: 8, z, vx: Math.cos(a) * v, vy: 2 + Math.random() * 2.6, vz: Math.sin(a) * v, t: 70 + Math.random() * 40, c: ['#ff4f7a', '#ffd23d', '#4ac8ff', '#6fe07a', '#c88aff'][k % 5] }); } };
+const kgar = (x, z) => (kf(x, z) > 9 || KBRO.some((b, i) => K.bro[i] > .95 && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1));
+function kartaIn(bana) {
+  levelNo = bana; const gjord = kklar(bana); newGame(); S.active = first; K.inne = true; startLevel(); if (gjord) { S.mode = 'play'; S.t = 0; S.fade = 14; S.cam = Math.max(0, S.checkpoint - 140); }
+}
+function kartaSteg(go) {
+  if (S.fade > 0) S.fade--; if (K.fest > 0) { K.fest--; if (K.fest % 26 === 0) kgnist(K.x + (Math.random() - .5) * 160, K.z - 20 - Math.random() * 60, 16); if (K.fest === 400) tell('Alla banor klara! Fest!', 5000); }
+  K.gnist = K.gnist.filter(q => { q.x += q.vx; q.y += q.vy; q.z += q.vz; q.vy -= .09; if (q.y < 1) { q.y = 1; q.vy *= -.4; q.vx *= .8; q.vz *= .8; } return --q.t > 0; });
+  KBRO.forEach((b, i) => { if (KS.t.length >= b.n && K.bro[i] < 1 && !K.kam) { if (K.bro[i] === 0) { K.kam = { t: 0, x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2, bro: i }; sfx.star(); } } });
+  if (K.kam) {                                                                       // kameran visar vad som hände
+    const q = K.kam; q.t++; K.mal = null; if (q.bro !== undefined && q.t > 45) { if (q.t === 46) { svisch(200, 700, .9, .12); beep(120, .5, 'triangle', 60); } K.bro[q.bro] = Math.min(1, K.bro[q.bro] + .018); }
+    if (q.v !== undefined && q.t === 50) { if (D3) D3.nyKarta(); kgnist(q.x, q.z - 40, 70); sfx.fan(); tell(q.text, 3200); }
+    if (q.t > (q.v !== undefined ? 190 : 130) || q.t > 20 && go) { if (q.bro !== undefined) K.bro[q.bro] = 1; if (q.v !== undefined && q.t < 50 && D3) D3.nyKarta(); K.kam = null; }
+    kkam(); return;
+  }
+  if (pressed.Escape) { newGame(); menuAt = 0; return; }
+  if (K.kort !== null) { if (go) { sfx.swap(); return kartaIn(K.kort); } if (pressed.KeyX && KS.v.includes(K.kort)) { sfx.swap(); return kartaIn(K.kort + KBAS); } }
+  if (pressed.KeyC && kmott()) { first = 1 - first; S.active = first; sfx.swap(); kgnist(K.x, K.z, 8); }
+  let dx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0), dz = (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW ? 1 : 0);
+  if (dx || dz) K.mal = null;
+  else if (K.mal) { const mx = K.mal.x - K.x, mz = K.mal.z - K.z, d = Math.hypot(mx, mz); if (d < 5) { if (!K.mal.haller) K.mal = null; } else { dx = mx / d; dz = mz / d; if (K.mal.still > 26 && !K.mal.haller) K.mal = null; } }
+  const l = Math.hypot(dx, dz) || 1, v = GIRLS[first].speed * .98; K.vx += (dx / l * v - K.vx) * .24; K.vz += (dz / l * v - K.vz) * .24; if (Math.hypot(K.vx, K.vz) < .05) K.vx = K.vz = 0;
+  const ox = K.x, oz = K.z; let nx = K.x + K.vx, nz = K.z + K.vz;
+  for (const [a, b, c, d] of KRUTA) if (nx > a - 7 && nx < c + 7 && nz > b - 6 && nz < d + 8) { const q = [nx - a + 7, c + 7 - nx, nz - b + 6, d + 8 - nz], m = Math.min(...q); if (m === q[0]) nx = a - 7; else if (m === q[1]) nx = c + 7; else if (m === q[2]) nz = b - 6; else nz = d + 8; }
+  for (const [a, b, r] of KRING) { if (!r) continue; const d = Math.hypot(nx - a, nz - b), R = r + 6; if (d < R && d > .01) { nx = a + (nx - a) / d * R; nz = b + (nz - b) / d * R; } }
+  if (!kgar(nx, nz)) { if (kgar(nx, K.z)) nz = K.z; else if (kgar(K.x, nz)) nx = K.x; else { nx = K.x; nz = K.z; } }
+  K.x = nx; K.z = nz; const gick = Math.hypot(nx - ox, nz - oz); K.gar = gick > .25; if (K.mal) K.mal.still = gick < .3 ? (K.mal.still || 0) + 1 : 0;
+  if (K.gar) { const y = Math.atan2(nx - ox, nz - oz); let d = y - K.yaw; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; K.yaw += d * .22; K.spar.push([nx, nz, K.yaw]); if (K.spar.length > 40) K.spar.shift(); if (S.t % 15 === 0) beep(150 + Math.random() * 40, .04, 'sine', -50); }
+  KTASS.forEach(([a, b], i) => { if (!KS.t.includes(i) && Math.hypot(a - K.x, b - K.z) < 17) { KS.t.push(i); kspara(); sfx.star(); kgnist(a, b, 26); K.tassT = S.t; if (KS.t.length === KTASS.length) tell('Alla tassar! Lo får en krona!', 5000); } });
+  KSPAK.forEach((q, i) => { if (!KS.v.includes(i) && Math.hypot(q.x - K.x, q.z - K.z) < 24) { KS.v.push(i); kspara(); sfx.zoom(); const P = KPORT[i]; K.kam = { t: 0, x: P[0], z: P[1], v: i, text: q.text }; } });
+  const kort = KPORT.findIndex(([a, b]) => Math.hypot(a - K.x, b - K.z) < 30), ny = kort < 0 ? null : kort; if (ny !== K.kort) { K.kort = ny; K.kortT = S.t; if (ny !== null) klang(660, .4, .08); }
+  kkam();
+}
+function kkam() { const q = K.kam && K.kam.t < (K.kam.v !== undefined ? 170 : 112) ? K.kam : K, u = K.kam ? .07 : .1; K.cx += (Math.max(-560, Math.min(500, q.x + (q === K ? K.vx * 16 : 0))) - K.cx) * u; K.cz += (Math.max(-335, Math.min(118, q.z + (q === K ? K.vz * 12 : 0))) - K.cz) * u; }
+const kproj = (x, y, z) => { const q = z - K.cz, d = KL3[0] - q; return [192 + (x - K.cx) * KL3[0] / d * KZ, 108 - ((y - KVY) * KL3[0] - KL3[1] * q) / d * KZ, KL3[0] / d]; };
+const kmark = (px, py) => { const ny = (108 - py) / KZ, z = -KL3[0] * (KVY + ny) / (KL3[1] - ny), d = KL3[0] - z; return [K.cx + (px - 192) / KZ * d / KL3[0], K.cz + z]; };
+const ktass2 = (x, y, k, c) => { g.save(); g.translate(x, y); g.scale(k, k); g.fillStyle = c; g.beginPath(); g.ellipse(0, 1.6, 3.2, 2.6, 0, 0, 7); g.fill(); for (const [a, b] of [[-3.4, -1.2], [-1.3, -3.2], [1.3, -3.2], [3.4, -1.2]]) { g.beginPath(); g.ellipse(a, b, 1.15, 1.5, 0, 0, 7); g.fill(); } g.restore(); };
+function kartaRita() {
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#2b8fc8'); gr.addColorStop(1, '#1c6ea8'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  if (D3) D3.karta();
+  PB = [];
+  const vg = g.createRadialGradient(192, 104, 120, 192, 108, 250); vg.addColorStop(0, 'rgba(20,10,50,0)'); vg.addColorStop(1, 'rgba(20,10,50,.42)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  const lagt = []; KPORT.forEach(([x, z], i) => {                                                    // banans namn svävar över porten
+    const [p0, p1] = kproj(x, 58, z), q = LEVELS[i]; if (K.kort === i || K.kam) return; const L_ = Math.max(192 - 178 * UIK, 10), px = Math.max(L_ + 34, Math.min(W - L_ - 34, p0)), py0 = Math.max(VT + (noteText() ? 66 : 42), Math.min(VB - 16, p1)), py = (() => { let y = py0; for (const [a, b] of lagt) if (Math.abs(a - px) < 72 && Math.abs(b - y) < 16) y = py0 > VB - 50 ? b - 17 : b + 17; lagt.push([px, y]); return y; })(), ute = Math.hypot(px - p0, py - p1) > 30; if (ute && K.kort !== null) return; const namn = q.name.split(',')[0]; g.save(); g.font = `800 8px ${UIFONT}`; const w = g.measureText(namn).width + 14 + (kklar(i) ? 11 : 0); g.restore();
+    box(px - w / 2, py - 7, w, 13, 6.5, 'rgba(14,20,52,.82)'); plain(namn, px - (kklar(i) ? 5.5 : 0), py + 2.4, 8, '#ffffff', 800); if (ute) { const v = Math.atan2(p1 - py, p0 - px), ax = px + Math.cos(v) * (Math.abs(Math.cos(v)) > .5 ? w / 2 + 6 : 12), ay = py + Math.sin(v) * 13; g.save(); g.translate(ax, ay); g.rotate(v); g.fillStyle = '#ffd23d'; g.beginPath(); g.moveTo(4, 0); g.lineTo(-2.4, -3.6); g.lineTo(-2.4, 3.6); g.fill(); g.restore(); } if (kklar(i)) { disc(px + w / 2 - 9, py - .5, 4.4, '#3fce6a'); g.strokeStyle = '#ffffff'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(px + w / 2 - 11, py - .6); g.lineTo(px + w / 2 - 9.4, py + 1); g.lineTo(px + w / 2 - 6.9, py - 2); g.stroke(); }
+  });
+  KBRO.forEach((b, i) => { if (K.bro[i] > 0) return; const [p0, py] = kproj((b.x0 + b.x1) / 2, 40, (b.z0 + b.z1) / 2); if (p0 < -20 || p0 > W + 20 || py < -10 || py > H) return; const px = Math.max(24, Math.min(W - 24, p0)); box(px - 19, py - 8, 38, 15, 7.5, 'rgba(14,20,52,.85)'); ktass2(px - 10, py - .4, 1.05, '#ffd23d'); plain(KS.t.length + '/' + b.n, px + 5, py + 2.6, 8, '#ffffff', 800); });
+  screenUI(() => {
+    const puls = K.tassT && S.t - K.tassT < 30 ? 1 + .3 * Math.sin((S.t - K.tassT) / 30 * Math.PI) : 1, tv = document.body.classList.contains('touch') && HX > 0 ? 0 : 0;
+    box(12 + tv, 10, 62, 18, 9, 'rgba(14,20,52,.8)'); ktass2(25 + tv, 19, 1.35 * puls, '#ffd23d'); plain(KS.t.length + '/' + KTASS.length, 50 + tv, 22.4, 9.5, '#ffffff', 800);
+    box(80, 10, 46, 18, 9, 'rgba(14,20,52,.8)'); plain('Meny', 103, 22, 8, '#ffffff', 700); PB.push([80, 10, 46, 18, 'Escape']);
+    if (K.kort !== null && !K.kam) {
+      const i = K.kort, L = LEVELS[i], v = KS.v.includes(i), e = Math.min(1, (S.t - K.kortT) / 9), y = 152 + (1 - e) * 60, B = board(), id = 'v3_' + L.id, m = B['m' + id] || {}, rk = B['r' + id], bt = B['t' + id];
+      box(82, y, 220, 54, 12, 'rgba(12,18,48,.92)'); g.save(); g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = .8; g.beginPath(); g.roundRect(82.4, y + .4, 219.2, 53.2, 12); g.stroke(); g.restore();
+      plain(L.name, 96, y + 16, 11.5, '#ffffff', 800, 'left'); if (rk) plain(rk, 286, y + 18, 15, RCOL[rk], 900); if (bt) plain(fmtTime(bt.t), 262, y + 15.6, 7, 'rgba(255,255,255,.65)', 600, 'right');
+      if (rk) ['a', 's', 'h'].forEach((q, k) => disc(212 + k * 9 - (bt ? 14 : 0), y + 12.6, 3.1, m[q] ? '#ffd83d' : 'rgba(255,255,255,.18)'));
+      const w = v ? 96 : 196; pbtn('Spela', 'Mellanslag', 94, y + 29, w, 'Space', true); if (v) { pbtn(['Vinter', 'Vågen', 'Månhallen', 'Rea'][i], 'X', 196, y + 29, 94, 'KeyX'); if (kklar(i + KBAS)) disc(284, y + 32, 3, '#3fce6a'); }
+    }
+  });
+  g.save(); g.translate(0, VT); const nt = noteText(); if (nt) { g.save(); g.font = `800 10px ${UIFONT}`; const w = g.measureText(nt).width + 30; g.restore(); box(192 - w / 2, 34, w, 19, 9.5, 'rgba(14,20,52,.9)'); plain(nt, 192, 47, 10, '#ffffff', 800); } g.restore();
+  if (S.fade > 0) { g.globalAlpha = S.fade / 14; R(0, 0, W, H, '#05070f'); g.globalAlpha = 1; }
+}
+/* ---------- varianterna: samma plats, nytt sätt att spela ---------- */
+function ritaRea() {                                                                // klockan som räknar ner
+  const s = Math.ceil(S.rea / 60), brt = s < 20 && S.t % 30 < 15; screenUI(() => { box(160, 22, 64, 17, 8.5, brt ? 'rgba(216,40,60,.92)' : 'rgba(14,20,52,.82)'); plain('REA  ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), 192, 33.6, 9, '#ffffff', 800); });
+}
 let menuAt = 0;                                                         // när menyn öppnades, för intoningen
 function frontSplash() {
   logo();
@@ -3579,7 +3696,7 @@ function introBackdrop() {
 function introScreen() {                                                       // banans namn på bilden, sedan en liten karta medan kameran åker till målet
   const tour = S.t >= INTRO_A, t = tour ? S.t - INTRO_A : S.t, slide = Math.min(1, t / 18);
   if (!tour) {
-    const y = introReady() ? 40 - (1 - slide) * 12 : 186 + (1 - slide) * 12; g.save(); g.globalAlpha = slide; text('Bana ' + (levelNo + 1), 192, y - 20, 11, '#ffffff'); fancy(LEVEL.name, 192, y + 6, LEVEL.name.length > 16 ? 24 : 30);
+    const y = introReady() ? 40 - (1 - slide) * 12 : 186 + (1 - slide) * 12; g.save(); g.globalAlpha = slide; text(LEVEL.variant ? 'Hemlig bana' : 'Bana ' + (levelNo + 1), 192, y - 20, 11, '#ffffff'); fancy(LEVEL.name, 192, y + 6, LEVEL.name.length > 16 ? 24 : 30);
     if (PLUS) text('SVÅR OMSTART', 192, y + 19, 9, '#ff7a7a'); g.restore(); return;
   }
   const x0 = 92, w = 200, y = 196, at = q => x0 + w * Math.max(0, Math.min(1, q / LEVEL.goal)), u = tourX();
@@ -3656,9 +3773,9 @@ function titleScreen() {
   });
   const rec = recordLine(), nt = noteText();
   if (rec && !nt && S.t % 600 > 380) plain(rec, 192, 147, 6.5, '#ffd83d', 600);
-  else plain(nt || 'Byta tjej  ← →      Bana  ↑ ↓      Svårighet  S      Kläder  K', 192, 147, 6.5, DIM, 500);
-  const lv = `Bana ${levelNo + 1}: ${LEVEL.name}`; plain(lv, 192, 159, 8, W_, 700);
-  { const rk = board()['r' + LK()]; if (rk) { g.save(); g.font = `700 8px ${UIFONT}`; const lw = g.measureText(lv).width; g.restore(); plain(rk, 192 - lw / 2 - 11, 159.6, 11, RCOL[rk], 900); } }
+  else plain(nt || document.body.classList.contains('touch') ? 'Tryck på en tjej för att byta' : 'Byta tjej  ← →      Svårighet  S      Kläder  K', 192, 147, 6.5, DIM, 500);
+  const nk = [0, 1, 2, 3].filter(kklar).length, lv = D3 ? (nk ? `${nk} av 4 banor klara` : 'Alma & Lunas värld') : `Bana ${levelNo + 1}: ${LEVEL.name}`; plain(lv, 192, 159, 8, W_, 700);
+  { const rk = !D3 && board()['r' + LK()]; if (rk) { g.save(); g.font = `700 8px ${UIFONT}`; const lw = g.measureText(lv).width; g.restore(); plain(rk, 192 - lw / 2 - 11, 159.6, 11, RCOL[rk], 900); } }
   if (LEVEL.theme === 'camp') { g.save(); g.font = `700 8px ${UIFONT}`; const lw = g.measureText(lv).width; g.restore(); crestPaint(g, 192 + lw / 2 + 11, 156.5, 7); }
   const nP = MAIN.length, pw = 7, pg = 3, px0 = 192 - (nP * pw + (nP - 1) * pg) / 2;
   for (let i = 0; i < nP; i++) {
@@ -3815,6 +3932,7 @@ function loadScreen() {                                     // bana utan målad 
   screenUI(() => { text('Bana ' + (levelNo + 1), 192, 92, 12, '#ffffff'); fancy(LEVEL.name, 192, 122, LEVEL.name.length > 16 ? 26 : 34); });
 }
 function draw() {
+  if (S.mode === 'karta') return kartaRita();
   if (S.mode === 'title' && !D3 && frontReady()) { PB = []; frontBackdrop(); return screenUI(titleScreen); }
   if (S.mode === 'intro') {
     PB = []; const painted = introReady();
@@ -3835,10 +3953,10 @@ function draw() {
   PB = [];
   if (S.mode === 'title') { if (!D3) frontBackdrop(); else { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(40,14,70,.62)'); gr.addColorStop(.34, 'rgba(40,14,70,.12)'); gr.addColorStop(.75, 'rgba(40,14,70,0)'); gr.addColorStop(1, 'rgba(20,8,40,.6)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); } return screenUI(titleScreen); }
   if (S.mode === 'intro') { introBackdrop(); screenUI(introScreen); return introFade(); }
-  g.save(); g.translate(0, VT); if (S.mode === 'play' && !(S.cine > 6) && !S.film || S.mode === 'win' && LEVEL.mid && S.t <= 75) hud(); const nt = noteText(); if (nt) { box(62, 40, 260, 17, 8, '#2a1830e6'); text(nt, 192, 52, 9.5, '#fff'); } g.restore();
+  g.save(); g.translate(0, VT); if (S.mode === 'play' && !(S.cine > 6) && !S.film || S.mode === 'win' && LEVEL.mid && S.t <= 75) { hud(); if (LEVEL.rea && S.rea > 0) ritaRea(); } const nt = noteText(); if (nt) { box(62, 40, 260, 17, 8, '#2a1830e6'); text(nt, 192, 52, 9.5, '#fff'); } g.restore();
   const next = LEVELS[levelNo + 1];
   if (S.mode === 'win' && (!LEVEL.mid || S.t > 75)) screenUI(() => winPanel(next));
-  if (S.mode === 'over') screenUI(() => { panel('SLUT PÅ LIV', []); pbtn('Meny', 'Esc', 66, 126, 90, 'Escape'); pbtn('Försök igen', 'Mellanslag', 162, 126, 156, 'Space', true); });
+  if (S.mode === 'over') screenUI(() => { panel(S.tidSlut ? 'TIDEN ÄR SLUT' : 'SLUT PÅ LIV', []); pbtn(D3 ? 'Kartan' : 'Meny', 'Esc', 66, 126, 90, 'Escape'); pbtn('Försök igen', 'Mellanslag', 162, 126, 156, 'Space', true); });
   const dark = S.mode === 'oops' ? Math.min(1, S.t / 18) : S.mode === 'play' && S.fade > 0 ? S.fade / 14 : S.mode === 'intro' ? Math.max(0, 1 - Math.abs(S.t - INTRO_A) / 12, (S.t - INTRO_ALL + 16) / 16) : 0;
   if (dark > 0) { g.globalAlpha = dark; R(0, 0, W, H, '#05070f'); g.globalAlpha = 1; }
   if (S.mode === 'play') cineBars();
@@ -6066,7 +6184,7 @@ function stora(on) {
 function vespaUnder(i) { at(mm(Ry(-Math.PI / 2), Sc(1.3), T(0, Math.abs(Math.sin(S.t * .9 + i)) * .4, 0), T(-34 + i * 17, 0, 0)), () => solidModels.vespa(20 - i * 17, 28, 18)); }
 function virvel(j) {                                                              // virvelvinden: snurrande ringar, löv och saker den ryckt med sig
   const t = S.t, lyft = j.ut ? j.ut * 3.2 : 0, F = ['#e8d2ae', '#b8946a', '#d8b888'];
-  for (let k = 0; k < 24; k++) { const r = 10 + k * 2.7, sw = Math.sin(t / 8 + k * .28) * (3 + k * .55); at(mm(T(j.x - 18 + sw, 4 + k * 8.4 + lyft, -6), Ry(t * .3 - k * .6), Rx(Math.PI / 2 + Math.sin(t / 7 + k) * .14), Sc(r / 8.4, r / 8.4 * .62, 2.1)), () => put(torus(8.4, 3.6), I, F[k % 3], { a: .42, rim: .9, cast: false })); }
+  for (let k = 0; k < 24; k++) { if (!k && L_is()) F.splice(0, 3, '#ffffff', '#c8dcf8', '#e4f0ff'); const r = 10 + k * 2.7, sw = Math.sin(t / 8 + k * .28) * (3 + k * .55); at(mm(T(j.x - 18 + sw, 4 + k * 8.4 + lyft, -6), Ry(t * .3 - k * .6), Rx(Math.PI / 2 + Math.sin(t / 7 + k) * .14), Sc(r / 8.4, r / 8.4 * .62, 2.1)), () => put(torus(8.4, 3.6), I, F[k % 3], { a: .42, rim: .9, cast: false })); }
   for (let k = 0; k < 40; k++) { const h = (k * 37 + t * 1.7) % 200, r = 14 + h * .36, a = t * .17 + k * 2.4; E(j.x - 18 + Math.cos(a) * r, 6 + h + lyft, -6 + Math.sin(a) * r * .5, 2.8, 1.5, 2.2, ['#ff8a2a', '#e84a2a', '#ffc83a', '#a8c83a'][k % 4], { cast: false, glow: .15 }); }
   for (const [k, h] of [[0, 60], [1, 110], [2, 150]]) { const a = t * .11 + k * 2.1, r = 22 + h * .3; at(mm(T(j.x - 18 + Math.cos(a) * r, h + lyft, -4 + Math.sin(a) * r * .5), Rz(t * .13 + k)), () => k === 1 ? E(0, 0, 0, 6, 6, 6, '#f08030', { rim: .6, cast: false }) : Bx(0, 0, 0, 22, 4, 8, 1, '#a8703c', { rim: .5, cast: false })); }
   halo(j.x - 18, 40, -20, 80, '#ffd8a0', .25); contact(j.x - 18, FLOOR, 30);
@@ -6105,12 +6223,13 @@ function skjutGrind(G) {                                                        
 }
 function rita3(on) {
   const L = LEVEL, t = S.t;
-  if (S.jakt && on(S.jakt.x - 90, 180)) virvel(S.jakt);
+  if (S.jakt && on(S.jakt.x - 170, 260)) (L.flod ? vagen : virvel)(S.jakt);
   L.mark.forEach((m, i) => { if (on(m.x - 10, m.w + 20)) markis(m, Math.sin(S.mk[i] * Math.PI) * S.mk[i], i); });
   for (const G of S.grind) if (on(G.x - 170, 220)) {
     if (G.typ !== 'mal') { skjutGrind(G); continue; }
     malGrind(G); if (!G.open) { halBoll(G.b.x, FLOOR - G.b.y, 7, G.b.x / 7); contact(G.b.x, FLOOR, 7); if (G.b.st === 0) halo(G.b.x, 8, -4, 18 + Math.sin(t / 8) * 3, '#fff0a0', .5); }
   }
+  if (L.mane) manrum(on);
   if (L.akbana) for (const [n, x] of [[0, L.akbana[0] + 16], [1, L.akbana[1] + 46]]) if (on(x - 60, 120) && !(n === 0 && S.rv) && !(n === 1 && S.p.x < L.akbana[1])) for (const d of [0, -44]) { solidModels.vespa(x + d, 28, 18); halo(x + d + 14, 12, -6, 22, '#fff0b0', .4 + .1 * Math.sin(t / 10)); }
   for (const q of L.hinder) if (on(q.x - 80, 160)) {
     const k = S.hk[q.x], f = k ? k.t : 0; if (f > 70) continue; if (!k) contact(q.x, FLOOR, 13);
@@ -7140,7 +7259,7 @@ function render(view, lens, statics, vw = GLC.width, vh = GLC.height, shadows = 
   const cr = C0[0]*SR[0] + C0[1]*SR[1] + C0[2]*SR[2], cu = C0[0]*SU[0] + C0[1]*SU[1] + C0[2]*SU[2];
   let C = step3(step3(C0, SR, Math.round(cr / texel) * texel - cr), SU, Math.round(cu / texel) * texel - cu);
   if (shadows && statics) { if (skC && skN++ % 2 && Math.hypot(C[0] - skC[0], C[1] - skC[1], C[2] - skC[2]) < 40) { C = skC; shadows = false; } else { skC = C; skN = 1; } } else if (shadows) skC = null;
-  const seen = statics ? statics.filter(m => !(m.fram && INZ === GD) && m.x1 > view[0] - view[2] - 90 && m.x0 < view[0] + view[2] + 90) : [];
+  const seen = statics ? statics.filter(m => !(m.fram && INZ === GD) && m.x1 > view[0] - view[2] - MARG && m.x0 < view[0] + view[2] + MARG) : [];
   const common = u => { gl.uniform3fv(u.sC, C); gl.uniform3fv(u.sR, SR); gl.uniform3fv(u.sU, SU); gl.uniform3fv(u.sD, LIGHT); gl.uniform1f(u.sS, SS); };
   const tris = m => { gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); };
   // lika former med lika material samlas, så att hundratals småanrop blir några få
@@ -7184,7 +7303,7 @@ function render(view, lens, statics, vw = GLC.width, vh = GLC.height, shadows = 
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const u = LIT.u, TH = lightTheme ? THEMES[lightTheme] : theme();
   gl.useProgram(LIT.p); common(u);
-  gl.uniform4fv(u.view, view); gl.uniform2fv(u.lens, lens); gl.uniform3f(u.eye, view[0], view[1] + lens[1], lens[0] - INZ); gl.uniform1f(u.inz, INZ); gl.uniform1f(u.inf, INZ); gl.uniform1f(u.kap, INZ > 0 ? 24 - INZ / GD * 74 : 999); gl.uniform1f(u.korn, Math.min(9, (1 - INZ / GD) * 40));
+  gl.uniform4fv(u.view, view); gl.uniform2fv(u.lens, lens); gl.uniform3f(u.eye, view[0], view[1] + lens[1], lens[0] - INZ); gl.uniform1f(u.inz, INZ); gl.uniform1f(u.inf, INZ); gl.uniform1f(u.kap, INZ > 0 && !KART ? 24 - INZ / GD * 74 : 999); gl.uniform1f(u.korn, Math.min(9, (1 - INZ / GD) * 40));
   const lj = 1 + .42 * (statics && TH.ljus || 0), dk = (v, k) => [v[0] * k * lj, v[1] * k * lj, v[2] * k * lj];       // spelet är mörkare nu: kväll
   gl.uniform3fv(u.fogColor, dk(TH.fog, .64)); gl.uniform3fv(u.ambLo, dk(TH.lo, .62)); gl.uniform3fv(u.ambHi, dk(TH.hi, .62)); gl.uniform3fv(u.sunCol, dk(TH.sun, .72)); gl.uniform1f(u.fog, statics ? 1 : 0);
   const eh = dk(TH.hi, 1.25), el = dk(TH.lo, .85); gl.uniform3fv(u.envHi, [eh[0] + .12, eh[1] + .12, eh[2] + .12]); gl.uniform3fv(u.envLo, el); gl.uniform1f(u.hero, 0);
@@ -7213,6 +7332,147 @@ function render(view, lens, statics, vw = GLC.width, vh = GLC.height, shadows = 
   gl.bindVertexArray(null);
 }
 
+/* ---------- KARTAN i 3D ---------- */
+let kartV = null, MARG = 90, KART = false; const KX0 = -800, KZ0 = -560, KBW = 1560, KBH = 840;
+const kfri = () => { if (kartV) for (const m of kartV) m.free(); kartV = null; };
+const KMARK = {};
+function kmarkTex(vinter) {                                                         // marken målas: gräs, sand, höst, gatsten och stigar
+  const s = PHONE ? 1.1 : 1.6, w = Math.round(KBW * s), h = Math.round(KBH * s), q = 6, lw = Math.round(KBW / q), lh = Math.round(KBH / q), lit = document.createElement('canvas'); lit.width = lw; lit.height = lh;
+  const c0 = lit.getContext('2d'), D = c0.createImageData(lw, lh), OM = [[-300, 70, vinter ? [236, 244, 255] : [196, 158, 62]], [300, 70, [162, 178, 84]], [-200, -170, [86, 176, 112]], [240, -170, [208, 198, 188]], [0, 60, [112, 188, 80]], [30, -160, [92, 168, 74]], [-620, 60, [226, 238, 250]], [560, 70, [228, 206, 138]], [25, -400, [128, 116, 190]], [560, -180, [240, 170, 190]]];
+  for (let j = 0; j < lh; j++) for (let i = 0; i < lw; i++) {
+    const x = KX0 + (i + .5) * q, z = KZ0 + (j + .5) * q, f = kf(x, z); let r = 0, g_ = 0, b = 0, W_ = 0; for (const [a, c, C] of OM) { const v = Math.exp(-((x - a) ** 2 + (z - c) ** 2) / 11000); r += C[0] * v; g_ += C[1] * v; b += C[2] * v; W_ += v; } W_ = W_ || 1; r /= W_; g_ /= W_; b /= W_;
+    const u = Math.max(0, Math.min(1, (f - 9) / 9)), n = .95 + .1 * rnd(i * 7 + j * 131), k = (j * lw + i) * 4; D.data[k] = (236 + (r - 236) * u) * n; D.data[k + 1] = (212 + (g_ - 212) * u) * n; D.data[k + 2] = (156 + (b - 156) * u) * n; D.data[k + 3] = 255;
+  }
+  c0.putImageData(D, 0, 0);
+  return tex(w, h, c => {
+    c.imageSmoothingQuality = 'high'; c.drawImage(lit, 0, 0, w, h); c.scale(s, s); c.translate(-KX0, -KZ0); c.lineCap = c.lineJoin = 'round';
+    for (let k = 0; k < 5200; k++) { const x = KX0 + rnd(k) * KBW, z = KZ0 + rnd(k + 9999) * KBH; if (kf(x, z) < 18) continue; c.fillStyle = k % 2 ? 'rgba(255,255,220,.13)' : 'rgba(30,60,20,.13)'; c.beginPath(); c.ellipse(x, z, 1.4 + rnd(k + 5) * 3, 1 + rnd(k + 6) * 1.6, 0, 0, 7); c.fill(); }
+    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = .9; for (let x = 60; x < 420; x += 15) for (let z = -290; z < -60; z += 11) if (Math.hypot((x - 240) / 160, (z + 170) / 100) < 1 && kf(x, z) > 20) c.strokeRect(x + (Math.round(z / 11) % 2) * 7, z, 15, 11);      // gatsten i staden
+    const rita = (b, f) => { c.strokeStyle = f; c.lineWidth = b; for (const P of KSTIG) { c.beginPath(); c.moveTo(...P[0]); for (let i = 1; i < P.length - 1; i++) c.quadraticCurveTo(...P[i], (P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2); c.lineTo(...P[P.length - 1]); c.stroke(); } };
+    rita(24, 'rgba(90,60,30,.25)'); rita(20, '#d8b684'); rita(15, '#ecd2a4'); for (const [x, z] of KPORT) { c.fillStyle = '#b98f5e'; c.beginPath(); c.ellipse(x, z, 35, 33, 0, 0, 7); c.fill(); c.fillStyle = '#f2dcb4'; c.beginPath(); c.ellipse(x, z, 31, 29, 0, 0, 7); c.fill(); }
+    for (let k = 0; k < 2600; k++) { const x = -660 + rnd(k + 33) * 1270, z = -420 + rnd(k + 71) * 570; if (kstig(x, z) > 7.5 && !KPORT.some(q => Math.hypot(q[0] - x, q[1] - z) < 27)) continue; c.fillStyle = ['rgba(150,112,70,.5)', 'rgba(255,244,214,.6)', 'rgba(176,138,92,.5)'][k % 3]; c.beginPath(); c.ellipse(x, z, 2.3 + rnd(k) * 1.6, 1.6 + rnd(k + 1), rnd(k + 2) * 3, 0, 7); c.fill(); }
+    for (let k = 0; k < 520; k++) { const x = KX0 + rnd(k + 400) * KBW, z = KZ0 + rnd(k + 800) * KBH; if (kf(x, z) < 26 || kstig(x, z) < 16 || x > 110 && z < -40 || x < -480) continue; const C = x < -110 && z > -60 ? (vinter ? ['#ffffff', '#cfe4ff'] : ['#e8642a', '#f0a030']) : ['#ff8fc0', '#fff6d0', '#ffd23d', '#b89aff']; for (let j = 0; j < 3; j++) { c.fillStyle = C[(k + j) % C.length]; c.beginPath(); c.arc(x + j * 3.4 - 3, z + (j % 2) * 2.4, 1.35, 0, 7); c.fill(); } }
+  });
+}
+let khavT = null, kvagT = null;
+function khav() {                                                                   // havet: turkost vid stranden, skum närmast
+  if (khavT) return khavT; const q = 5, w = Math.round(KBW / q), h = Math.round(KBH / q), c0 = document.createElement('canvas'); c0.width = w; c0.height = h; const c = c0.getContext('2d'), D = c.createImageData(w, h);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const f = kf(KX0 + (i + .5) * q, KZ0 + (j + .5) * q), u = Math.max(0, Math.min(1, -f / 62)), k = (j * w + i) * 4, sk = f > -8 ? 1 : f < -13 && f > -18 ? .55 : 0, A = [92 - 62 * u, 226 - 98 * u, 222 - 30 * u]; for (let n = 0; n < 3; n++) D.data[k + n] = A[n] + (250 - A[n]) * sk; D.data[k + 3] = 255; }
+  c.putImageData(D, 0, 0); return (khavT = tex(w * 3, h * 3, x => { x.imageSmoothingQuality = 'high'; x.drawImage(c0, 0, 0, w * 3, h * 3); }));
+}
+function kland() {                                                                  // själva ön, med sluttande strand
+  const n = 8, nu = Math.round(KBW / n), nv = Math.round(KBH / n), G = raw(), Y = (x, z) => { const u = Math.max(0, Math.min(1, (kf(x, z) + 12) / 20)); return -11 + 11 * u * u * (3 - 2 * u); };
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const x = KX0 + i * n, z = KZ0 + j * n, a = norm([Y(x - 3, z) - Y(x + 3, z), 6, Y(x, z - 3) - Y(x, z + 3)]); G.p.push(x, Y(x, z), z); G.n.push(...a); G.u.push(i / nu, j / nv); }
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { if (kf(KX0 + (i + .5) * n, KZ0 + (j + .5) * n) < -24) continue; const a = j * (nu + 1) + i, c = a + nu + 1; G.i.push(a, c + 1, a + 1, a, c, c + 1); }
+  return G;
+}
+const kplan = (y, rep, o, X = 900, Z = 700) => { const G = raw(); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { G.p.push(a * X, y, b * Z); G.n.push(0, 1, 0); G.u.push((a + 1) / 2 * rep, (b + 1) / 2 * rep); } G.i.push(0, 2, 1, 0, 3, 2); return { ...mesh(G), o, x0: -9e9, x1: 9e9 }; };
+const ktrad = q => at(mm(T(q.x, 0, q.z), Sc(q.s), Ry(rnd(q.k) * 6)), () => {
+  const vin = KS.v.includes(0) && q.om === 0, F = { rim: .9, fur: [.6, .6, .6, 1] }, C = vin ? ['#f4f9ff', '#dfeaff', '#ffffff'] : q.om === 0 ? [['#e8742a', '#f09a34', '#d8542a'], ['#f0b430', '#f8cc4a', '#e0942a'], ['#d8442e', '#ea6a3a', '#b8382a']][q.k % 3] : q.x < -480 ? ['#e8f4ff', '#cfe2f4', '#ffffff'] : q.z < -330 ? ['#a88ae8', '#c8a8ff', '#8a6ad0'] : [['#4a9a44', '#6ab854', '#3a8440'], ['#5aa84a', '#82c45a', '#4a9040']][q.k % 2];
+  if (q.om === 1 && q.k % 5 < 3) { Cap([0, 0, 0], [0, 10, 0], 1.6, 1.4, '#7a5236'); E(0, 26, 0, 6, 22, 6, '#2f6a3c', F); return; }                   // cypress
+  if ((q.om === 2 || q.x < -480) && q.k % 2) { Cap([0, 0, 0], [0, 9, 0], 2, 1.8, '#7a5236'); for (let k = 0; k < 3; k++) put(KON(), mm(T(0, 14 + k * 9, 0), Sc(24 - k * 6, 15, 24 - k * 6)), q.x < -480 || vin ? ['#e4f0fc', '#f4faff', '#ffffff'][k] : ['#2f7a48', '#3a8c52', '#48a060'][k], { rim: .8 }); return; }
+  Cap([0, -1, 0], [0, 16, 0], 2.3, 1.6, '#7a5236', { rim: .5 }); E(0, 25, 0, 10, 9.4, 10, C[0], F); E(-6, 21, 2, 6.8, 6, 6.6, C[1], F); E(6.4, 22, 1, 6.6, 6, 6.4, C[2], F); E(1, 31, 1, 6.6, 5.6, 6.4, C[1], F);
+});
+const kfonster = (x0, n, d, y, z, w, h, c = '#ffe7a6') => { for (let k = 0; k < n; k++) Bx(x0 + k * d, y, z, w, h, .8, .4, c, { glow: .45, spec: .6, cast: false }); };
+const ktak = (x, y, z, w, d, h, c, sno) => { for (const q of [-1, 1]) at(mm(T(x, y, z + q * d * .25), Rx(q * Math.atan2(h, d / 2))), () => Bx(0, h / 2, 0, w, 2.6, Math.hypot(d / 2, h) + 3, 1, c, sno ? { rim: .5 } : { tex: TEX.tegel, planar: 16, rim: .6 })); };
+function kskylt(txt, x, y, z, w, h, bg, fg) { const id = 'k' + txt; TEX[id] = TEX[id] || tex(512, 96, c => { c.fillStyle = bg; c.beginPath(); c.roundRect(2, 2, 508, 92, 30); c.fill(); c.font = '900 62px "Arial Rounded MT Bold", "Segoe UI", Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = fg; c.fillText(txt, 256, 52, 480); }); panel(x, y, z, w, h, TEX[id], { glow: .6 }); }
+function kbygg() {
+  const B = batch(), keep = sink, vin = KS.v.includes(0), vag = KS.v.includes(1), disko = KS.v.includes(2), rea = KS.v.includes(3); sink = B.add; ROOT = I;
+  try {
+    KSAKER.forEach(ktrad);
+    // hemma
+    Bx(0, 16, 18, 58, 32, 40, 2, '#ffe08a', { rim: .5 }); ktak(0, 32, 18, 66, 48, 20, '#ff8a6a'); Bx(0, 11, 38.6, 12, 22, 1.4, .8, '#d8404a', { spec: .4 }); E(3.4, 11, 39.8, 1, 1, 1, '#ffd23d', NC); kfonster(-18, 2, 36, 18, 38.8, 11, 11); Bx(-18, 11, 40, 13, 3, 4, 1, '#b8703a', NC); for (let k = 0; k < 4; k++) E(-23 + k * 3.4, 13.6, 40.6, 1.7, 1.7, 1.7, REGN[k], NC); Bx(18, 50, 12, 7, 18, 7, 1, '#c8705a');
+    for (let k = 0; k < 9; k++) if (k !== 4) { Bx(-36 + k * 9, 4, 54, 3, 10, 1.6, .8, '#ffffff', { rim: .4 }); Bx(-36 + k * 9, 5, 54, 9, 1.6, 1, .5, '#ffffff', NC); } Cap([26, 0, 60], [26, 11, 60], .9, .9, '#8a5a34'); Bx(26, 13, 60, 8, 6, 5, 2, '#e8305a', { spec: .5 });
+    // skolan
+    Bx(-300, 22, 8, 150, 44, 46, 1.6, '#c8604a', { tex: TEX.villa, planar: 60, rim: .4 }); Bx(-300, 3, 32, 152, 6, 2, .8, '#e8d8c0'); ktak(-300, 44, 8, 158, 54, 22, vin ? '#eef4fc' : '#b8604c', vin); for (const x of [-360, -240]) { kfonster(x - 14, 3, 14, 30, 31.6, 8, 11); kfonster(x - 14, 3, 14, 13, 31.6, 8, 10); }
+    Bx(-300, 40, 18, 34, 80, 36, 2, '#d8705a', { rim: .4 }); put(KON(), mm(T(-300, 96, 18), Sc(52, 34, 52)), vin ? '#ffffff' : '#4a8a7a', { rim: .6 }); put(ROR(), mm(T(-300, 64, 36.6), Rx(Math.PI / 2), Sc(21, 2, 21)), '#fff8e8', { glow: .25 }); Cap([-300, 64, 38.4], [-300, 71, 38.4], .8, .6, '#2a2030', NC); Cap([-300, 64, 38.4], [-295, 62, 38.4], .8, .6, '#2a2030', NC); Bx(-300, 11, 36.6, 15, 22, 1.4, 5, '#4a2c22', NC);
+    at(mm(T(-392, 0, 92), Sc(.52)), () => gungor(0, 0)); at(mm(T(-232, 0, 84), Sc(.5)), () => lektorn(0, 0));
+    for (let k = 0; k < 5; k++) if (!vin) at(mm(T(-380 + k * 41, 0, 66 + (k % 2) * 8), Sc(.45)), () => lovhog(k, 0, 1)); if (!vin) for (const [x, z] of [[-262, 76], [-256, 80], [-344, 72]]) pumpa(x, z, 4); if (vin) { for (const [x, z, r] of [[-352, 78, 1], [-250, 74, .7]]) at(mm(T(x, 0, z), Sc(r)), () => { E(0, 8, 0, 9, 9, 9, '#ffffff'); E(0, 21, 0, 6.6, 6.6, 6.6, '#ffffff'); E(0, 31, 0, 5, 5, 5, '#ffffff'); Cap([0, 31, 5], [0, 31, 10], 1, .2, '#ff8a2a'); for (const q of [-1.8, 1.8]) E(q, 33, 4.4, .7, .7, .5, '#1a1420'); put(ROR(), mm(T(0, 38, 0), Sc(8, 8, 8)), '#2a2a3a'); put(ROR(), mm(T(0, 35, 0), Sc(13, 1.4, 13)), '#2a2a3a'); }); for (let k = 0; k < 26; k++) E(-420 + rnd(k) * 250, -1, 60 + rnd(k + 8) * 110, 12 + rnd(k) * 10, 3, 8, '#f6faff', NC); }
+    // Bellagio
+    for (let k = 0; k < 5; k++) at(mm(T(222 + k * 36, 0, 68), Sc(.42)), () => villaHus(0, 84, [74, 98, 66, 88, 78][k], [0, 4, 2, 6, 3][k]));
+    Bx(384, 40, 28, 18, 80, 18, 1, '#f0c890', { rim: .4 }); Bx(384, 66, 37.4, 8, 12, .8, 3, '#4a2c22', NC); put(KON(), mm(T(384, 92, 28), Sc(28, 24, 28)), '#c8552f', { rim: .6 }); Bx(384, 79, 28, 21, 3, 21, 1, '#fff0d8');
+    for (const [x, z, c] of [[348, 172, '#e8403a'], [396, 158, '#2f9ad0'], [236, 190, '#f0b030']]) at(mm(T(x, vag ? 4 : -4, z), Ry(x)), () => { Bx(0, 1, 0, 24, 5, 9, 2.4, c, { spec: .5 }); Bx(0, 3.6, 0, 20, 1, 6, .5, '#b98250'); Cap([0, 3, 0], [0, 30, 0], .7, .5, '#e8dcc8'); put(QUAD(), mm(T(5.4, 17, 0), Sc(10, 20, 1)), '#ffffff', { two: 1, rim: .4 }); });
+    for (const [x, c] of [[262, '#e8403a'], [338, '#2f9a68']]) { Cap([x, 0, 98], [x, 17, 98], .7, .7, '#f4ead6'); put(KON(), mm(T(x, 19, 98), Sc(22, 7, 22)), c, { rim: .6 }); put(ROR(), mm(T(x, 6, 98), Sc(10, 1, 10)), '#ffffff'); }
+    // innebandyhallen
+    Bx(-200, 22, -196, 150, 44, 78, 2, '#3a66c8', { rim: .5 }); for (let k = 0; k < 9; k++) Bx(-266 + k * 16.5, 22, -156.6, 3, 42, 2, .8, '#f4f6ff', NC); at(mm(T(-200, 42, -196), Rz(Math.PI / 2), Sc(46, 154, 80)), () => put(ROR(), I, disko ? '#8a4af0' : '#e8ecf8', { rim: .7, spec: .7 })); Bx(-200, 14, -155.6, 40, 28, 2, 1, '#ffe7a6', { glow: .5, cast: false }); for (const q of [-1, 0, 1]) Bx(-200 + q * 14, 14, -154.2, 1.6, 28, 1, .4, '#24306a', NC); kskylt('INNEBANDY', -200, 42, -154, 74, 14, '#d8283c', '#ffffff');
+    for (const q of [-1, 1]) { Cap([-200 + q * 62, 0, -138], [-200 + q * 62, 40, -138], 1.2, 1, '#f4f6ff'); at(mm(T(-160 + (q - 1) * 46, 0, -118)), () => { for (const a of [-10, 10]) Cap([a, 0, 0], [a, 15, 0], 1, 1, '#e8283c'); Cap([-10, 15, 0], [10, 15, 0], 1, 1, '#e8283c'); for (let k = 0; k < 6; k++) Cap([-8 + k * 3.2, 0, -6], [-8 + k * 3.2, 15, -1], .25, .25, '#ffffff', NC); }); }
+    at(T(-200, 0, -196), () => halBoll(0, 76, 14, .4));
+    // Emporia och staden
+    const F = ['#ffb020', '#ff8a1c', '#ffc94a', '#f07818', '#ffa030']; for (let k = 0; k < 22; k++) { const u = k / 21 * 2 - 1, x = 230 + u * 78, z = -160 - (1 - u * u) * 34; for (let j = 0; j < 4; j++) at(mm(T(x, 9 + j * 17, z), Ry(-u * .75)), () => Bx(0, 0, 0, 7.8, 16.4, 4, .6, F[(k * 3 + j * 2) % 5], { spec: 1, rim: .7, glow: .18 })); }
+    Bx(230, 33, -214, 160, 66, 46, 3, '#f4f0ea', { rim: .5 }); Bx(230, 69, -206, 166, 5, 66, 2, '#ffffff', { rim: .5 }); for (let k = 0; k < 12; k++) E(160 + k * 12.6, 73, -224 + (k % 3) * 9, 5, 4, 5, ['#4a9a44', '#6ab854'][k % 2], NC); kskylt('EMPORIA', 230, 56, -184, 92, 17, '#ffffff', '#e86a10'); Bx(230, 13, -190, 30, 26, 3, 1, '#fff0c0', { glow: .7, cast: false });
+    for (let k = 0; k < 9; k++) at(mm(T(338, 10 + k * 18, -232), Ry(k * .19)), () => { Bx(0, 0, 0, 24, 16.6, 24, 1.4, k % 2 ? '#f4f6ff' : '#e4eaf8', { rim: .5 }); for (const q of [-8, 0, 8]) Bx(q, 0, 12.4, 4.6, 8, .6, .3, '#8ac4ee', { glow: .3, spec: 1, cast: false }); });
+    for (const [x, z, w, h, c] of [[126, -214, 26, 44, '#d88a7a'], [118, -176, 24, 32, '#f0d08a'], [374, -176, 24, 36, '#8ab4d8'], [372, -136, 22, 28, '#e8a878'], [100, -236, 24, 54, '#a8c8b0']]) if (kf(x, z) > 14) { Bx(x, h / 2, z, w, h, w * .9, 1.4, c, { rim: .5 }); for (let j = 0; j < h / 13 - 1; j++) kfonster(x - 6, 2, 12, 9 + j * 12, z + w * .45 + .4, 6, 7); Bx(x, h + 1.4, z, w + 3, 3, w * .9 + 3, 1, '#ffffff', { rim: .4 }); }
+    if (rea) for (let k = 0; k < 10; k++) E(160 + k * 15.6, 84 + (k % 3) * 7, -186, 5, 6, 5, REGN[k % 6], { spec: .9, rim: .7, cast: false });
+    // väderkvarn, damm, lyktor, broar ut i havet
+    put(KON(), mm(T(84, 24, 118), Sc(34, 56, 34)), '#fff4e0', { rim: .5 }); put(KON(), mm(T(84, 52, 118), Sc(22, 14, 22)), '#c8452f', { rim: .6 }); Bx(84, 8, 133.6, 8, 15, 2, 1, '#7a4a2c', NC);
+    for (const [x, z] of [[-40, 104], [46, 100], [-150, 112], [180, 108], [-78, 30], [98, 30], [-126, -64], [136, -52], [270, 150], [-268, 144]]) { Cap([x, 0, z], [x, 22, z], .9, .7, '#39415a', { spec: .7 }); E(x, 24, z, 2.6, 3, 2.6, '#ffe9a0', { glow: 1, cast: false }); }
+    for (let k = 0; k < 26; k++) { const x = -478 - k * 14, z = 176 - k * 1.2; Bx(x, 5, z, 15, 2.4, 13, .6, '#c8cedc', NC); if (k % 4 === 1) Bx(x, -2, z, 4, 12, 9, 1, '#aab2c4', NC); if (k % 9 === 4) for (const q of [-6, 6]) { Bx(x, 24, z + q, 2.6, 40, 2.6, .8, '#e4e8f2', NC); for (let j = 1; j < 5; j++) for (const s of [-1, 1]) Cap([x, 42 - j * 5, z + q], [x + s * j * 13, 6, z + q], .3, .3, '#f4f6ff', NC); } }
+    // öarna: snökanon, sluss, discoscen, reaskylt
+    at(T(-622, 0, 34), () => { for (let k = 0; k < 7; k++) E(-40 + k * 14, 0, -8 + (k % 2) * 12, 15, 5, 11, '#ffffff', NC); put(KON(), mm(T(-34, 20, -14), Sc(46, 46, 40)), '#dfeaf8', { rim: .6 }); put(KON(), mm(T(-34, 36, -14), Sc(17, 17, 15)), '#ffffff', { rim: .6 }); });
+    at(T(562, 0, 34), () => { Bx(0, 10, -6, 50, 22, 12, 2, '#b8a890', { fur: STONE, rim: .5 }); Bx(0, 12, 1, 26, 18, 3, 1, '#3a7ab8', { spec: .6 }); Cap([30, 0, -26], [30, 58, -26], 9, 6, '#ffffff', { rim: .5 }); Cap([30, 20, -26], [30, 30, -26], 8.6, 8, '#e8403a'); Cap([30, 42, -26], [30, 49, -26], 7.4, 7, '#e8403a'); E(30, 64, -26, 5, 6, 5, '#fff0a0', { glow: 1, cast: false }); put(KON(), mm(T(30, 74, -26), Sc(16, 9, 16)), '#e8403a'); });
+    at(T(25, 0, -424), () => { put(ROR(), mm(T(0, 2, 0), Sc(76, 5, 40)), '#4a3aa0', { rim: .7 }); put(ROR(), mm(T(0, 5, 0), Sc(66, 2, 33)), '#ff6ad0', { glow: .5, cast: false }); for (const q of [-40, 40]) { Cap([q, 0, 0], [q, 54, 0], 2, 1.8, '#e8ecf8', { spec: 1 }); Bx(q, 11, 9, 14, 22, 11, 1.4, '#24243a'); for (const y of [7, 15]) put(ROR(), mm(T(q, y, 14.8), Rx(Math.PI / 2), Sc(8, 1, 8)), '#8a94b8', NC); } Cap([-40, 54, 0], [40, 54, 0], 1.8, 1.8, '#e8ecf8', { spec: 1 }); });
+    at(T(560, 0, -214), () => { for (const q of [-22, 22]) Cap([q, 0, 0], [q, 46, 0], 1.8, 1.6, '#e8ecf8', { spec: .8 }); Bx(0, 42, 0, 60, 26, 4, 3, '#d8283c', { rim: .6 }); kskylt('REA!', 0, 42, 2.6, 54, 20, '#d8283c', '#ffffff'); for (const [x, h, c] of [[-30, 16, '#ff8ac0'], [-16, 11, '#ffd23d'], [26, 18, '#4ab8ff'], [38, 10, '#6fd06a']]) { Bx(x, h / 2, 14, 12, h, 8, 1, c, { rim: .5 }); put(torus(2.7, .6), T(x, h + 1, 14), '#ffffff', NC); } });
+  } finally { ROOT = I; sink = keep; }
+  kfri(); KMARK.t = KMARK.t && KMARK.v === vin ? KMARK.t : (KMARK.t && gl.deleteTexture(KMARK.t.t), kmarkTex(vin)); KMARK.v = vin;
+  const hav = kplan(-5, 1, { glow: .12, spec: .5, rim: .1, tex: khav(), cast: false, bump: 0 }, KBW / 2, KBH / 2), M = { ...mesh(kland()), o: { tex: KMARK.t, rim: .12, spec: .02, bump: .25, cast: false }, x0: -9e9, x1: 9e9 };
+  kartV = [...B.build(), M];
+  kartV.hav = hav; return kartV;
+}
+const KHAV = () => geo('khav', () => { const G = raw(); grid(G, 1, 1, (u, v) => [KX0 + u * KBW, -5, KZ0 + v * KBH, 0, 1, 0]); return G; });
+const KVAG = () => geo('kvag', () => { const G = raw(); for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { G.p.push(-1100 + a * 2200, 0, -900 + b * 1600); G.n.push(0, 1, 0); G.u.push(a * 22, b * 20); } G.i.push(0, 2, 1, 0, 3, 2); return G; });
+function kgolv(x, z, r, c, a, y = .7) { put(QUAD(), mm(T(x, y, z), Rx(-Math.PI / 2), Sc(r * 2)), c, { tex: TEX.glow, a, glow: 1, cast: false }); }
+function kflicka(i, x, z, yaw, gar, fas, hopp = 0) { kgolv(x, z, 9, '#140a1e', .55); at(mm(T(x, hopp, z), Sc(GIRLS[i].size * .62), Ry(yaw)), () => girlModel(i, { pose: hopp > 1 ? 'jump' : gar ? 'run' : 'stand', t: S.t + fas, yaw, blink: blinks(i), happy: true })); }
+function klive() {
+  const t = S.t, v = KS.v, n = KS.t.length;
+  if (!kvagT) kvagT = tex(128, 128, c => { c.clearRect(0, 0, 128, 128); c.strokeStyle = '#ffffff'; c.lineCap = 'round'; for (let k = 0; k < 7; k++) { const x = rnd(k) * 90 + 10, y = 10 + k * 17; c.lineWidth = 2.4; c.globalAlpha = .75; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 8, y - 5, x + 16, y); c.quadraticCurveTo(x + 24, y + 4, x + 30, y); c.stroke(); } });
+  put(KHAV(), I, '#ffffff', { tex: khav(), spec: .25, rim: 0, bump: 0, cast: false }); put(KVAG(), T(Math.sin(t / 90) * 12, -4.2 + Math.sin(t / 50) * .4, (t * .12) % 80), '#eafaff', { tex: kvagT, a: .42, glow: .9, cast: false });
+  KPORT.forEach(([x, z], i) => {                                                    // portarna: lysande ring och flaggor
+    const C = ['#ff8a2a', '#ff4f6a', '#4a8aff', '#ffb020'][i], ok = kklar(i), nara = K.kort === i, r = 24 + Math.sin(t / 16 + i) * 1.2 + (nara ? 2 : 0);
+    put(torus(8.4, .5), mm(T(x, 1.2, z), Rx(Math.PI / 2), Sc(r / 8.4, r / 8.4, 1.4)), C, { glow: .9, cast: false }); kgolv(x, z, 34, C, nara ? .6 : .32, 1); halo(x, 10, z, 26, C, nara ? .5 : .22);
+    at(T(x - 34, 0, z - 10), () => { Cap([0, 0, 0], [0, 40, 0], 1.1, .9, '#f4f0e6', { spec: .5 }); E(0, 41.4, 0, 2, 2, 2, '#ffd23d', { spec: 1 }); for (let k = 0; k < 6; k++) Bx(2.6 + k * 3.4, 32 + Math.sin(t / 8 - k * .8) * (.4 + k * .35), Math.cos(t / 9 - k * .7) * k * .5, 3.7, 12 - (ok ? 0 : k * 1.4), .8, .3, ok ? '#3fce6a' : C, { rim: .5 }); if (ok) put(STAR(), mm(T(11, 32 + Math.sin(t / 8 - 2) * 1.2, 2.4), Sc(.55)), '#ffd23d', { glow: .5, cast: false }); });
+    if (!ok) at(mm(T(x, 46 + Math.sin(t / 14 + i) * 3, z), Ry(t / 30)), () => put(STAR(), Sc(1.1), '#ffd23d', { glow: .5, spec: .8, cast: false }));
+  });
+  KTASS.forEach(([x, z], i) => { if (KS.t.includes(i)) return; at(mm(T(x, 12 + Math.sin(t / 15 + i) * 2, z), Ry(Math.sin(t / 26 + i) * .7)), () => { at(Rx(Math.PI / 2), () => put(ROR(), Sc(15, 3, 15), '#ffc020', { spec: 1, rim: .8, glow: .25, cast: false })); for (const s of [1, -1]) { E(0, -1.8, s * 1.8, 3.1, 2.5, .9, '#a8560a', NC); for (const [a, b] of [[-3.7, .8], [-1.4, 3], [1.4, 3], [3.7, .8]]) E(a, b, s * 1.8, 1.15, 1.5, .8, '#a8560a', NC); } }); halo(x, 12, z, 17, '#ffe080', .5); kgolv(x, z, 10, '#000000', .3); });
+  KBRO.forEach((b, i) => {                                                          // vindbroar
+    const u = K.bro[i], lang = b.x1 - b.x0 > b.z1 - b.z0, L = (lang ? b.x1 - b.x0 : b.z1 - b.z0) / 2, mx = (b.x0 + b.x1) / 2, mz = (b.z0 + b.z1) / 2;
+    at(mm(T(mx, 0, mz), lang ? I : Ry(Math.PI / 2)), () => { for (const s of [-1, 1]) at(mm(T(s * L, 1, 0), Rz(-s * (1 - u) * 1.15)), () => { for (let k = 0; k < 7; k++) Bx(-s * (k + .5) * L / 7, 0, 0, L / 7 - .7, 2.2, 24, .7, k % 2 ? '#b98250' : '#c8935c', { rim: .5 }); for (const z of [-12, 12]) { for (let k = 0; k < 3; k++) Cap([-s * (k + .5) * L / 3, 0, z], [-s * (k + .5) * L / 3, 9, z], .9, .9, '#8a5a34'); Cap([0, 9, z], [-s * L, 9, z], .8, .8, '#e8d0a0'); } }); for (const s of [-1, 1]) for (const z of [-14, 14]) { Cap([s * (L + 3), -6, z], [s * (L + 3), 17, z], 2.4, 2, '#8a5a34'); E(s * (L + 3), 19, z, 2.6, 2.6, 2.6, u >= 1 ? '#6fe07a' : '#ffd23d', { glow: 1, cast: false }); } });
+  });
+  KSPAK.forEach((q, i) => { const pa = v.includes(i), y = pa ? 1 : 4 + Math.sin(t / 12) * .6, C = ['#4ac8ff', '#2fa0e8', '#ff5ad0', '#ff3a50'][i]; put(ROR(), mm(T(q.x, 1, q.z), Sc(30, 3, 30)), '#e8ecf8', { rim: .6, cast: false }); put(ROR(), mm(T(q.x, y, q.z), Sc(21, 5, 21)), C, { glow: pa ? .8 : .4, spec: .8, cast: false }); kgolv(q.x, q.z, 26, C, pa ? .5 : .3, 3); if (!pa) halo(q.x, 14, q.z, 24, C, .5); });
+  at(mm(T(25, 43 + (v.includes(2) ? Math.sin(t / 12) : 0), -424), Ry(t * (v.includes(2) ? .05 : .01))), () => { E(0, 0, 0, 10, 10, 10, '#dfe6ff', { spec: 1, rim: .8, glow: .15 }); for (let k = 0; k < 26; k++) { const a = k * 2.4, e = Math.asin(k / 13 - 1) || 0; Bx(Math.cos(a) * Math.cos(e) * 9.6, Math.sin(e) * 9.6, Math.sin(a) * Math.cos(e) * 9.6, 2, 2, 2, .3, REGN[(k + Math.floor(t / 10)) % 6], { glow: .8, cast: false }); } });
+  if (v.includes(2)) for (let k = 0; k < 6; k++) { const a = t * .02 + k; kgolv(-200 + Math.cos(a) * 60, -120 + Math.sin(a * 1.4) * 22, 17, REGN[k], .6, 1); halo(-200 + Math.cos(a) * 60, 92 + Math.sin(a * 2) * 6, -150, 18, REGN[k], .5); }
+  if (v.includes(0)) for (let k = 0; k < 70; k++) { const x = -440 + (rnd(k) * 280 + Math.sin(t / 40 + k) * 8), y = 130 - (t * .6 + rnd(k + 5) * 130) % 130; E(x, y, 0 + rnd(k + 9) * 170, 1.1, 1.1, 1.1, '#ffffff', { glow: .7, cast: false }); }
+  if (v.includes(1)) for (let k = 0; k < 9; k++) { const u = (t / 160 + k / 9) % 1, x = 250 + k * 20; E(x, -6 + Math.sin(u * Math.PI) * 9, 236 - u * 52, 15, 7, 5, '#6fd8f0', { spec: 1, rim: 1, a: .85, cast: false }); E(x, -1 + Math.sin(u * Math.PI) * 11, 233 - u * 52, 12, 2, 3, '#ffffff', { glow: .4, cast: false }); }
+  at(mm(T(84, 48, 135), Rz(t * .016)), () => { for (let k = 0; k < 4; k++) at(Rz(k * Math.PI / 2), () => { Cap([0, 0, 0], [0, 30, 0], .9, .7, '#8a5a34'); Bx(3.6, 18, 0, 7, 22, .7, .3, '#fff8e8', { rim: .5 }); }); E(0, 0, 1, 2.4, 2.4, 2.4, '#8a5a34'); });
+  for (let k = 0; k < 4; k++) { const u = (t / 130 + k / 4) % 1; E(18 + Math.sin(u * 5 + k) * 3, 60 + u * 34, 12, 2.4 + u * 4.6, 2.4 + u * 4, 2.4 + u * 4.6, '#ffffff', { a: .5 * (1 - u), glow: .3, cast: false }); }   // rök
+  const seglare = (a, r, x, z, c) => { const s = t * .0016 + a, bx = x + Math.cos(s) * r, bz = z + Math.sin(s) * r * .56; at(mm(T(bx, -3 + Math.sin(t / 22 + a), bz), Ry(-s - Math.PI / 2 + Math.PI / 2), Rz(Math.sin(t / 30 + a) * .05)), () => { Bx(0, 0, 0, 10, 6, 28, 3, '#ffffff', { spec: .5 }); Bx(0, 3, 0, 7, 1, 22, .5, '#c8935c', NC); Cap([0, 2, 0], [0, 40, 0], .8, .5, '#e8dcc8'); put(QUAD(), mm(T(0, 21, 8), Ry(Math.PI / 2), Sc(16, 32, 1)), c, { two: 1, rim: .5 }); }); };
+  seglare(1.2, 730, -30, -118, '#ff5a6a'); seglare(3, 750, -30, -118, '#ffd23d'); seglare(5, 710, -30, -118, '#ffffff');
+  for (let k = 0; k < 7; k++) { const a = t * .008 + k * .9, x = Math.cos(a) * (170 + k * 44), z = Math.sin(a) * 130 - 40, w = Math.sin(t / 6 + k) * .6; at(mm(T(x, 96 + k * 4, z), Ry(-a), Sc(.6)), () => { E(0, 0, 0, 1.8, 1.7, 4.4, '#ffffff', NC); for (const s of [-1, 1]) at(mm(T(s * 1.2, .6, 0), Rz(s * w)), () => Bx(s * 4.6, 0, 0, 9, .7, 3, .3, '#f0f4fa', NC)); }); kgolv(x + 30, z + 24, 8, '#10203a', .25); }
+  for (let k = 0; k < 5; k++) { const x = ((k * 370 + t * .16) % 1900) - 950, z = -330 + k * 120; kgolv(x, z, 74, '#0a1a3a', .3, 1.4); kgolv(x + 46, z + 10, 54, '#0a1a3a', .26, 1.5); }   // molnskuggor
+  for (const q of K.gnist) Bx(q.x, q.y, q.z, 2.2, 2.2, 1, .3, q.c, { glow: .5, a: Math.min(1, q.t / 20), cast: false });
+  // tjejerna och Lo
+  const fest = K.fest > 0, hopp = k => fest ? Math.abs(Math.sin(t / 11 + k)) * 12 : 0; kflicka(first, K.x, K.z, fest ? 0 : K.yaw, K.gar, 0, hopp(0));
+  if (kmott()) { const f = K.spar[Math.max(0, K.spar.length - 15)] || [K.x - 15, K.z - 4, 0], d = Math.hypot(f[0] - K.x, f[1] - K.z), fx = d < 13 ? K.x - 15 * Math.cos(K.yaw * .5) : f[0], fz = d < 13 ? K.z - 5 : f[1]; K.f2 = K.f2 || [fx, fz]; K.f2[0] += (fx - K.f2[0]) * .16; K.f2[1] += (fz - K.f2[1]) * .16; kflicka(1 - first, K.f2[0], K.f2[1], fest ? 0 : f[2], K.gar, 7, hopp(1.5));
+    const c = K.spar[Math.max(0, K.spar.length - 30)] || [K.x + 16, K.z + 4, 0], cx = Math.hypot(c[0] - K.x, c[1] - K.z) < 20 ? K.x + 17 : c[0], cz = Math.hypot(c[0] - K.x, c[1] - K.z) < 20 ? K.z + 5 : c[1]; K.f3 = K.f3 || [cx, cz]; K.f3[0] += (cx - K.f3[0]) * .12; K.f3[1] += (cz - K.f3[1]) * .12; kgolv(K.f3[0], K.f3[1], 8, '#140a1e', .5); const r0 = surface; at(mm(T(K.f3[0], 0, K.f3[1]), Sc(.72), Ry((c[2] || 0) - Math.PI / 2)), () => { catModel({ x: 0, f: FLOOR, dir: 1, idle: K.gar ? 0 : 40, ph: t * .3, air: false, t, v: K.gar ? 2 : 0, z: 0 }); if (n === KTASS.length) at(T(9, K.gar ? 24 : 27, 0), () => { put(ROR(), Sc(8, 3, 8), '#ffd23d', { glow: .4, spec: 1 }); for (let k = 0; k < 5; k++) put(KON(), T(Math.cos(k * 1.257) * 3.2, 3, Math.sin(k * 1.257) * 3.2, 0), '#ffd23d', { glow: .4 }); }); }); }
+}
+function karta() {
+  KART = true; MARG = 290; INZ = -K.cz; ROOT = I; sink = toList; list = []; front = []; glows = []; lightTheme = 'karta';
+  try { const st = kartV || kbygg(); try { klive(); } catch (e) { ROOT = I; sink = toList; if (!karta.fel) console.error('kartan', e); karta.fel = 1; } render([K.cx, KVY, W / 2 / KZ, H / 2 / KZ], KL3, st); g.drawImage(GLC, 0, 0, W, H); bloom(); }
+  finally { KART = false; MARG = 90; INZ = 0; lightTheme = null; ROOT = I; skC = null; }
+}
+const L_is = () => !!LEVEL.is;
+function manrum(on) {                                                              // planeter och stjärnor svävar i Månhallen
+  const t = S.t, C = ['#ff9a5a', '#6ad0ff', '#ff7ac8', '#a88aff', '#8af0b0'];
+  for (let k = 0; k < 24; k++) { const x = 180 + k * 350; if (!on(x - 120, 240)) continue; const y = 96 + rnd(k) * 60 + Math.sin(t / 60 + k) * 5, r = 15 + rnd(k + 4) * 15, c = C[k % 5]; E(x, y, -84, r, r, r, c, { rim: 1, spec: .5, glow: .3, cast: false }); halo(x, y, -90, r * 2.1, c, .3); if (k % 2) put(torus(8.4, .9), mm(T(x, y, -84), Rx(1.15), Rz(.4), Sc(r / 8.4 * 1.7)), '#ffe9b0', { glow: .5, cast: false }); else for (const [a, b, q] of [[-.4, .3, .22], [.35, -.1, .3], [-.1, -.5, .18]]) E(x + a * r, y + b * r, -84 + r * .84, r * q, r * q, r * .16, '#ffffff', { a: .4, cast: false }); }
+  for (let k = 0; k < 190; k++) { const x = k * 46 + rnd(k) * 40; if (on(x, 4)) E(x, 40 + rnd(k + 7) * 150, -70, 1, 1, 1, '#ffffff', { glow: 1, a: .4 + .6 * Math.abs(Math.sin(t / 30 + k)), cast: false }); }
+}
+function vagen(j) {                                                                // flodvågen i Bellagio
+  const t = S.t, lyft = j.ut ? -j.ut * 1.6 : 0, x = j.x - 26;
+  for (let k = 0; k < 16; k++) { const u = k / 15, y = u * 104 + lyft, b = Math.sin(u * 2.6) * 30 - u * 8, sv = Math.sin(t / 7 + k * .5) * 2.4; Cap([x - 130, y, -34], [x - 22 + b + sv, y, -34], 9, 9, ['#2f9ad8', '#3aaee4', '#56c4ee'][k % 3], { spec: 1, rim: .9, cast: false }); Cap([x - 22 + b + sv, y, -34], [x - 22 + b + sv, y, 20], 9, 9, ['#3aaee4', '#56c4ee', '#8adcf8'][k % 3], { spec: 1, rim: 1, cast: false }); Cap([x - 130, y, 20], [x - 22 + b + sv, y, 20], 9, 9, ['#2f9ad8', '#3aaee4', '#48b8e8'][k % 3], { spec: 1, rim: .9, cast: false }); }
+  for (let k = 0; k < 26; k++) { const a = t / 9 + k * 1.7; E(x + 2 + Math.sin(a) * 12 + (k % 4) * 5, 96 + lyft + Math.cos(a * 1.3) * 11, -32 + k * 2.1, 8, 7, 7, '#e6f4ff', { glow: .06, rim: .4, cast: false }); }
+  for (let k = 0; k < 14; k++) { const u = (t / 26 + k / 14) % 1; E(x + 12 + u * 34, 6 + Math.sin(u * 3.1) * (22 + (k % 5) * 8) + lyft, -20 + (k * 7) % 38, 3, 3, 3, '#e8faff', { glow: .4, cast: false }); }
+  for (const [k, y] of [[0, 40], [1, 74]]) at(mm(T(x - 8 + Math.sin(t / 10 + k) * 5, y + lyft, 24), Rz(Math.sin(t / 12 + k) * .6)), () => k ? (Bx(0, 0, 0, 24, 3, 12, 1, '#c8935c'), Cap([0, 0, 0], [0, 16, 0], .8, .8, '#e8dcc8')) : put(torus(6.2, 2.4), I, '#ff5a4a', { spec: .5 }));
+  halo(x + 10, 60, -40, 50, '#6ac0ff', .1); contact(j.x - 10, FLOOR, 34);
+}
 const yaws = [1.1, 1.1];
 function girlAt(i, x, y, st) {                           // (x, y) = träffrutans hörn i spelets koordinater
   const d = GIRLS[i], pose = st.pose, rides = pose === 'ride';
@@ -7336,7 +7596,7 @@ function things(x0, x1) {                                // allt rörligt som sy
 const ghost = document.createElement('canvas'); ghost.width = GLC.width / 2; ghost.height = GLC.height / 2;   // skuggbilderna får vara suddiga
 let slow = 0;
 function pace(gap) {                                      // hackar det på en svagare dator ritas 3D:n lite mindre skarpt
-  if (gap > 1500 || (S.mode !== 'play' && S.mode !== 'intro') || GLC.width <= 1024) return;
+  if (gap > 1500 || (S.mode !== 'play' && S.mode !== 'intro' && S.mode !== 'karta') || GLC.width <= 1024) return;
   slow = Math.max(0, slow + (gap > 140 ? 1.5 : gap > 60 ? 3 : gap > 30 ? 2 : gap > 22 ? 1 : -.3));
   if (slow < 70) return;
   slow = 0;
@@ -7410,7 +7670,7 @@ function portrait(i) {                                   // huvudet till mätare
 const koe = [];                                           // bilder som grafikkortet inte är klart med: högst två får vänta
 const klar = () => { while (koe.length) { const [q, t0] = koe[0]; if (gl.clientWaitSync(q, 0, 0) === gl.TIMEOUT_EXPIRED && performance.now() - t0 < 600) break; gl.deleteSync(q); koe.shift(); } return koe.length < 2; };
 const ritad = () => { koe.push([gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), performance.now()]); gl.flush(); };
-return { klar, ritad, draw, card, portrait, pace, nyaKlader: () => { portraits.length = 0; }, bloomK: k => { BLK = LOW || bloomDead ? 0 : k; }, setLow: low => { GLC.width = W * (low ? (PHONE ? 2.5 : 3.125) : 10 / 3); GLC.height = H * (low ? (PHONE ? 2.5 : 3.125) : 10 / 3); ghost.width = GLC.width / 2; ghost.height = GLC.height / 2; BLK = low ? 0 : .75; } };
+return { klar, ritad, draw, karta, nyKarta: kfri, card, portrait, pace, nyaKlader: () => { portraits.length = 0; }, bloomK: k => { BLK = LOW || bloomDead ? 0 : k; }, setLow: low => { GLC.width = W * (low ? (PHONE ? 2.5 : 3.125) : 10 / 3); GLC.height = H * (low ? (PHONE ? 2.5 : 3.125) : 10 / 3); ghost.width = GLC.width / 2; ghost.height = GLC.height / 2; BLK = low ? 0 : .75; } };
 } catch (e) { console.error('3D:', e); return null; } };
 let D3 = skapaD3();
 function grafikTappad() {                          // webbläsaren har startat om grafikkortet: allt ritat är borta, så bygg upp det igen, lite lättare
@@ -7512,7 +7772,15 @@ setInterval(() => { if (S && document.body.dataset.mode !== S.mode) document.bod
     b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
   }
   bar.addEventListener('contextmenu', e => e.preventDefault());
+  const kpunkt = e => { const r = cv.getBoundingClientRect(); let w = r.width, h = r.height, x0 = r.left, y0 = r.top; if (getComputedStyle(cv).objectFit === 'cover') { const k = Math.max(r.width / 16, r.height / 9); w = k * 16; h = k * 9; x0 = r.left + (r.width - w) * .5; y0 = r.top + (r.height - h) * .55; } return [(e.clientX - x0) / w * W, (e.clientY - y0) / h * H]; };
+  const kga = e => { const [x, y] = kpunkt(e), [a, b] = kmark(x, y); K.mal = { x: a, z: b, haller: true, still: 0 }; };
+  cv.addEventListener('pointermove', e => { if (S.mode === 'karta' && K.mal && K.mal.haller && e.buttons) kga(e); });
+  for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (K.mal) K.mal.haller = false; });
   cv.addEventListener('pointerdown', e => {
+    if (S.mode === 'karta') {
+      unlockAudio(); const [fx, fy] = kpunkt(e), mx = (fx - 192) / UIK + 192, my = (fy - (VT + VB) / 2) / UIK + 108, b = PB.find(b => mx > b[0] - 3 && mx < b[0] + b[2] + 3 && my > b[1] - 5 && my < b[1] + b[3] + 8);
+      if (b) { press(b[4]); setTimeout(() => release(b[4]), 90); } else if (K.kam) { press('Space'); setTimeout(() => release('Space'), 90); } else kga(e); return;
+    }
     if (S.mode === 'title' && !splash) {                            // tryck på Lätt / Medel / Svår eller Svår omstart i stället för att starta
       const r = cv.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
       if (puzzleOpen) { puzzleOpen = false; return; }
