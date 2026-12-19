@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Alma & Luna – 2.5D-demo</title>
+<meta name="claude:search" content="A small 2.5D side-scrolling platformer demo in a sunny glass-roofed shopping centre. Two girls, a small fast one who crawls through tunnels and a taller one who glides and pushes crates, collect gold stars on the way to a goal flag. Touch buttons for left, right, jump and switch.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0e1d2a;font-family:system-ui,-apple-system,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block}
+#hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;color:#fff;font-weight:700;font-size:18px;text-shadow:0 2px 4px #0008;pointer-events:none}
+.pad{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:12px}
+#left{left:16px}#right{right:16px}
+.b{width:72px;height:72px;border-radius:50%;background:#ffffff2a;border:2px solid #ffffff66;color:#fff;font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.b.on{background:#ffffff66}
+#jump{width:88px;height:88px}
+#swap{font-size:15px}
+#msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:34px;font-weight:800;text-shadow:0 3px 8px #000a;pointer-events:none;opacity:0;transition:opacity .4s}
+</style>
+</head>
+<body>
+<div id="hud"><span id="who">Alma</span><span id="score">★ 0</span></div>
+<div class="pad" id="left"><div class="b" id="bl">←</div><div class="b" id="br">→</div></div>
+<div class="pad" id="right"><div class="b" id="swap">Byt</div><div class="b" id="jump">⤒</div></div>
+<div id="msg"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const LOW = matchMedia('(max-width:900px)').matches;
+const renderer = new THREE.WebGLRenderer({antialias:!LOW});
+renderer.setPixelRatio(Math.min(devicePixelRatio, LOW ? 2 : 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#9fd3e6');
+scene.fog = new THREE.Fog('#a9d6e4', 22, 60);
+const cam = new THREE.PerspectiveCamera(42, 1, .1, 200);
+function resize(){renderer.setSize(innerWidth, innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}
+addEventListener('resize', resize); resize();
+
+/* ljus */
+scene.add(new THREE.HemisphereLight('#fff4e0', '#4a6a80', .75));
+const sun = new THREE.DirectionalLight('#ffe2b8', 1.4);
+sun.position.set(6, 14, 8); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, {left:-14,right:14,top:12,bottom:-6,near:1,far:40});
+scene.add(sun, sun.target);
+
+const mat = (c, o={}) => new THREE.MeshStandardMaterial({color:c, roughness:.6, ...o});
+function box(x, y, w, h, d, m, z=0, cast=true){
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+  b.position.set(x + w/2, y + h/2, z); b.castShadow = cast; b.receiveShadow = true; scene.add(b); return b;
+}
+
+/* bana: allt som går att stå på (x, y, w, h) */
+const solids = [];
+const solid = (x, y, w, h, m, d=3) => { solids.push({x, y, w, h}); return box(x, y, w, h, d, m); };
+const floorM = mat('#e8dccb', {roughness:.25, metalness:.1});
+const stoneM = mat('#c9a37c'), glassM = mat('#bfe8f2', {transparent:true, opacity:.35, roughness:.05});
+const greenM = mat('#5aa878'), darkM = mat('#2a4152');
+
+solid(-6, -1, 36, 1, floorM);                 // golv 1
+solid(33, -1, 30, 1, floorM);                 // golv 2 (fontän emellan)
+solid(66, -1, 30, 1, floorM);                 // golv 3
+// fontänvatten
+const water = box(30, -1.4, 3, .6, 3, mat('#3fa6d6', {roughness:.05, metalness:.2, emissive:'#0c3a55'}), 0, false);
+const water2 = box(63, -1.4, 3, .6, 3, water.material, 0, false);
+// hyllor och trappsteg
+solid(6, 1.2, 3, .35, stoneM);
+solid(11, 2.4, 3, .35, stoneM);
+solid(16, 1.4, 2.5, .35, stoneM);
+solid(21, 0, 2, 1, greenM);                   // planteringslåda
+solid(26, 1.8, 3, .35, stoneM);
+// tunnel: bara Alma får plats under
+solid(38, .95, 6, 6, darkM);
+// hög mur: Luna knuffar lådan dit
+solid(54, 0, 1.2, 2.3, darkM);
+solid(70, 1.3, 3, .35, stoneM);
+solid(75, 2.5, 3, .35, stoneM);
+solid(80, 1.2, 2.5, .35, stoneM);
+
+// knuffbar låda
+const crate = {x:47, y:0, w:1, h:1, vy:0};
+solids.push(crate);
+const crateMesh = box(0, 0, 1, 1, 1, mat('#b5793f', {roughness:.8}));
+const crateEdge = new THREE.LineSegments(new THREE.EdgesGeometry(crateMesh.geometry), new THREE.LineBasicMaterial({color:'#6b3f1a'}));
+crateMesh.add(crateEdge);
+
+/* miljö: glastak, pelare, butiker, växter */
+for (let x = -6; x < 100; x += 8) {
+  box(x, 0, .5, 9, .5, mat('#f2efe8'), -3.5);
+  const shop = box(x + .8, 0, 6.4, 3.4, .4, mat(['#e9ad67','#5aaf91','#348fbe','#d97a8a'][(x/8+10)%4|0], {emissive:['#5a3010','#10402e','#0e3550','#5a1a26'][(x/8+10)%4|0], emissiveIntensity:.35}), -4.2, false);
+  box(x + 1.2, .3, 5.6, 2.6, .1, glassM, -3.9, false);
+  box(x + .8, 3.6, 6.4, 1, .2, mat('#ffffff', {emissive:'#fff2d8', emissiveIntensity:.6}), -4.1, false);
+}
+const roof = new THREE.Mesh(new THREE.PlaneGeometry(120, 16), new THREE.MeshStandardMaterial({color:'#cdeefa', transparent:true, opacity:.25, side:THREE.DoubleSide}));
+roof.rotation.x = Math.PI/2.3; roof.position.set(45, 9.5, -2); scene.add(roof);
+for (let x = -6; x < 100; x += 3) box(x, 9, .12, .12, 12, mat('#ffffff'), -1, false);
+for (let x = 2; x < 100; x += 11) {                                       // träd i krukor i förgrunden
+  box(x, 0, 1, .7, 1, mat('#e7d8c5'), 3);
+  const t = new THREE.Mesh(new THREE.IcosahedronGeometry(1.1, 0), mat('#4c9d68', {flatShading:true}));
+  t.position.set(x + .5, 1.9, 3); t.castShadow = true; scene.add(t);
+}
+
+/* samlarstjärnor */
+const stars = [];
+const starGeo = new THREE.OctahedronGeometry(.28);
+const starM = mat('#ffd23d', {emissive:'#ffaa00', emissiveIntensity:.8, metalness:.3, roughness:.3});
+[[3,.8],[7.5,2],[12.5,3.2],[17,2.2],[27.5,2.6],[31.5,2.2],[41,.45],[43,.45],[50,1.8],[56,3.4],[64.5,2.4],[71.5,2.1],[76.5,3.3],[81,2],[86,.8]]
+  .forEach(([x,y]) => { const s = new THREE.Mesh(starGeo, starM); s.position.set(x, y, 0); s.castShadow = true; scene.add(s); stars.push(s); });
+
+// mål
+const goalX = 90;
+box(goalX, 0, .25, 4, .25, mat('#ffffff'));
+const flag = box(goalX + .25, 3, 1.6, 1, .08, mat('#e9ad67', {emissive:'#7a3f10', emissiveIntensity:.5}));
+
+/* tjejerna: enkla figurer i olika storlek */
+function girl(h, shirt, hair){
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(h*.22, h*.26, h*.55, 12), mat(shirt));
+  body.position.y = h*.42; body.castShadow = true; g.add(body);
+  const legs = new THREE.Mesh(new THREE.CylinderGeometry(h*.18, h*.16, h*.2, 10), mat('#2a3a5a'));
+  legs.position.y = h*.1; legs.castShadow = true; g.add(legs);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(h*.2, 16, 12), mat('#f1c7a1'));
+  head.position.y = h*.82; head.castShadow = true; g.add(head);
+  const hr = new THREE.Mesh(new THREE.SphereGeometry(h*.215, 16, 12, 0, Math.PI*2, 0, Math.PI*.55), mat(hair));
+  hr.position.y = h*.84; g.add(hr);
+  const tail = new THREE.Mesh(new THREE.SphereGeometry(h*.1, 10, 8), mat(hair));
+  tail.position.set(-h*.2, h*.78, 0); g.add(tail);
+  for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(h*.03, 8, 6), mat('#1a1a2a')); e.position.set(h*.17, h*.85, s*h*.07); g.add(e); }
+  scene.add(g); return g;
+}
+const GIRLS = {
+  Alma: {w:.55, h:.8, speed:7.2, jump:10.2, mesh:girl(.8, '#ff7aa8', '#6a3a1a')},
+  Luna: {w:.65, h:1.25, speed:5.6, jump:10.0, mesh:girl(1.25, '#7a8cff', '#2a1a10')},
+};
+let who = 'Alma', G = GIRLS.Alma;
+GIRLS.Luna.mesh.visible = false;
+const p = {x:0, y:0, vx:0, vy:0, ground:false, face:1, cp:0};
+
+/* styrning */
+const key = {l:false, r:false, j:false};
+let jumpPressed = false, swapPressed = false;
+function hold(id, k){
+  const el = document.getElementById(id);
+  const on = e => { e.preventDefault(); key[k] = true; el.classList.add('on'); if (k==='j') jumpPressed = true; };
+  const off = e => { e.preventDefault(); key[k] = false; el.classList.remove('on'); };
+  el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('pointerleave', off);
+}
+hold('bl','l'); hold('br','r'); hold('jump','j');
+document.getElementById('swap').addEventListener('pointerdown', e => { e.preventDefault(); swapPressed = true; });
+addEventListener('keydown', e => { if (e.repeat) return; if (e.key==='ArrowLeft') key.l=true; if (e.key==='ArrowRight') key.r=true; if (e.key===' '||e.key==='ArrowUp'){key.j=true;jumpPressed=true;} if (e.key==='b'||e.key==='Shift') swapPressed=true; });
+addEventListener('keyup', e => { if (e.key==='ArrowLeft') key.l=false; if (e.key==='ArrowRight') key.r=false; if (e.key===' '||e.key==='ArrowUp') key.j=false; });
+
+const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+const me = () => ({x:p.x - G.w/2, y:p.y, w:G.w, h:G.h});
+function blocked(r, skip){ return solids.some(s => s !== skip && hit(r, s)); }
+
+let score = 0, won = false;
+function say(t){ const m = document.getElementById('msg'); m.textContent = t; m.style.opacity = 1; clearTimeout(say.t); say.t = setTimeout(() => m.style.opacity = 0, 1200); }
+
+function step(dt){
+  if (swapPressed) {
+    swapPressed = false;
+    const other = who === 'Alma' ? 'Luna' : 'Alma', O = GIRLS[other];
+    if (!blocked({x:p.x - O.w/2, y:p.y, w:O.w, h:O.h})) {
+      G.mesh.visible = false; who = other; G = O; G.mesh.visible = true;
+      document.getElementById('who').textContent = who;
+    } else say('Får inte plats');
+  }
+  const dir = (key.r ? 1 : 0) - (key.l ? 1 : 0);
+  p.vx += (dir * G.speed - p.vx) * Math.min(1, dt * (p.ground ? 14 : 6));
+  if (dir) p.face = dir;
+  if (jumpPressed && p.ground) { p.vy = G.jump; p.ground = false; }
+  jumpPressed = false;
+  p.vy -= 30 * dt;
+  if (who === 'Luna' && key.j && p.vy < -2.2) p.vy = -2.2;               // Luna svävar
+  if (!key.j && p.vy > 3) p.vy -= 40 * dt;                              // kort tryck = lägre hopp
+
+  // x-led, med lådknuff
+  let dx = p.vx * dt;
+  let r = me(); r.x += dx;
+  if (hit(r, crate) && who === 'Luna' && p.ground) {
+    const c2 = {...crate, x:crate.x + dx};
+    if (!blocked(c2, crate)) { crate.x += dx * .9; dx *= .9; }
+  }
+  r = me(); r.x += dx;
+  if (!blocked(r)) p.x += dx; else p.vx = 0;
+
+  // y-led
+  r = me(); r.y += p.vy * dt;
+  p.ground = false;
+  if (!blocked(r)) p.y += p.vy * dt;
+  else { if (p.vy < 0) p.ground = true; p.vy = 0; }
+
+  // lådan faller
+  crate.vy -= 30 * dt; const cy = {...crate, y:crate.y + crate.vy * dt};
+  if (!blocked(cy, crate) && !hit(cy, me())) crate.y = cy.y; else crate.vy = 0;
+  if (crate.y < -3) { crate.x = 47; crate.y = 0; crate.vy = 0; }
+
+  if (p.x > 34 && p.cp < 34) p.cp = 34;
+  if (p.x > 58 && p.cp < 58) p.cp = 58;
+  if (p.y < -3) { p.x = p.cp; p.y = 1; p.vx = p.vy = 0; say('Hoppsan!'); }
+
+  for (const s of stars) if (s.visible && Math.abs(s.position.x - p.x) < .55 && s.position.y > p.y - .3 && s.position.y < p.y + G.h + .2) {
+    s.visible = false; score++; document.getElementById('score').textContent = '★ ' + score;
+  }
+  if (!won && p.x > goalX) { won = true; say('Mål! ★ ' + score + '/' + stars.length); }
+}
+
+const clock = new THREE.Clock();
+let camX = 0, t = 0;
+function frame(){
+  const dt = Math.min(clock.getDelta(), 1/30); t += dt;
+  step(dt);
+  const m = G.mesh;
+  m.position.set(p.x, p.y, 0);
+  m.rotation.y += ((p.face > 0 ? 0 : Math.PI) - m.rotation.y) * .25;
+  const run = p.ground ? Math.abs(p.vx) / G.speed : 0;
+  m.children[0].rotation.z = Math.sin(t * 16) * .08 * run;
+  m.position.y += p.ground ? Math.abs(Math.sin(t * 16)) * .06 * run : 0;
+  m.scale.y = p.ground ? 1 : 1 + Math.max(-.12, Math.min(.12, p.vy * .012));
+  crateMesh.position.set(crate.x + .5, crate.y + .5, 0);
+  for (const s of stars) { s.rotation.y += dt * 2; s.position.y += Math.sin(t * 3 + s.position.x) * .002; }
+  flag.rotation.y = Math.sin(t * 2) * .15;
+  water.material.emissiveIntensity = .8 + Math.sin(t * 2) * .2;
+  camX += (p.x + p.face * 1.5 - camX) * Math.min(1, dt * 3);
+  cam.position.set(camX, 3.4 + p.y * .4, 12.5);
+  cam.lookAt(camX, 1.6 + p.y * .4, 0);
+  sun.position.set(camX + 6, 14, 8); sun.target.position.set(camX, 0, 0);
+  renderer.render(scene, cam);
+  requestAnimationFrame(frame);
+}
+frame();
+say('← → Hopp Byt');
+</script>
+</body>
+</html>
