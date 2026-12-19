@@ -5,6 +5,7 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Prom
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   if (e.request.mode !== 'navigate') return e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request)));
+  const rot = new URL('./', self.location).pathname; if (u.pathname !== rot && u.pathname !== rot + 'index.html') return;   // demo-sidorna får aldrig sparas som spelet
   e.respondWith((async () => {
     const c = await caches.open(CACHE), gammal = await c.match('./');
     const ny = fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok) c.put('./', r.clone()); return r; });
