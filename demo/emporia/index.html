@@ -3367,7 +3367,7 @@ let menuAt = 0;                                                         // när 
 function frontSplash() {
   logo();
   g.save(); g.globalAlpha = .65 + .35 * Math.sin(S.t / 16);
-  plain(document.body.classList.contains('touch') ? 'Tryck för att börja' : 'Tryck mellanslag för att börja', 192, 204, 8.5, '#ffffff', 600); g.restore();
+  plain(document.body.classList.contains('touch') ? 'Tryck för att börja' : 'Klicka för att börja', 192, 204, 8.5, '#ffffff', 600); g.restore();
 }
 /* ---------- en bild före varje bana (bana 1 har redan startbilden, så den hoppas över) ---------- */
 const introImg = src => { const im = new Image(); im.src = src; return im; };
@@ -3383,7 +3383,7 @@ const tourX = () => { const u = Math.max(0, Math.min(1, (S.t - INTRO_A - 18) / (
 function introStep(go) {
   if (closeUp() && D3) { if (!Z0) Z0 = ZOOM; ZOOM = 2.05 + .12 * S.t / INTRO_A; S.camY = H - H / ZOOM - 2; S.cam = Math.max(0, 152 - W / ZOOM * .5); }
   else { zoomBack(); S.cam = tourX() * Math.max(0, LEVEL.mainW - W / ZOOM); }
-  if (go && S.t > 20) { if (S.t < INTRO_A) S.t = INTRO_A; else if (S.t > INTRO_A + 20) S.t = INTRO_ALL + 1; }
+  if (go && S.t > 12) S.t = INTRO_ALL + 1;
   if (S.t > INTRO_ALL) { zoomBack(); S.mode = 'play'; S.t = 0; S.fade = 14; S.cam = Math.max(0, S.checkpoint - 140); }
 }
 function introBackdrop() {
@@ -3493,7 +3493,7 @@ function titleScreen() {
     if (PLUS) box(132, 191, 120, 9.5, 4.75, '#e0483f'); else { g.save(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = .7; g.beginPath(); g.roundRect(132.4, 191.4, 119.2, 8.7, 4.35); g.stroke(); g.restore(); }
     plain(PLUS ? 'Svår omstart: på  (H)' : 'Svår omstart: av  (H)', 192, 197.9, 6, PLUS ? W_ : DIM, 600);
   }
-  if (document.body.classList.contains('touch') && S.t % 50 < 34) plain('Tryck för att börja', 192, 206, 6, '#8ef0a0', 600);
+  { const p = 1 + .03 * Math.sin(S.t / 12); PB = [[130, 200, 124, 15, 'Space']]; g.save(); g.translate(192, 207); g.scale(p, p); box(-62, -8, 124, 16, 8, '#2c1250'); box(-60.6, -6.8, 121.2, 13.2, 6.6, '#ffd83d'); plain('Spela', 0, 3.4, 9.5, '#2a1830', 900); g.restore(); }
   g.restore();
   if (puzzleOpen) puzzleScreen();
 }
@@ -7183,6 +7183,7 @@ setInterval(() => { if (S && document.body.dataset.mode !== S.mode) document.bod
       const r = cv.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
       if (puzzleOpen) { puzzleOpen = false; return; }
       const mx = (fx * W - 192) / UIK + 192, my = (fy * H - (VT + VB) / 2) / UIK + 108;
+      if (PB.some(b => mx > b[0] - 6 && mx < b[0] + b[2] + 6 && my > b[1] - 1 && my < b[1] + b[3] + 8)) { press('Space'); setTimeout(() => release('Space'), 90); return; }
       for (const i of [0, 1]) {                                        // tryck på en tjej eller på en klädprick
         const cx = 142 + i * 100; if (my < 57 || my > 128) continue;
         if (Math.abs(mx - cx) < 29) { unlockAudio(); if (first !== i) { first = i; S.active = i; speak(i); } else nextKl(i); return; }
@@ -7214,6 +7215,7 @@ setInterval(() => { if (S && document.body.dataset.mode !== S.mode) document.bod
     put(jb, S.mode === 'title' || S.mode === 'intro' ? 'Start' : S.swim ? 'Upp' : 'Hopp'); $('.bc').classList.toggle('off', !S.partner); }, 120);
 })();
 newGame();
+try { window.focus(); } catch (e) {}
 requestAnimationFrame(frame);
 </script>
 <script>
