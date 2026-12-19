@@ -1,0 +1,12 @@
+const fs=require('fs');
+module.exports = async ({ ev, snap, zz, C }) => {
+  const T=(type,p)=>C('Input.dispatchTouchEvent',{type,touchPoints:p}),pos=()=>ev("JSON.stringify([SPEL.P.x,SPEL.P.y,SPEL.P.z,SPEL.S.kyaw,SPEL.P.vem,SPEL.S.lage].map(v=>v.toFixed?+v.toFixed(2):v))");
+  await T('touchStart',[{x:130,y:280,id:1}]);await T('touchEnd',[]);await zz(900);console.log('efter Spela',await pos());
+  await T('touchStart',[{x:150,y:250,id:1}]);await T('touchMove',[{x:150,y:190,id:1}]);await zz(1300);console.log('spak fram',await pos());
+  const hb=await ev("(()=>{const r=document.getElementById('hopp').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()");
+  await T('touchStart',[{x:150,y:190,id:1},{x:hb[0],y:hb[1],id:2}]);await zz(250);console.log('hopp med spak',await pos());await snap('t_spring');await T('touchEnd',[{x:150,y:190,id:1}]);
+  await T('touchStart',[{x:150,y:190,id:1},{x:600,y:150,id:3}]);for(let i=0;i<8;i++)await T('touchMove',[{x:150,y:190,id:1},{x:600-i*12,y:150,id:3}]);await zz(100);console.log('kamera',await pos());await T('touchEnd',[]);await zz(500);const a=await pos();await zz(500);console.log('stannar',a,await pos());
+  const bb=await ev("(()=>{const r=document.getElementById('byt').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()");await T('touchStart',[{x:bb[0],y:bb[1],id:4}]);await T('touchEnd',[]);await zz(200);console.log('byt',await pos());
+  await ev(fs.readFileSync('bot.js','utf8')+';SPEL.S.paus=true;0');
+  console.log(await ev(`(()=>{const {R,S,V,P}=SPEL,gl=R.getContext(),px=new Uint8Array(4),o=[];o.push(gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL));for(const[n,x,y,z,w]of[['äng',1,1,14,0],['skog',2,7,-47,0],['fall',46,9,-42,-.5],['grotta',69,8,-101,0],['slott',3,21.5,-121,0],['topp',4,42,-148,1.5],['ovanifrån',0,28,-64,3]]){BOT.stall(x,y,z);S.kyaw=w;for(let i=0;i<30;i++)SPEL.rita(1/60);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const t=performance.now();for(let i=0;i<40;i++){SPEL.steg(1/60);SPEL.rita(1/60);}const c=performance.now()-t;gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const g=performance.now()-t;const t2=performance.now();for(let i=0;i<200;i++)SPEL.steg(1/60);o.push(n+' anrop '+R.info.render.calls+' trianglar '+(R.info.render.triangles/1000|0)+'k  cpu '+(c/40).toFixed(1)+' ms, med gpu '+(g/40).toFixed(1)+' ms, regler '+((performance.now()-t2)/200).toFixed(2))}return o.join('\\n')})()`));
+};
