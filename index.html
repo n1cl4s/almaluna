@@ -6145,7 +6145,7 @@ function catModel(C0) {
 const worlds = [];
 
 /* --- kamera och utritning --- */
-const LENS = [460, 125];
+const LENS = [290, 170];                                 // kamerans avstånd och höjd: lägre avstånd = mer djup (var 460, 125)
 let lightTheme = null;                                     // porträtten ritas alltid med skolans ljus
 function surface(x, feet) {                              // närmaste underlag under fötterna, för kontaktskuggan
   let best = LEVEL.ground.some(([a, b]) => x > a && x < b) ? FLOOR : null;
