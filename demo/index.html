@@ -1199,6 +1199,34 @@ LEVELS.forEach((L, nr) => {
   if (L.theme === 'innebandy') L.quest = [[308, 110, 56], [2825, 92, 60], [4858, 80, 52], [6200, 82, 48], [7224, 82, 48]].map(([x, y, w]) => [x + w / 2 - 6, y - 34]);
   L.upp = { bellagio: ['Glassbutiken har tappat 5 smaker. Hitta dem!', 'Smak', 'Alla smaker!'], innebandy: ['Förskolans 5 nallar är borta. Hitta dem!', 'Nalle', 'Alla nallar!'], mall: ['Någon har glömt 5 kassar i butikerna. Hitta dem!', 'Kasse', 'Alla kassar!'] }[L.theme];
 });
+const lediga = (L, behov, n, hinder, lo, hi) => {                     // n jämnt utspridda platta bitar utan annat i vägen
+  const ut = []; for (const [a, b] of L.ground) { if (a > 9500 || b < lo || a > hi) continue; let x = Math.max(a + 10, lo); const slut = Math.min(b - 10, hi); const H = hinder.filter(q => q[1] > a && q[0] < b).sort((p, q) => p[0] - q[0]); H.push([slut, slut]);
+    for (const [c, d] of H) { if (Math.min(c, slut) - x >= behov) ut.push([x, Math.min(c, slut)]); x = Math.max(x, d); } }
+  if (ut.length <= n) return ut; return Array.from({ length: n }, (_, i) => ut[Math.floor((i + .5) * ut.length / n)]);
+};
+LEVELS.forEach(L => {
+  const hi = L.boss ? L.boss.arena[0] - 160 : L.goal - 120, v = (x, w, m = 10) => [x - m, x + w + m];
+  const fasta = [...L.solids.filter(q => q.x < 9500).map(q => v(q.x, q.w)), ...L.cps.map(x => v(x, 10, 26)), ...(L.plants || []).map(q => v(q.x === undefined ? q[0] : q.x, 18, 14)), ...(L.npc ? [v(L.npc.x, 20, 30)] : []), ...(L.door ? [v(L.door.x, 40)] : [])];
+  const djur = [...L.balls.map(q => [q[1] - 10, q[2] + 22]), ...L.snakes.map(q => [q[1] - 10, q[2] + 34])], hyllor = L.ledges.filter(q => q.x < 9500).map(q => v(q.x, q.w, 4));
+  L.dack = []; L.vesp = []; L.kanon = []; L.jboll = []; L.stad = []; const kr = L.krok;
+  if (L.theme === 'skola') { L.krok = []; L.dack = lediga(L, 112, 5, [...fasta, ...djur, ...hyllor], 640, hi).map(([a, b]) => (a + b) / 2); }
+  else if (L.theme === 'bellagio') { L.jatte = []; L.vesp = [980, 2560, 4300, 6250, 7420, 8400].filter(x => x < hi); }
+  else if (L.theme === 'innebandy') { L.jatte = []; L.krok = []; L.jboll = kr.filter((q, k) => k % 2 === 0).map(([x, a, b]) => [a, b]); L.balls = L.balls.filter(([x]) => !L.jboll.some(([a, b]) => x > a - 30 && x < b + 30)); L.kanon = lediga(L, 90, 5, [...fasta, ...djur, ...L.jboll], 900, hi).map(([a, b]) => b - 22); }
+  else if (L.emp) { L.jatte = []; L.krok = []; L.stad = lediga(L, 170, 4, [...fasta, ...djur], 700, hi); }
+  const N = { ljus: .3, flare: ['rgba(160,190,255,.2)', 'rgba(120,150,255,.06)'] };
+  L.looks = { skola: { fog: [.46, .44, .50], lo: [.17, .15, .19], hi: [.28, .34, .48], sun: [1.12, 1.0, .92], tint: '#2c365478', dark: '#141a3030', haze: '#8c90a8', ray: [200, 205, 230, .03], ljus: .35 },
+    bellagio: { fog: [.80, .42, .34], lo: [.22, .12, .16], hi: [.36, .28, .50], sun: [1.75, 1.02, .58], tint: '#ff5a3a50', dark: '#3a104a50', haze: '#ff9a60', ray: [255, 170, 90, .14], ljus: .5 },
+    innebandy: { fog: [.22, .26, .46], lo: [.12, .12, .18], hi: [.24, .30, .54], sun: [1.2, 1.15, 1.2], tint: '#1a205a50', dark: '#04081c50', ray: [160, 190, 255, .07] },
+    mall: { ...N, ljus: .05, fog: [.12, .13, .30], lo: [.09, .08, .15], hi: [.17, .20, .42], sun: [.66, .64, .86], tint: '#1a205a48', dark: '#04081c48', ray: [170, 190, 255, .05] } }[L.theme];
+  L.grad = { skola: [1400, 5200], bellagio: [1200, 7600], innebandy: [300, 900], mall: [-900, 100] }[L.theme];        // här byter banan stämning, lite i taget
+  if (L.theme === 'innebandy') L.mork = [2106, 5000];
+});
+const blanda = (a, b, k) => {
+  if (typeof a === 'number' && typeof b === 'number') return a + (b - a) * k; if (Array.isArray(a) && Array.isArray(b) && typeof a[0] === 'number') return a.map((v, i) => v + (b[i] - v) * k);
+  if (typeof a === 'string' && a[0] === '#' && typeof b === 'string' && b[0] === '#') { const h = (s, i) => parseInt(s.slice(1 + i * 2, 3 + i * 2) || 'ff', 16), n = Math.max(a.length, b.length) > 7 ? 4 : 3; let o = '#'; for (let i = 0; i < n; i++) o += Math.round(h(a, i) + (h(b, i) - h(a, i)) * k).toString(16).padStart(2, '0'); return o; }
+  return k < .5 ? a : b;
+};
+const stamning = () => { if (!LEVEL.grad || !S || !S.p || S.mode === 'title') return 0; const x = S.mode === 'intro' ? S.cam + 200 : S.p.x > 9500 ? S.p.x - 10000 : S.p.x, [a, b] = LEVEL.grad; return Math.max(0, Math.min(1, (x - a) / (b - a))); };
 const bitar = () => MAIN.filter(L => PIECES.has(L.id)).length;                               // pusselbitar från banorna som finns
 const THEMES = {
   skola:    { fog: [.96, .78, .58], lo: [.23, .17, .19], hi: [.34, .42, .62], sun: [1.78, 1.40, .92], tint: '#ffb04a0a', dark: '#20103008', haze: '#ffe2b0', ray: [255, 222, 150, .13],
@@ -1233,6 +1261,9 @@ const BONUS_LOOK = { ljus: 0, fog: [.34, .26, .70], lo: [.16, .11, .34], hi: [.3
   flare: ['rgba(200,180,255,.34)', 'rgba(140,170,255,.12)'], grade: ['#b08cff', '#6aa0ff', '#1a1060'], fall: null, fg: 'bokeh' };
 let bonusTheme = null, bonusThemeOf = '';
 const theme = () => {
+  if (LEVEL.looks && S && !S.bonus) {
+    const k = Math.round(stamning() * 60) / 60; if (LEVEL.lookK !== k) { const A = THEMES[LEVEL.theme], o = { ...A }; for (const q in LEVEL.looks) o[q] = blanda(A[q] === undefined && typeof LEVEL.looks[q] === 'number' ? 0 : A[q] == null ? LEVEL.looks[q] : A[q], LEVEL.looks[q], k); LEVEL.lookT = o; LEVEL.lookK = k; } return LEVEL.lookT;
+  }
   const T = LEVEL.look ? LEVEL.lookT || (LEVEL.lookT = { ...THEMES[LEVEL.theme], ...LEVEL.look }) : THEMES[LEVEL.theme];
   if (!(S && S.bonus)) return T;
   if (bonusThemeOf !== LEVEL.theme) { bonusTheme = { ...T, ...BONUS_LOOK, ...(LEVEL.theme === 'zone' ? { ljus: 0, fog: [.20, .07, .50], lo: [.16, .06, .40], hi: [.28, .18, .80], sun: [.85, .62, 1.45], grade: ['#c070ff', '#5a7aff', '#14063a'] } : {}) }; bonusThemeOf = LEVEL.theme; }
@@ -1295,6 +1326,7 @@ function spawn() {
   toySpawn(); S.swim = false; S.sw = { x: 0, y: 0 }; S.swimP = S.dive = S.leap = S.badM = 0; S.cat = null; S.ctrail = []; S.bikes = []; S.boss = makeBoss(); S.waves = []; S.hits = 0; S.shake = 0; S.freeze = 0;
   S.balls = LEVEL.balls.map(([x, a, b]) => ({ x, a: a - 24, b: b + 24, v: -1.15 * DSPEED(), dead: 0, h: 0 }));
   S.snakes = (LEVEL.snakes || []).map(([x, a, b]) => ({ x, a, b, dir: 1, st: 0, t: 0, cool: 60, dead: 0 }));
+  S.vind = 0; S.hal = false; S.skum = []; S.vespor = []; S.skott = []; S.vespT = S.vespT || {}; S.dack = LEVEL.dack.map((x, i) => ({ x, ph: i * 47, v: 0 })); S.kanon = LEVEL.kanon.map(x => ({ x, t: 40, ko: 0, k: 0 })); S.jboll = LEVEL.jboll.map(([a, b]) => ({ a, b, x: b - 40, dir: -1, rot: 0, sq: 0 })); S.stad = LEVEL.stad.map(([a, b]) => ({ a, b, x: a + 10, dir: 1, sq: 0 }));
   S.krok = (LEVEL.krok || []).map(([x, a, b]) => ({ x: Math.min(x, b - 58), a, b, dir: -1, st: 0, t: 0, cool: 50, hp: 2, dead: 0, gap: 0, ph: x })); S.jatte = (LEVEL.jatte || []).map(q => ({ ...q, up: 0, bub: 0 }));
   S.plants = (LEVEL.plants || []).map(([x, ph]) => ({ x, ph, up: 0, warn: 0 }));
   for (const s of LEVEL.solids) s.k = 0;                                  // hur hoptryckt en studsmatta är
@@ -1745,7 +1777,7 @@ function update() {
     p.vx += (target - p.vx) * (!dir ? (p.ground ? .035 : .01) : p.vx * dir < 0 ? .16 : .07);
   } else {
     const target = p.roll ? p.face * (fast ? 4.2 : 3.2) : dir * girl.speed * PACE * (fast ? 1.7 : 1);       // PACE: lite lugnare takt
-    if (p.kb > 0) p.kb--; else p.vx += (target - p.vx) * (p.ground ? .22 : .16);        // under knuffen styr man inte
+    if (p.kb > 0) p.kb--; else p.vx += (target - p.vx) * (p.ground ? (S.hal ? .05 : .22) : .16) + (S.vind && !S.swim ? S.vind * (p.ground ? .05 : .075) : 0);        // under knuffen styr man inte
   }
   if (p.dash > 0) {
     p.dash--; p.vx = p.dd * (p.dash ? 5.3 : 2.7);
@@ -1888,6 +1920,33 @@ function update() {
     if (p.vy > 0 && oldFeet <= FLOOR - 17 + 8) { k.hp--; p.vy = jumpHeld ? -6.4 : -4.6; p.bounce = 1; sfx.boing(); S.freeze = 3; burst(m, FLOOR - 16, '#b8f08a', 12, 2); k.st = 3; k.t = 0; if (k.hp <= 0) { k.dead = 1; S.apples += 3; S.fx.push({ pop: true, x: m, y: FLOOR - 12, vx: 0, vy: 0, life: 16 }); } }
     else hurt(m);
   }
+  const studs = (y, kraft) => { if (!(p.vy > 0 && oldFeet <= y + 8)) return false; p.vy = jumpHeld ? -kraft : -kraft * .72; p.bounce = 1; sfx.boing(); return true; };
+  if (LEVEL.theme === 'skola' && !S.bonus) {                         // vindbyar: löven visar åt vilket håll
+    const c = S.clock % 560, st = stormK(); S.vind = st > 0 && c > 330 && c < 520 ? Math.sin((c - 330) / 190 * Math.PI) * (.45 + .55 * st) * (Math.floor(S.clock / 560) % 3 === 2 ? 1 : -1) : 0;
+  }
+  for (const d of S.dack) { d.v = Math.sin((S.clock + d.ph) / 31 * DSPEED()) * 1.28; const x = d.x + Math.sin(d.v) * 84, y = FLOOR - 102 + Math.cos(d.v) * 84; d.px = x; d.py = y; if (Math.abs(x - p.x) < 60 && hit(p, x - 6, y - 6, 12, 12)) hurt(x); }
+  for (const x of LEVEL.vesp) if (!S.vespT[x] && p.x > x && p.x < x + 400) { S.vespT[x] = 1; S.vespor.push({ x: S.cam + W / ZOOM + 190, h: 0, vy: 0, t: 0, c: x }); beep(620, .12, 'square', 0); setTimeout(() => beep(620, .22, 'square', 0), 170); }
+  S.vespor = S.vespor.filter(q => {                                  // vespan tutar, kör mot en och hoppar själv över hålen
+    q.t++; q.x -= 2.2 * DSPEED(); const mark = x => LEVEL.ground.some(([a, b]) => x > a && x < b), f = q.x + 2;
+    if (q.h <= 0 && q.vy <= 0 && (!mark(f - 8) || LEVEL.solids.some(o => o.kind !== 'pad' && f > o.x + o.w && f - 24 < o.x + o.w))) { q.vy = 4.3; } if (q.h > 0 || q.vy > 0) { q.h += q.vy; q.vy -= .2; if (q.h <= 0 && mark(q.x + 14)) { q.h = q.vy = 0; } }
+    if (q.h <= 0 && q.t % 4 === 0) S.fx.push({ x: q.x + 30, y: FLOOR - 3, vx: .5, vy: -.2, life: 18, dust: true, color: '#e8e0d8aa' });
+    if (hit(p, q.x + 6, FLOOR - 23 - q.h, 18, 23)) { if (!studs(FLOOR - 23 - q.h, 6.2)) hurt(q.x + 14); }
+    return q.x > S.cam - 80 && q.h > -60;
+  });
+  for (const k of S.kanon) {                                         // bollkanon: laddar, skjuter studsande bollar. Ett hopp ovanpå stänger av den.
+    if (k.ko) { if (k.ko < 60) k.ko++; continue; } const dx = k.x - p.x; if (k.k > 0) k.k -= .08; if (dx > 30 && dx < 300) k.t++;
+    if (k.t > 112 / DSPEED()) { k.t = 0; k.k = 1; S.skott.push({ x: k.x - 14, y: FLOOR - 24, vx: -2.5 * DSPEED(), vy: -1.6, t: 0 }); sfx.stomp(); }
+    if (hit(p, k.x - 10, FLOOR - 27, 24, 27)) { if (studs(FLOOR - 27, 6.2)) { k.ko = 1; S.apples += 3; S.freeze = 2; burst(k.x, FLOOR - 24, '#ffd83d', 16, 2.4); } else hurt(k.x + 2); }
+  }
+  S.skott = S.skott.filter(b => { b.t++; b.vy += .17; b.x += b.vx; b.y += b.vy; if (b.y > FLOOR - 6 && LEVEL.ground.some(([q, r]) => b.x > q && b.x < r)) { b.y = FLOOR - 6; b.vy = -3.4; } if (hit(p, b.x - 5, b.y - 5, 10, 10)) { hurt(b.x); return false; } return b.t < 210 && b.y < FLOOR + 40; });
+  for (const b of S.jboll) { const v = 1.35 * DSPEED() * b.dir; b.x += v; b.rot -= v / 18; if (b.sq > 0) b.sq--; if (b.x < b.a + 18) b.dir = 1; if (b.x > b.b - 18) b.dir = -1; if (hit(p, b.x - 11, FLOOR - 31, 22, 31)) { if (studs(FLOOR - 31, 7)) b.sq = 12; else hurt(b.x); } }
+  S.hal = false;
+  for (const m of S.stad) {                                          // städmaskinen: borstarna gör ont, taket är en studsmatta, skummet är halt
+    m.x += .95 * DSPEED() * m.dir; if (m.sq > 0) m.sq--; if (m.x < m.a) m.dir = 1; if (m.x > m.b - 50) m.dir = -1;
+    if (S.t % 14 === 0) S.skum.push({ x: m.x + (m.dir > 0 ? 2 : 46), t: 0 });
+    if (hit(p, m.x + 3, FLOOR - 33, 44, 33)) { if (studs(FLOOR - 33, 7.4)) m.sq = 12; else hurt(m.x + 25); }
+  }
+  S.skum = S.skum.filter(q => { if (p.ground && p.y + 22 > FLOOR - 2 && Math.abs(q.x - p.x - 6) < 14) S.hal = true; return ++q.t < 420; });
   for (const j of S.jatte) {                                         // jätteorm ur hålet: bubblar först, reser sig, sjunker
     const c = (S.clock + j.ph) % 230; j.bub = c > 106 && c < 146 ? 1 : 0; j.up = c < 140 ? 0 : c < 160 ? mjuk((c - 140) / 20) : c < 196 ? 1 : c < 222 ? 1 - mjuk((c - 196) / 26) : 0;
     if (j.bub && c % 5 === 0) S.fx.push({ x: j.x - 12 + Math.random() * 24, y: FLOOR + 6, vx: 0, vy: -1.1, life: 22, color: '#e89cffcc' });
@@ -2818,7 +2877,11 @@ function rain(cam) {
   for (let i = 0; i < 16; i++) { const n = Math.floor((S.t + i * 7) / 18), u = (S.t + i * 7) % 18 / 18, x = ((rnd(i * 13 + n * 5) * 460 - cam) % 460 + 460) % 460 - 18, y = FLOOR - 1 - rnd(i + n) * 13; g.strokeStyle = 'rgba(210,225,255,' + (.5 * (1 - u)).toFixed(2) + ')'; g.beginPath(); g.ellipse(x, y, 1 + u * 5, .4 + u * 1.5, 0, 0, 7); g.stroke(); }
   g.restore();
 }
-function fallers(cam) {                                                    // löv eller glöd som svävar förbi
+const stormK = () => LEVEL.theme === 'skola' && !S.bonus && S.mode !== 'title' ? Math.max(0, (stamning() - .35) / .65) : 0;
+function fallers(cam) {
+  if (iSalen()) return; const st = stormK();
+  if (st > .25) { g.save(); g.globalAlpha = Math.min(1, (st - .25) * 1.6); rain(cam); g.restore(); }
+  if (S.vind) { g.save(); g.strokeStyle = 'rgba(255,255,255,' + (Math.abs(S.vind) * .4).toFixed(2) + ')'; g.lineWidth = .8; g.beginPath(); for (let i = 0; i < 16; i++) { const x = ((rnd(i) * 520 + S.t * Math.sign(S.vind) * (5 + rnd(i + 4) * 4) - cam) % 520 + 520) % 520 - 60, y = 20 + rnd(i + 9) * 160; g.moveTo(x, y); g.bezierCurveTo(x + 14, y - 3, x + 26, y + 3, x + 40, y); } g.stroke(); g.restore(); }                                                    // löv eller glöd som svävar förbi
   const k = theme().fall, mi = theme().mist;
   if (mi) mist(cam, mi, .75);
   if (k === 'rain') return rain(cam);
@@ -3575,7 +3638,17 @@ function backdrop(cam) {                       // det platta bakom 3D-banan: mö
   if (LEVEL.theme === 'mall' && !LEVEL.emp) { mallEntrance(cam); mallFloor(cam); }
 }
 // solstrålar, svävande ljuspunkter och mörkare kanter
+let MORK = null;
 function lighting(cam) {
+  if (LEVEL.mork && !S.bonus && S.mode === 'play' && !iSalen()) {
+    const [a, b] = LEVEL.mork, px = S.p.x, k = Math.max(0, Math.min(1, (px - a) / 160, (b - px) / 160)); S.morkT = (S.morkT || 0) + (k - (S.morkT || 0)) * .08;
+    if (S.morkT > .02) { const M = MORK || (MORK = document.createElement('canvas')); M.width = W; M.height = H; const m = M.getContext('2d'), Z = ZOOM; m.fillStyle = 'rgba(3,5,22,' + (.8 * S.morkT).toFixed(3) + ')'; m.fillRect(0, 0, W, H); m.globalCompositeOperation = 'destination-out';
+      const cx = (px + 6 - cam) * Z, cy = (S.p.y + 10 - (Z > 1 ? S.camY : H - H / Z)) * Z, hal = (x, y, r, al) => { const q = m.createRadialGradient(x, y, r * .35, x, y, r); q.addColorStop(0, 'rgba(0,0,0,' + al + ')'); q.addColorStop(1, 'rgba(0,0,0,0)'); m.fillStyle = q; m.fillRect(x - r, y - r, r * 2, r * 2); };
+      hal(cx, cy, 92 * Z, 1); for (let i = 0; i < 2; i++) { const sx = cx + Math.sin(S.t / (70 + i * 23) + i * 2.4) * 170 * Z + (i ? 60 : 110) * Z, sy = FLOOR * .94; hal(sx, sy, 52 * Z, .85); }
+      g.drawImage(M, 0, 0, W, H); g.save(); g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 3; i++) { const sx = i === 2 ? cx : cx + Math.sin(S.t / (70 + i * 23) + i * 2.4) * 170 * Z + (i ? 60 : 110) * Z, tx = sx * .7 + W * .15, q = g.createLinearGradient(0, 0, 0, FLOOR); q.addColorStop(0, ['rgba(90,170,255,', 'rgba(255,110,170,', 'rgba(255,240,200,'][i] + (.34 * S.morkT).toFixed(3) + ')'); q.addColorStop(1, 'rgba(120,160,255,.02)'); g.fillStyle = q; g.beginPath(); g.moveTo(tx - 4, 0); g.lineTo(tx + 4, 0); g.lineTo(sx + 40 * Z, FLOOR); g.lineTo(sx - 40 * Z, FLOOR); g.fill(); }
+      g.restore(); return; }
+  }
   if (iSalen() && S.boss && (S.boss.hp > 0 || S.p.x < S.boss.arena[1])) {                        // i bossalen: mörkt, med färgat ljus från fönstren
     const F = S.film, u = F ? Math.min(1, F.t / 90) : 1, blå = LEVEL.theme === 'innebandy'; g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 1; R(0, 0, W, H, blå ? '#8f9ad8' : '#c08fb0'); g.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 4; i++) { const x = (S.boss.arena[0] + 48 + i * 92 - cam) * ZOOM, l = Math.max(0, Math.min(1, u * 5 - i)), ray = g.createLinearGradient(0, 20, 0, FLOOR); ray.addColorStop(0, (blå ? ['#60c8ff', '#8a7aff'] : ['#ffb040', '#ff5a7a'])[i % 2] + '70'); ray.addColorStop(1, '#00000000'); g.globalAlpha = l * (.75 + .15 * Math.sin(S.t / 40 + i)); g.fillStyle = ray; g.beginPath(); g.moveTo(x - 16 * ZOOM, 20); g.lineTo(x + 16 * ZOOM, 20); g.lineTo(x - 20 * ZOOM, FLOOR + 10); g.lineTo(x - 84 * ZOOM, FLOOR + 10); g.fill(); }
@@ -5854,6 +5927,7 @@ function jatteorm(j) {
   });
 }
 function stora(on) {
+  nyaHinder(on);
   for (const k of S.krok || []) if (k.dead < 50 && on(k.x - 30, 120)) storKrok(k);
   for (const j of S.jatte || []) if (on(j.x - 30, 60)) jatteorm(j);
   const L = LEVEL; if (L.lo && !S.lo && on(L.lo[0] - 20, 40)) { catModel({ x: L.lo[0] + 8, f: L.lo[1], dir: S.p.x < L.lo[0] ? -1 : 1, ph: 0, idle: 99, air: false, t: S.t, z: 0, v: 0, mun: S.t % 260 < 22 ? 12 : 0, mj: 0 }); halo(L.lo[0] + 8, FLOOR - L.lo[1] + 12, -8, 24, '#ffe9a0', .5); }
@@ -5869,6 +5943,47 @@ function stora(on) {
   const kvar = S.boss.hp > 0, tänd = S.film ? Math.min(5, S.film.t / 18) : 5;
   for (let i = 0; i < 5; i++) if (i < tänd) eld(a + 2 + i * 92, 74, -18, i);
   Bx(a - 137, 100, 12, 260, 330, 8, 1, '#05030a', { cast: false }); if (kvar || S.p.x < b + 4) Bx(b + 176, 100, 12, 270, 330, 8, 1, '#05030a', { cast: false });                      // mörkt utanför salen
+}
+function dackGunga(d) {
+  const top = 102, z = -3, T1 = '#b9793f', T2 = '#7d4a26'; for (const q of [-1, 1]) { Cap([d.x + q * 50, 0, z - 14], [d.x + q * 30, top + 3, z - 2], 3, 2.6, T1, { rim: .5 }); Cap([d.x + q * 50, 0, z + 10], [d.x + q * 30, top + 3, z - 2], 3, 2.6, T1, { rim: .5 }); }
+  Cap([d.x - 36, top + 2, z - 2], [d.x + 36, top + 2, z - 2], 3.4, 3.4, T2, { rim: .5 }); for (const q of [-1, 1]) E(d.x + q * 30, top + 3, z - 2, 4.6, 4.6, 4.6, '#e8553a', { rim: .5 });
+  const v = Math.sin((S.clock + d.ph) / 31 * DSPEED()) * 1.28, x = d.x + Math.sin(v) * 84, y = top - Math.cos(v) * 84; contact(x, FLOOR, 10);
+  for (const q of [-1.6, 1.6]) Cap([d.x, top, z - 2 + q], [x - Math.sin(v) * 9, y + Math.cos(v) * 9, q], .8, .8, '#e8d8b0', { cast: false });
+  at(mm(T(x, y, 0), Rz(v), Ry(.35)), () => { put(torus(8.4, 3.7), I, '#2a2c36', { rim: .8, spec: .4 }); for (let i = 0; i < 12; i++) { const a = i * .5236; Bx(Math.cos(a) * 11.6, Math.sin(a) * 11.6, 0, 1.6, 1.6, 6.4, .5, '#3c3f4c', { cast: false }); } put(torus(8.4, 1.1), T(0, 0, 3.4), '#f4f4f8', { cast: false }); });
+}
+function vespaKor(q) {
+  const x = q.x, t = S.t, hopp = q.h > 0 ? Math.max(-.35, Math.min(.35, q.vy * .08)) : 0; contact(x + 14, FLOOR, 13);
+  at(mm(T(x + 14, q.h + Math.abs(Math.sin(t * .9)) * .5, 0), Ry(Math.PI), Rz(hopp), Sc(1.2)), () => {
+    at(T(-34, 0, 0), () => solidModels.vespa(20, 28, 18)); const J = ['#d8322a', '#2a6ad8', '#2fa860'][q.c % 3];
+    Cap([-5, 17, 0], [-3, 27, 0], 4.6, 4, J, { rim: .5 }); for (const s of [-1, 1]) { Cap([-2, 25, s * 4], [7, 20, s * 4], 1.6, 1.4, J); Cap([-5, 17, s * 3], [2, 10, s * 4], 2.2, 1.8, '#2b3350'); }
+    E(-2, 33, 0, 5.4, 5.6, 5.2, '#f2c39a', { rim: .5 }); E(-2.6, 35.4, 0, 6.2, 5, 6, '#fff4e0', { spec: 1, rim: .6 }); E(-2.4, 38.4, 0, 5, 2, 1.2, J, { cast: false }); for (const s of [-1, 1]) E(2.8, 33, s * 2, .8, 1.1, .8, '#241a20', { cast: false }); Cap([2.6, 30.6, -2], [2.6, 30.6, 2], .8, .8, '#4a2a1a', { cast: false });
+  });
+  halo(x - 2, 20 + q.h, 8, 22, '#fff0b0', .7);
+}
+function bollKanon(k) {
+  const d = Math.min(1, k.ko / 30), lad = Math.max(0, Math.min(1, (k.t - 70) / 40)), sk = lad * Math.sin(S.t * 1.6) * .5; contact(k.x, FLOOR, 13);
+  at(mm(T(k.x + sk, 0, 0), Rz(-d * .5), Sc(1 + d * .05, 1 - d * .35, 1)), () => {
+    Bx(0, 11, 0, 22, 18, 18, 4, '#2a64d8', { rim: .6, spec: .5 }); Bx(0, 4, 9.4, 18, 4, 1, .4, '#ffd23d', { cast: false }); for (const s of [-1, 1]) for (const q of [-7, 7]) { put(torus(2.6, 1.4), T(q, 3, s * 8.6), '#1c1e28'); }
+    at(mm(T(-2, 20, 0), Rz(2.75 + lad * .12), T(-k.k * 4, 0, 0)), () => { Cap([0, 0, 0], [15, 0, 0], 6, 7.4, '#e8283c', { rim: .6, spec: .6 }); put(torus(6.6, 1.7), mm(T(15, 0, 0), Ry(Math.PI / 2)), '#ffffff', { spec: .6 }); E(15.4, 0, 0, 2, 5.4, 5.4, '#161420', { cast: false }); });
+    Bx(5, 26, 0, 13, 9, 13, 3, '#f4f6ff', { rim: .5 }); for (let i = 0; i < 5; i++) E(3 + (i % 3) * 3, 31 + (i % 2), -4 + i * 2, 2.8, 2.8, 2.8, '#ffffff', { rim: .5 });
+    for (const s of [-1, 1]) E(-4 + s * 4, 13, 9.6, 2.4, 2.8, .8, '#ffffff', { cast: false }), E(-4.6 + s * 4, 12.8, 10.2, 1, d ? .3 : 1.5, .5, '#1c1420', { cast: false }); E(7, 14, 9.6, 1.6, 1.6, 1, lad > .1 ? '#ff4a3a' : '#5aff8a', { glow: 1, cast: false });
+  }); if (lad > .1 && !k.ko) halo(k.x + 7, 14, 12, 12, '#ff5a3a', lad * .7);
+}
+const halBoll = (x, y, r, rot, sq = 0) => at(mm(T(x, y, 0), Sc(1 + sq * .14, 1 - sq * .2, 1), Rz(rot)), () => { E(0, 0, 0, r, r, r, '#f6f8ff', { rim: .7, spec: .6 }); const n = r > 10 ? 9 : 5; for (let i = 0; i < n; i++) { const a = i * 2.4, u = -.2 + i / n * 1.15, c = Math.sqrt(Math.max(0, 1 - u * u)); E(Math.cos(a) * c * r * .93, Math.sin(a) * c * r * .93, u * r * .93, r * .17, r * .17, r * .17, '#39415a', { cast: false }); } });
+function jatteBoll(b) { contact(b.x, FLOOR, 17); halBoll(b.x, 18, 18, b.rot, b.sq / 12); for (const s of [-1, 1]) { const x = b.x + b.dir * 4 + s * 5.4; E(x, 23, 16, 3.6, 4.4, 2, '#ffffff', { cast: false }); E(x + b.dir, 22.4, 17.8, 1.5, 2.2, .8, '#1c1420', { cast: false }); Cap([x - 3.6, 28 - s * 1.5, 17], [x + 3.6, 28 + s * 1.5, 17], 1, 1, '#2a3048', { cast: false }); } Cap([b.x + b.dir * 4 - 4, 13.6, 17.6], [b.x + b.dir * 4 + 4, 13.6, 17.6], 1.1, 1.1, '#c8283c', { cast: false }); }
+function stadMaskin(m) {
+  const t = S.t, sq = m.sq / 12; contact(m.x + 25, FLOOR, 22); halo(m.x + 25 + m.dir * 26, 14, 8, 24, '#bfe8ff', .55);
+  at(mm(T(m.x + 25, 0, 0), m.dir > 0 ? I : Ry(Math.PI), Sc(1 + sq * .06, 1 - sq * .16, 1)), () => {
+    Bx(-2, 15, 0, 40, 17, 24, 6, '#2fb8a8', { rim: .7, spec: .7 }); Bx(-2, 8, 0, 42, 5, 25, 2, '#f4f6ff', { rim: .4 }); Bx(-5, 27, 0, 28, 8, 20, 4, '#f4f6ff', { rim: .6, spec: .5 }); Bx(-5, 31.6, 0, 22, 2, 16, 1, '#ffd23d', { cast: false });
+    Bx(16, 20, 0, 3, 9, 18, 1.4, '#16243c', { spec: 1, cast: false }); for (const s of [-1, 1]) { E(17.8, 20.6, s * 4.6, 1, 2.6, 2, '#8af4ff', { glow: 1, cast: false }); E(18.4, 10, s * 8, 1.4, 2, 2, '#fff6c0', { glow: 1, cast: false }); for (const q of [-13, 9]) put(torus(3, 1.6), T(q, 4, s * 12), '#22242e'); }
+    for (const s of [-1, 1]) at(mm(T(23, 2.4, s * 8), Ry(t * .35 * s)), () => { E(0, 2, 0, 3, 1.6, 3, '#e8553a'); for (let i = 0; i < 8; i++) { const a = i * .785; Cap([0, 1.6, 0], [Math.cos(a) * 7, -1.4, Math.sin(a) * 7], 1, 1.3, i % 2 ? '#ff9a3a' : '#ffd23d', { cast: false }); } });
+    Cap([-18, 30, 0], [-18, 42, 0], .8, .8, '#8a92a8'); const bl = t % 40 < 20; E(-18, 43, 0, 2.6, 2.6, 2.6, bl ? '#ffb02a' : '#a86a10', { glow: bl ? 1 : 0, cast: false });
+  }); if (t % 40 < 20) halo(m.x + 25 - m.dir * 18, 43, 4, 20, '#ffb040', .7);
+}
+function nyaHinder(on) {
+  for (const d of S.dack) if (on(d.x - 100, 200)) dackGunga(d); for (const q of S.vespor) if (on(q.x - 10, 60)) vespaKor(q); for (const k of S.kanon) if (on(k.x - 20, 50)) bollKanon(k);
+  for (const b of S.skott) { contact(b.x, FLOOR, 5); halBoll(b.x, FLOOR - b.y, 5.4, S.t / 5); } for (const b of S.jboll) if (on(b.x - 24, 48)) jatteBoll(b); for (const m of S.stad) if (on(m.x - 10, 70)) stadMaskin(m);
+  for (const q of S.skum) if (on(q.x - 12, 24)) { const u = Math.min(1, q.t / 12) * Math.min(1, (420 - q.t) / 60); for (let i = 0; i < 4; i++) E(q.x - 8 + i * 5, .8, -4 + (i * 7 % 11), 3.4 * u, 1.8 * u, 3 * u, i % 2 ? '#ffffff' : '#c8f0ff', { spec: 1, rim: .8, cast: false }); }
 }
 function eld(x, y, z, i) { const t = S.t; for (let k = 0; k < 3; k++) { const q = Math.sin(t / 5 + k * 2 + i) * 1; E(x + q * .6, y + k * 3.2, z, 3.4 - k * .9, 4.4 - k * .8, 3 - k * .8, ['#ff6a1a', '#ffa82a', '#fff0a0'][k], { glow: 1, cast: false }); } halo(x, y + 4, z + 2, 26, '#ff9a40', .55 + .1 * Math.sin(t / 6 + i)); }
 function buildWorld(n) {
