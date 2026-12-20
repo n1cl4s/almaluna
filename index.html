@@ -1321,7 +1321,7 @@ const BOSS = {
 function makeBoss() {
   const d = LEVEL.boss; if (!d) return null;
   const k = BOSS[d.kind], hp = Math.max(2, d.hp + [-1, 0, 1][DIFF]);      // Lätt: ett liv mindre på bossen, Svår: ett mer
-  return { kind: d.kind, name: k.name, w: k.w, h: k.h, hp, max: hp, arena: d.arena, x: d.x, face: -1, state: 'wait', t: 0, ph: 0, hgt: 0, vy: 0, dir: -1, inv: 0, dying: 0, gone: false, next: 70, hops: 0, warn: 0, cyc: 0, phase: 1, force: 0 };
+  return { kind: d.kind, name: LEVEL.theme === 'skola' && d.kind === 'bull' ? 'Gymroboten' : k.name, w: k.w, h: k.h, hp, max: hp, arena: d.arena, x: d.x, face: -1, state: 'wait', t: 0, ph: 0, hgt: 0, vy: 0, dir: -1, inv: 0, dying: 0, gone: false, next: 70, hops: 0, warn: 0, cyc: 0, phase: 1, force: 0 };
 }
 const phaseOf = B => B.hp <= B.max / 3 ? 3 : B.hp <= B.max * 2 / 3 ? 2 : 1;   // 3 faser: nytt drag i fas 2, sista fasen inte svårare än fas 2
 function spawnWave(B) {
@@ -1358,7 +1358,7 @@ function updateBoss(p, oldFeet, jumpHeld) {
   };
   const go = state => { B.state = state; B.t = 0; };
   if (B.state === 'wait') {
-    if (p.x > a0 + 24) { S.cine = 118; go('roar'); toward(); S.checkpoint = Math.max(S.checkpoint, a0 - 30); sfx.zoom(); say(mid, FLOOR - 52, K.roar); }
+    if (p.x > a0 + 24) { S.cine = 118; go('roar'); toward(); S.checkpoint = Math.max(S.checkpoint, a0 - 30); sfx.zoom(); say(mid, FLOOR - 52, LEVEL.theme === 'skola' && B.kind === 'bull' ? 'BIP!' : K.roar); }
     return;
   }
   if (B.state === 'roar') { B.warn = charge ? 1 : 0; if (B.t < 52) toward(); if (B.t > 70) go(charge ? 'charge' : 'chase'); }
@@ -1502,6 +1502,14 @@ function kickUpdate(p) {                                       // supersparken: 
 function boss2d(cam) {                                                  // enkel boss för datorer utan 3D
   const B = S.boss;
   if (!B || B.gone) return;
+  if (LEVEL.theme === 'skola' && B.kind === 'bull') {
+    g.save(); g.globalAlpha = B.hp <= 0 ? Math.max(0, 1 - B.dying / 80) : 1;
+    g.translate(B.x + B.w / 2 - cam, FLOOR - B.hgt); g.scale(B.face, 1);
+    box(-17, -23, 34, 20, 4, '#3470b2'); box(-16, -24, 32, 4, 2, '#ffd04c');
+    box(-10, -18, 20, 10, 2, '#183652'); disc(-5, -13, 2.5, '#b8ecff'); disc(5, -13, 2.5, '#b8ecff');
+    for (const x of [-10, 10]) disc(x, -3, 3, '#263745');
+    g.restore(); return;
+  }
   const c = BOSS[B.kind].col;
   g.save(); g.globalAlpha = B.hp <= 0 ? Math.max(0, 1 - B.dying / 80) : 1; g.translate(B.x + B.w / 2 - cam, FLOOR - B.hgt); g.scale(B.face, 1);
   box(-B.w / 2, -B.h, B.w, B.h - 6, 6, c); box(B.w / 2 - 9, -B.h - 5, 15, 14, 4, c);
@@ -2003,6 +2011,18 @@ function mallFloor(cam) {
   });
 }
 // markens framsida ritas en gång (96 px bred) och upprepas sedan
+function paintSchoolFloor() {
+  shade(0, 0, 96, 36, ['#bf805e', '#945b44', '#613d34']);
+  R(0, 0, 96, 3, '#d7c6aa');
+  for (let r = 0; r < 5; r++) {
+    const y = 4 + r * 7;
+    R(0, y + 5.8, 96, 1, '#e0b495');
+    for (let x = (r % 2) * 8; x < 96; x += 16) {
+      R(x, y, .9, 6, '#d8a388');
+      R(x + 2, y + 1, 10, .7, '#ffffff22');
+    }
+  }
+}
 function paintEarth() {                                        // skolgården: jordlager med stenar och gräs
   shade(0, 0, 96, 36, ['#b06f40', '#7a4426', '#3a1f17']);
   for (const [y, color, amp] of [[12, '#c4854f', 2.2], [20, '#69391f', 2.6], [28, '#8d5532', 1.8]]) {
@@ -2035,7 +2055,7 @@ function floorSlabs(cam, mall) {
     if (x > W + 20 || x + w < -20) continue;
     g.save(); g.beginPath(); g.roundRect(x, FLOOR + 2, w, H - FLOOR + 8, [0, 0, 6, 6]); g.clip();
     if (GROUND2D[LEVEL.theme]) shade(x, FLOOR + 2, w, 36, GROUND2D[LEVEL.theme]);
-    else for (let tx = 0; tx < w; tx += 96) if (x + tx < W && x + tx > -96) cached(mall ? 'marmor' : 'jord', x + tx, FLOOR + 2, 96, 36, mall ? paintMarble : paintEarth);
+    else for (let tx = 0; tx < w; tx += 96) if (x + tx < W && x + tx > -96) cached(mall ? 'marmor' : 'jord', x + tx, FLOOR + 2, 96, 36, mall ? paintMarble : LEVEL.theme === 'skola' ? paintSchoolFloor : paintEarth);
     R(x, FLOOR + 2, 3.5, 36, '#00000060'); R(x + w - 3.5, FLOOR + 2, 3.5, 36, '#00000060');
     g.restore();
     const top = g.createLinearGradient(0, FLOOR - 7, 0, FLOOR + 3);
@@ -2052,7 +2072,8 @@ function floorSlabs(cam, mall) {
       stroke(`M${sx} ${FLOOR + 2}L${back(sx)} ${FLOOR - 6.5}`, '#00000024', .7);
     }
     R(x, FLOOR + 1.5, w, 1.2, '#ffffffcc');
-    if (LEVEL.theme === 'skola' || LEVEL.theme === 'camp') for (let tx = 14; tx < w - 8; tx += 53) {       // grästuvor längst bak
+    if (LEVEL.theme === 'skola') for (let tx = 18; tx < w - 12; tx += 96) { const sx = x + tx; R(sx, FLOOR - 5, Math.min(42, w - tx), 1.2, '#f4e4a5'); R(sx, FLOOR - 5, 1.2, 6, '#f4e4a5'); }
+    if (LEVEL.theme === 'camp') for (let tx = 14; tx < w - 8; tx += 53) {       // grästuvor längst bak
       const gx = x + tx;
       if (gx > -10 && gx < W + 10) stroke(`M${gx} ${FLOOR - 5}Q${gx - 1} ${FLOOR - 8} ${gx - 3} ${FLOOR - 9}M${gx + 1} ${FLOOR - 5}Q${gx + 1} ${FLOOR - 9} ${gx + 2} ${FLOOR - 11}M${gx + 2} ${FLOOR - 5}Q${gx + 4} ${FLOOR - 8} ${gx + 6} ${FLOOR - 9}`, '#57ab58', 1.2);
     }
@@ -2570,6 +2591,15 @@ function token2d(cx, cy, kind, i = 0) {                                    // f�
   else { disc(cx, cy, 5.4, '#e3b35a'); disc(cx, cy, 4.2, '#f0c878'); for (const [dx, dy] of [[-2, -1], [1.6, -2], [2, 1.6], [-1.4, 2]]) disc(cx + dx, cy + dy, 1, '#a8662a'); }
 }
 function snake2d(s, x) {                                                   // enkel orm för datorer utan 3D
+  if (LEVEL.theme === 'skola') {
+    g.save(); g.translate(x + 12, FLOOR); g.scale(s.dir, s.dead ? .3 : 1);
+    const up = s.st === 1 ? Math.min(1, s.t / 16) : s.st === 2 ? 1 : s.st === 3 ? Math.max(0, 1 - s.t / 16) : 0;
+    stroke('M-12 -3Q-6 -5 0 -3T9 -4', '#2861a8', 3.8);
+    stroke('M-12 -3Q-6 -5 0 -3T9 -4', '#ffd34d', 1);
+    box(5 - up * 5, -5 - up * 18, 7, 5 + up * 18, 2, '#ffd34d');
+    for (let k = 0; k < up * 5; k++) R(6 - up * 5, -7 - k * 3, 3, .7, '#75512e');
+    g.restore(); return;
+  }
   g.save(); g.translate(x + 12, FLOOR); if (s.dead) g.scale(1.2, .35); g.scale(s.dir, 1);
   const up = s.st === 1 ? 1 : 0, w = Math.sin(S.t / 5) * 1.5;
   stroke(`M-12 -3Q-8 ${-6 + w} -4 -3T4 -3${up ? 'Q10 -4 10 -17' : 'T10 -4'}`, '#3f9a3c', 4.6); stroke(`M-12 -3Q-8 ${-6 + w} -4 -3T4 -3${up ? 'Q10 -4 10 -17' : 'T10 -4'}`, '#e8d048', 1, 0);
@@ -2578,6 +2608,12 @@ function snake2d(s, x) {                                                   // en
   g.restore();
 }
 function plant2d(pl, x) {                                                  // enkel köttätande planta
+  if (LEVEL.theme === 'skola') {
+    const h = 2 + 24 * pl.up, cx = x + 9;
+    box(cx - 8, FLOOR - 3, 16, 3, 1.5, '#465566');
+    shape('M' + (cx - 6) + ' ' + (FLOOR - 3) + 'L' + cx + ' ' + (FLOOR - h) + 'L' + (cx + 6) + ' ' + (FLOOR - 3) + 'Z', '#ff7928');
+    R(cx - 3, FLOOR - h * .55, 6, Math.max(1, h * .1), '#ffffff'); return;
+  }
   const h = 6 + pl.up * 18, sh = pl.warn ? Math.sin(S.t * 1.4) * 1.2 : 0, open = pl.up > .5 ? .55 + Math.abs(Math.sin(S.t / 5)) * .45 : 0;
   g.save(); g.translate(x + 9 + sh, FLOOR);
   box(-7, -5, 14, 5, 2, '#a85a3a'); stroke(`M0 -5Q2 ${-h / 2} 0 ${-h}`, '#2f8f3c', 3);
@@ -2748,7 +2784,8 @@ function world(cam) {
   for (const t of LEVEL.tunnels || []) if (onScreen(t.x - 50, t.w + 50)) {
     const x = t.x - cam, open = t.gate && S.taken.has('schoolGate');
     if (!open) {
-      box(x, FLOOR - t.h, t.w, t.gate ? t.h : t.h - 32, 3, t.gate ? '#b77c36' : '#9aa0a8');
+      box(x, FLOOR - t.h, t.w, t.gate ? t.h : t.h - 32, 3, t.gate ? '#547f87' : LEVEL.theme === 'skola' ? '#4788a8' : '#9aa0a8');
+      if (LEVEL.theme === 'skola') for (let y = FLOOR - t.h + 12; y < FLOOR - (t.gate ? 0 : 32); y += 14) R(x + 3, y, t.w - 6, 1.2, '#b4dce4');
       if (!t.gate) box(x, FLOOR - 32, 4, 32, 2, '#737b85');
     }
     if (t.gate) { disc(x - 37, FLOOR - 8, 6, open ? '#65d78c' : '#ffd34d'); disc(x - 37, FLOOR - 8, 2.5, '#fff2bf'); }
@@ -4186,6 +4223,20 @@ const beasts = {
     });
   },
 };
+function schoolBoss(B, moving) {
+  const pulse = moving ? Math.sin(S.t / 3) * .5 : 0;
+  Bx(0, 11, 0, 29, 19, 19, 3.5, '#3470b2', { spec: .5, rim: .7 });
+  Bx(0, 19.8, 0, 30, 3.5, 20, 1.4, '#ffd04c', { spec: .5 });
+  Bx(0, 13, 9.8, 22, 10, 1.4, .7, '#183652', { glow: .2 });
+  for (const x of [-5, 5]) {
+    E(x, 14, 10.8, 2.8, 3, 1.2, '#b8ecff', { glow: .7 });
+    E(x + .5, 14 + pulse, 11.6, 1.1, 1.5, .6, '#245080', { cast: false });
+  }
+  for (const x of [-10, 10]) for (const z of [-7, 7]) {
+    put(torus(2.4, 1), mm(T(x, 3, z), Ry(Math.PI / 2)), '#263745', { spec: .6 });
+  }
+  Bx(0, 23, 0, 7, 3, 7, 1, '#e78b38', { glow: .4 });
+}
 function bossModel(B) {
   if (B.kind !== 'bull' && B.kind !== 'dog') return bossExtra(B);
   const bull = B.kind === 'bull', st = B.state, t = S.t, x = B.x + B.w / 2, dying = B.hp <= 0, k = dying ? Math.min(1, B.dying / 80) : 0;
@@ -4194,7 +4245,8 @@ function bossModel(B) {
   try { bossPhaseFx(B, x); } catch (e) {}
   const squash = st === 'stun' ? 1 : 0, scale = (bull ? 1.2 : 1.18) * (1 - k * .55) * (1 + ((B.phase || 1) - 1) * .06);
   at(mm(T(x + shake, B.hgt + k * 36, 0), Ry(B.face * 1.12 + k * 9), Rz(-k * 1.8 * B.face), Rx(squash * .0), Sc(scale)), () => {
-    beasts[B.kind](B, st, t, dying, moving);
+    if (LEVEL.theme === 'skola' && bull) schoolBoss(B, moving);
+    else beasts[B.kind](B, st, t, dying, moving);
   });
 }
 
@@ -4344,7 +4396,16 @@ function batch() {
   };
 }
 const solidModels = {
-  mur(x, w, h) { Bx(x + w / 2, h / 2, -2, w, h, 26, 1.4, '#c86a4a', { spec: .2, rim: .5 }); for (let y = 6; y < h; y += 8) Bx(x + w / 2, y, 11.2, w + .4, 1, .6, .2, '#e8d8c0', { cast: false }); Bx(x + w / 2, h + 1, -2, w + 3, 2.4, 28, .8, '#a8a0a0', { spec: .4 }); },
+  mur(x, w, h) {
+    if (bth === 'skola') {
+      Bx(x + w / 2, h / 2, -2, w, h, 26, 1.4, '#b76f50', { rim: .5 });
+      for (let y = 5, r = 0; y < h; y += 7, r++) {
+        Bx(x + w / 2, y, 11.2, w + .4, .9, .6, .2, '#e3b18d', { cast: false });
+        Bx(x + (r % 2 ? .35 : .65) * w, y + 3.2, 11.2, .8, 5.6, .6, .2, '#e3b18d', { cast: false });
+      }
+      Bx(x + w / 2, h + 1, -2, w + 3, 2.4, 28, .8, '#d7c6aa', { spec: .4 }); return;
+    }
+    Bx(x + w / 2, h / 2, -2, w, h, 26, 1.4, '#c86a4a', { spec: .2, rim: .5 }); for (let y = 6; y < h; y += 8) Bx(x + w / 2, y, 11.2, w + .4, 1, .6, .2, '#e8d8c0', { cast: false }); Bx(x + w / 2, h + 1, -2, w + 3, 2.4, 28, .8, '#a8a0a0', { spec: .4 }); },
   bench(x, w, h) {
     for (const lx of [x + 3.5, x + w - 3.5]) { Bx(lx, (h - 2) / 2, 0, 2.6, h - 2, 9, 1.1, '#3a3a48', { spec: .5 }); Bx(lx, .8, 0, 4.4, 1.6, 11, .7, '#2c2c38'); Cap([lx, h - 2, -5.5], [lx, h + 8, -7.5], .9, .9, '#3a3a48'); }
     for (const [dz, c] of [[-3.8, '#b9733a'], [0, '#d08c48'], [3.8, '#c98440']]) Bx(x + w / 2, h - 1, dz, w, 2, 3.4, .8, c, { spec: .3, rim: .5 });
@@ -4411,17 +4472,22 @@ const canopy = (x, y, z, r, n, color, seed) => { for (let k = 0; k < n; k++) { c
 function schoolGround(a, b) {
   const mid = (a + b) / 2, len = b - a;
   Bx(mid, -1.3, -8, len, 2.6, 40, 1.2, '#ffffff', { tex: TEX.paving, planar: 34, cast: false, rim: .2 });
-  Bx(mid, -4.6, -6, len + 1.2, 4.8, 44.4, 2.3, '#62bb45', { cast: false, rim: .6 });
-  for (let x = a + 3, k = 0; x < b - 2; x += 4.6, k++) E(x, -6.6 - rnd(x) * 1.4, 14.6, 3, 2.8 + rnd(x + 1) * 1.8, 1.8, k % 2 ? '#4fa83b' : '#6cc84c', { rim: .7 });
-  for (let x = a + 9; x < b - 6; x += 17 + rnd(x) * 14) for (let k = -1; k < 2; k++) Cap([x + k * 1.3, -1, -26], [x + k * 2.8, 3.2 + rnd(x + k) * 2.4, -26], .7, .15, '#56ac48', { cast: false });
-  Bx(mid, -31, -8, len - 1.4, 50, 39, 5, '#ffffff', { tex: TEX.dirt, planar: 52, cast: false, rim: .35 });
-  for (let x = a + 6, k = 0; x < b - 30; x += 26 + rnd(x + 12) * 22, k++) {   // uthuggna stenblock i jordväggen
-    const w = 18 + rnd(x + 13) * 16, h = 9 + rnd(x + 14) * 7, y = -17 - (k % 2) * 13 - rnd(x + 15) * 6;
-    Bx(x + w / 2, y, 10.6, Math.min(w, b - 4 - x), h, 4.4, 3.4, ['#a87a55', '#96694a', '#b58a62'][k % 3], { cast: false, spec: .12, rim: .4 });
+  // Skolgårdens målade idrottsplan och kantsten.
+  Bx(mid, -3.4, 12, len, 3.2, 2.8, .8, '#d7c6aa', { spec: .15 });
+  for (let x = a + 8; x + 24 < b; x += 96) {
+    for (const z of [-23, 5]) Bx(x + 24, .12, z, 48, .18, .8, .08, '#f4e4a5', { cast: false });
+    for (const dx of [0, 24, 48]) Bx(x + dx, .13, -9, .8, .2, 28, .08, '#f4e4a5', { cast: false });
+    Bx(x + 67, .1, -8, 8, .16, 27, .08, '#8eaaa9', { cast: false });
   }
-  for (let x = a + 8; x < b - 6; x += 19 + rnd(x + 2) * 18) { const y = -13 - rnd(x + 3) * 24, r = 2 + rnd(x + 4) * 3; E(x, y, 13, r * 1.2, r * .82, 2.4, rnd(x + 5) > .5 ? '#c9b4a0' : '#a8958a', { cast: false, spec: .2 }); }
-  for (let x = a + 20, k = 0; x < b - 16; x += 72 + rnd(x + 6) * 60, k++) if (Math.abs(x - LEVEL.goal - 24) > 62) frond(x, -1, -25, 7, 15, .3, Math.PI - .3, k + Math.floor(a));       // ormbunkar bakom
-  for (let x = a + 34, k = 0; x < b - 12; x += 96 + rnd(x + 8) * 70, k++) frond(x, -5, 15.5, 5, 10, -Math.PI + .45, -.45, k * 3 + 1);       // blad som hänger över kanten
+  Bx(mid, -30, -8, len - 1, 50, 39, 3, '#d4a47f', { tex: TEX.dirt, planar: 52, cast: false, rim: .35 });
+  Bx(mid, -10, 11, len, 9, 3.8, 1, '#b46f51', { rim: .35 });
+  for (let x = a + 5, k = 0; x + 9 < b; x += 13, k++) {
+    Bx(x + 4, -10, 13, 9, 4.5, 1.2, .5, k % 2 ? '#cf8c68' : '#c27b58', { cast: false });
+  }
+  for (let x = a + 14; x + 12 < b; x += 58) {
+    Bx(x, -19, 12, 14, 8, 2, 1, '#73828b', { spec: .6 });
+    for (let k = -2; k <= 2; k++) Bx(x + k * 2.2, -19, 13.2, .8, 5, .6, .2, '#394a54', { cast: false });
+  }
 }
 function mallGround(a, b) {
   const mid = (a + b) / 2, len = b - a;
@@ -4460,26 +4526,55 @@ function decorMall(L) {
 }
 function decorSchool(L) {
   const gx = L.goal;
-    Bx(gx + 24, 38, -28, 68, 84, 10, 2, '#cf6e50', soft);
-    for (let r = 0; r < 10; r++) for (let c = 0; c < 6; c++) if (rnd(r * 11 + c) > .45) Bx(gx - 3 + c * 11 + (r % 2) * 5, 6 + r * 7.4, -22.7, 9, 4.6, .9, .4, rnd(c * 7 + r) > .5 ? '#e28567' : '#b85a42', { cast: false });
-    Bx(gx + 24, 83, -25, 78, 9, 18, 3.5, '#8c4238', soft);
-    Bx(gx + 24, 21, -22, 28, 44, 2.4, 1.1, '#f6e0c4', soft);
-    for (const dx of [18.5, 29.5]) { Bx(gx + dx, 19.5, -20.4, 10.4, 39, 2, .9, '#3557a8', { spec: .4 }); Bx(gx + dx, 26, -19.2, 6.4, 9, 1, .5, '#a8dcff', { glow: .25, spec: 1 }); }
-    for (const dx of [22.4, 25.6]) E(gx + dx, 18, -18.6, 1.3, 1.3, 1.2, '#ffd83d', { spec: 1 });
-    Bx(gx + 24, 54, -20, 40, 11, 4, 2, '#2a1830'); put(QUAD(), mm(T(gx + 24, 54, -17.8), Sc(35, 8.8, 1)), '#ffffff', { tex: TEX.skolan, glow: .7, cast: false });
-    for (let x = 30, k = 0; x < L.width + 100; x += 104, k++) tree(x + rnd(k) * 46, -84 - rnd(k + 5) * 44, k);
-    for (let x = 0; x < L.width + 60; x += 13) Bx(x, 7, -46, 3.4, 31, 2.2, 1.1, '#eef2f8', soft);        // staket
-    for (let x = 0; x < L.width + 60; x += 208) for (const y of [8, 17]) Bx(x + 104, y, -47.4, 208, 2.4, 1.4, .6, '#d8deea');
-    for (let x = 70, k = 0; x < L.width; x += 134, k++) {                    // blombuskar
-      const bx = x + rnd(k + 9) * 60;
-      for (const [dx, dy, r, c] of [[-9, 2, 8, '#2f8044'], [0, 5, 10.5, '#43a252'], [10, 2, 7.5, '#37903f'], [3, 11, 5, '#66bf5c']]) { put(sphere(16, 11), mm(T(bx + dx, dy, -36), Sc(r, r * .85, r * .8)), c, { rim: .8 }); canopy(bx + dx, dy, -36, r, Math.round(r * .8), LEAVES[(k + Math.round(r)) % 4], k * 17 + dx + 20); }
-      for (let j = 0; j < 7; j++) E(bx - 12 + j * 4.2, 5 + rnd(j + k) * 8, -28 + rnd(j) * 2, 1.7, 1.7, 1.2, j % 2 ? '#ff85bd' : '#fff4c0', { glow: .25 });
+  // Skolans entré.
+  Bx(gx + 24, 38, -28, 68, 84, 10, 2, '#cf6e50', soft);
+  Bx(gx + 24, 83, -25, 78, 9, 18, 3.5, '#8c4238', soft);
+  Bx(gx + 24, 21, -22, 28, 44, 2.4, 1.1, '#f6e0c4', soft);
+  for (const dx of [18.5, 29.5]) {
+    Bx(gx + dx, 19.5, -20.4, 10.4, 39, 2, .9, '#3557a8', { spec: .4 });
+    Bx(gx + dx, 26, -19.2, 6.4, 9, 1, .5, '#a8dcff', { glow: .25, spec: 1 });
+  }
+  Bx(gx + 24, 54, -20, 40, 11, 4, 2, '#2a1830');
+  panel(gx + 24, 54, -17.8, 35, 8.8, TEX.skolan, { glow: .5 });
+  // Klassrumsfasader bakom gården. Fönster, takrännor och dörrar ger flera djup.
+  for (let x = 0, n = 0; x < L.width + 140; x += 164, n++) {
+    const z = -93, col = n % 2 ? '#c87858' : '#d48965';
+    Bx(x + 80, 37, z, 162, 78, 16, 2, col, { rim: .45 });
+    Bx(x + 80, 74, z + 1, 165, 5, 20, 1.4, '#f0d7b4');
+    Bx(x + 80, 79, z, 166, 5, 21, 1.8, '#854b43');
+    Bx(x + 80, 4, z + 1, 162, 8, 18, 1, '#a95f48');
+    for (let row = 0; row < 2; row++) {
+      const y = 22 + row * 30;
+      for (let c = 0; c < 5; c++) {
+        const wx = x + 16 + c * 32;
+        Bx(wx, y, z + 8.4, 23, 23, 2, 1, '#f3dfc5');
+        Bx(wx, y, z + 9.6, 19, 19, 1.2, .6, '#77b6d5', { spec: .85, glow: .1 });
+        Bx(wx, y, z + 10.4, 1.1, 19, .8, .3, '#f3dfc5', { cast: false });
+        Bx(wx, y - 2, z + 10.4, 19, 1.1, .8, .3, '#f3dfc5', { cast: false });
+        Bx(wx - 5, y + 5, z + 10.4, 4, 1.1, .6, .2, '#d2edfa', { cast: false });
+        Bx(wx, y - 12, z + 9.5, 25, 2, 4, .7, '#aa6149');
+      }
     }
-    for (let x = 190; x < L.width; x += 330) {                                // lyktstolpar
-      Cap([x, -8, -40], [x, 62, -40], 1.6, 1.2, '#34495c', { spec: .6 }); Cap([x, 62, -40], [x + 10, 66, -40], 1, 1, '#34495c');
-      E(x + 11, 63.5, -40, 4.2, 2.8, 4.2, '#2a3b4b', { spec: .6 }); E(x + 11, 61, -40, 3, 2, 3, '#ffedaa', { glow: 1 });
+    for (let c = 0; c < 10; c++) {
+      Bx(x + 8 + c * 16, 8, z + 9.2, 11, 1, .8, .3, '#e3b18d', { cast: false });
     }
-  for (let x = 200; x < L.width; x += 330) bunting(x, x + 330, 60, -40, 15);
+  }
+  // Staket och basketkorgar står bakom spelvägen.
+  for (let x = 0; x < L.width + 60; x += 16) Bx(x, 8, -45, 1.8, 24, 2, .7, '#507c80', { spec: .5 });
+  for (let x = 0; x < L.width + 60; x += 192) {
+    for (const y of [2, 18]) Bx(x + 96, y, -45, 192, 1.4, 2, .6, '#71989b', { spec: .5 });
+    const hx = x + 62;
+    Cap([hx, 0, -36], [hx, 38, -36], 1.2, 1.2, '#526578', { spec: .6 });
+    Bx(hx, 38, -34, 20, 14, 2, 1, '#f3e7d4');
+    Bx(hx, 35, -32.8, 8, 5, .6, .2, '#dc6a3e', { cast: false });
+    put(torus(4.5, .6), mm(T(hx, 31, -28), Rx(Math.PI / 2)), '#e86b36', { spec: .7 });
+    for (const dx of [-3, 0, 3]) Cap([hx + dx, 30, -27], [hx + dx * .6, 25, -28], .25, .25, '#f4e5cf', { cast: false });
+  }
+  for (let x = 25; x < L.width; x += 260) {
+    Bx(x, 12, -42, 27, 21, 2.6, 1, '#497888');
+    Bx(x, 12, -40.5, 23, 17, 1, .4, '#e0b576');
+    for (let k = 0; k < 3; k++) Bx(x - 7 + k * 7, 13 + (k % 2) * 2, -39.7, 5, 8, .6, .2, ['#f9e9bd', '#8ccbd3', '#f39b87'][k], { cast: false });
+  }
 }
 /* ---------- nya miljöer: mönster och skyltar ---------- */
 const board = (label, w, bg, fg, rim) => tex(w, 64, c => {
@@ -5451,7 +5546,7 @@ function ropeModel(s, kind) {                               // hopprep (inneband
     }
   });
 }
-const SNAKEFN = { innebandy: s => ropeModel(s, 'rope'), jul: s => ropeModel(s, 'lights') };
+const SNAKEFN = { skola: s => ropeModel(s, 'rope'), innebandy: s => ropeModel(s, 'rope'), jul: s => ropeModel(s, 'lights') };
 function coneModel(pl) {                                    // innebandy: en orange kon som poppar upp ur en lucka i golvet
   const cx = pl.x + 9, up = pl.up, bulb = pl.warn ? .14 + Math.sin(S.t * .6) * .03 : 0, h = Math.max(up, bulb), sh = pl.warn ? Math.sin(S.t * 1.4) * 1.1 : 0;
   Bx(cx, 1.2, 0, 15, 2.4, 10.4, 1, '#2a3350', { spec: .4 }); Bx(cx, 2.5, 0, 11, .6, 7.6, .3, '#ffd23d', { cast: false }); E(cx, 2.7, 0, 4.8, .5, 3.8, '#0a0e1a', { cast: false });
@@ -5478,7 +5573,7 @@ function icicleModel(pl) {                                  // jul: isspik som s
     E(bx, ey - 3.4, 3.2, 2.2, .9, .6, '#0a2a4a', { cast: false });
   }
 }
-const PLANTFN = { innebandy: coneModel, jul: icicleModel };
+const PLANTFN = { skola: coneModel, innebandy: coneModel, jul: icicleModel };
 const PLANTS = {
   skola: ['#2fa84a', '#d02838', '#ffffff'], mall: ['#7a3ac8', '#ff5ab8', '#ffe0f4'], camp: ['#1f8a3c', '#e83a2a', '#ffd23d'],
   zone: ['#4a4d55', '#e0222c', '#ffffff'], chile: ['#3a8a4a', '#d4202c', '#ffffff'], salvador: ['#2a7a3a', '#ffb020', '#ff5a3a'],
@@ -5947,16 +6042,37 @@ function toys3d(on) {
     Bx(t.x - 37, 8, 1, 13, 16, 13, 2, '#5a5e68', { spec: .5 });
     E(t.x - 37, 16, 8, 5, 5, 3, open ? '#65d78c' : '#ffd34d', { glow: .6 });
     if (!open) {
-      Bx(t.x + t.w / 2, t.h / 2, 0, t.w, t.h, 24, 2, '#b77c36', { spec: .4 });
-      for (let y = 12; y < t.h; y += 18) Bx(t.x + t.w / 2, y, 12, t.w + 1, 2, 1, .4, '#67451e');
+      Bx(t.x + t.w / 2, t.h / 2, 0, t.w, t.h, 24, 2, '#547f87', { spec: .5 });
+      for (let y = 8; y < t.h; y += 12) Bx(t.x + t.w / 2, y, 12, t.w + 1, 1.6, 1, .4, '#b6d2cf');
+      Bx(t.x + t.w / 2, t.h - 5, 0, t.w + 2, 4, 25, 1, '#e0b65c');
     }
   }
   for (const t of L.tunnels || []) if (!t.gate && on(t.x - 20, t.w + 40)) {                       // vägg med liten rund tunnel nertill
-    const m = t.x + t.w / 2; Bx(m, 34 + t.h / 2 - 2, -2, t.w, t.h - 32, 26, 1.4, '#9aa0a8', { spec: .2, rim: .5 }); for (const d of [-1, 1]) Bx(m + d * (t.w / 2 - 4), 16, -2, 8, 32, 26, 1, '#9aa0a8', { rim: .5 });
+    const m = t.x + t.w / 2;
+    if (th === 'skola') {
+      // Skåp med öppning vid golvet.
+      Bx(m, 34 + t.h / 2 - 2, -2, t.w, t.h - 32, 26, 1.4, '#4788a8', { spec: .4 });
+      for (const y of [55, 86, 115]) {
+        Bx(m, y, 11.5, t.w - 2, 1, 1, .3, '#245675');
+        for (const dy of [4, 7, 10]) Bx(m - 3, y - dy, 11.7, 10, .8, .8, .2, '#b4dce4', { cast: false });
+        Bx(m + 9, y - 6, 12, 2, 5, 1.3, .6, '#e6c45a', { spec: .8 });
+      }
+      for (const d of [-1, 1]) Bx(m + d * (t.w / 2 - 4), 16, -2, 8, 32, 26, 1, '#4788a8');
+      Bx(m, t.h + 1, -2, t.w + 3, 2.4, 28, .8, '#b4dce4'); continue;
+    }
+    Bx(m, 34 + t.h / 2 - 2, -2, t.w, t.h - 32, 26, 1.4, '#9aa0a8', { spec: .2, rim: .5 }); for (const d of [-1, 1]) Bx(m + d * (t.w / 2 - 4), 16, -2, 8, 32, 26, 1, '#9aa0a8', { rim: .5 });
     put(torus(9, 2.2), mm(T(m, 17, 11.4)), '#6a7078', { spec: .5 }); Bx(m, 15, -2, t.w - 15, 30, 24, 4, '#1a1c22', { cast: false }); Bx(m, t.h + 1, -2, t.w + 3, 2.4, 28, .8, '#c8ccd4', { spec: .4 });
   }
   for (const c of S.crates || []) if (on(c.x - 10, c.w + 20)) {                         // tung trälåda med järnbeslag
-    const m = c.x + c.w / 2; Bx(m, c.h / 2, 0, c.w, c.h, 22, 1.2, '#a8743e', { spec: .2, rim: .6 });
+    const m = c.x + c.w / 2;
+    if (th === 'skola') {
+      Bx(m, c.h / 2, 0, c.w, c.h, 22, 2, '#477e9c', { spec: .5, rim: .6 });
+      Bx(m, c.h - 2, 0, c.w + 1, 4, 23, 1.2, '#8cbaca', { spec: .6 });
+      Bx(m, c.h / 2, 11.2, 12, 7, 1, .4, '#f4e3b2');
+      for (const dx of [-8, 8]) Bx(m + dx, c.h / 2, 11.5, 2, c.h - 4, 1, .4, '#d7bd66', { spec: .8 });
+      continue;
+    }
+    Bx(m, c.h / 2, 0, c.w, c.h, 22, 1.2, '#a8743e', { spec: .2, rim: .6 });
     for (const y of [3, c.h - 3]) Bx(m, y, 11.2, c.w + .4, 2.2, .8, .3, '#5a5e68', { spec: .8, cast: false }); for (const q of [-1, 1]) Bx(m + q * (c.w / 2 - 2.6), c.h / 2, 11.2, 2.4, c.h, .8, .3, '#5a5e68', { spec: .8, cast: false });
     at(mm(T(m, c.h / 2, 11.3), Rz(.78)), () => Bx(0, 0, 0, c.w * 1.25, 2.4, .6, .3, '#8a5a2e', { cast: false }));
   }
@@ -6670,4 +6786,5 @@ const CLIPS = [
 
 </body>
 </html>
+
 
