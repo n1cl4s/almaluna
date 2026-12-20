@@ -9,6 +9,7 @@ En fristående bana. `index.html` är hela spelet i en fil och fungerar utan nä
 | `src/flicka.js` | Skelett, hår och tyg som fjädrar, ansikte |
 | `src/spelare.js` | Styrning: fart, hopp, hoppbuffert (`BUFFERT`), hopp efter kanten (`KANTTID`) |
 | `src/bana.js` | Mark, hinder, stjärnor och alla lager |
+| `src/fran_demo.js` | Skolhus, klätternät, lådor, däckgunga, flagga, boll och bokstäver från `demo/` |
 | `src/main.js` | Ljus, kamera, startbild, systern som följer efter, Lo |
 
 ```

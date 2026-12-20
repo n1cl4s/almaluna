@@ -11,7 +11,7 @@ const c3 = h => { const c = new T.Color(h); return `vec3(${c.r.toFixed(4)},${c.g
 const KANT = `#include <lights_fragment_end>
   { vec3 Nv = normalize(normal), Vv = normalize(vViewPosition), UPv = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); reflectedLight.indirectDiffuse += diffuseColor.rgb * pow(1. - max(dot(Nv, Vv), 0.), 3.) * max(0., dot(Nv, UPv) * .6 + .4) * vec3(.45, .55, .62); }`;
 
-// ---- fasta saker: typ 0 målat, 1 trä, 2 tegel, 3 takpannor, 4 metall, 5 sten, 6 fönsterglas, 7 gummi ----
+// ---- fasta saker: typ 0 målat, 1 trä, 2 tegel, 3 takpannor, 4 metall, 5 sten, 6 fönsterglas, 7 gummi, 8 tänt fönster, 9 korrugerad plåt ----
 export const sakMaterial = () => { const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: 0 });
   m.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 mt; varying vec4 vM; varying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvM = mt; vW = (modelMatrix * vec4(position, 1.)).xyz;');
@@ -24,6 +24,8 @@ export const sakMaterial = () => { const m = new T.MeshStandardMaterial({ vertex
       else if (k == 5) { float n = fbm(u * 3.1 + sd * 20.); c *= .78 + .42 * n; ru = .92; }
       else if (k == 6) { vec2 f = u; float gl = smoothstep(.0, .02, sin((f.x + f.y) * 2.6 + sd * 6.) - .55) * .5; c = mix(${c3('#3f6f93')}, ${c3('#a9dcf2')}, clamp(f.y * .45 + .1 + .2 * sd, 0., 1.)) + gl * .25; ljus = c * .22; ru = .18; }
       else if (k == 7) { ru = .62; c *= .85 + .3 * step(.5, fract(u.x * 9.)); }
+      else if (k == 8) { float g = brus(u * vec2(2.2, 1.3) + sd * 40.); c = mix(vec3(.93, .50, .16), vec3(1., .80, .42), clamp(u.y * .5 + .55 + .25 * (g - .5), 0., 1.)); c *= 1. - .30 * smoothstep(.52, .60, g) * step(u.y, .05); c += .16 * smoothstep(.0, .02, sin((u.x + u.y) * 2.6 + sd * 6.) - .72); ljus = c * .34; ru = .25; }
+      else if (k == 9) { float v = sin(u.x * 30.), q = clamp(1. - fwidth(u.x) * 12., 0., 1.); c *= .95 + .13 * v * q; c *= .95 + .09 * fbm(u * vec2(.8, .3) + sd * 9.); ru = .55; }
       else { c *= .94 + .12 * fbm(u * 2.4 + sd * 9.); }
       diffuseColor.rgb = c;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = ru;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += ljus;').replace('#include <lights_fragment_end>', KANT);
