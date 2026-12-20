@@ -1116,7 +1116,11 @@ try { PIECES = new Set(JSON.parse(localStorage.getItem(PIECE_KEY) || '[]')); } c
 // utseende per miljö: dimma, ljus (nere/uppe/sol) och färger för 2D-lagren
 /* de stora banorna får en ny sträcka i mitten, byggd av samma bitar men med banans egna hinder */
 const NYTT = {
-  0: c => c.flat(30).high().stones(3).duo('bench').blocks('b?b').bridge().plant().friend().cp().schoolPuzzle().elevators().flat(36).solid('bike').ball().stairs().barrel().blocks('?h?').stones(2).duo('bike').lift().island().flat(40),
+  0: c => c.flat(30).solid('bench').island().solid('bench').gap(44).tokens(3).cp()
+    .solid('bike').island().gap(44).solid('bench').flat(40).schoolPuzzle()
+    .island().solid('bench').gap(46).tokens(3).cp()
+    .stairs().solid('bike').island().gap(44).solid('bench').island()
+    .flat(50).tunnel().crate().island().gap(44).tokens(3).flat(40),
   1: c => c.flat(30).duo('cart').ferry().blocks('?b?b?').solid('planter').high().friend().cp().stones(3).solid('gifts').elevators().flat(36).ball().ball().bridge().plant().blocks('b?h?b').stairs().lift(180).duo('bench').flat(40),
   2: c => c.flat(30).ball().ball().solid('ad').stones(4).high().blocks('b?b').friend().cp().ferry().duo('pile').bridge().stairs().ball().plant().elevators().flat(36).blocks('?h?').solid('dug').stones(3).ball().island().flat(40),
   3: c => c.flat(30).pad().bars(210).stones(3).elevators().flat(36).duo('cube').ferry().blocks('?b?b?').cp().friend().high().solid('foam').bridge().pad().bars(300).ninja().ball().ball().stones(3).blocks('?h?').elevators().flat(36).plant().solid('cube').flat(40),
