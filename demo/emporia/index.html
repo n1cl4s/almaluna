@@ -1291,6 +1291,17 @@ LEVELS.forEach(L => {
     for (const [x, w] of [[4040, 52], [4330, 56], [4640, 54], [4960, 58], [5270, 54]]) bage(L, x, w, 136, 3); L.tokN = L.apples.length; }
   { const L = kopia(2, 'v2', 'Månhallen', { mane: 1, looks: { fog: [.34, .16, .62], lo: [.20, .12, .30], hi: [.42, .28, .80], sun: [1.45, 1.2, 1.7], tint: '#6a1ac850', dark: '#10042c30', ray: [220, 150, 255, .09], ljus: .9 } }); delete L.mork; L.apples.forEach((q, k) => { if (k % 2) q[1] = Math.max(34, q[1] - 46); }); }
   kopia(3, 'v3', 'Emporia, rea', { rea: 240 }); }
+for (const L of LEVELS.filter(q => q.id === 0 || q.id === 'v0')) {
+  rensa(L, 690, 1480); L.stars = L.stars.filter(q => q[0] < 690 || q[0] > 1480); L.friendBoxes = L.friendBoxes.filter(q => q[0] < 690 || q[0] > 1480); L.grad = [1500, 1501];
+  const tunn = (x, y, w) => ({ x, y, w, h: 7, tunn: 1 }), golv = (x, y, w) => ({ x, y, w, h: 14 });
+  L.torn = { a: 690, b: 1146, topp: -280, bana: [1146, -280, 1490, 184], ut: [712, -62] };
+  L.vagg = [golv(800, 70, 330), golv(694, -44, 316), golv(805, -158, 80), golv(1045, -158, 85),
+    { x: 1130, y: -280, w: 16, h: 464, stock: 1 }, { x: 680, y: -230, w: 14, h: 200, stock: 1 },
+    tunn(770, 142, 46), tunn(705, 106, 50), tunn(1084, 28, 46), tunn(1012, -8, 42), tunn(1086, -200, 44), tunn(1008, -240, 46), tunn(1072, -280, 58)];
+  L.lifts.push({ x: 733, y: -104, w: 54, ax: 0, ay: 50, per: 210, ph: 0 }); L.vines.push({ x: 965, y: -320, len: 106, amp: .74, per: 168, ph: 0 });
+  L.chocolates.push([1098, 150]); L.stars.unshift([1096, -330]); L.milks.push([705, -70]); L.cps.push(1505); L.cps.sort((a, b) => a - b);
+  L.apples.push([788, 120], [722, 84], [860, 48], [940, 48], [1020, 48], [1102, 4], [1028, -32], [930, -68], [850, -68], [770, -68], [840, -182], [946, -196], [966, -188], [986, -196], [1080, -182], [1102, -224], [1026, -264], [1220, -262], [1290, -120], [1360, 60]); L.tokN = L.apples.length;
+}
 const zonNu = () => LEVEL.zoner && S && S.p && S.rum == null && LEVEL.zoner.find(z => S.p.x > z.a - 60 && S.p.x < z.b + 60) || null;
 const bitar = () => MAIN.filter(L => PIECES.has(L.id)).length;                               // pusselbitar från banorna som finns
 const THEMES = {
@@ -1811,6 +1822,22 @@ function hurt(src) {                      // src = fiendens mitt i x, så att kn
     p.inv = 100; p.vy = -3.5; p.roll = 0; recoil();
   } else loseLife(true);
 }
+const banY = x => { const [a, b, c, d] = LEVEL.torn.bana, u = Math.max(0, Math.min(1, (x - a) / (c - a))); return b + (d - b) * u * u * (3 - 2 * u); };      // rutschkanans höjd
+function tornUpdate(p) {
+  const T_ = LEVEL.torn; if (!T_ || S.bonus) { S.hy = (S.hy || 0) * .9; return; }
+  const [a, , c] = T_.bana, mx = p.x + 6;
+  if (mx > a && mx < c) { const y = banY(mx); if (S.rutsch && p.vy >= 0 && !(p.ground && p.y + 22 < y - 8) || !S.rutsch && p.vy >= 0 && p.y + 22 >= y - 3 && p.y + 22 < y + 22) { if (!S.rutsch) svisch(500, 1400, .5, .1); S.rutsch = 1; p.y = y - 22; p.vy = 0; p.ground = true; if (S.t % 4 === 0) burst(mx - 6, y, '#fff3c0', 2, 1); } else S.rutsch = 0; } else S.rutsch = 0;
+  const inne = p.x > T_.a - 60 && p.x < c + 40, mal = inne ? Math.min(0, p.y - 92) : 0; S.hy = (S.hy || 0) + (mal - (S.hy || 0)) * .11; if (S.hy > -.3) S.hy = 0;
+  S.rull = S.rull || []; if (p.x > T_.a && p.x < T_.b && p.y < 160 && S.clock % [250, 200, 160][DIFF] === 20) { S.rull.push({ x: T_.ut[0], y: T_.ut[1], vx: 1.05, vy: 0, a: 0 }); beep(110, .16, 'triangle', 40); }
+  for (const e of S.rull) {                                                         // pumpor rullar ner samma väg som man klättrar
+    const f0 = e.y + 14; e.x += e.vx * DSPEED(); e.vy = Math.min(5, e.vy + .25); e.y += e.vy; e.a -= e.vx * .14; let mark = 0;
+    for (const v of LEVEL.vagg) { if (v.tunn) continue; if (v.stock) { if (e.x + 14 > v.x && e.x < v.x + v.w && e.y + 10 > v.y) { e.vx = -e.vx; e.x += e.vx * 3; } continue; } if (e.x + 10 > v.x && e.x + 4 < v.x + v.w && f0 <= v.y + 5.1 && e.y + 14 >= v.y) { if (e.vy > 2) beep(130, .07, 'triangle', -40); e.y = v.y - 14; e.vy = 0; mark = v; } }
+    if (mark && e.golv !== mark) { e.golv = mark; e.vx = mark.y > 0 ? -Math.abs(e.vx) : Math.abs(e.vx); }
+    if (e.y > FLOOR - 14) { e.y = FLOOR - 14; e.vy = 0; } if (e.x < T_.a - 4 && e.y > 0) { e.dead = 1; burst(e.x + 7, e.y + 7, '#f08a26', 12, 1.8); }
+    if (!e.dead && S.rullFoe) S.rullFoe(e, e.x + 1, e.y + 1, 12, 12); if (S.mode !== 'play') return;
+  }
+  S.rull = S.rull.filter(e => !e.dead);
+}
 function loseLife(paid) {
   S.falls++;
   const a = S.active, L = S.lives;
@@ -1888,15 +1915,18 @@ function update() {
   if (p.roll > 0) p.roll--;
 
   const dir = (right ? 1 : 0) - (left ? 1 : 0);
+  if (!dir || dir !== p.satsD || S.riding || S.swim) { if ((p.sats || 0) > 30 && dir && p.ground) { burst(p.x + 6, p.y + 21, '#e9e2d0', 9, 1.3); svisch(900, 300, .12, .04); } p.sats = 0; } else if (p.ground && Math.abs(p.vx) > .6) p.sats = Math.min(48, (p.sats || 0) + 1);
+  p.satsD = dir;
   if (dir) p.face = dir;
   const fast = S.boost > 0;
   if (S.riding) {                          // cykeln går fortare, tar lite tid att få upp farten och rullar vidare
     const target = S.rv ? 3.35 * [.9, 1, 1.12][DIFF] : dir * (fast ? 4.1 : 3.1);
     p.vx += (target - p.vx) * (S.rv ? .09 : !dir ? (p.ground ? .035 : .01) : p.vx * dir < 0 ? .16 : .07);
   } else {
-    const target = p.roll ? p.face * (fast ? 4.2 : 3.2) : dir * girl.speed * PACE * (fast ? 1.7 : 1);       // PACE: lite lugnare takt
+    const target = p.roll ? p.face * (fast ? 4.2 : 3.2) : dir * girl.speed * PACE * (fast ? 1.7 : 1) * (1 + .26 * Math.max(0, (p.sats || 0) - 14) / 34);       // PACE: lite lugnare takt
     if (p.kb > 0) p.kb--; else p.vx += (target - p.vx) * (p.ground ? (S.hal ? .05 : .22) : .16) + (S.vind && !S.swim ? S.vind * (p.ground ? .05 : .075) : 0);        // under knuffen styr man inte
   }
+  if (S.rutsch) { p.vx += (2.5 - p.vx) * .12; p.face = 1; }
   if (p.dash > 0) {
     p.dash--; p.vx = p.dd * (p.dash ? 5.3 : 2.7);
     S.fx.push({ sl: 12 + Math.random() * 12, x: p.x + 6 - p.dd * 8, y: p.y - 8 + Math.random() * 28, vx: p.dd * .6, vy: 0, d: p.dd, life: 12, dust: true, color: DCOL[S.active] });
@@ -1909,7 +1939,7 @@ function update() {
   if (!jumpHeld && p.vy < -2.2 && !p.bounce) p.vy = -2.2;
   if (p.vy >= 0) p.bounce = 0;
   if (LEVEL.is) S.hal = 1;
-  p.vy = Math.min(p.vy + (jumpHeld && Math.abs(p.vy) < 1.2 && !p.glide && !S.fly ? .16 : .28) * (LEVEL.mane && !S.fly ? .52 : 1), LEVEL.mane ? 3.6 : 6);   // lite svävande högst upp i hoppet, lättare att landa
+  p.vy = Math.min(p.vy + (jumpHeld && Math.abs(p.vy) < 1.2 && !p.glide && !S.fly ? .16 : .28) * (LEVEL.mane && !S.fly ? .52 : 1) * (p.vy > 1.2 && !S.fly && !p.kb ? 1.16 : 1), LEVEL.mane ? 3.6 : 6.4);   // lite svävande högst upp i hoppet, lättare att landa
   p.glide = girl.glide && !S.riding && !S.fly && jumpHeld && !p.ground && p.vy > .9;
   if (p.glide) p.vy = .9;
   if (p.dash > 0) { p.vy = 0; p.glide = false; }
@@ -1926,6 +1956,9 @@ function update() {
       if (p.vy >= -1.2 && p.y + 22 - top <= 7 && p.y + 22 > top) { p.y = top - 22; if (p.vy < 0) p.vy = 0; }          // missar kanten med några pixlar: lyfts upp på den
       else p.x = p.vx > 0 ? s.x - 12 : s.x + s.w;
     }
+  }
+  for (const v of LEVEL.vagg || []) if (!v.tunn && hit(p, v.x, v.y, v.w, v.h)) {
+    if (p.vy >= -1.2 && p.y + 22 - v.y <= 7) { p.y = v.y - 22; if (p.vy < 0) p.vy = 0; } else { p.x = (p.oldX + 6 < v.x + v.w / 2) ? v.x - 12 : v.x + v.w; p.sats = 0; }
   }
   for (const t of LEVEL.tunnels || []) if (hit(p, t.x, FLOOR - t.h, t.w, t.h)) {              // bara Alma får plats i tunneln (utan kompis kan vem som helst)
     if (S.active === 1 && S.partner) { p.x = p.vx > 0 ? t.x - 12 : t.x + t.w; if (S.t % 40 === 0) say(p.x + 6, p.y - 10, 'För trångt!'); }
@@ -1967,6 +2000,12 @@ function update() {
   for (const [a, b] of LEVEL.ground) land(a, FLOOR, b - a);
   for (const s of LEVEL.solids) { land(s.x, FLOOR - s.h, s.w, s.kind === 'pad' ? s : null, 2); if (s.k > 0) s.k = Math.max(0, s.k - .05); }
   for (const l of LEVEL.ledges) land(l.x, l.y, l.w, null, 2);
+  for (const v of LEVEL.vagg || []) {
+    land(v.x, v.y, v.w, null, v.tunn ? 2 : 0);
+    if (!v.tunn && p.vy < 0 && p.x + 10 > v.x && p.x + 2 < v.x + v.w && p.y - 12 < v.y + v.h && oldFeet - 34 >= v.y + v.h - 1) {      // huvudet i taket, men precis vid kanten glider hon förbi
+      const l = p.x + 10 - v.x, r = v.x + v.w - p.x - 2; if (l < 7) p.x = v.x - 10; else if (r < 7) p.x = v.x + v.w - 2; else { p.y = v.y + v.h + 12; p.vy = .4; p.bounce = 0; beep(140, .05, 'triangle', -30); }
+    }
+  }
   for (const c of S.crates || []) land(c.x, FLOOR - c.h, c.w, null, 2);
   toyLand(p, land, oldFeet); markStuds(p, oldFeet, jumpHeld);
   if (LEVEL.lake) { land(LEVEL.lake.a, FLOOR + LEVEL.lake.d, LEVEL.lake.b - LEVEL.lake.a); if (S.swim && p.ground) S.sw.y = Math.min(0, S.sw.y); }
@@ -1977,6 +2016,7 @@ function update() {
   }
   if (p.ground || S.swim || S.vine || S.cannon || p.vy < -8) p.airDash = true;
   lovUpdate(p); if (p.ground && !wasGround && fall > 2 && LEVEL.theme === 'skola' && !S.bonus) lovyra(p.x + 6, p.y + 20, 5);
+  if (p.ground && !wasGround && fall > 4.6) { S.shake = Math.max(S.shake, 4); beep(95, .1, 'sine', -40); burst(p.x + 6, p.y + 21, '#e9e2d0', 8, 1.8); }
   if (p.ground && !wasGround && fall > 2) { p.squash = 9; burst(p.x + 6, p.y + 21, '#e9e2d0', 8, 1.1); }
   if (p.squash > 0) p.squash--;
   if (p.ground && Math.abs(p.vx) > 1.2 && S.t % (fast ? 3 : 10) === 0)      // damm efter fötterna
@@ -1990,6 +2030,7 @@ function update() {
   if (p.y > H + 20 && !poolAt(p.x + 6) && !(LEVEL.lake && p.x + 12 > LEVEL.lake.a && p.x < LEVEL.lake.b)) { sfx.hurt(); loseLife(); return; }
 
   // bollar och duvor
+  S.rullFoe = (e, x, y, w, h) => foe(e, x, y, w, h);
   const foe = (e, x, y, w, h) => {
     if (e.dead || !hit(p, x, y, w, h)) return;
     const stomp = p.vy > 0 && oldFeet <= y + 6;
@@ -2147,6 +2188,7 @@ function update() {
   if (p.inv > 0) p.inv--;
   for (const f of S.fx) { f.x += f.vx; f.y += f.vy; if (!f.msg && !f.pop && !f.dust && !f.note) f.vy += .09; f.life--; }
   S.fx = S.fx.filter(f => f.life > 0);
+  tornUpdate(p);
   S.trail.push({ x: p.x, y: p.y, face: p.face, ground: p.ground, vx: p.vx, swim: S.swim, bar: !!S.bar, arm: S.armP, pitch: S.swimP });
   if (S.trail.length > 18) S.trail.shift();
   catUpdate(); recordStep(p);
@@ -2155,6 +2197,7 @@ function update() {
   const bx = S.cine > 24 && S.boss ? Math.min(p.x - 34, (p.x + S.boss.x + S.boss.w) / 2 - vw * .5 + 10) : null;
   if (iSalen()) { const [a, b] = S.boss.arena, mal = S.boss.hp > 0 || p.x < b ? (a + b) / 2 - vw / 2 + 6 + (p.x - (a + b) / 2) * Math.max(.12, 1.24 - vw / (b - a)) : p.x - vw * .4; S.cam += (Math.min(LEVEL.mainW - vw, mal) - S.cam) * .1; }
   else if (LEVEL.emp) S.cam += (kamMal(p.x - vw * .4 + ahead) - S.cam) * .1; else S.cam += (Math.max(S.bonus ? LEVEL.rx - 120 : 0, Math.min((S.bonus ? LEVEL.width : LEVEL.mainW) - vw, bx !== null ? bx : p.x - vw * .4 + ahead)) - S.cam) * (bx !== null ? .07 : .1);
+  if (LEVEL.torn && !S.bonus && vw > 380 && p.x > LEVEL.torn.a && p.x < LEVEL.torn.b && !S.rutsch) S.cam += ((LEVEL.torn.a + LEVEL.torn.b) / 2 - 4 - vw / 2 - S.cam) * .12;
   const floorView = Math.max(Math.min(22, H - H / ZOOM), Math.min(H - H / ZOOM, p.y - 58));
   S.camY += (Math.max(0, Math.min(floorView, p.y - 40)) - S.camY) * .09;   // följer med uppåt på hyllorna, och högre bara om hon annars hamnar utanför
 }
@@ -2755,7 +2798,7 @@ function hitBlock(b, i, p) {                                                   /
 }
 function nearLand(p) {                                                          // strax före landning betyder Hopp "hoppa igen", inte dash
   if (p.vy <= 0) return false; const f = p.y + 22, r = Math.max(10, p.vy * 6), on = (x, w, y) => p.x + 12 > x && p.x < x + w && y >= f - 1 && y - f < r;
-  return LEVEL.ground.some(([a, b]) => on(a, b - a, FLOOR)) || LEVEL.solids.some(q => on(q.x, q.w, FLOOR - q.h)) || LEVEL.ledges.some(l => on(l.x, l.w, l.y)) || S.blocks.some(b => !b.used && on(b.x, 16, b.y)) || S.lifts.some(l => on(l.cx, l.w, l.cy));
+  return LEVEL.ground.some(([a, b]) => on(a, b - a, FLOOR)) || LEVEL.solids.some(q => on(q.x, q.w, FLOOR - q.h)) || LEVEL.ledges.some(l => on(l.x, l.w, l.y)) || (LEVEL.vagg || []).some(l => on(l.x, l.w, l.y)) || S.blocks.some(b => !b.used && on(b.x, 16, b.y)) || S.lifts.some(l => on(l.cx, l.w, l.cy));
 }
 const AV = { len: 1.5, head: 1, hy: 25.5 };                                      // armgångens mått: armlängd, huvud, handhöjd
 const HEAD = () => S.active ? 18 : 15;                                          // så långt sticker huvudet upp ovanför träffrutan
@@ -3941,14 +3984,14 @@ function draw() {
   }
   const sk = Math.min(S.shake || 0, 16), jx = sk ? (Math.random() - .5) * sk * .4 : 0, jy = sk ? (Math.random() - .5) * sk * .32 : 0;   // skakning
   const cam = Math.round(S.cam * 4) / 4 + jx;
-  const zoom = S.mode === 'title' ? (D3 ? TZ() : 1) : ZOOM, camY = (zoom > 1 ? S.camY : zoom < 1 ? H - H / zoom : 0) + (S.mode === 'title' ? 0 : S.dive || 0) + jy;
+  const zoom = S.mode === 'title' ? (D3 ? TZ() : 1) : ZOOM, camY = (zoom > 1 ? S.camY : zoom < 1 ? H - H / zoom : 0) + (S.mode === 'title' ? 0 : (S.dive || 0) + (S.hy || 0)) + jy, bakY = S.mode === 'title' ? 0 : Math.round((S.hy || 0) * .78);
   const near = paint => { g.save(); g.scale(zoom, zoom); g.translate(0, -camY); paint(); g.restore(); };   // kameran nära tjejerna
-  if (zoom < 1) { g.save(); const dy = zoom * (FLOOR - camY) - FLOOR; g.translate(0, dy); softBackground(cam); g.restore(); if (dy > 0) g.drawImage(cv, 0, Math.ceil(dy * 4) + 1, cv.width, 2, 0, 0, W, dy + .4); }
-  near(() => { if (zoom >= 1) softBackground(cam); if (D3) backdrop(cam); else { world(cam); boss2d(cam); toys2d(cam); npc2d(cam); cat2d(cam); girls(cam); } });
+  if (zoom < 1) { g.save(); const dy = zoom * (FLOOR - camY + bakY) - FLOOR; g.translate(0, dy); softBackground(cam); g.restore(); if (dy > 0) g.drawImage(cv, 0, Math.ceil(dy * 4) + 1, cv.width, 2, 0, 0, W, dy + .4); }
+  near(() => { if (zoom >= 1) { g.save(); g.translate(0, bakY); softBackground(cam); g.restore(); if (bakY) { const top = Math.ceil((bakY - camY) * zoom * 4) + 2; if (top > 2) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(cv, 0, top, cv.width, 2, 0, 0, cv.width, top); g.restore(); } } } if (D3) backdrop(cam); else { world(cam); boss2d(cam); toys2d(cam); npc2d(cam); cat2d(cam); girls(cam); } });
   if (D3) D3.draw(cam, zoom, camY);                                        // banan och tjejerna i riktig 3D
   near(() => { if (LEVEL.theme === 'mall') fountainWater(cam); else pitFill(cam); effects(cam); });
   near(() => lakeFill(cam));
-  if (!LEVEL.lake && !LEVEL.emp && !(S.dive > 30)) { g.save(); g.translate(0, (S.dive || 0) * 4); foreground(cam * zoom); g.restore(); }
+  if (!LEVEL.lake && !LEVEL.emp && !(S.dive > 30)) { g.save(); g.translate(0, (S.dive || 0) * 4 - (S.hy || 0) * 1.5); foreground(cam * zoom); g.restore(); }
   lighting(cam);
   PB = [];
   if (S.mode === 'title') { if (!D3) frontBackdrop(); else { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(40,14,70,.62)'); gr.addColorStop(.34, 'rgba(40,14,70,.12)'); gr.addColorStop(.75, 'rgba(40,14,70,0)'); gr.addColorStop(1, 'rgba(20,8,40,.6)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); } return screenUI(titleScreen); }
@@ -5874,6 +5917,32 @@ function vaxthus(x, z) {
   for (const [y, q] of [[34, 16], [34, -16], [48, 0]]) Cap([x - w / 2, y, z + q], [x + w / 2, y, z + q], 1.1, 1.1, v);
   for (let k = 0; k < 4; k++) { const a = x - w / 2 + (k + .5) * w / 4; panel(a, 21.5, z + 16.2, w / 4, 25, TEX.glasruta); put(QUAD(), mm(T(a, 41, z + 8.4), Rx(-.85), Sc(w / 4, 21, 1)), '#ffffff', { tex: TEX.glasruta, cast: false, spec: .6 }); }
 }
+function jattetrad(L, sno) {
+  const mx = (L.torn.a + L.torn.b) / 2, H_ = y => FLOOR - y, BARK = { rim: .5 }, F = { rim: .9, fur: [.6, .6, .6, 1] }, C = sno ? ['#f4f9ff', '#dfeaff', '#ffffff'] : ['#e8742a', '#f0b430', '#d8542a', '#f8cc4a', '#e0942a'];
+  const lov = (x, y, rx, ry, n, f) => { for (let k = 0; k < n; k++) { const a = k * 2.4, r = Math.sqrt((k + .5) / n), q = 8 + rnd(f + k) * 6; E(x + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r, -128 + (1 - r) * 22 + rnd(f + k * 3) * 6, q * 1.25, q, q, C[Math.floor(rnd(f + k * 7) * C.length)], F); } };
+  // stammen och de stora grenarna bakom
+  for (let k = 0; k < 9; k++) { const a = k / 9 * TAU; Cap([mx + Math.cos(a) * 46, -8, -128 + Math.sin(a) * 18], [mx + Math.cos(a) * 24, 590, -128 + Math.sin(a) * 10], 34, 20, k % 2 ? '#7a4c30' : '#6a4028', BARK); Cap([mx + Math.cos(a) * 30, 34, -120], [mx + Math.cos(a) * 128, -6, -110 + Math.sin(a) * 26], 17, 6, '#6a4028', BARK); }
+  for (const [y, d, l] of [[96, -1, 190], [150, 1, 200], [250, -1, 180], [300, 1, 190], [390, -1, 190], [440, 1, 180], [520, -1, 150], [540, 1, 150]]) { Cap([mx, y, -124], [mx + d * l, y + 46, -112], 15, 7, '#74482e', BARK); lov(mx + d * (l - 4), y + 66, 56, 34, 24, y); }
+  for (let k = 0; k < 7; k++) lov(mx - 190 + k * 63, 596 + (k % 2) * 26, 62, 42, 22, k * 31);
+  // ljusa fönster och dörrar i stammen
+  for (const [x, y] of [[mx - 8, 56], [mx + 18, 178], [mx - 18, 296], [mx + 4, 420]]) { put(ROR(), mm(T(x, y, -90), Rx(Math.PI / 2), Sc(30, 5, 30)), '#4a2c1c'); put(ROR(), mm(T(x, y, -87), Rx(Math.PI / 2), Sc(23, 3, 23)), '#ffd980', { glow: .7, cast: false }); Bx(x, y, -85, 2, 23, 1, .4, '#4a2c1c', NC); Bx(x, y, -85, 23, 2, 1, .4, '#4a2c1c', NC); }
+  for (const v of L.vagg) {
+    const y = H_(v.y), cx = v.x + v.w / 2;
+    if (v.stock) { for (let k = 0; k < 3; k++) { const z = 10 - k * 17; Cap([cx, y - v.h - 4, z], [cx, y - 4, z], 8.4, 8, k % 2 ? '#8a5836' : '#9c6640', BARK); E(cx, y - 2, z, 8, 3.4, 8, sno ? '#ffffff' : '#c8935c', NC); } for (let h = 40; h < v.h - 20; h += 74) put(torus(8.4, 1.1), mm(T(cx, y - v.h + h, 10), Rx(Math.PI / 2), Sc(1.08)), '#e8d0a0', NC); continue; }
+    if (v.tunn) { Bx(cx, y - 3.4, -4, v.w, 6.8, 30, 2, '#c8935c', { rim: .5 }); Bx(cx, y - .4, -4, v.w + 2, 2, 31, 1, sno ? '#ffffff' : '#8cc04a', { rim: .5 }); Cap([cx, y - 5, -14], [cx + (cx < mx ? 20 : -20), y - 34, -70], 3, 4.4, '#74482e', BARK); continue; }
+    const n = Math.round(v.w / 20), w = v.w / n; for (let k = 0; k < n; k++) Bx(v.x + w * (k + .5), y - 7, -4, w - .9, 13, 46, 1.6, ['#b07a48', '#bc8652', '#a66f40'][k % 3], { rim: .5 });
+    Bx(cx, y - .2, -4, v.w + 1, 2.4, 47, 1.1, sno ? '#ffffff' : '#86bc46', { rim: .5 }); for (let k = 0; k < v.w / 9; k++) E(v.x + 3 + k * 9, y - 2.2 - rnd(k) * 2, 19, 5.4, 3 + rnd(k + 4) * 2.4, 2.6, sno ? '#f4f9ff' : ['#7cb03e', '#92c850'][k % 2], NC);
+    for (let k = 0; k < v.w / 74; k++) { const x = v.x + 34 + k * 74; if (x > v.x + v.w - 10) break; Cap([x, y - 14, 10], [x, y - 24, 10], .5, .5, '#4a3020', NC); E(x, y - 28, 10, 3.6, 4.4, 3.6, '#ffe39a', { glow: 1, cast: false }); Bx(x, y - 23.4, 10, 4.4, 1.6, 4.4, .6, '#4a3020', NC); }
+    for (let k = 0; k < v.w / 60; k++) Cap([v.x + 12 + k * 60, y + 2, -24], [v.x + 12 + k * 60, y + 19, -24], 1.3, 1.1, '#d8a86c', NC); Cap([v.x + 4, y + 17, -24], [v.x + v.w - 4, y + 17, -24], 1.1, 1.1, '#e8c48a', NC);
+  }
+  // hålet som pumporna kommer ur, och kojan högst upp
+  put(ROR(), mm(T(L.torn.ut[0] + 2, H_(-54), -20), Rx(Math.PI / 2), Sc(30, 8, 30)), '#8a5836', BARK); put(ROR(), mm(T(L.torn.ut[0] + 2, H_(-54), -14), Rx(Math.PI / 2), Sc(23, 4, 23)), '#2a1812', NC);
+  const ty = H_(L.torn.topp); Cap([1136, ty, -30], [1136, ty + 74, -30], 1.8, 1.4, '#f4f0e6'); for (let k = 0; k < 5; k++) Bx(1140 + k * 6, ty + 64, -30, 6.2, 18 - k * 2.6, 1, .4, k % 2 ? '#6cb4ee' : '#ff7ab8', { rim: .5, cast: false });
+  // rutschkanan
+  const [a, , c] = L.torn.bana, yy = x => { const u = (x - a) / (c - a); return H_(L.torn.bana[1] + (L.torn.bana[3] - L.torn.bana[1]) * u * u * (3 - 2 * u)); }; const N = 44;
+  for (let k = 0; k < N; k++) { const x0 = a + (c - a) * k / N, x1 = a + (c - a) * (k + 1) / N, y0 = yy(x0), y1 = yy(x1), l = Math.hypot(x1 - x0, y1 - y0) + 1.6, r = Math.atan2(y1 - y0, x1 - x0); at(mm(T((x0 + x1) / 2, (y0 + y1) / 2, -2), Rz(r)), () => { Bx(0, -2.4, 0, l, 4.4, 26, 1.2, k % 6 < 3 ? '#ffb83a' : '#ffcf5e', { spec: .9, rim: .6 }); for (const z of [-14, 14]) Bx(0, 1.6, z, l, 9, 3, 1.4, '#e8483a', { spec: .8, rim: .6 }); }); if (k % 7 === 3) Cap([x0, y0 - 5, -8], [x0, -2, -8], 2.6, 2.6, '#8a5836', BARK); }
+}
+function rullPumpor() { for (const e of S.rull || []) { at(mm(T(e.x + 7, FLOOR - e.y - 7, 0), Rz(e.a)), () => at(T(0, -7.4, 0), () => pumpa(0, 0, 9.4))); contact(e.x + 7, e.y + 14, 9); } }
 function kojtrad(x, z) {                                                        // den gamla eken med trädkojan
   const b = '#664432'; Cap([x, -6, z], [x + 3, 50, z], 11, 7, b, { rim: .6, fur: [.4, .1, .4, 1] }); for (const a of [.1, 1, 2.1, 3.1, 4.4]) Cap([x + Math.cos(a) * 5, 5, z + Math.sin(a) * 5], [x + Math.cos(a) * 21, -2.4, z + Math.sin(a) * 13], 4.6, 1.4, b, { rim: .5 });
   Cap([x + 2, 30, z], [x - 30, 52, z + 2], 4.6, 2.4, b); Cap([x + 2, 34, z], [x + 32, 56, z], 4.4, 2.2, b);
@@ -6334,6 +6403,7 @@ function buildWorld(n) {
   if (L.boss) bossal(L);
   for (const s of L.solids) solidModels[s.kind](s.x, s.w, s.h);
   for (const l of L.ledges) ledgeModel(l, th);
+  if (L.torn) jattetrad(L, th === 'jul');
   rensa(false); DECOR[th](L);
   sink = keep;
   try { const ks = sink; sink = () => {}; const B = { kind: L.boss ? L.boss.kind : '', x: 0, w: 30, h: 24, hgt: 0, vy: 0, hp: 3, phase: 1, state: 'roar', t: 0, face: 1, ph: 0, dying: 0 }; if (L.boss) bossModel(B); else { const e = { x: 0, y: 100, v: 1, h: 0, dead: 0, dir: 1, st: 1, t: 9, up: 1, warn: 0, ph: 0, a: 0, b: 9 }; FOE[th](e); BIRD[th](e); (SNAKEFN[th] || (() => {}))(e); (PLANTFN[th] || (() => {}))(e); TOKEN[th](0, 0, 0); } if (L.npc) person(L.npc.kind, { t: 0, pose: 'idle' }); for (const idle of [0, 30]) catModel({ x: 0, f: FLOOR, dir: 1, idle, ph: 0, air: false }); sink = ks; } catch (e) { ROOT = I; console.error('boss', e); } finally { sink = keep; }
@@ -7242,7 +7312,7 @@ function surface(x, feet) {                              // närmaste underlag u
   let best = LEVEL.ground.some(([a, b]) => x > a && x < b) ? FLOOR : null;
   const under = (x0, w, top) => { if (x > x0 - 3 && x < x0 + w + 3 && top >= feet - 1.5 && (best === null || top < best)) best = top; };
   for (const s of LEVEL.solids) under(s.x, s.w, FLOOR - s.h);
-  for (const l of LEVEL.ledges) under(l.x, l.w, l.y);
+  for (const l of LEVEL.ledges) under(l.x, l.w, l.y); for (const l of LEVEL.vagg || []) under(l.x, l.w, l.y);
   return best;
 }
 function contact(x, feet, r, z = 0) {                    // mjuk mörk fläck rakt under
@@ -7634,6 +7704,7 @@ function draw(cam, zoom, camY) {
   list = []; front = []; glows = [];
   if (INZ < GD) things(cam - 60, cam + W / zoom + 60);
   if (emp) { ROOT = T(-GOFF, 0, -GD); things(cam + GOFF - 60, cam + GOFF + W / zoom + 60); ROOT = I; try { empLive(cam - 80, cam + W / zoom + 80); } catch (e) { ROOT = I; console.error('emporia', e); } }
+  if (S.rull && S.rull.length) rullPumpor();
   const gq = emp ? null : ghostNow();
   if (gq && gq.x > cam - 30 && gq.x < cam + W / zoom + 30) {
     const al = .62 * Math.min(1, Math.hypot(gq.x - p.x, gq.y - p.y) / 60);
