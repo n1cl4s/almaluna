@@ -1155,8 +1155,8 @@ function stretch(L, build) {
 }
 MAIN.forEach((L, i) => stretch(L, NYTT[i]));
 const THEMES = {
-  skola:    { fog: [.42, .52, .74], lo: [.17, .11, .12], hi: [.28, .34, .55], sun: [1.45, 1.24, .96], tint: '#3c5aa014', dark: '#0e1c3c4a', haze: '#fff0d0', ray: [255, 224, 160, .11],
-              flare: ['rgba(255,236,170,.38)', 'rgba(255,200,120,.12)'], grade: ['#ffb45a', '#ff9d6a', '#3346b8'], fall: 'leaf', fg: 'vine', token: 'apple', pit: null },
+  skola:    { fog: [.40, .65, .70], lo: [.20, .13, .22], hi: [.38, .52, .62], sun: [1.55, 1.32, .94], tint: '#3c5aa014', dark: '#0e1c3c4a', haze: '#fff0d0', ray: [255, 224, 160, .11],
+              flare: ['rgba(255,236,170,.22)', 'rgba(255,200,120,.08)'], grade: ['#ffc778', '#ffb578', '#604ca0'], fall: 'leaf', fg: 'vine', token: 'apple', pit: null },
   mall:     { fog: [.70, .66, .62], lo: [.20, .15, .14], hi: [.34, .38, .56], sun: [1.5, 1.32, 1.04], tint: '#ffe8c012', dark: '#2a1c1844', haze: null, ray: [255, 224, 160, .05],
               flare: ['rgba(255,214,236,.30)', 'rgba(255,190,220,.10)'], grade: ['#ffb45a', '#ff9d6a', '#3346b8'], fall: null, fg: null, token: 'coin', pit: 'water' },
   camp:     { fog: [.30, .27, .52], lo: [.11, .10, .20], hi: [.22, .28, .58], sun: [1.5, 1.42, 1.25], tint: '#2a2a7a22', dark: '#0a0a2c50', haze: '#8c9cff', ray: [200, 215, 255, .07],
@@ -2698,8 +2698,104 @@ function goal2d(gx) {                                                      // m�
 const GROUND2D = { camp: ['#2c7a32', '#1c5a24'], zone: ['#3a1a78', '#1a0c3a'], chile: ['#8a7e6c', '#5e5446'], salvador: ['#3a3038', '#26202a'], innebandy: ['#2f6a98', '#1d4a70'], jul: ['#6a5646', '#42342a'], bellagio: ['#c8a884', '#8a7058'], djungel: ['#7a4a2c', '#4a2c1a'], safari: ['#b5673a', '#7a3f22'], stad: ['#a85a44', '#6a3428'] };
 const GROUND_TOP = { camp: ['#2f7a34', '#7ad87a'], zone: ['#5a1f8a', '#ff9af0'], chile: ['#9a8e7c', '#e8dcc8'], salvador: ['#3a3a30', '#9a9a78'], innebandy: ['#4a86b8', '#ffffff'], jul: ['#dce8f8', '#ffffff'], bellagio: ['#d8c8b0', '#fff4e0'], djungel: ['#4f9a3a', '#8fdc5a'], safari: ['#d8b050', '#f4dc90'], stad: ['#b9bcc6', '#f2f4fa'] };
 
+function schoolPainting(cam) {
+  const ink = '#40304e';
+  const art = (d, col, edge = ink, width = 1.4) => {
+    const p = new Path2D(d); g.fillStyle = col; g.fill(p);
+    if (width) { g.strokeStyle = edge; g.lineWidth = width; g.lineJoin = 'round'; g.stroke(p); }
+    return p;
+  };
+  const wash = (x, y, w, h, a, b) => { const q = g.createLinearGradient(x, y, x + w * .22, y + h); q.addColorStop(0, a); q.addColorStop(1, b); return q; };
+  const brush = (p, w, h, seed, color, count) => {
+    g.save(); g.clip(p); g.strokeStyle = color; g.lineCap = 'round';
+    for (let k = 0; k < count; k++) {
+      const x = rnd(seed + k * 3) * w, y = rnd(seed + k * 3 + 1) * h;
+      g.lineWidth = .4 + rnd(seed + k * 3 + 2) * 1.4;
+      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 4, y - 2, x + 7 + rnd(k + seed) * 7, y - 2.4); g.stroke();
+    }
+    g.restore();
+  };
+  cached('painted-school-sky', 0, 0, W, FLOOR, () => {
+    shade(0, 0, W, FLOOR, ['#218eb7', '#64cbd0', '#f8d78e', '#f8bc79']);
+    const sun = g.createRadialGradient(303, 30, 5, 303, 30, 82);
+    sun.addColorStop(0, '#fff0bccc'); sun.addColorStop(.4, '#ffe4a655'); sun.addColorStop(1, '#ffe4a600');
+    R(0, 0, W, FLOOR, sun); disc(303, 30, 15, '#ffe3a0');
+    stroke('M288 27Q291 13 306 14M310 17Q319 22 319 29', '#fff0c1', 1.3);
+    for (let k = 0; k < 66; k++) {
+      const x = rnd(k + 14) * W, y = rnd(k + 99) * 130;
+      stroke('M' + x + ' ' + y + 'q8 -3 15 -2', k % 2 ? '#fff1c51d' : '#237d9c20', .5 + rnd(k + 30));
+    }
+  });
+  repeat(cam * .09 + Math.sin(S.t / 500) * 2, 190, (x, i) => cached('school-cloud-' + (i & 1), x, 12 + (i & 1) * 19, 146, 41, () => {
+    const p = art('M3 30 Q12 24 24 25 Q32 11 47 17 Q56 2 72 8 Q87 8 94 21 Q109 15 121 25 Q135 24 143 31 Q113 39 82 35 Q43 40 3 30Z', '#fff1cb', '#e7aa7a', .8);
+    art('M7 30 Q40 34 57 29 Q74 35 92 29 Q115 34 139 31 Q109 39 80 35 Q45 39 7 30Z', '#f0b987', ink, 0);
+    stroke('M34 22Q43 16 54 19M60 12Q72 7 84 17M98 23Q108 20 116 25', '#fff9df', 1.8);
+    brush(p, 146, 41, 12, '#fff9df60', 30);
+  }));
+  repeat(cam * .18, 240, x => cached('school-hills', x, 82, 244, 102, () => {
+    const p = art('M-3 72 Q18 39 47 42 Q74 4 113 31 Q143 4 176 24 Q211 15 248 58 L248 103 L-3 103Z', '#49a79c', '#348c91', 1);
+    art('M-4 86 Q31 48 65 54 Q106 25 139 50 Q175 32 203 52 Q231 42 249 65 L249 104 L-4 104Z', '#63b390', '#388e80', 1);
+    stroke('M24 59Q42 47 56 48M84 35Q101 27 113 35M153 35Q164 27 176 30', '#9ed099', 2);
+    brush(p, 244, 102, 62, '#d7e89a35', 85);
+  }));
+  repeat(cam * .31, 310, (x, i) => cached('school-building-' + (i & 1), x, 43, 308, 141, () => {
+    // Målade skolhus med torn, tak och höga klassrumsfönster.
+    const flip = i & 1, tx = flip ? 204 : 94;
+    const wall = art('M5 69 L301 69 L301 139 L5 139Z', wash(0, 65, 0, 78, '#ef9861', '#b95c4e'));
+    g.save(); g.clip(wall);
+    for (let row = 0; row < 9; row++) {
+      const y = 73 + row * 8;
+      stroke('M4 ' + y + 'L303 ' + y, '#f4b77b80', .75);
+      for (let j = 0; j < 19; j++) { const x = j * 17 + (row & 1) * 8; stroke('M' + x + ' ' + y + 'v6', '#9a4e4b66', .7); }
+    }
+    g.restore(); brush(wall, 308, 141, 41, '#ffdc9b3b', 100);
+    const roof = art('M0 70 Q13 62 25 45 Q74 49 116 45 Q190 50 240 45 Q272 49 284 47 L307 70 Q164 76 0 70Z', '#a74448');
+    g.save(); g.clip(roof);
+    for (let y = 48; y < 72; y += 6) {
+      stroke('M0 ' + y + 'Q150 ' + (y + 6) + ' 309 ' + y, '#ef8062', 1.5);
+      for (let x = (y % 3) * 4; x < 310; x += 13) stroke('M' + x + ' ' + y + 'l-3 5', '#753747', .9);
+    }
+    g.restore(); stroke('M3 70Q147 77 305 70', '#ffd08a', 2.2);
+    art('M' + (tx - 19) + ' 62L' + (tx + 19) + ' 62L' + (tx + 19) + ' 139L' + (tx - 19) + ' 139Z', '#e18a59');
+    art('M' + (tx - 24) + ' 52Q' + tx + ' 37 ' + (tx + 24) + ' 52L' + (tx + 21) + ' 62L' + (tx - 21) + ' 62Z', '#923c49');
+    stroke('M' + (tx - 22) + ' 53Q' + tx + ' 43 ' + (tx + 22) + ' 53', '#f29466', 2.2);
+    art('M' + (tx - 2) + ' 46L' + (tx + 1) + ' 29L' + (tx + 3) + ' 46Z', '#f5bc70');
+    oval(tx, 65, 10.5, 10.5, '#f3bd71', 1.4); oval(tx, 65, 8.1, 8.1, '#fff0c0', .8);
+    for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; disc(tx + Math.cos(a) * 6.4, 65 + Math.sin(a) * 6.4, .65, ink); }
+    stroke('M' + tx + ' 59v6l4 2', ink, 1.3);
+    for (let x = 16, k = 0; x < 293; x += 27, k++) {
+      if (Math.abs(x + 9 - tx) < 27) continue;
+      for (let row = 0; row < 2; row++) {
+        const y = 83 + row * 27;
+        art('M' + x + ' ' + (y + 19) + 'v-12q8 -13 16 0v12Z', '#f8c783', ink, 1.1);
+        art('M' + (x + 2) + ' ' + (y + 17) + 'v-10q6 -9 12 0v10Z', wash(x, y, 9, 18, '#6dd5dc', '#337f9d'), ink, .6);
+        stroke('M' + (x + 8) + ' ' + (y + 2) + 'v15M' + (x + 2) + ' ' + (y + 10) + 'h12', '#ffe1a3', .9);
+        stroke('M' + (x + 4) + ' ' + (y + 7) + 'l3 -4', '#b6f1e2', 1);
+        box(x - 1, y + 18, 18, 2.5, 1, '#a95849');
+      }
+    }
+    art('M' + (tx - 9) + ' 139v-27q9 -13 18 0v27Z', '#397f8a');
+    stroke('M' + tx + ' 108v30', '#f3b26e', 1.3);
+    disc(tx - 3, 125, 1.2, '#fbd888'); disc(tx + 3, 125, 1.2, '#fbd888');
+    // Vimplar över fasaden.
+    stroke('M8 78Q151 102 301 78', '#703b4a', 1);
+    for (let k = 0; k < 22; k++) {
+      const x = 12 + k * 13, y = 78 + 12 * Math.sin((x - 8) / 293 * Math.PI);
+      art('M' + x + ' ' + y + 'l8 0 -4 7Z', ['#f5bf51','#55b9bc','#f47b65','#e67f9d'][k % 4], ink, .5);
+    }
+  }));
+  repeat(cam * .54, 116, (x, i) => cached('school-tree-' + (i & 1), x, 112, 80, 72, () => {
+    const p = art('M31 72Q34 51 29 38L38 35Q36 58 44 72Z', '#99634a', '#54414a', 1.4);
+    stroke('M36 58Q31 47 21 41M37 52Q46 42 54 37', '#6d4845', 2.4);
+    const crown = art('M5 42Q-1 33 9 27Q5 16 20 17Q24 4 38 10Q50 1 58 15Q74 16 72 29Q83 40 66 47Q57 54 44 49Q30 56 20 48Q9 51 5 42Z', i & 1 ? '#319477' : '#479b70', '#315d5e', 1.7);
+    art('M8 28Q14 17 24 21Q30 10 41 16Q51 9 60 19Q50 18 45 26Q33 20 27 30Q17 26 8 34Z', '#91c873', ink, 0);
+    brush(crown, 80, 58, 15, '#c6dc8659', 60);
+    for (let k = 0; k < 7; k++) oval(14 + rnd(k + 80) * 48, 23 + rnd(k + 90) * 22, 1.7, 2.1, '#f4bc62', 0);
+  }));
+}
 function background(cam) {
   if (S && S.bonus) return bonusBackground(cam);
+  if (LEVEL.theme === 'skola') return schoolPainting(cam);
   if (BG[LEVEL.theme]) return BG[LEVEL.theme](cam);
   shade(0, 0, W, FLOOR, ['#4b8ee6', '#8fd0f8', '#ffe6c8']);
   const glow = g.createRadialGradient(322, 40, 6, 322, 40, 44);
@@ -3374,10 +3470,10 @@ function softBackground(cam) {
   const screen = g; g = BACK.getContext('2d'); g.setTransform(s, 0, 0, s, 0, 0);
   background(cam);
   const T = theme();
-  if (T.haze) shade(0, 120, W, 66, [T.haze + '00', T.haze + (D3 ? '66' : '8c')]);   // dis som skiljer bakgrund och bana
-  if (D3) R(0, 0, W, H, T.tint);
-  if (D3) R(0, 0, W, H, T.dark);                                              // kvällsmörkare bakgrund
-  if (D3) R(0, 0, W, H, T.ljus ? '#06061c' + Math.round(120 - 96 * T.ljus).toString(16).padStart(2, '0') : '#06061c78');
+  if (T.haze && LEVEL.theme !== 'skola') shade(0, 120, W, 66, [T.haze + '00', T.haze + (D3 ? '66' : '8c')]);   // dis som skiljer bakgrund och bana
+  if (D3 && LEVEL.theme !== 'skola') R(0, 0, W, H, T.tint);
+  if (D3 && LEVEL.theme !== 'skola') R(0, 0, W, H, T.dark);                                              // kvällsmörkare bakgrund
+  if (D3 && LEVEL.theme !== 'skola') R(0, 0, W, H, T.ljus ? '#06061c' + Math.round(120 - 96 * T.ljus).toString(16).padStart(2, '0') : '#06061c78');
   g = screen; g.drawImage(BACK, 0, 0, W, H);
 }
 // oskarpa växter och julkulor allra längst fram, som i stora plattformsspel
@@ -3397,7 +3493,26 @@ const GREENS = ['#123b28', '#1d5434', '#2c7441'];
 const paintBush = () => { for (let k = 0; k < 9; k++) leaf(45, 52, 22 + rnd(k) * 22, -Math.PI * (.07 + k * .107), GREENS[k % 3]); };
 const paintVine = () => { for (let k = 0; k < 10; k++) leaf(45, 0, 18 + rnd(k + 3) * 24, Math.PI * (.06 + k * .098), GREENS[(k + 1) % 3]); };
 const paintBauble = () => { stroke('M15 0L15 20', '#a8812f', 1.4); disc(15, 30, 11, '#c4243f'); disc(11, 26, 3.5, '#ffffff66'); box(11, 17, 8, 5, 1.5, '#d9a94a'); };
+function schoolFrame(scroll) {
+  const foliage = () => {
+    const cols = ['#176b68', '#258477', '#42a184', '#79b478'];
+    for (let k = 0; k < 9; k++) {
+      g.save(); g.translate(45 + (k - 4) * 2, 45); g.rotate(-Math.PI * (.08 + k * .105));
+      const l = 22 + rnd(k + 17) * 23;
+      shape('M0 0Q' + l * .22 + ' ' + -l * .36 + ' ' + l + ' 0Q' + l * .57 + ' ' + l * .24 + ' 0 0Z', cols[k % 4], .8);
+      stroke('M2 0Q' + l * .5 + ' -1 ' + l * .88 + ' 0', '#b6d48b88', .8); g.restore();
+    }
+  };
+  const leaf = prop('school-painted-leaves', 90, 50, foliage);
+  g.save(); g.globalAlpha = .93;
+  repeat(scroll * 1.3, 224, (x, i) => g.drawImage(leaf, x - 16 + rnd(i + 8) * 36, H - 25 + rnd(i + 4) * 7, 90, 50));
+  repeat(scroll * 1.18, 336, x => {
+    g.save(); g.translate(x + 54, -3); g.rotate(Math.PI); g.drawImage(leaf, 0, -7, 72, 40); g.restore();
+  });
+  g.restore();
+}
 function foreground(scroll) {
+  if (LEVEL.theme === 'skola' && !S.bonus) return schoolFrame(scroll);
   const fgk = theme().fg; if (LEVEL.theme === 'stad') return;
   g.save(); g.globalAlpha = .94;
   if (fgk === 'bokeh') repeat(scroll * 1.3, 170, (x, i) => glow(x + rnd(i) * 60, rnd(i + 4) > .5 ? H - 4 + rnd(i) * 10 : -6 - rnd(i) * 8, 22 + rnd(i + 2) * 22, i % 2 ? '255,120,230' : '120,230,255', .2));
@@ -3539,7 +3654,7 @@ const LIT = compile(`layout(location=0) in vec3 p; layout(location=1) in vec3 n;
   `in vec3 wp, wn, tint, sp, hd, op; in vec2 tc; flat in vec4 im; uniform vec4 fur;
   float h31(vec3 q) { q = fract(q * 0.3183099 + vec3(0.71, 0.113, 0.419)); q *= 17.0; return fract(q.x * q.y * q.z * (q.x + q.y + q.z)); }
   float vn(vec3 q) { vec3 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h31(i), h31(i + vec3(1, 0, 0)), f.x), mix(h31(i + vec3(0, 1, 0)), h31(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h31(i + vec3(0, 0, 1)), h31(i + vec3(1, 0, 1)), f.x), mix(h31(i + vec3(0, 1, 1)), h31(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
-  uniform vec3 eye, sD, fogColor, ambLo, ambHi, sunCol, envLo, envHi; uniform float two, useTex, fog, hair, skin, bump, hero;
+  uniform vec3 eye, sD, fogColor, ambLo, ambHi, sunCol, envLo, envHi; uniform float two, useTex, fog, hair, skin, bump, hero, paintStyle;
   uniform vec4 pl[8]; uniform vec3 plc[8]; uniform int pn;
   uniform sampler2D tex; uniform sampler2DShadow shadowMap;
   out vec4 o;
@@ -3559,6 +3674,8 @@ const LIT = compile(`layout(location=0) in vec3 p; layout(location=1) in vec3 n;
     for (int i = 0; i < 2; i++) for (int j = 0; j < 2; j++) sh += 0.18 * texture(shadowMap, vec3(sp.xy + (vec2(i, j) * 2.0 - 1.0) * 0.0019, sp.z - 0.0024));
     if (sp.x < 0.0 || sp.x > 1.0 || sp.y < 0.0 || sp.y > 1.0) sh = 1.0;
     float ndl = dot(n, sD), diff = clamp((ndl + 0.3) / 1.3, 0.0, 1.0);
+    float bands = 0.22 * smoothstep(0.10, 0.25, diff) + 0.40 * smoothstep(0.43, 0.55, diff) + 0.38 * smoothstep(0.76, 0.87, diff);
+    diff = mix(diff, bands, 0.48 * paintStyle);
     vec3 amb = mix(ambLo, ambHi, n.y * 0.5 + 0.5) * (1.0 + 0.55 * hero) + hero * vec3(0.10, 0.085, 0.08) * clamp(n.z * 0.7 + 0.3, 0.0, 1.0);      // tjejerna får lite extra ljus framifrån
     vec3 dif3 = mix(vec3(diff * diff), pow(clamp((ndl + vec3(0.62, 0.42, 0.34)) / vec3(1.62, 1.42, 1.34), 0.0, 1.0), vec3(1.5)), skin);      // huden släpper igenom lite rött ljus i skuggkanten
     float shs = mix(sh, 0.35 + 0.65 * sh, hero);
@@ -3589,6 +3706,7 @@ const LIT = compile(`layout(location=0) in vec3 p; layout(location=1) in vec3 n;
     c *= mix(0.92, 1.0, clamp(glow, 0.0, 1.0));              // vanliga vita ytor når aldrig riktigt vitt, bara det som lyser
     c = max(mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 1.14), 0.0);      // fylligare färger
     { float l = dot(c, vec3(0.3, 0.59, 0.11)); c *= mix(vec3(1.0), mix(vec3(0.90, 0.96, 1.12), vec3(1.05, 1.01, 0.94), smoothstep(0.08, 0.62, l)), 1.0 - 0.65 * hero); }      // kalla skuggor, varma högdagrar
+    c *= 1.0 - 0.22 * edge * paintStyle;
     c = mix(c, fogColor, clamp((-wp.z - 34.0) / 330.0, 0.0, 0.5) * fog);
     o = vec4(c * a, a);
   }`);
@@ -4480,6 +4598,14 @@ const solidModels = {
 function ledgeModel(l, th) {
   if (LEDGES[th]) return LEDGES[th](l);
   const mall = th === 'mall', y = FLOOR - l.y, x = l.x, w = l.w, mid = x + w / 2;
+  if (th === 'skola') {
+    Bx(mid, y - 4.2, 0, w + 4, 8.4, 22, 2.4, '#51415d', { rim: .3 });
+    Bx(mid, y - 2.1, 0, w + 3, 4.2, 22.4, 1.6, '#eab252', { rim: .6 });
+    Bx(mid, y - 5.8, 11.1, w, 2.5, 1, .4, '#39a99e', { rim: .5 });
+    for (let k = x + 5; k < x + w - 3; k += 11) E(k, y - 5.8, 11.8, .9, .9, .5, '#f8d479', { cast: false });
+    for (const px of [x + 5, x + w - 6]) Cap([px, 0, -8], [px, y - 8, -8], 2, 2, '#258b86', { rim: .6 });
+    return;
+  }
   if (mall) {
     Bx(mid, y - 4, 0, w + 4, 8, 20, 3, '#f4f7fc', { spec: .6, rim: .6 }); Bx(mid, y - 5.4, 9.9, w - 2, 2.6, 1, .4, '#3fa9e8', { glow: .35 });
     Bx(mid, y - 8.2, 0, w, 1.6, 18, .7, '#56627a');
@@ -4498,9 +4624,23 @@ const frond = (x, y, z, n, len, from, to, seed) => { for (let k = 0; k < n; k++)
 const LEAF2 = () => geo('leaf2', () => grid(raw(), 4, 2, (u, v) => { const w = Math.pow(Math.sin(Math.PI * (.06 + u * .94)), .75), side = v - .5; return [u, Math.abs(side) * w * .4 - u * u * .2, side * w, u * .3, 1, -side * .9]; }));
 const leafAt2 = (x, y, z, angle, len, color, tilt = .35) => put(LEAF2(), mm(T(x, y, z), Rz(angle), Rx(Math.PI / 2 - tilt), Sc(len, len * .7, len * .46)), color, { two: 1, rim: .8 });
 const canopy = (x, y, z, r, n, color, seed) => { for (let k = 0; k < n; k++) { const a = rnd(seed + k) * TAU, q = Math.sqrt(rnd(seed + k + 40)) * 1.0, dx = Math.cos(a) * q, dy = Math.sin(a) * q; leafAt2(x + dx * r, y + dy * r * .88, z + r * .9 * Math.sqrt(1 - q * q) + .6, a + (rnd(seed + k + 7) - .5) * 1.4, r * .4, color, .1 + rnd(seed + k + 3) * .7); } };
+Object.assign(TEX, { schoolPaint: tex(256, 256, c => {
+  fill(c, 0, 0, 256, 256, '#846870');
+  const tones = ['#dfab83','#e5b68f','#dca480','#e9bb91','#d8a189'];
+  for (let r = 0; r < 4; r++) for (let k = -1; k < 4; k++) {
+    const x = k * 64 + (r % 2) * 32, y = r * 64, col = tones[Math.floor(rnd(r * 7 + k + 21) * tones.length)];
+    c.fillStyle = col; c.beginPath(); c.roundRect(x + 2, y + 2, 60, 60, 5); c.fill();
+    fill(c, x + 7, y + 4, 48, 2, '#f8d5a580');
+    for (let j = 0; j < 12; j++) {
+      const px = x + 5 + rnd(r * 83 + k * 17 + j + 50) * 43, py = y + 7 + rnd(r * 19 + k * 29 + j + 82) * 48;
+      c.strokeStyle = j % 2 ? '#f6d5aa60' : '#a66e7050'; c.lineWidth = 1 + rnd(j + r) * 2;
+      c.beginPath(); c.moveTo(px, py); c.quadraticCurveTo(px + 5, py - 2, px + 9, py - 2); c.stroke();
+    }
+  }
+}) });
 function schoolGround(a, b) {
   const mid = (a + b) / 2, len = b - a;
-  Bx(mid, -1.3, -8, len, 2.6, 40, 1.2, '#ffffff', { tex: TEX.paving, planar: 34, cast: false, rim: .2 });
+  Bx(mid, -1.3, -8, len, 2.6, 40, 1.2, '#ffffff', { tex: TEX.schoolPaint, planar: 34, cast: false, rim: .3 });
   // Skolgårdens målade idrottsplan och kantsten.
   Bx(mid, -3.4, 12, len, 3.2, 2.8, .8, '#d7c6aa', { spec: .15 });
   for (let x = a + 8; x + 24 < b; x += 96) {
@@ -4565,29 +4705,6 @@ function decorSchool(L) {
   }
   Bx(gx + 24, 54, -20, 40, 11, 4, 2, '#2a1830');
   panel(gx + 24, 54, -17.8, 35, 8.8, TEX.skolan, { glow: .5 });
-  // Klassrumsfasader bakom gården. Fönster, takrännor och dörrar ger flera djup.
-  for (let x = 0, n = 0; x < L.width + 140; x += 164, n++) {
-    const z = -93, col = n % 2 ? '#c87858' : '#d48965';
-    Bx(x + 80, 37, z, 162, 78, 16, 2, col, { rim: .45 });
-    Bx(x + 80, 74, z + 1, 165, 5, 20, 1.4, '#f0d7b4');
-    Bx(x + 80, 79, z, 166, 5, 21, 1.8, '#854b43');
-    Bx(x + 80, 4, z + 1, 162, 8, 18, 1, '#a95f48');
-    for (let row = 0; row < 2; row++) {
-      const y = 22 + row * 30;
-      for (let c = 0; c < 5; c++) {
-        const wx = x + 16 + c * 32;
-        Bx(wx, y, z + 8.4, 23, 23, 2, 1, '#f3dfc5');
-        Bx(wx, y, z + 9.6, 19, 19, 1.2, .6, '#77b6d5', { spec: .85, glow: .1 });
-        Bx(wx, y, z + 10.4, 1.1, 19, .8, .3, '#f3dfc5', { cast: false });
-        Bx(wx, y - 2, z + 10.4, 19, 1.1, .8, .3, '#f3dfc5', { cast: false });
-        Bx(wx - 5, y + 5, z + 10.4, 4, 1.1, .6, .2, '#d2edfa', { cast: false });
-        Bx(wx, y - 12, z + 9.5, 25, 2, 4, .7, '#aa6149');
-      }
-    }
-    for (let c = 0; c < 10; c++) {
-      Bx(x + 8 + c * 16, 8, z + 9.2, 11, 1, .8, .3, '#e3b18d', { cast: false });
-    }
-  }
   // Staket och basketkorgar står bakom spelvägen.
   for (let x = 0; x < L.width + 60; x += 16) Bx(x, 8, -45, 1.8, 24, 2, .7, '#507c80', { spec: .5 });
   for (let x = 0; x < L.width + 60; x += 192) {
@@ -6395,7 +6512,7 @@ function render(view, lens, statics, vw = GLC.width, vh = GLC.height, shadows = 
   gl.uniform4fv(u.view, view); gl.uniform2fv(u.lens, lens); gl.uniform3f(u.eye, view[0], view[1] + lens[1], lens[0]);
   const lj = 1 + .42 * (statics && TH.ljus || 0), dk = (v, k) => [v[0] * k * lj, v[1] * k * lj, v[2] * k * lj];       // spelet är mörkare nu: kväll
   gl.uniform3fv(u.fogColor, dk(TH.fog, .64)); gl.uniform3fv(u.ambLo, dk(TH.lo, .62)); gl.uniform3fv(u.ambHi, dk(TH.hi, .62)); gl.uniform3fv(u.sunCol, dk(TH.sun, .72)); gl.uniform1f(u.fog, statics ? 1 : 0);
-  const eh = dk(TH.hi, 1.25), el = dk(TH.lo, .85); gl.uniform3fv(u.envHi, [eh[0] + .12, eh[1] + .12, eh[2] + .12]); gl.uniform3fv(u.envLo, el); gl.uniform1f(u.hero, 0);
+  const eh = dk(TH.hi, 1.25), el = dk(TH.lo, .85); gl.uniform1f(u.paintStyle, (lightTheme || LEVEL.theme) === 'skola' ? 1 : 0); gl.uniform3fv(u.envHi, [eh[0] + .12, eh[1] + .12, eh[2] + .12]); gl.uniform3fv(u.envLo, el); gl.uniform1f(u.hero, 0);
   let pn = 0;
   if (statics) {                                           // de åtta starkaste ljusen i bild, mjukt in och ut vid kanterna
     const L = glows.map(q => { const e = Math.min(1, Math.max(0, (view[2] + 60 - Math.abs(q[0] - view[0])) / 50)); return [q, e * q[3] * q[5]]; }).filter(q => q[1] > .5).sort((p, q) => q[1] - p[1]).slice(0, 8);
@@ -6744,6 +6861,7 @@ const CLIPS = [
 </script>
 </body>
 </html>
+
 
 
 
