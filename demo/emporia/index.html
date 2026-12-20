@@ -591,9 +591,54 @@ const topN = () => { const B = board(); return LEVELS.filter(L => ['', 'p'].some
 const klOpen = k => topN() >= KLKRAV[k];
 function setKl(i, k) {
   if (!klOpen(k)) { tell('Lås upp: betyg A på ' + (KLKRAV[k] === 1 ? '1 bana' : KLKRAV[k] + ' banor') + '  (' + topN() + '/' + KLKRAV[k] + ')', 2600); beep(150, .08, 'square', 110, .03); return; }
-  KL[i] = k; sfx.swap(); if (D3) D3.nyaKlader(); try { localStorage.setItem('alma-luna-klader', JSON.stringify(KL)); } catch (e) {}
+  TR[i] = null; sparaTroja(); KL[i] = k; sfx.swap(); if (D3) D3.nyaKlader(); try { localStorage.setItem('alma-luna-klader', JSON.stringify(KL)); } catch (e) {}
 }
-function nextKl(i) { let k = KL[i]; do k = (k + 1) % KLADER[i].length; while (!klOpen(k)); if (k === KL[i]) setKl(i, 1); else setKl(i, k); }
+// matchtröjor man hittar på banorna: a = tyg, c = kant, sh = shorts, t = tryck, w = ord på bröstet, m = mönster
+const KITS = {
+  skola: { n: 'Skolans lag', a: '#1f6b4a', c: '#f2efe4', sh: '#f2efe4', t: '#f2efe4', w: 'SKOLAN' },
+  it: { n: 'Bellagio', a: '#2f63c4', c: '#ffffff', sh: '#f7f7fa', t: '#ffffff', w: 'BELLAGIO', m: 'flagga' },
+  sv: { n: 'Landslaget', a: '#f7c81c', c: '#1c4f9c', sh: '#1c4f9c', t: '#1c4f9c', w: 'SVERIGE' },
+  rh: { n: 'Malmö Redhawks', a: '#17171a', c: '#c8202c', sh: '#17171a', t: '#ffffff', m: 'band' },
+  v0: { n: 'Vinterlaget', a: '#9c2433', c: '#f3ead8', sh: '#2c2c38', t: '#f3ead8', w: 'VINTER', m: 'stick' },
+  v1: { n: 'Hamnlaget', a: '#f4f2ec', c: '#1b2c54', sh: '#1b2c54', t: '#c8303a', w: '', m: 'rand' },
+  v2: { n: 'Månlaget', a: '#23244a', c: '#c9cbe8', sh: '#191a38', t: '#e9eaff', w: 'MÅNEN', m: 'stjarna' },
+  v3: { n: 'Emporia', a: '#d98a22', c: '#15606c', sh: '#15606c', t: '#fff4dc', w: 'EMPORIA', m: 'snedd' },
+}, KITID = Object.keys(KITS), TR = [null, null], HAR = new Set();
+try { const q = JSON.parse(localStorage.getItem('alma-luna-trojor')) || {}; for (const k of q.har || []) if (KITS[k]) HAR.add(k); for (const i of [0, 1]) if (HAR.has((q.pa || [])[i])) TR[i] = q.pa[i]; } catch (e) {}
+const sparaTroja = () => { try { localStorage.setItem('alma-luna-trojor', JSON.stringify({ har: [...HAR], pa: TR })); } catch (e) {} };
+function nyTroja(k, i) {                                                  // i = den som tar på sig tröjan direkt
+  if (!HAR.has(k)) { HAR.add(k); tell(KITS[k].n + '  ' + HAR.size + ' av ' + KITID.length, 3600); }
+  if (i !== undefined) TR[i] = k; if (D3) D3.nyaKlader(); sparaTroja();
+}
+const laget = i => S && LEVEL.plan && S.trojor && S.mode !== 'karta' && S.mode !== 'title' ? 'sv' : matchtroja() ? 'rh' : TR[i];   // vilken matchtröja hon har på sig nu, annars null
+function bytTroja(i, k) { if (!HAR.has(k)) return void beep(150, .08, 'square', 110, .03); TR[i] = TR[i] === k ? null : k; sfx.swap(); if (D3) D3.nyaKlader(); sparaTroja(); }
+function nextKl(i) {                                                      // K: först kläderna, sedan tröjorna
+  const alla = [...KLADER[i].map((q, k) => k).filter(klOpen), ...KITID.filter(k => HAR.has(k))]; if (alla.length < 2) return void setKl(i, 1);
+  const n = alla[(alla.indexOf(TR[i] || KL[i]) + 1) % alla.length]; if (typeof n === 'number') { TR[i] = null; sparaTroja(); setKl(i, n); } else bytTroja(i, n);
+}
+const HYLLA = KITID.map((k, j) => [j < 4 ? 8 : 342, 52 + (j % 4) * 39, k]);       // platsen för varje tröja på startsidan
+const TROJF = new Path2D('M10 2L4 4.6L.6 12.6L5.6 14.8L7 12.2L7 27L23 27L23 12.2L24.4 14.8L29.4 12.6L26 4.6L20 2Q15 6 10 2Z');
+function trojBild(k, har, pa) {                                           // ruta 30 x 30
+  const q = KITS[k];
+  if (!har) { g.fillStyle = 'rgba(255,255,255,.13)'; g.fill(TROJF); g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = .8; g.setLineDash([2, 1.6]); g.stroke(TROJF); g.setLineDash([]); return; }
+  g.save(); g.clip(TROJF); g.fillStyle = q.a; g.fillRect(0, 0, 30, 30); g.fillStyle = q.c;
+  if (q.m === 'rand') for (let y = 8; y < 27; y += 4.6) g.fillRect(0, y, 30, 2.1);
+  if (q.m === 'band') { g.fillRect(7, 17, 16, 4.4); g.fillRect(7, 15.6, 16, .7); g.fillRect(7, 22.1, 16, .7); }
+  if (q.m === 'snedd') { g.beginPath(); g.moveTo(7, 24); g.lineTo(23, 12); g.lineTo(23, 16); g.lineTo(7, 28); g.fill(); }
+  if (q.m === 'stick') for (let x = 7; x < 23; x += 4) { g.beginPath(); g.moveTo(x, 21); g.lineTo(x + 2, 17.6); g.lineTo(x + 4, 21); g.lineTo(x + 2, 24.4); g.fill(); }
+  if (q.m === 'stjarna') for (let n = 0; n < 16; n++) g.fillRect(2 + n * 7.3 % 26, 5 + n * 5.1 % 21, .9, .9);
+  if (q.m === 'flagga') for (const [n, f] of [['#2f9a56', 0], ['#ffffff', 1], ['#d23a3a', 2]]) { g.fillStyle = n; g.fillRect(7, 21 + f * 1.4, 16, 1.4); }
+  g.fillStyle = q.c; for (const [x, v] of [[1.6, .42], [28.4, -.42]]) { g.save(); g.translate(x, 13); g.rotate(v); g.fillRect(-4, -.6, 8, 2.6); g.restore(); }
+  g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(19, 0, 11, 30); g.restore();
+  g.lineWidth = 1.5; g.strokeStyle = q.c; g.beginPath(); g.moveTo(10.4, 2.2); g.quadraticCurveTo(15, 6.4, 19.6, 2.2); g.stroke();
+  g.lineWidth = .6; g.strokeStyle = 'rgba(10,14,30,.6)'; g.stroke(TROJF); plain(first ? '14' : '11', 15, k === 'rh' ? 14.6 : 15.6, 6.6, q.t, 800);
+}
+function trojHylla() {
+  for (const [x, y, k] of HYLLA) {
+    const har = HAR.has(k), pa = TR[first] === k; box(x, y, 34, 35, 7, pa ? '#ffffff' : 'rgba(8,18,56,.78)'); box(x + 1.2, y + 1.2, 31.6, 32.6, 6, pa ? 'rgba(26,52,120,.95)' : 'rgba(8,18,56,.5)');
+    g.save(); g.translate(x + 2.6, y + 3); g.scale(.96, .96); trojBild(k, har, pa); g.restore();
+  }
+}
 function shape(d, fill, line = .55) {
   const p = new Path2D(d);
   g.fillStyle = fill; g.fill(p);
@@ -1396,6 +1441,11 @@ for (const L of LEVELS.filter(q => q.emp)) {                                    
   L.quest = [[597, 70], [5690, 14], [GOFF + 2460, 54], [8200, 84], [3384, 42]]; L.stars = [[5300, 34], [8600, 62], [1435, 76]];
   for (const [x, y, n] of [[500, 122, 3], [700, 166, 4], [3204, 122, 3], [3286, 88, 3], [3460, 166, 4]]) for (let k = 0; k < n; k++) L.apples.push([x + k * 15, y]); L.tokN = L.apples.length;
 }
+for (const [id, k, x, y, z] of [[0, 'skola', 14150, 146], ['it', 'it', 4788, 50], ['v0', 'v0', 5944, 78], ['v1', 'v1', 2006, 98], ['v2', 'v2', 2220, 150, -29], ['v3', 'v3', 8690, 146]]) { const L = LEVELS.find(q => q.id === id); L.troja = [x, y, z, k]; }
+for (const L of LEVELS.filter(q => q.emp)) {                                           // inga hål på Emporia
+  L.ground = [[0, 4000], [5000, 6100], ...L.ground.filter(q => q[0] > 6100)]; L.lifts = L.lifts.filter(q => !(q.x > 1700 && q.x < 2020)); L.solids.push({ x: 1856, kind: 'soffa', w: 50, h: 16 });
+  for (const q of L.apples) if (q[0] > 1700 && q[0] < 2020) q[1] = 166; for (const x of [1780, 1800, 1940, 1960]) L.apples.push([x, 166]); L.tokN = L.apples.length;
+}
 const matchtroja = () => !!(S && S.matchtroja && LEVEL.emp && S.mode !== 'karta' && S.mode !== 'title');
 const PLAN = { fram: 4, bak: -62, koh: 1560, duell: 5060, mal: 5400, stopp: 5316 };
 const plan = () => !!(S && LEVEL.plan && !S.bonus && S.mode !== 'title' && S.mode !== 'karta');
@@ -1768,8 +1818,8 @@ function pratUpdate() {
 }
 function pratKoll(p) {
   if (!p.ground || S.swim) return false;
-  if (LEVEL.emp && S.rum == null && p.x > TORG.a - 60) { if (S.matchtroja || p.x < TORG.persson - 50 || p.x > TORG.persson + 40) return false; pratStart('persson', TORG.persson, 124, () => { S.matchtroja = true; sfx.fan(); flash(p.x + 6, p.y + 6, '255,90,90', 3); confetti(p.x + 6, p.y - 20, 70); }); S.p.face = 1; return true; }
-  if (plan()) { if (S.trojor || p.x < PLAN.koh - 52) return false; pratStart('kohonen', PLAN.koh, 124, () => { S.trojor = true; S.boll = null; sfx.fan(); flash(p.x + 6, p.y + 6, '255,226,90', 3); confetti(p.x + 6, p.y - 20, 70); S.checkpoint = Math.max(S.checkpoint, PLAN.koh); }); S.p.face = 1; return true; }
+  if (LEVEL.emp && S.rum == null && p.x > TORG.a - 60) { if (S.matchtroja || p.x < TORG.persson - 50 || p.x > TORG.persson + 40) return false; pratStart('persson', TORG.persson, 124, () => { S.matchtroja = true; nyTroja('rh'); sfx.fan(); flash(p.x + 6, p.y + 6, '255,90,90', 3); confetti(p.x + 6, p.y - 20, 70); }); S.p.face = 1; return true; }
+  if (plan()) { if (S.trojor || p.x < PLAN.koh - 52) return false; pratStart('kohonen', PLAN.koh, 124, () => { S.trojor = true; nyTroja('sv'); S.boll = null; sfx.fan(); flash(p.x + 6, p.y + 6, '255,226,90', 3); confetti(p.x + 6, p.y - 20, 70); S.checkpoint = Math.max(S.checkpoint, PLAN.koh); }); S.p.face = 1; return true; }
   if (LEVEL.motMark) {
     if (!S.mott) { if (p.x > LEVEL.mote - 44) { pratStart('skolvag', LEVEL.mote + 6, 124, () => { S.mott = true; S.partner = true; S.trail = []; S.motLag = LEVEL.mote - p.x; }); S.p.face = 1; return true; } }
     else if (!S.lo && Math.abs(p.x - LEVEL.lo[0]) < 34 && Math.abs(p.y + 22 - LEVEL.lo[1]) < 6) { meow(); pratStart('loHittad', LEVEL.lo[0] + 8, LEVEL.lo[1] - 24, () => { S.lo = true; S.apples += 25; sfx.fan(); }); return true; }
@@ -2381,6 +2431,9 @@ function update() {
   LEVEL.stars.forEach(([x, y, z], i) => {
     if (!S.taken.has('s' + i) && nara(z) && grab(x, y, 11, 11)) { S.taken.add('s' + i); S.stars++; sfx.star(); sfx.fan(); burst(x + 5, y + 5, '#ffe066', 14, 2); flash(x + 5, y + 5, '255,235,120', 1.6); confetti(x + 5, y + 5, S.stars === 3 ? 70 : 36); say(x + 5, y - 12, S.stars === 3 ? 'Alla tre stjärnorna!' : 'Stjärna ' + S.stars + '!'); S.shake = Math.max(S.shake, 4); }
   });
+  if (LEVEL.troja && !S.bonus && !HAR.has(LEVEL.troja[3]) && nara(LEVEL.troja[2]) && grab(LEVEL.troja[0], LEVEL.troja[1], 22, 26)) {
+    const [x, y, , k] = LEVEL.troja; nyTroja(k, S.active); sfx.fan(); burst(x + 11, y + 12, KITS[k].a, 24, 2.4); flash(x + 11, y + 12, '255,244,214', 2.6); confetti(x + 11, y, 70);
+  }
   if (LEVEL.quest) {
     if (!S.taken.has('qt') && S.mode === 'play') { S.taken.add('qt'); if (LEVEL.upp[0]) tell(LEVEL.upp[0], 5000); }
     LEVEL.quest.forEach(([x, y, z], i) => {
@@ -3971,6 +4024,7 @@ function titleScreen() {
   g.save(); g.globalAlpha = ease; g.translate(0, (1 - ease) * 14);
   box(48, 50, 288, 158, 12, 'rgba(8,18,56,.78)');                                                    // tonad ruta: bilden syns bakom, texten är tydlig
   g.save(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = .8; g.beginPath(); g.roundRect(48.4, 50.4, 287.2, 157.2, 12); g.stroke(); g.restore();
+  trojHylla();
   GIRLS.forEach((d, i) => {
     const x = 142 + i * 100, on = first === i;
     box(x - 27, 58, 54, 66, 8, on ? W_ : 'rgba(255,255,255,.3)'); box(x - 25.4, 59.6, 50.8, 62.8, 6.4, on ? 'rgba(26,52,120,.92)' : 'rgba(8,18,52,.7)');
@@ -3981,7 +4035,7 @@ function titleScreen() {
     g.restore();
     const open = topN(); KLADER[i].forEach((q, k) => {                                              // klädval bredvid varje tjej
       const cx = x + (i ? 39 : -39), cy = 66 + k * 13, ok = open >= KLKRAV[k];
-      disc(cx, cy, KL[i] === k ? 6.4 : 5.4, KL[i] === k ? '#ffffff' : 'rgba(255,255,255,.4)'); disc(cx, cy, 4.8, ok ? (i ? q.h : q.b) : 'rgba(255,255,255,.16)');
+      disc(cx, cy, KL[i] === k && !TR[i] ? 6.4 : 5.4, KL[i] === k && !TR[i] ? '#ffffff' : 'rgba(255,255,255,.4)'); disc(cx, cy, 4.8, ok ? (i ? q.h : q.b) : 'rgba(255,255,255,.16)');
       if (ok && !i) { g.save(); g.beginPath(); g.arc(cx, cy, 4.8, 0, 7); g.clip(); g.fillStyle = q.glow || q.a; g.fillRect(cx - 1.5, cy - 5, 3, 10); g.restore(); } else if (ok && q.glow) disc(cx, cy, 1.8, q.glow);
       if (!ok) { box(cx - 2, cy - .6, 4, 3.2, .7, 'rgba(255,255,255,.75)'); g.save(); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = .8; g.beginPath(); g.arc(cx, cy - .6, 1.3, Math.PI, 0); g.stroke(); g.restore(); }
     });
@@ -4783,18 +4837,41 @@ Object.assign(TEX, {
 });
 const svDecal = () => geo('svdecal', () => grid(raw(), 14, 8, (u, v) => { const y = 9 - v * 5.6, a = (u - .5) * 1.5, r = Math.max(radiusAt(TORSO[0], y), 3.6) + .16, q = Math.sin(a), c = Math.cos(a); return [r * q * 1.1, y, r * c * .8, q, 0, c]; }));
 function shirtTex() { if (landslag()) return TEX.kitsv; const k = KL[0], q = KLADER[0][k]; return k ? SHIRTS[k] || (SHIRTS[k] = tex(256, 64, c => { fill(c, 0, 0, 256, 64, q.a); for (let n = 0; n < 8; n++) fill(c, n * 32 + 8, 0, 16, 64, q.b); })) : TEX.shirt; }
+const KITT = {};
+const kitTyg = k => KITT[k] || (KITT[k] = tex(512, 256, c => {
+  const q = KITS[k]; fill(c, 0, 0, 512, 256, q.a);
+  if (q.m === 'rand') for (let y = 44; y < 226; y += 36) fill(c, 0, y, 512, 16, q.c);
+  if (q.m === 'stick') { for (let x = 0; x < 512; x += 32) { c.fillStyle = q.c; c.beginPath(); c.moveTo(x, 176); c.lineTo(x + 16, 150); c.lineTo(x + 32, 176); c.lineTo(x + 16, 202); c.fill(); } fill(c, 0, 138, 512, 5, q.c); fill(c, 0, 210, 512, 5, q.c); }
+  if (q.m === 'stjarna') for (let n = 0; n < 130; n++) { const r = 1 + n % 3; fill(c, n * 97 % 512, 24 + n * 61 % 210, r * 1.6, r * 1.6, n % 4 ? '#8f92c8' : '#ffffff'); }
+  if (q.m === 'snedd') for (let n = -1; n < 5; n++) { c.fillStyle = q.c; c.beginPath(); c.moveTo(n * 128, 240); c.lineTo(n * 128 + 128, 120); c.lineTo(n * 128 + 128, 152); c.lineTo(n * 128, 272); c.fill(); }
+  if (q.m === 'flagga') { fill(c, 0, 196, 512, 14, '#2f9a56'); fill(c, 0, 210, 512, 14, '#ffffff'); fill(c, 0, 224, 512, 14, '#d23a3a'); }
+  fill(c, 0, 0, 512, 20, q.c); fill(c, 0, 240, 512, 16, q.c);
+}));
+const kitNr = (k, i) => KITT[k + i] || (KITT[k + i] = tex(256, 160, c => {
+  const q = KITS[k], rita = (t, y, f, b) => { c.font = '900 ' + f + 'px "Helvetica Neue", Arial, sans-serif'; if (q.m) { c.lineWidth = 10; c.lineJoin = 'round'; c.strokeStyle = q.a; c.strokeText(t, 128, y, b); } c.fillText(t, 128, y, b); };
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = q.t; if (q.w) rita(q.w, 34, 44, 236); rita(i ? '14' : '11', q.w ? 106 : 84, q.w ? 96 : 120, 236);
+}));
+function hangTroja(k, x, y) {                                                          // tröjan på sin galge, med mjukt sken runt
+  const q = KITS[k], rh = k === 'rh'; halo(x, y - 2, -8, 22, '#ffe9b0', .5);
+  at(mm(T(x, y - 11 + Math.sin(S.t / 26) * 1.2, 2), Ry(Math.sin(S.t / 44) * .55), Sc(1.15)), () => {
+    const H = { rim: .7, glow: .22 }; put(torsoGeo(0), Sc(1.15, 1, .46), '#ffffff', { tex: rh ? TEX.kitrh : kitTyg(k), ...H });
+    for (const r of [0, Math.PI]) put(svDecal(), mm(Ry(r), Sc(1.04, 1, .62)), '#ffffff', { tex: rh ? TEX.rhMarke : kitNr(k, S.active), cast: false, glow: .25 });
+    for (const v of [-1, 1]) { Cap([v * 3.9, 9.6, 0], [v * 8, 6, 0], 1.9, 1.9, q.a, H); Cap([v * 7.6, 6.4, 0], [v * 8.5, 5.6, 0], 2, 2, q.c, H); Cap([0, 12.4, 0], [v * 4.4, 10.4, 0], .4, .4, '#c9a47a', NC); }
+    E(0, 11.4, 0, 1.8, .5, 1.1, q.c, H); Cap([0, 12.4, 0], [0, 14, 0], .25, .25, '#d7dde6', NC); Cap([0, 14, 0], [1.3, 15, 0], .25, .25, '#d7dde6', NC); Cap([1.3, 15, 0], [0, 16, 0], .25, .25, '#d7dde6', NC);
+  });
+}
 function girlModel(i, st) {                              // fötterna i (0, 0, 0), ansiktet mot +z
   const d = GIRLS[i], skin = d.skin, pose = st.pose, rig = RIG[pose] && RIG[pose](i, st), a = rig ? null : angles(pose, st.t);
   const dir = (th, ab = 0, side = 0) => [side * Math.sin(ab), -Math.cos(th) * Math.cos(ab), Math.sin(th) * Math.cos(ab)];
   const hips = rig ? rig.hips : [0, 20.6, 0];
   const legs = rig ? rig.legs : a.legs.map(([th, bend], k) => { const side = k ? 1 : -1, hip = [side * 2.15, 20.6, 0], knee = step3(hip, dir(th), 9.2); return { side, hip, knee, ankle: step3(knee, dir(th - bend), 9), shin: th - bend }; });
   const drop = rig || pose === 'jump' || pose === 'glide' || pose === 'swim' ? 0 : 2.6 - Math.min(legs[0].ankle[1], legs[1].ankle[1]);
-  const SK = { skin: 1, rim: .35, spec: .1 }, hk = matchtroja(), nat = landslag(), K = nat ? LKL : KLADER[i][KL[i]], cloth = { rim: .55, spec: K.spec || 0 }, shorts = d.shorts || nat, black = i && !nat ? K.h : K.sh, hood = { rim: .85, spec: K.spec || 0 };
+  const SK = { skin: 1, rim: .35, spec: .1 }, lag = laget(i), hk = lag === 'rh', nat = !!lag && !hk, Q = nat && KITS[lag], K = nat ? { ...LKL, a: Q.a, s: Q.a, sh: Q.sh, side: Q.m === 'rand' || Q.sh === Q.c ? Q.a : Q.c, h: Q.sh, p: Q.sh } : KLADER[i][KL[i]], cloth = { rim: .55, spec: K.spec || 0 }, shorts = d.shorts || nat, black = i && !nat ? K.h : K.sh, hood = { rim: .85, spec: K.spec || 0 };
   at(mm(T(0, drop, 0), Sc(1, BODYY, 1)), () => {                              // lite kortare kropp, stort huvud: som figurerna i Nintendo Switch Sports
     for (const L of legs) {
       if (shorts) {                                                        // bara ben, vita strumpor, svarta shorts
         Cap(L.hip, L.knee, 2.1, 1.55, skin, SK); Cap(L.knee, L.ankle, 1.55, 1.05, skin, SK);
-        Cap(mix3(L.knee, L.ankle, .42), L.ankle, 1.55, 1.3, nat ? '#f7c81c' : '#f6f6fb', cloth);
+        Cap(mix3(L.knee, L.ankle, .42), L.ankle, 1.55, 1.3, nat ? Q.a : '#f6f6fb', cloth);
         const hem = mix3(L.hip, L.knee, .62);
         Cap(L.hip, hem, 2.55, 2.3, black, cloth);
         Cap([L.hip[0] + L.side * 2.35, L.hip[1], L.hip[2]], [hem[0] + L.side * 2.15, hem[1], hem[2]], .34, .34, K.side, { cast: false, glow: K.glow ? .8 : 0 });
@@ -4816,7 +4893,7 @@ function girlModel(i, st) {                              // fötterna i (0, 0, 0
       if (hk) {
         put(torsoGeo(0), Sc(i ? 1.25 : 1.2, 1, .88), '#ffffff', { tex: TEX.kitrh, rim: .5 }); E(0, -.2, 0, i ? 5.1 : 4.9, 2.6, 3.8, '#17171a', cloth); put(torus(i ? 4.9 : 4.7, .5), mm(T(0, -1.7, 0), Sc(1, 1, .76), Rx(1.5708)), '#c8202c', NS); E(0, 11.45, 0, 2, .6, 1.8, '#c8202c');
         for (const r of [0, Math.PI]) put(svDecal(), mm(T(0, -.6, 0), Ry(r), Sc(i ? 1.17 : 1.12, 1.12, 1.14)), '#ffffff', { tex: r ? i ? TEX.rhLuna : TEX.rhAlma : TEX.rhMarke, cast: false, glow: .12 });
-      } else if (nat) { put(torsoGeo(0), Sc(i ? 1.16 : 1.1, 1, .78), '#ffffff', { tex: TEX.kitsv, rim: .5 }); E(0, 11.45, 0, 1.85, .5, 1.7, '#1c4f9c'); for (const r of [0, Math.PI]) put(svDecal(), mm(Ry(r), Sc(i ? 1.06 : 1, 1, 1)), '#ffffff', { tex: i ? TEX.sv14 : TEX.sv11, cast: false, glow: .12 }); }
+      } else if (nat) { put(torsoGeo(0), Sc(i ? 1.16 : 1.1, 1, .78), '#ffffff', { tex: kitTyg(lag), rim: .5 }); E(0, 11.45, 0, 1.85, .5, 1.7, Q.c); for (const r of [0, Math.PI]) put(svDecal(), mm(Ry(r), Sc(i ? 1.06 : 1, 1, 1)), '#ffffff', { tex: kitNr(lag, i), cast: false, glow: .12 }); }
       else if (i === 0) {                                                   // Argentinas matchtröja
         put(torsoGeo(0), Sc(1.1, 1, .78), '#ffffff', { tex: shirtTex(), rim: .55, spec: K.spec || 0 }); if (K.glow) for (const y of [4.2, 6.6]) put(torus(4.55, .22), mm(T(0, y, 0), Sc(1.02, 1, .74), Rx(1.5708)), K.glow, { glow: .9, cast: false });
         E(0, 11.45, 0, 1.75, .45, 1.6, '#2a3766');
@@ -4846,7 +4923,7 @@ function girlModel(i, st) {                              // fötterna i (0, 0, 0
         if (hk) { Cap(sh, elbow, 2, 1.75, '#17171a', cloth); Cap(elbow, wrist, 1.75, 1.5, '#17171a', cloth); Cap(mix3(sh, elbow, .62), mix3(sh, elbow, .95), 1.92, 1.82, '#c8202c', cloth); Cap(mix3(elbow, wrist, .86), wrist, 1.6, 1.56, '#c8202c', cloth); }
         else if (i === 0 || nat) {
           Cap(sh, elbow, 1.25, 1, skin, SK); Cap(elbow, wrist, 1, .78, skin, SK);
-          Cap(sh, mix3(sh, elbow, .55), 1.75, 1.45, K.s, cloth); if (nat) Cap(mix3(sh, elbow, .5), mix3(sh, elbow, .6), 1.62, 1.6, '#1c4f9c', cloth);
+          Cap(sh, mix3(sh, elbow, .55), 1.75, 1.45, K.s, cloth); if (nat) Cap(mix3(sh, elbow, .5), mix3(sh, elbow, .6), 1.62, 1.6, Q.c, cloth);
         } else {
           Cap(sh, elbow, 1.85, 1.5, black, hood); Cap(elbow, wrist, 1.5, 1.2, black, hood);
           Cap(mix3(elbow, wrist, .82), wrist, 1.34, 1.3, K.w, { glow: K.glow ? .7 : 0 });
@@ -6560,9 +6637,7 @@ function empWorld(L, bak) { SKN = bak ? 5 : 0;                                  
   Bx(L.goal + 24, 24, -26, 40, 50, 6, 2.6, '#eef4fa', vitt); Bx(L.goal + 24, 20, -22.6, 29, 40, 1, .2, '#dff4ff', { glow: .6, cast: false });
   return; }
   golv(800, 1190, -170);
-  golv(1630, 1720, -170); golv(2020, 2100, -170); damm(1720, 2020, -170); golv(2600, 3060, -170);
-  // våningen under, sedd genom öppningen
-  Bx(1870, -52, -56, 300, 96, 3, .6, '#e2e0db', NC); Bx(1870, -100, -22, 300, 4, 70, .6, '#c9c5bd', NC); for (let k = 0; k < 4; k++) butikf(1758 + k * 75, -92, -53, 66, 74, 3 + k * 4); racke(1724, 2016, 0, -53);
+  golv(1630, 2100, -170); golv(2600, 3060, -170);
   for (const r of L.rum) ({ sport: sportrum })[r.k](r);
   // torget: våningar, rulltrappor, grön spiraltrappa och träd
   torgvagg(802, 1188, ['#c85a4a', '#3f7fb0', '#e0a83a', '#5a9a6a', '#8a6ab0']); torgvagg(1632, 2098, ['#3f8fa0', '#7a6ac0', '#4aa08a', '#c07aa0']); torgvagg(2602, 3058, ['#a83a3a', '#3a7a52', '#c89a3a']);
@@ -6798,13 +6873,13 @@ function zonVarld(L) {
   for (const h of L.hissar) if (!h.torg) { if (h.x < 4100) { Bx(h.x, 130, -26, 44, 120, 22, 3, '#a8d8f8', { spec: 1, rim: .7, glow: .12, cast: false }); for (const q of [-21, 21]) Bx(h.x + q, 110, -16, 3, 220, 3, 1, '#f4f6ff', vitt); } hissDorr(h.x, -14, h.x > 4100 ? '#ffe8b0' : '#8ae0ff'); }
   const mark = (a, b, z, top, sida) => { Bx((a + b) / 2, -2, (13 + z) / 2, b - a, 4, 13 - z, 1, top, { cast: false, rim: .3 }); Bx((a + b) / 2, -34, 0, b - a, 60, 24, 2, sida, NC); };
   // takparken: gräs, trädäck, lyktor, glaskupoler
-  for (const [a, b] of [[5000, 5210], [5400, 5600], [5790, 6100]]) {
+  for (const [a, b] of [[5000, 6100]]) {
     mark(a, b, -70, '#5aa84a', '#8a8fa8'); Bx((a + b) / 2, .4, 2, b - a, 1.6, 20, .6, '#b98a5a', NC); for (let x = a + 6; x < b; x += 13) Bx(x, 1.4, 2, 1, .4, 20, .2, '#8a6238', NC);
     for (let k = 0; k < (b - a) / 9; k++) { const x = a + 4 + k * 9, z = -14 - rnd(k + a) * 46; E(x, 3, z, 6, 4 + rnd(k) * 5, 5, ['#4a9a3e', '#6fc04a', '#3a8a4a'][k % 3], { rim: .6, cast: false }); if (k % 4 === 0) for (let q = 0; q < 5; q++) Cap([x + q * 1.6 - 3, 0, z + 5], [x + q * 2.6 - 5, 11 + rnd(k + q) * 5, z + 5], .7, .3, '#b9b070', NC); }
   }
   for (const [x, r, h] of [[5110, 74, 20], [5500, 80, 26], [5880, 70, 18], [6030, 60, 14]]) E(x, 0, -56, r, h, 20, '#6fa658', { rim: .4, cast: false });
   for (const [x, z, k] of [[5030, -50, 1], [5150, -58, 1.25], [5186, -40, .8], [5424, -54, 1.1], [5560, -46, .9], [5816, -50, 1.2], [5950, -58, 1], [6000, -44, .8]]) at(mm(T(x, 0, z), Sc(k, k, k)), () => { Cap([0, 0, 0], [1, 34, 0], 2.4, 1.6, '#8a6a4c', NC); for (let q = 0; q < 8; q++) E(Math.cos(q * 2.4) * 11, 40 + (q % 4) * 7, Math.sin(q * 2.4) * 8, 12, 9.6, 11, ['#5d9150', '#78a860', '#4f8148'][q % 3], { rim: .5, cast: false }); });
-  for (const [a, b] of [[5000, 5210], [5400, 5600], [5790, 6100]]) racke(a + 2, b - 2, 0, -71);
+  for (const [a, b] of [[5000, 6100]]) racke(a + 2, b - 2, 0, -71);
   for (const x of [5080, 5470, 5920]) { Bx(x, 9, -13, 34, 2.4, 9, .8, '#b08a62', NC); for (const q of [-13, 13]) Bx(x + q, 4, -13, 2.4, 8, 8, .4, '#4a5256', NC); Bx(x, 16, -17, 34, 6, 1.6, .6, '#b08a62', NC); }
   // garaget: betong, pelare, parkerade bilar, lysrör
   mark(7800, 8900, -100, '#5a6072', '#3a4052'); Bx(8350, 110, -102, 1100, 226, 4, 1, '#8a92a6', { cast: false }); Bx(8350, 24, -99, 1100, 12, 2, .5, '#ffc020', NC); Bx(8350, 206, -50, 1100, 10, 100, 2, '#6a7286', NC);
@@ -8114,6 +8189,7 @@ function things(x0, x1) {                                // allt rörligt som sy
   each(L.milks, 'm', 12, (x, y) => milk(x + 5, FLOOR - (y + 13 + b)));
   each(L.stars, 's', 14, (x, y, k) => starItem(x + 5.5, FLOOR - (y + 5.5 + b), k));
   if (L.sdorr) skolLive(on);
+  if (L.troja && !HAR.has(L.troja[3]) && on(L.troja[0], 24)) { const [x, y, z, k] = L.troja, rita = () => hangTroja(k, x + 11, FLOOR - (y + 13)); z ? at(T(0, 0, z), rita) : rita(); }
   if (L.quest) each(L.quest, 'g', 14, (x, y, k) => (L.bocker ? bokItem : L.emp ? kasse : L.theme === 'innebandy' ? nalleItem : smakItem)(x + 6, FLOOR - (y + 6 + b), k));
   each(L.shoes, 'f', 20, (x, y) => speedShoe(x + 7.5, FLOOR - (y + 5 + b)));
   try {                                                                           // hemlig dörr, utgång och chips
@@ -8157,14 +8233,21 @@ function things(x0, x1) {                                // allt rörligt som sy
 }
 
 const ghost = document.createElement('canvas'); ghost.width = GLC.width / 2; ghost.height = GLC.height / 2;   // skuggbilderna får vara suddiga
-let slow = 0;
+let slow = 0, jamnt = 0, tak = LOW ? GLC.width : 1536, hojd = 0, paBana = -1, nyss = 0, glodDog = false;
+const skarp = b => { b = Math.round(b / 16) * 16; GLC.width = b; GLC.height = b * 9 / 16; ghost.width = b / 2; ghost.height = b * 9 / 32; };
 function pace(gap) {                                      // hackar det på en svagare dator ritas 3D:n lite mindre skarpt
-  if (gap > 1500 || (S.mode !== 'play' && S.mode !== 'intro' && S.mode !== 'karta') || GLC.width <= 1024) return;
-  slow = Math.max(0, slow + (gap > 140 ? 1.5 : gap > 60 ? 3 : gap > 30 ? 2 : gap > 22 ? 1 : -.3));
+  if (gap > 1500 || (S.mode !== 'play' && S.mode !== 'intro' && S.mode !== 'karta') || PHONE) return;
+  if (paBana !== levelNo) { paBana = levelNo; nyss = 90; tak = LOW ? 1200 : 1536; slow = jamnt = 0; }      // banan byggs: räkna inte de första bilderna
+  if (nyss > 0) { nyss--; return; }
+  jamnt = gap > 22 ? Math.max(0, jamnt - 12) : jamnt + 1;
+  if (jamnt > 360) { jamnt = 0; slow = 0; if (GLC.width < tak) { hojd = GLC.width; skarp(Math.min(tak, GLC.width + 256)); if (GLC.width > 1200) backSkip = false; } else if (glodDog && !LOW) { glodDog = bloomDead = false; BLK = .75; bloomSlow = 0; } return; }
+  if (GLC.width <= 1024 && BLK <= 0) return;
+  slow = Math.max(0, slow + (gap > 140 ? 1.5 : gap > 60 ? 3 : gap > 30 ? 1 : gap > 22 ? .6 : -.5));
   if (slow < 70) return;
   slow = 0;
-  if (BLK > 0) { BLK = 0; bloomDead = true; return; }                    // först försvinner glöden, sedan blir bilden lite mindre skarp
-  backSkip = true; { const b = Math.max(1024, GLC.width - 256); GLC.width = b; GLC.height = b * 9 / 16; } ghost.width = GLC.width / 2; ghost.height = GLC.height / 2;
+  jamnt = 0; if (hojd && GLC.width > hojd) { tak = hojd; hojd = 0; skarp(tak); return; }          // den högre skärpan var för tung: tillbaka, och stanna där på den här banan
+  if (BLK > 0) { BLK = 0; bloomDead = glodDog = true; return; }                    // först försvinner glöden, sedan blir bilden lite mindre skarp
+  backSkip = true; skarp(Math.max(1024, GLC.width - 256));
 }
 const mkc = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'medium'; return x; };
 const BL = [mkc(192, 108), mkc(192, 108), mkc(48, 27), mkc(12, 7)];
@@ -8235,7 +8318,7 @@ function portrait(i) {                                   // huvudet till mätare
 const koe = [];                                           // bilder som grafikkortet inte är klart med: högst två får vänta
 const klar = () => { while (koe.length) { const [q, t0] = koe[0]; if (gl.clientWaitSync(q, 0, 0) === gl.TIMEOUT_EXPIRED && performance.now() - t0 < 600) break; gl.deleteSync(q); koe.shift(); } return koe.length < 2; };
 const ritad = () => { koe.push([gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), performance.now()]); gl.flush(); };
-return { klar, ritad, draw, karta, nyKarta: kfri, card, portrait, pace, nyaKlader: () => { portraits.length = 0; }, bloomK: k => { BLK = LOW || bloomDead ? 0 : k; }, setLow: low => { GLC.width = W * (low ? (PHONE ? 2.5 : 3.125) : 10 / 3); GLC.height = H * (low ? (PHONE ? 2.5 : 3.125) : 10 / 3); ghost.width = GLC.width / 2; ghost.height = GLC.height / 2; BLK = low ? 0 : .75; } };
+return { klar, ritad, draw, karta, nyKarta: kfri, card, portrait, pace, nyaKlader: () => { portraits.length = 0; }, bloomK: k => { BLK = LOW || bloomDead ? 0 : k; }, setLow: low => { GLC.width = W * (low ? (PHONE ? 2.5 : 3.125) : 10 / 3); GLC.height = H * (low ? (PHONE ? 2.5 : 3.125) : 10 / 3); ghost.width = GLC.width / 2; ghost.height = GLC.height / 2; BLK = low ? 0 : .75; tak = low ? GLC.width : 1536; hojd = slow = jamnt = 0; } };
 } catch (e) { console.error('3D:', e); return null; } };
 let D3 = skapaD3();
 function grafikTappad() {                          // webbläsaren har startat om grafikkortet: allt ritat är borta, så bygg upp det igen, lite lättare
@@ -8352,6 +8435,7 @@ setInterval(() => { if (S && document.body.dataset.mode !== S.mode) document.bod
       if (puzzleOpen) { puzzleOpen = false; return; }
       const mx = (fx * W - 192) / UIK + 192, my = (fy * H - (VT + VB) / 2) / UIK + 108;
       if (PB.some(b => mx > b[0] - 6 && mx < b[0] + b[2] + 6 && my > b[1] - 1 && my < b[1] + b[3] + 8)) { press('Space'); setTimeout(() => release('Space'), 90); return; }
+      const hy = HYLLA.find(q => mx > q[0] - 2 && mx < q[0] + 36 && my > q[1] - 2 && my < q[1] + 37); if (hy) { unlockAudio(); bytTroja(first, hy[2]); return; }
       for (const i of [0, 1]) {                                        // tryck på en tjej eller på en klädprick
         const cx = 142 + i * 100; if (my < 57 || my > 128) continue;
         if (Math.abs(mx - cx) < 29) { unlockAudio(); if (first !== i) { first = i; S.active = i; speak(i); } else nextKl(i); return; }
