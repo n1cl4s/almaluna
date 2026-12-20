@@ -1047,6 +1047,14 @@ function midLevel(id, name, theme, bgv, coin, look, build) {
       const r0 = x; pit(250); for (let k = 0; k < 2; k++) { L.vines.push({ x: r0 + 60 + k * 106, y: 22, len: 114, amp: .46, per: 150, ph: k % 2 ? 3.14 : 0 }); L.apples.push([r0 + 56 + k * 106, 150]); } x += 40; const a = x; pit(300); L.ledges.push(...ledges([[a + 26, 150, 22], [a + 98, 136, 20], [a + 168, 150, 20], [a + 238, 132, 22]]));
       for (const [d, y] of [[30, 130], [101, 116], [171, 130], [242, 112]]) L.apples.push([a + d, y]); x += 46; c.pad(); return c;
     },
+    schoolPuzzle() {
+      L.tunnels.push({ x: x + 70, w: 28, h: 124 }, { x: x + 156, w: 16, h: 124, gate: true });
+      L.crates.push({ x: x + 220, w: 26, h: 26 });
+      L.solids.push(...solids([[x + 400, 'mur']]));
+      L.stars.push([x + 409, 86]);
+      L.apples.push([x + 30, 166], [x + 48, 166], [x + 112, 166], [x + 136, 166], [x + 410, 124]);
+      x += 490; return c;
+    },
     tunnel() {                                                                  // vägg med en liten tunnel: bara Alma (minst) får plats
       L.tunnels.push({ x: x + 70, w: 28, h: 124 }); L.apples.push([x + 30, 166], [x + 48, 166], [x + 120, 166], [x + 138, 166]); treat(x + 160, 166); x += 190; return c;
     },
@@ -1110,7 +1118,7 @@ try { PIECES = new Set(JSON.parse(localStorage.getItem(PIECE_KEY) || '[]')); } c
 // utseende per miljö: dimma, ljus (nere/uppe/sol) och färger för 2D-lagren
 /* de stora banorna får en ny sträcka i mitten, byggd av samma bitar men med banans egna hinder */
 const NYTT = {
-  0: c => c.flat(30).high().stones(3).duo('bench').blocks('b?b').bridge().plant().friend().cp().tunnel().crate().elevators().flat(36).solid('bike').ball().stairs().barrel().blocks('?h?').stones(2).duo('bike').lift().island().flat(40),
+  0: c => c.flat(30).high().stones(3).duo('bench').blocks('b?b').bridge().plant().friend().cp().schoolPuzzle().elevators().flat(36).solid('bike').ball().stairs().barrel().blocks('?h?').stones(2).duo('bike').lift().island().flat(40),
   1: c => c.flat(30).duo('cart').ferry().blocks('?b?b?').solid('planter').high().friend().cp().stones(3).solid('gifts').elevators().flat(36).ball().ball().bridge().plant().blocks('b?h?b').stairs().lift(180).duo('bench').flat(40),
   2: c => c.flat(30).ball().ball().solid('ad').stones(4).high().blocks('b?b').friend().cp().ferry().duo('pile').bridge().stairs().ball().plant().elevators().flat(36).blocks('?h?').solid('dug').stones(3).ball().island().flat(40),
   3: c => c.flat(30).pad().bars(210).stones(3).elevators().flat(36).duo('cube').ferry().blocks('?b?b?').cp().friend().high().solid('foam').bridge().pad().bars(300).ninja().ball().ball().stones(3).blocks('?h?').elevators().flat(36).plant().solid('cube').flat(40),
@@ -1635,7 +1643,11 @@ function update() {
       else p.x = p.vx > 0 ? s.x - 12 : s.x + s.w;
     }
   }
-  for (const t of LEVEL.tunnels || []) if (hit(p, t.x, FLOOR - t.h, t.w, t.h)) {              // bara Alma får plats i tunneln (utan kompis kan vem som helst)
+  for (const t of LEVEL.tunnels || []) if (hit(p, t.x, FLOOR - t.h, t.w, t.h)) {
+    if (t.gate) {
+      if (!S.taken.has('schoolGate')) p.x = p.vx > 0 ? t.x - 12 : t.x + t.w;
+      continue;
+    }              // bara Alma får plats i tunneln (utan kompis kan vem som helst)
     if (S.active === 1 && S.partner) { p.x = p.vx > 0 ? t.x - 12 : t.x + t.w; if (S.t % 40 === 0) say(p.x + 6, p.y - 10, 'För trångt!'); }
     else if (p.y < FLOOR - 22) { p.y = FLOOR - 22; if (p.vy < 0) p.vy = 0; }                       // i tunneln: ingen plats att hoppa
   }
@@ -1791,6 +1803,10 @@ function update() {
   LEVEL.stars.forEach(([x, y], i) => {
     if (!S.taken.has('s' + i) && grab(x, y, 11, 11)) { S.taken.add('s' + i); S.stars++; sfx.star(); sfx.fan(); burst(x + 5, y + 5, '#ffe066', 14, 2); flash(x + 5, y + 5, '255,235,120', 1.6); confetti(x + 5, y + 5, S.stars === 3 ? 70 : 36); say(x + 5, y - 12, S.stars === 3 ? 'Alla tre stjärnorna!' : 'Stjärna ' + S.stars + '!'); S.shake = Math.max(S.shake, 4); }
   });
+  for (const t of LEVEL.tunnels || []) if (t.gate && !S.taken.has('schoolGate') && (S.active === 0 || !S.partner) && grab(t.x - 44, FLOOR - 14, 14, 14)) {
+    S.taken.add('schoolGate'); sfx.star(); burst(t.x, FLOOR - 24, '#8ef0a0', 18, 2);
+    say(t.x - 36, FLOOR - 32, 'Öppet!');
+  }
   if (LEVEL.quest) {
     if (!S.taken.has('qt') && S.mode === 'play') { S.taken.add('qt'); tell('Glassbutiken har tappat 5 smaker. Hitta dem!', 5000); }
     LEVEL.quest.forEach(([x, y], i) => {
@@ -2728,6 +2744,18 @@ function world(cam) {
       stroke(`M${x + 7} ${FLOOR - 7}L${x + 13} ${y + 3}L${x + 23} ${y + 3}L${x + 16} ${FLOOR - 7}L${x + 7} ${FLOOR - 7}M${x + 23} ${y + 1}L${x + 25} ${FLOOR - 7}M${x + 13} ${y + 3}L${x + 16} ${FLOOR - 7}`, '#e83e6c', 1.8);
       box(x + 9, y - .5, 8, 3.5, 1.7, '#2b2b36'); box(x + 20, y - .5, 8, 2.5, 1.2, '#2b2b36'); disc(x + 16, FLOOR - 7, 2, '#2b2b36');
     }
+  }
+  for (const t of LEVEL.tunnels || []) if (onScreen(t.x - 50, t.w + 50)) {
+    const x = t.x - cam, open = t.gate && S.taken.has('schoolGate');
+    if (!open) {
+      box(x, FLOOR - t.h, t.w, t.gate ? t.h : t.h - 32, 3, t.gate ? '#b77c36' : '#9aa0a8');
+      if (!t.gate) box(x, FLOOR - 32, 4, 32, 2, '#737b85');
+    }
+    if (t.gate) { disc(x - 37, FLOOR - 8, 6, open ? '#65d78c' : '#ffd34d'); disc(x - 37, FLOOR - 8, 2.5, '#fff2bf'); }
+  }
+  for (const c of S.crates || []) if (onScreen(c.x, c.w)) {
+    const x = c.x - cam; box(x, FLOOR - c.h, c.w, c.h, 2, '#a8743e');
+    stroke('M' + (x + 3) + ' ' + (FLOOR - c.h + 3) + 'L' + (x + c.w - 3) + ' ' + (FLOOR - 3), '#5a5e68', 2);
   }
   const bob = Math.sin(S.t / 10) * 2;
   for (const b of S.bikes) if (onScreen(b.x - 18, 36)) bike2d(b.x - cam, b.y);
@@ -5914,7 +5942,16 @@ function toys3d(on) {
     for (let x = x0 + 5; x < x1 - 2; x += 13) Cap([x, y, -11], [x, y, 11], .95, .95, '#5a5d66', { spec: 1, rim: .7 });
     for (const x of [x0 + 1, x1 - 1]) { for (const z of [-12, 12]) { Cap([x, y + 1, z], [x, y + 40, z * .9], .7, .7, '#2a2b30', { spec: .8 }); } Bx(x, y, 0, 3.6, 4.6, 27, 1.4, '#d8202a', { spec: .5, rim: .7 }); }
   }
-  for (const t of L.tunnels || []) if (on(t.x - 20, t.w + 40)) {                       // vägg med liten rund tunnel nertill
+  for (const t of L.tunnels || []) if (t.gate && on(t.x - 50, t.w + 60)) {
+    const open = S.taken.has('schoolGate');
+    Bx(t.x - 37, 8, 1, 13, 16, 13, 2, '#5a5e68', { spec: .5 });
+    E(t.x - 37, 16, 8, 5, 5, 3, open ? '#65d78c' : '#ffd34d', { glow: .6 });
+    if (!open) {
+      Bx(t.x + t.w / 2, t.h / 2, 0, t.w, t.h, 24, 2, '#b77c36', { spec: .4 });
+      for (let y = 12; y < t.h; y += 18) Bx(t.x + t.w / 2, y, 12, t.w + 1, 2, 1, .4, '#67451e');
+    }
+  }
+  for (const t of L.tunnels || []) if (!t.gate && on(t.x - 20, t.w + 40)) {                       // vägg med liten rund tunnel nertill
     const m = t.x + t.w / 2; Bx(m, 34 + t.h / 2 - 2, -2, t.w, t.h - 32, 26, 1.4, '#9aa0a8', { spec: .2, rim: .5 }); for (const d of [-1, 1]) Bx(m + d * (t.w / 2 - 4), 16, -2, 8, 32, 26, 1, '#9aa0a8', { rim: .5 });
     put(torus(9, 2.2), mm(T(m, 17, 11.4)), '#6a7078', { spec: .5 }); Bx(m, 15, -2, t.w - 15, 30, 24, 4, '#1a1c22', { cast: false }); Bx(m, t.h + 1, -2, t.w + 3, 2.4, 28, .8, '#c8ccd4', { spec: .4 });
   }
@@ -6630,5 +6667,7 @@ const CLIPS = [
   addEventListener('appinstalled', () => { document.body.classList.remove('kan'); $('ins').classList.remove('open'); });
 })();
 </script>
+
 </body>
 </html>
+
