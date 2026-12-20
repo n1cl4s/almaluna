@@ -775,10 +775,10 @@ const LEVELS = [{
   width: 3200,
   ground: [[0,620],[664,1180],[1228,1900],[1948,2500],[2548,3200]],
   // solid: bänkar och cykelställ (hoppa över eller stå på)
-  solids: solids([[230,'bench'],[420,'bench'],[780,'bike'],[960,'bench'],[1000,'bench'],[1360,'bike'],[1700,'bench'],
+  solids: solids([[176,'bench'],[380,'bench'],[780,'bike'],[960,'bench'],[1000,'bench'],[1360,'bike'],[1700,'bench'],
            [2080,'bench'],[2200,'bike'],[2380,'bench']]),
-  ledges: ledges([[300,140,64],[860,142,48],[928,108,56],[1450,142,64],[1540,112,64],[1630,82,48],[2260,138,72],[2600,140,48],[2664,106,56]]),
-  apples: [[140,166],[160,166],[180,166],[244,142],[318,124],[338,124],[434,142],[520,166],[640,130],[794,140],[884,126],[946,92],[966,92],
+  ledges: ledges([[244,147,60],[450,145,52],[860,142,48],[928,108,56],[1450,142,64],[1540,112,64],[1630,82,48],[2260,138,72],[2600,140,48],[2664,106,56]]),
+  apples: [[105,166],[132,150],[152,132],[176,122],[198,130],[222,144],[252,129],[280,129],[320,150],[342,166],[362,150],[388,126],[416,139],[456,127],[482,127],[510,166],[590,140],[640,130],[794,140],[884,126],[946,92],[966,92],
            [1060,166],[1204,128],[1374,138],[1480,126],[1570,96],[1714,142],[1810,166],[1830,166],[1924,128],[2094,142],[2214,140],
            [2286,122],[2306,122],[2524,128],[2624,124],[2690,90],[2874,142],[2950,166],[2970,166]],
   chocolates: [[206,128],[360,100],[1300,140],[2322,104],[2920,124]],
@@ -786,8 +786,8 @@ const LEVELS = [{
   stars: [[952,62],[1654,56],[2692,58]],
   shoes: [[330,166],[1262,166],[2455,166]],
   balls: [[1100,1040,1130],[1800,1740,1840],[2430,2420,2450]],
-  snakes: [[540,460,570],[1420,1400,1520],[2150,2115,2195]],
-  plants: [[306,138],[375,34],[875,140],[2268,80]],
+  snakes: [[1420,1400,1520],[2150,2115,2195]],
+  plants: [[535,138],[875,140],[2268,80]],
   birds: [[720,120],[1300,128],[2000,118]],
   friendBoxes: [[1130,150],[2020,150]],
   boss: { kind: 'bull', hp: 3, arena: [2740, 3110], x: 3000 },       // arg tjur: hoppa på den 3 gånger
@@ -1236,7 +1236,7 @@ function catUpdate() {                                                          
 function spawn() {
   S.p = { x: S.checkpoint, y: FLOOR - 22, vx: 0, vy: 0, face: 1, ground: true, roll: 0, cool: 0, dash: 0, airDash: true, inv: 60, coyote: 0, buffer: 0, kb: 0, glide: false, squash: 0 };
   S.active = first; S.partner = true; S.trail = []; S.fx = []; S.cam = Math.max(0, S.checkpoint - 140);
-  S.camY = H - H / ZOOM; S.boost = 0;
+  S.camY = H - H / ZOOM; S.boost = 0; S.look = 0; S.turn = 0; S.stepDist = 0;
   S.riding = false; S.tip = 0; S.odo = 0; S.idle = 0;
   S.bonus = false; S.doorCool = 40; S.got = S.got || null;
   if (S.lives[S.active] <= 0) S.active = 1 - S.active;                 // en tjej utan hjärtan kan inte vara med
@@ -1619,7 +1619,12 @@ function update() {
     p.vx += (target - p.vx) * (!dir ? (p.ground ? .035 : .01) : p.vx * dir < 0 ? .16 : .07);
   } else {
     const target = p.roll ? p.face * (fast ? 4.2 : 3.2) : dir * girl.speed * PACE * (fast ? 1.7 : 1);       // PACE: lite lugnare takt
-    if (p.kb > 0) p.kb--; else p.vx += (target - p.vx) * (p.ground ? .22 : .16);        // under knuffen styr man inte
+    if (LEVEL.theme === 'skola' && !S.bonus && !S.riding) {
+      if (p.ground && dir && p.vx * dir < -.5) S.turn = 6;
+      else if (S.turn > 0) S.turn--;
+      const rate = !dir ? (p.ground ? .23 : .045) : p.vx * dir < 0 ? (p.ground ? .3 : .18) : (p.ground ? .14 : .12);
+      if (p.kb > 0) p.kb--; else p.vx += (target - p.vx) * rate;
+    } else if (p.kb > 0) p.kb--; else p.vx += (target - p.vx) * (p.ground ? .22 : .16);
   }
   if (p.dash > 0) {
     p.dash--; p.vx = p.dd * (p.dash ? 5.3 : 2.7);
@@ -1701,7 +1706,19 @@ function update() {
     if (overGap && p.ground && S.t % 3 === 0) burst(p.x + 6, FLOOR, '#bfe9ff', 5, 1.2);
   }
   if (p.ground || S.swim || S.vine || S.cannon || p.vy < -8) p.airDash = true;
-  if (p.ground && !wasGround && fall > 2) { p.squash = 9; burst(p.x + 6, p.y + 21, '#e9e2d0', 8, 1.1); }
+  if (p.ground && !wasGround && fall > 2) {
+    p.squash = 9; burst(p.x + 6, p.y + 21, '#e9e2d0', 8, 1.1);
+    if (LEVEL.theme === 'skola' && !S.bonus && !S.riding && fall > 3.5) beep(145, .055, 'triangle', -45);
+  }
+  if (LEVEL.theme === 'skola' && !S.bonus && !S.riding) {
+    if (p.ground && Math.abs(p.vx) > 1.2) {
+      S.stepDist = (S.stepDist || 0) + Math.abs(p.x - p.oldX);
+      if (S.stepDist >= 24) {
+        S.stepDist %= 24;
+        beep(145 + (Math.floor(S.clock / 8) % 2) * 22, .032, 'triangle', -28);
+      }
+    } else if (!p.ground || Math.abs(p.vx) < .3) S.stepDist = 0;
+  }
   if (p.squash > 0) p.squash--;
   if (p.ground && Math.abs(p.vx) > 1.2 && S.t % (fast ? 3 : 10) === 0)      // damm efter fötterna
     S.fx.push({ x: p.x + 6 - p.face * 6, y: p.y + 20, vx: -p.face * .35, vy: -.2, life: 20, dust: true, color: fast ? '#ffe14dcc' : '#f5ecdcaa' });
@@ -1834,11 +1851,15 @@ function update() {
   if (S.trail.length > 18) S.trail.shift();
   catUpdate(); recordStep(p);
   const vw = W / ZOOM;
-  const ahead = p.face * 18 + (fast || S.riding ? p.vx * 14 : 0);   // ser längre fram när det går fort
+  const schoolCam = LEVEL.theme === 'skola' && !S.bonus;
+  const wantLook = Math.max(-34, Math.min(34, p.vx * 9 + p.face * 5));
+  if (schoolCam) S.look = (S.look || 0) + (wantLook - (S.look || 0)) * .055;
+  const ahead = schoolCam ? S.look : p.face * 18 + (fast || S.riding ? p.vx * 14 : 0);
   const bx = S.cine > 24 && S.boss ? Math.min(p.x - 34, (p.x + S.boss.x + S.boss.w) / 2 - vw * .5 + 10) : null;
-  S.cam += (Math.max(S.bonus ? LEVEL.rx - 120 : 0, Math.min((S.bonus ? LEVEL.width : LEVEL.mainW) - vw, bx !== null ? bx : p.x - vw * .4 + ahead)) - S.cam) * (bx !== null ? .07 : .1);
+  S.cam += (Math.max(S.bonus ? LEVEL.rx - 120 : 0, Math.min((S.bonus ? LEVEL.width : LEVEL.mainW) - vw, bx !== null ? bx : p.x - vw * .4 + ahead)) - S.cam) * (bx !== null ? .07 : schoolCam ? .085 : .1);
   const floorView = Math.max(Math.min(22, H - H / ZOOM), Math.min(H - H / ZOOM, p.y - 58));
-  S.camY += (Math.max(0, Math.min(floorView, p.y - 40)) - S.camY) * .09;   // följer med uppåt på hyllorna, och högre bara om hon annars hamnar utanför
+  const camYTarget = Math.max(0, Math.min(floorView, p.y - 40));
+  S.camY += (camYTarget - S.camY) * (schoolCam ? (Math.abs(camYTarget - S.camY) > 12 ? .06 : .025) : .09);   // följer med uppåt på hyllorna, och högre bara om hon annars hamnar utanför
 }
 
 /* ---------- ritning ---------- */
@@ -2915,7 +2936,13 @@ function girls(cam) {
   const breathe = p.ground && !p.vx ? Math.sin(S.t / 18) * .35 : 0;
   const down = p.squash / 9, up = !p.ground && p.vy < -2.5 ? 1 : 0;                     // studs i landning och hopp
   const ghosts = S.boost > 0 && Math.abs(p.vx) > 2 ? [13, 9, 5].map((n, k) => { const o = S.trail[S.trail.length - n] || p; return [o.x - cam, o.y, .14 + k * .11]; }) : [];
+  g.save();
+  if (LEVEL.theme === 'skola' && !S.bonus && p.ground && Math.abs(p.vx) > .3 && !S.riding) {
+    const x = p.x - cam + 6, y = p.y + 22;
+    g.translate(x, y); g.rotate(p.face * (Math.min(.11, Math.abs(p.vx) * .035) - (S.turn || 0) * .022)); g.translate(-x, -y);
+  }
   drawGirl(S.active, p.x - cam, p.y + breathe, p.face, p.glide ? 'glide' : poseOf(p.ground, p.vx), p.roll, [1 + .16 * down - .06 * up, 1 - .13 * down + .07 * up], ghosts);
+  g.restore();
   if (S.riding) bike2d(p.x - cam + 6, p.y + 22);
 }
 // blågranat klubbmärke, ritat för hand: sköld med kors, ränder, boll och bokstäver (används både i 2D och som 3D-struktur)
@@ -6423,10 +6450,11 @@ function activeGirl(still) {
   const got = S.apples + S.stars + S.lives[0] + S.lives[1]; if (S.lastGot !== undefined && got > S.lastGot) S.cheer = 16; S.lastGot = got;
   let ch = 0; if (S.cheer > 0) { ch = Math.sin((1 - S.cheer / 16) * Math.PI); if (!still) S.cheer--; }
   const run = pose === 'run' && !S.riding ? Math.sin(S.t * .55) * .035 : 0;
-  const sway = pose === 'run' ? Math.sin(S.t * .275) * .06 : pose === 'stand' ? Math.sin(S.t / 55) * .035 : 0;
+  const schoolMotion = LEVEL.theme === 'skola' && !S.bonus;
+  const sway = pose === 'run' ? Math.sin(S.t * .275) * .06 + (schoolMotion ? Math.min(1, (S.turn || 0) / 6) * -.09 : 0) : pose === 'stand' ? Math.sin(S.t / 55) * .035 : 0;
   const hg = S.vine ? hangAt(S.vine, p.face) : null;
   girlAt(i, hg ? hg.x : p.x, hg ? hg.y : p.y + breathe, { pose, t: show >= 0 ? show : S.t, face: p.face, arm: S.armP, roll: hg ? hg.roll : p.roll, swing: hg ? vineAt(S.vine).w * 30 * p.face : 0, still, fast: S.boost > 0, blink: blinks(i), sway,
-    dash: p.dash > 0, swim: S.swim, happy: pose === 'jump' || pose === 'ball' || pose === 'swim' || S.fx.some(f => f.bubble), odo: S.odo, pitch: p.dash > 0 ? .62 : S.swim ? S.swimP : S.riding && !p.ground ? Math.max(-.26, Math.min(.16, p.vy * .045)) : 0,
+    dash: p.dash > 0, swim: S.swim, happy: pose === 'jump' || pose === 'ball' || pose === 'swim' || S.fx.some(f => f.bubble), odo: S.odo, pitch: p.dash > 0 ? .62 : S.swim ? S.swimP : S.riding && !p.ground ? Math.max(-.26, Math.min(.16, p.vy * .045)) : schoolMotion && pose === 'run' ? Math.min(.13, Math.abs(p.vx) * .045) - (S.turn || 0) * .025 : 0,
     squeeze: [1 + (.16 * down - .06 * up) * soft - run * .6 - ch * .04, 1 - (.13 * down - .07 * up) * soft + run + ch * .07] });
 }
 let lag = null;                                          // kompisens avstånd glider mjukt mellan lägena
@@ -6712,5 +6740,6 @@ const CLIPS = [
 </script>
 </body>
 </html>
+
 
 
