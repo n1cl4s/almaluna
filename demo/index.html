@@ -1379,22 +1379,24 @@ for (const L of LEVELS.filter(q => q.theme === 'innebandy')) {
 }
 const PLAN = { fram: 4, bak: -62, koh: 1560, duell: 5060, mal: 5400, stopp: 5316 };
 const plan = () => !!(S && LEVEL.plan && !S.bonus && S.mode !== 'title' && S.mode !== 'karta');
-const HIND = { kon: [4, 4], bock: [4, 15], staket: [4, 19], sargdel: [4, 20], lada: [15, 11], sparr: [9, 5], bank: [19, 6] };          // halva längden, halva djupet
+const HIND = { kon: [4, 4], bock: [6, 12], tbank: [5, 20], mal: [7, 15], plint: [9, 16], matta: [15, 12], zig: [18, 8], bank: [21, 5] };          // halva längden, halva djupet
 for (const L of LEVELS.filter(q => q.theme === 'innebandy')) {
   const gx = L.rx, D = 5760 - gx, flytt = k => { L[k] = (L[k] || []).filter(q => (q.x === undefined ? q[0] : q.x) >= gx - 40).map(q => Array.isArray(q) ? [q[0] + D, ...q.slice(1)] : { ...q, x: q.x + D }); };
   for (const k of ['solids', 'ledges', 'chips', 'apples', 'chocolates', 'milks', 'stars']) flytt(k); for (const k of ['balls', 'birds', 'snakes', 'plants', 'friendBoxes', 'lifts', 'vines', 'kanon', 'jboll', 'stad', 'grind', 'mark', 'shoes', 'blocks', 'flakt', 'hinder']) L[k] = [];
   L.exit = { ...L.exit, x: L.exit.x + D }; L.rx = 5760; L.width += D; L.mainW = 5560; L.goal = PLAN.mal; L.ground = [[0, L.width]]; L.boss = null; L.checkpoint = PLAN.duell; L.cps = [900, 1720, 2620, 3460, 4300, PLAN.duell]; L.door = { x: 3190, y: FLOOR, z: -56 };
   const m = L.mane ? z => -58 - z : z => z, F = -10, M = -29, B = -48, H = [], lagg = (k, x, z) => H.push([k, x, m(z)]), boll = (x, z) => L.apples.push([x - 4, 166, m(z)]), linje = (x, n, d = 64) => { for (let i = 0; i < n; i++) { lagg('kon', x + i * d, M); boll(x + i * d, i % 2 ? F : B); } };
   // torget
-  lagg('staket', 330, -14); boll(330, B); lagg('staket', 520, -43); boll(520, F); for (const [x, z] of [[700, -2], [700, -20], [820, -38], [820, -56], [960, -2], [960, -56]]) lagg('kon', x, z); boll(700, -42); boll(820, -18); boll(960, M); lagg('staket', 1080, -16);
+  const tre = (x, z) => { for (const d of [-14, 0, 14]) lagg('kon', x, z + d); };
+  tre(330, -12); boll(330, B); tre(520, -46); boll(520, F); for (const [x, z] of [[700, -2], [700, -20], [820, -38], [820, -56], [960, -2], [960, -56]]) lagg('kon', x, z); boll(700, -42); boll(820, -18); boll(960, M); tre(1080, -12);
   // entrén och spelargången
-  for (const z of [0, -19, -39, -58]) lagg('sparr', 1262, z); lagg('lada', 1400, -8); lagg('lada', 1470, -50);
+  for (const z of [-12, -46]) lagg('kon', 1262, z); lagg('plint', 1400, -10); lagg('plint', 1470, -48);
   // planen: slalom, bockar, bänkar och sargdelar
   linje(1840, 6); lagg('bock', 2300, -10); lagg('bock', 2300, -50); lagg('bock', 2400, M); boll(2400, -2); boll(2400, -56); lagg('bock', 2500, -10); lagg('bock', 2500, -50);
-  for (const z of [2, -13, -28]) lagg('kon', 2720, z); for (const z of [-30, -45, -60]) lagg('kon', 2840, z); boll(2720, -46); boll(2840, -12); lagg('sargdel', 2960, -42); boll(2960, -8); lagg('sargdel', 3080, -16); boll(3080, -50);
-  lagg('bank', 3300, M); lagg('kon', 3380, -8); lagg('kon', 3380, -50); linje(3540, 5, 58); lagg('bock', 3920, M); lagg('bock', 4010, -8); lagg('bock', 4010, -50); lagg('bock', 4100, M);
-  lagg('lada', 4220, -8); lagg('lada', 4220, -50); lagg('sargdel', 4420, -16); boll(4420, -50); lagg('sargdel', 4520, -42); boll(4520, -8); lagg('sargdel', 4620, -16); boll(4620, -50);
+  for (const z of [2, -13, -28]) lagg('kon', 2720, z); for (const z of [-30, -45, -60]) lagg('kon', 2840, z); boll(2720, -46); boll(2840, -12); lagg('mal', 2960, -44); boll(2960, -8); lagg('mal', 3080, -14); boll(3080, -50);
+  lagg('bank', 3300, M); lagg('kon', 3380, -8); lagg('kon', 3380, -50); linje(3540, 5, 58); lagg('zig', 3920, M); lagg('plint', 4010, -6); lagg('plint', 4010, -52); lagg('zig', 4100, M);
+  lagg('matta', 4220, -8); lagg('matta', 4220, -50); lagg('tbank', 4420, -16); boll(4420, -50); lagg('tbank', 4520, -42); boll(4520, -8); lagg('tbank', 4620, -16); boll(4620, -50);
   for (let i = 0; i < 4; i++) { const v = (i % 2) * 12; lagg('kon', 4740 + i * 56, -10 - v); lagg('kon', 4740 + i * 56, -38 - v); boll(4740 + i * 56, -24 - v); }
+  L.ringar = [[1716, B, '#f2c230'], [1752, F, '#2f8fe0'], [1788, B, '#e8452f'], [3446, F, '#37b36a'], [3482, B, '#f2c230'], [4960, F, '#2f8fe0'], [5000, B, '#e8452f']].map(([x, z, c]) => [x, m(z), c]); for (const [x, z] of L.ringar) L.apples.push([x - 4, 166, z]);
   L.hind = H; L.tvatt = [[2570, 2680, m(M), 0], [4268, 4370, m(M), 40], ...(L.mane ? [[3130, 3250, m(F), 80]] : [])];
   L.stars.push([1474, 160, m(-8)], [3296, 160, m(-54)], [4096, 160, m(-54)]); L.quest = [[600, m(B)], [2300, m(M)], [3010, m(M)], [4010, m(M)], [4950, m(B)]].map(([x, z]) => [x - 6, 160, z]); L.chocolates.push([2446, 160, m(M)], [4330, 160, m(F)]); L.milks.push([1760, 158, m(F)], [3790, 158, m(M)]);
   L.tokN = L.apples.length; L.plan = 1; L.lookK = L.lookT = null;
@@ -1810,11 +1812,11 @@ function planUpdate(p) {
     if (Math.abs(x0 + 6 - x) >= hx + 4.9) { p.x = x0 + 6 < x ? x - hx - 11 : x + hx - 1; p.vx = 0; p.sats = 0; if (hz + 3 - Math.abs(p.z - z) < 7) p.z += Math.sign(p.z - z || 1) * .9; } else { p.z = z0 >= z ? z + hz + 3 : z - hz - 3; S.zv = 0; }
   });
   for (const i in S.omk) S.omk[i].t++;
-  S.tv = S.tv || LEVEL.tvatt.map(([a, b, z, f]) => ({ a, b, z, x: a + f, dir: 1 })); for (const m of S.tv) { m.x += m.dir * .62 * DSPEED(); if (m.x > m.b) m.dir = -1; if (m.x < m.a) m.dir = 1; if (Math.abs(m.x - p.x - 6) < 25 && Math.abs(m.z - p.z) < 13) hurt(m.x); }
-  planBoll(p); if (p.x > PLAN.duell + 70 && !S.duell && S.trojor) { S.duell = { t: 0, st: 'in', kz: -29, kv: 0, komp: -52, kgar: 0 }; tell('Målvakten', 2600); sfx.fan(); } if (S.duell) planDuell(p);
+  S.tv = S.tv || LEVEL.tvatt.map(([a, b, z, f]) => ({ a, b, z, x: a + f, dir: 1 })); for (const m of S.tv) { m.x += m.dir * .62 * DSPEED(); if (m.x > m.b) m.dir = -1; if (m.x < m.a) m.dir = 1; if (m.vila > 0) m.vila--; else if (Math.abs(m.x - p.x - 6) < 22 && Math.abs(m.z - p.z) < 12) { m.vila = 70; const d = Math.sign(p.x + 6 - m.x) || -1; p.vx = d * 3.2; p.x += d * 3; beep(170, .1, 'triangle', -70); S.shake = Math.max(S.shake, 5); if (S.boll && S.boll.st === 'med') Object.assign(S.boll, { st: 'los', vx: d * 3.4, vz: -.8, t: 0 }); } }
+  planBoll(p); if (p.x > PLAN.duell + 70 && !S.duell && S.trojor) { if (!S.fyllt) { S.fyllt = true; S.lives = S.lives.map(v => v > 0 ? MAX_LIVES : v); } S.duell = { t: 0, st: 'in', kz: -29, kv: 0, komp: -52, kgar: 0 }; tell('Målvakten', 2600); sfx.fan(); } if (S.duell) planDuell(p);
   if (pressed.KeyZ || pressed.KeyV || pressed.Space) { planSkott(p); pressed.KeyZ = pressed.KeyV = pressed.Space = false; }
 }
-const klubbX = p => p.x + 6 + p.face * 17;
+const klubbX = p => p.x + 6 + p.face * 22;
 function planBoll(p) {
   if (!S.trojor) return; const b = S.boll || (S.boll = { x: klubbX(p), z: p.z + 5, y: 0, vy: 0, vx: 0, vz: 0, a: 0, st: 'med', t: 0 }); b.t++;
   const mx = klubbX(p), mz = p.z + 5 + Math.sin(S.clock / 8) * (Math.abs(p.vx) > .4 ? 2.6 : .6), x0 = b.x;
@@ -1846,7 +1848,7 @@ function planDuell(p) {
       else if (iMal) { D.st = 'mal'; D.t = 0; b.st = 'fast'; S.freeze = 5; S.slow = 40; S.shake = 18; sfx.win(); sfx.fan(); for (const q of [-60, -20, 10]) confetti(G + q, FLOOR - 60, 60); flash(G, FLOOR - 20 + upp_(b.z), '255,255,255', 3); }
       else if (b.x > G - 4) { b.vx *= -.55; b.vz *= -.5; b.st = 'los'; b.t = 10; beep(760, .14, 'square', -120); say(G - 10, FLOOR - 46, 'Stolpe ut!'); }
     }
-  } else if (D.st === 'radd') { b.x = G - 20; b.z = D.kz + D.dz * .4; b.y = 15; p.vx = 0; S.zv = 0; D.kgar = 0; if (D.t > 84) { S.boll = S.duell = null; loseLife(); } }
+  } else if (D.st === 'radd') { b.x = G - 20; b.z = D.kz + D.dz * .4; b.y = 15; p.vx = 0; S.zv = 0; D.kgar = 0; if (D.t > 70) { const a = S.active, q = S.lives; q[a] = Math.max(0, q[a] - 1); S.falls++; burst(p.x + 6, p.y - 4, '#ff4d6d', 16, 2); say(p.x + 6, p.y - 22 + upp_(p.z), '−1 ♥'); S.boll = null; if (q[0] + q[1] <= 0) { S.duell = null; S.mode = 'over'; S.t = 0; return; } if (q[a] <= 0) { S.active = 1 - a; S.partner = false; } D.st = 'spel'; D.t = 0; D.kz = -29; D.kv = 0; } }
   else if (D.st === 'mal') {
     b.x = Math.min(G + 8, b.x + 3); b.y = Math.max(0, b.y - .8); p.vx = 0; S.zv = 0; p.inv = 0; D.kgar = 0; if (D.t % 34 === 5) confetti(p.x + Math.random() * 120 - 40, FLOOR - 70, 26);
     if (D.t > 230) { S.mode = 'win'; S.t = 0; sfx.win(); try { finishRun(); } catch (e) { console.error(e); } }
@@ -4644,7 +4646,17 @@ function hangAt(v, face) {                                // var kroppen ska var
 }
 const jublar = () => !!(S.duell && S.duell.st === 'mal' && S.duell.t > 16);
 const jubelHopp = i => { const t = S.duell ? S.duell.t : 0; return i && t < 110 ? 0 : Math.abs(Math.sin((t + i * 14) / 11)) * 15; };
+const ibGrepp = (hips, lean, sd, sving, dr) => {                          // övre handen i skaftets topp, nedre en bit ner, bladet platt i golvet framför fötterna
+  const top = [-sd * 1.4, hips[1] + 5, hips[2] + 8.4], blad = [sd * 4 + dr, 1, top[2] + 14.5 + sving], low = mix3(top, blad, .27), c = Math.cos(lean), q = Math.sin(lean), loc = p => { const y = p[1] - hips[1], z = p[2] - hips[2]; return [p[0], y * c + z * q, z * c - y * q]; };
+  return { top, blad, arms: [-1, 1].map(e => armTo(e, loc(e === sd ? low : top), [e, -.5, e === sd ? -.1 : -.5])) };
+};
+const ibSving = () => { const u = S.klt > 0 ? 1 - S.klt / 12 : 0; return u ? u < .4 ? -17 * Math.sin(u / .4 * 1.57) : -17 + 26 * Math.sin((u - .4) / .6 * 1.57) : 0; };
+const ibKlubba = ({ top, blad }, f) => { Cap([blad[0], blad[1] + 1, blad[2]], top, .7, .75, '#22262f', { spec: .8 }); Cap(mix3(top, blad, .42), step3(top, norm(sub3(top, blad)), 1.4), .98, .98, '#f4f6fa', { rim: .5 }); at(T(...blad), () => { Bx(0, 1.7, 4.2, .8, 3.6, 10, .4, f, { rim: .5 }); Cap([0, .3, -1], [0, .5, 9.4], .8, .8, '#2f74d8', { rim: .5 }); Cap([0, 3.4, -.8], [0, 3.1, 9.2], .6, .6, '#2f74d8', { rim: .5 }); for (let q = 0; q < 3; q++) E(0, 1.8, 1.6 + q * 2.7, .95, .7, .85, '#12305f', { cast: false }); }); };
 const RIG = {
+  klubb(i, st) {
+    const g_ = st.gar, hips = [0, 17.4 + (g_ ? Math.abs(Math.sin(st.t * .3)) * .9 : Math.sin(st.t / 20) * .2), -2.4], lean = .58, sd = -(st.face || 1), a = i === S.active, G = ibGrepp(hips, lean, sd, a ? ibSving() : 0, g_ ? Math.sin((S.clock + i * 9) / 8) * 1.8 : 0);
+    return { hips, lean, tilt: 0, arms: G.arms, kl: G, legs: [-1, 1].map(q => { const v = st.t * .3 + (q > 0 ? Math.PI : 0); return legTo(q, hips, g_ ? [q * 3.2, 2.6 + Math.max(0, Math.cos(v)) * 5, Math.sin(v) * 6.6 - 1.4] : [q * 4.6, 2.6, q * sd * -1.8 - 1], [q * .35, 0, 1]); }) };
+  },
   jubel(i, st) {
     const t = S.duell ? S.duell.t : 0, w = Math.sin(t / 5) * 1.6; if (i && t < 110) { const hips = [0, 9.4, -1]; return { hips, lean: -.28, roll: Math.sin(t / 9) * .05, arms: [-1, 1].map(q => armTo(q, [q * 12.6, 15 + w * .6, 3], [q * .4, -1, -.4])), legs: [-1, 1].map(q => legTo(q, hips, [q * 4.6, 2.4, -8], [q * .35, -.5, 1])) }; }
     const hips = [0, 20.5, 0], h = jubelHopp(i) / 15; return { hips, lean: -.06, roll: Math.sin(t / 11) * .05, arms: [-1, 1].map(q => armTo(q, [q * (7.4 + w * .4), 20.4, 2.4 + w], [q, -.2, -.5])), legs: [-1, 1].map(q => legTo(q, hips, [q * 3.4, 2.6 + h * (q > 0 ? 5 : 2), -h * 5], [q * .2, 0, 1])) };
@@ -4725,6 +4737,7 @@ const BODYY = 1.02, HEADS = .9, HEADY = 17.5;             // kroppens höjd, huv
 const SHIRTS = [];
 const LKL = { n: 'Landslaget', a: '#f7c81c', b: '#f7c81c', s: '#f7c81c', sh: '#1c4f9c', side: '#f7c81c', shoe: '#f4f4fa', sole: '#1c4f9c', h: '#1c4f9c', c: '#1c4f9c', p: '#1c4f9c', t: '#ffffff' };
 Object.assign(TEX, {
+  kitvast: tex(256, 128, c => { fill(c, 0, 0, 256, 128, '#3fc46a'); fill(c, 0, 0, 256, 12, '#2a9a4e'); fill(c, 0, 116, 256, 12, '#2a9a4e'); }),
   kitsv: tex(512, 256, c => { fill(c, 0, 0, 512, 256, '#f7c81c'); fill(c, 0, 0, 512, 22, '#1c4f9c'); fill(c, 0, 238, 512, 18, '#1c4f9c'); }),
   ...Object.fromEntries([11, 14].map(n => ['sv' + n, tex(256, 160, c => { c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#1c4f9c'; c.font = '900 46px "Helvetica Neue", Arial, sans-serif'; c.fillText('SVERIGE', 128, 34, 236); c.font = '900 96px "Helvetica Neue", Arial, sans-serif'; c.fillText(n, 128, 106); })])),
 });
@@ -4797,7 +4810,7 @@ function girlModel(i, st) {                              // fötterna i (0, 0, 0
         E(hand[0], hand[1], hand[2], 1.45, 1.75, 1.5, skin, SK);          // hand med tumme och fingrar
         Cap([hand[0] - side * .8, hand[1] + .55, hand[2] + .7], [hand[0] - side * 1.6, hand[1] - .5, hand[2] + 1.35], .6, .48, skin, SK);
         for (let f = -1; f < 2; f++) E(hand[0] + f * .72, hand[1] - 1.35, hand[2] + .55 - f * f * .2, .5, .78, .6, skin, SK);
-        if (side === 1 && klubbaNu() && !['ride', 'swim', 'hang', 'armgang', 'rygg', 'ball', 'sing', 'glide', 'rutsch'].includes(st.pose)) klubba3(hand, lean);
+        if (side === 1 && klubbaNu() && !['ride', 'swim', 'hang', 'armgang', 'rygg', 'ball', 'sing', 'glide', 'rutsch', 'klubb'].includes(st.pose)) klubba3(hand, lean);
         if (st.pose === 'glide' && side === 1) {                            // paraplyet
           const top = [hand[0] - 1.5, hand[1] + 17, hand[2]];
           Cap(hand, top, .4, .4, '#3c3f4a');
@@ -4807,7 +4820,7 @@ function girlModel(i, st) {                              // fötterna i (0, 0, 0
       }
       const hs = st.pose === 'armgang' ? AV.head : 1; at(mm(T(0, HEADY - (1 - hs) * 7, .4), Sc(hs), Rz((rig && rig.tilt || 0) + (st.sway || 0)), Rx(-lean * .75 - (st.swim ? (st.pitch || 0) * .95 : 0)), Ry(-(st.yaw || 0) * (st.swim ? .6 : .38)), Sc(HEADS, HEADS / BODYY, HEADS)), () => head(i, st));  // hon tittar lite mot oss
     });
-    if (rig && rig.ball) football(rig.ball, st.t);
+    if (rig && rig.ball) football(rig.ball, st.t); if (rig && rig.kl) ibKlubba(rig.kl, '#1c4f9c');
   });
 }
 
@@ -5747,21 +5760,24 @@ function figur(x, z, jacka, byx, hy, har, fas, r, klubba) {                     
 const HYF = ['#f0cdb0', '#c8966c', '#8a5a3c', '#e8bc98'], HARF = ['#2c1e16', '#6a4a2c', '#c8a468', '#14120f'];
 const hindModel = {
   kon(x, z, o) { const f = o ? Math.min(1, o.t / 9) : 0, d = o ? o.d : 0; contact(x + f * 7 * d, FLOOR, 6, z); at(mm(T(x + f * 5 * d, f * 4, z), Rz(-d * f * 1.45)), () => { Bx(0, .8, 0, 10.5, 1.6, 10.5, .7, '#ef6a1e', { rim: .5 }); Cap([0, 1.4, 0], [0, 15, 0], 4, 1.1, '#f5761f', { rim: .6 }); Cap([0, 6.4, 0], [0, 9, 0], 3.12, 2.6, '#f8f8fa', { rim: .5, cast: false }); }); },
-  bock(x, z) { const o = { rim: .4 }; for (const q of [-1, 1]) for (const r of [-1, 1]) Cap([x, 19, z + q * 11], [x + r * 6, .8, z + q * 12.6], 1.1, 1.1, '#c99a5e', o); Bx(x, 20, z, 4, 4.4, 32, .8, '#d9ac6e', o); for (const q of [-1, 1]) Bx(x, 8, z + q * 12, 9, 1.8, 1.8, .4, '#b98a50', o); Bx(x, 20, z, 4.4, 4.6, 7, .8, '#e8452f', o); for (const q of [-1, 1]) Bx(x, 20, z + q * 12.6, 4.4, 4.6, 5, .8, '#f4f4f6', o); },
-  staket(x, z) { const o = { spec: .9, rim: .5 }, C = '#c3cad0'; for (const y of [3, 23]) Cap([x, y, z - 18], [x, y, z + 18], 1.1, 1.1, C, o); for (const q of [-18, 18]) { Cap([x, 0, z + q], [x, 23, z + q], 1.1, 1.1, C, o); Bx(x, .8, z + q, 15, 1.6, 3, .6, '#8d969e'); } for (let k = 1; k < 8; k++) Cap([x, 3, z - 18 + k * 4.5], [x, 23, z - 18 + k * 4.5], .55, .55, '#b2bac1', { cast: false }); Bx(x, 14, z, 1, 8, 22, .3, '#f2c230', { cast: false }); },
-  sargdel(x, z) { Bx(x, 9, z, 3.4, 16, 40, 1.4, '#f7f8f9', { spec: .4, rim: .4 }); Cap([x, 17, z - 19], [x, 17, z + 19], 2, 2, '#ffffff', { spec: .5 }); Bx(x, 9, z, 3.8, 6, 30, .4, '#f2c230', { cast: false }); for (const q of [-15, 15]) Bx(x, .8, z + q, 15, 1.6, 3, .5, '#3b434d'); },
-  lada(x, z) { const o = { spec: .9, cast: false }; Bx(x, 12, z, 29, 21, 20, .8, '#23272e', { spec: .3, rim: .4 }); for (const y of [2.4, 13, 22]) Bx(x, y, z, 30, 1.5, 20.8, .4, '#bcc4cb', o); for (const q of [-14.5, 14.5]) for (const r of [-10, 10]) Bx(x + q, 12, z + r, 1.6, 21, 1.6, .4, '#bcc4cb', o); panel(x, 7.6, z + 10.6, 20, 5, TEX.aInne, { glow: .15 }); },
-  sparr(x, z) { Bx(x, 12, z, 18, 24, 8, 2, '#c8cfd4', { spec: .8, rim: .5 }); Bx(x, 23.6, z, 19, 1.8, 8.8, .8, '#2a313a', { spec: .6 }); Bx(x - 3, 24.8, z, 8, 1, 5, .4, '#5affa0', { glow: .8, cast: false }); },
-  bank(x, z) { for (const q of [-15, 15]) for (const r of [-4, 4]) Cap([x + q, 0, z + r], [x + q, 9, z + r], 1, 1, '#8d969e', { spec: .7 }); Bx(x, 10, z, 38, 2, 11, .6, '#d9ac6e', { rim: .4 }); Bx(x, 10, z, 4, 2.3, 11.4, .4, '#1c4f9c', { cast: false }); for (const q of [-10, 9]) { Cap([x + q, 11, z], [x + q, 16.6, z], 1.5, 1.4, '#8fd0ec', { spec: .8 }); E(x + q, 18, z, 1, 1, 1, '#1c4f9c'); } },
+  bock(x, z) { const o = { spec: .7, rim: .5 }; for (const q of [-1, 1]) for (const e of [-1, 1]) { Cap([x + e * 2.4, 15, z + q * 6], [x + e * 6.4, 1, z + q * 10.6], 1, 1, '#b9c0c6', o); E(x + e * 6.4, .9, z + q * 10.6, 1.5, 1, 1.5, '#23272e'); } Cap([x, 17.4, z - 7.6], [x, 17.4, z + 7.6], 5, 5, '#9a5a34', { rim: .5, spec: .25 }); for (const q of [-4.6, 4.6]) Cap([x, 17.4, z + q - .4], [x, 17.4, z + q + .4], 5.14, 5.14, '#7c4527', { cast: false }); },
+  plint(x, z) { for (let k = 0; k < 4; k++) { const w = 18 - k * 1.5, d = 34 - k * 1.6; Bx(x, 2.9 + k * 5.2, z, w, 5, d, .5, k % 2 ? '#d8aa6c' : '#e2b97e', { rim: .4 }); Bx(x, 3.2 + k * 5.2, z, 5, 1.5, d + .3, .7, '#6e4a28', { cast: false }); Bx(x, 3.2 + k * 5.2, z, w + .3, 1.5, 7, .7, '#6e4a28', { cast: false }); } Bx(x, 22.6, z, 13, 3.6, 29, 1.7, '#a8623a', { rim: .5, spec: .25 }); },
+  bank(x, z) { for (const q of [-16, 16]) { Bx(x + q, 4, z, 2.4, 8, 9, .5, '#c08f54'); Bx(x + q, .7, z, 4, 1.4, 11, .5, '#8e6738'); } Bx(x, 3.4, z, 34, 1.8, 2.2, .4, '#c08f54'); Bx(x, 9, z, 43, 2, 10, .7, '#e0b67a', { rim: .45 }); },
+  tbank(x, z) { at(mm(T(x, 0, z), Ry(Math.PI / 2), T(-x, 0, -z)), () => hindModel.bank(x, z)); },
+  matta(x, z) { const o = { rim: .5 }; Bx(x, 4.4, z, 31, 8.4, 25, 1.6, '#1f5fb8', o); Bx(x + 1, 12.6, z, 30, 7.6, 24, 1.6, '#2d74d2', o); for (const q of [-8, 8]) { Bx(x + q, 4.6, z + 12.6, 5, 1.6, .5, .2, '#16407c', { cast: false }); Bx(x + q + 1, 12.8, z + 12.1, 5, 1.6, .5, .2, '#1a4c90', { cast: false }); } },
+  mal(x, z) { at(mm(T(x, 0, z), Sc(.62), T(-PLAN.mal - 10, 0, 29)), malModel); },
+  zig(x, z) { const P = [[-17, -6], [-6, 6], [6, -6], [17, 6]]; for (const [a, b] of P) Cap([x + a, 0, z + b], [x + a, 5.4, z + b], 2, 2, '#f0782a', { rim: .5 }); for (let k = 0; k < 3; k++) { const [a, b] = P[k], [c, d] = P[k + 1]; at(mm(T(x + (a + c) / 2, 6 + k * .12, z + (b + d) / 2), Ry(-Math.atan2(d - b, c - a))), () => Bx(0, 0, 0, Math.hypot(c - a, d - b) + 4, 1.3, 3.6, .6, '#23272e', { spec: .5, rim: .5 })); } },
 };
-function tvattModel(m) { contact(m.x, FLOOR, 22, m.z); at(mm(T(m.x, 0, m.z), Ry(m.dir > 0 ? 0 : Math.PI)), () => { Bx(0, 11, 0, 38, 16, 20, 5, '#e9edf0', { spec: .6, rim: .5 }); Bx(2, 20, 0, 24, 6, 16, 2.4, '#2f7f8f', { spec: .5 }); Bx(20, 3.4, 0, 7, 4, 25, 1.4, '#22262c'); for (const z of [-7, 7]) E(21, 2.6, z, 4.6, 2.2, 4.6, '#f2c230', { rim: .5 }); for (const q of [-12, 8]) for (const z of [-10, 10]) put(torus(2.6, 1.6), T(q, 3.6, z), '#15171b', { cast: false }); for (const z of [-6, 6]) Cap([-16, 18, z], [-22, 31, z], 1.1, 1.1, '#3b434d'); Cap([-22, 31, -7], [-22, 31, 7], 1.3, 1.3, '#22262c'); E(6, 25, 0, 2.2, 2.2, 2.2, '#ff9a20', { glow: S.t % 30 < 15 ? 1 : .2, cast: false }); }); }
+function spelareModel(m) {                                             // medspelare i grön väst som försöker ta bollen
+  contact(m.x, FLOOR, 9, m.z); const v = Math.sin(Math.max(0, (m.vila || 0) - 50) / 20 * Math.PI); at(mm(T(m.x, v * 3, m.z), Ry(-1.15), Sc(1.02, 1.02 * BODYY, 1.02)), () => person('koh', { t: S.t + m.a, blink: (S.t + m.a) % 170 < 7, pose: 'idle', kick: null, ball: null, klubb: 1, sd: 1, vast: 1 }));
+}
 function malModel() {                                                  // riktigt innebandymål, sett från sidan: öppningen mot planen
   const G = PLAN.mal, r = '#e8283c', a = -54, b = -4, h = 31, d = 20, e = d * .55, o = { spec: .6, rim: .5 }; for (const z of [a, b]) { Cap([G, 0, z], [G, h, z], 1.7, 1.7, r, o); Cap([G, h, z], [G + e, h, z], 1.1, 1.1, r, o); Cap([G + e, h, z], [G + d, 1, z], 1.1, 1.1, r, o); Cap([G, .8, z], [G + d, .8, z], 1, 1, r, o); } Cap([G, h, a], [G, h, b], 1.7, 1.7, r, o); Cap([G + d, 1, a], [G + d, 1, b], 1, 1, r, o); Cap([G + e, h, a], [G + e, h, b], 1, 1, r, o);
   const N = '#f4f6fa', f = { cast: false }; for (let z = a + 5; z < b; z += 5) { Cap([G + e, h, z], [G + d, 1, z], .28, .28, N, f); Cap([G, h, z], [G + e, h, z], .28, .28, N, f); } for (let k = 1; k < 7; k++) { const u = k / 7, x = G + e + (d - e) * u, y = h * (1 - u); Cap([x, y, a], [x, y, b], .28, .28, N, f); Cap([G, y, a], [x, y, a], .28, .28, N, f); }
 }
 const halBoll3 = (x, y, z, r, rot) => at(mm(T(x, y, z), Rz(rot)), () => { E(0, 0, 0, r, r, r, '#ffffff', { rim: .8, spec: .6, glow: .12 }); for (let i = 0; i < 6; i++) { const a = i * 1.05; E(Math.cos(a) * r * .72, Math.sin(a) * r * .72, r * .62, r * .2, r * .2, r * .2, '#39415a', { cast: false }); } });
 function planLive(on) {
-  LEVEL.hind.forEach(([k, x, z], i) => { if (on(x - 24, 48)) hindModel[k](x, z, S.omk && S.omk[i]); }); for (const m of S.tv || []) if (on(m.x - 30, 60)) tvattModel(m);
+  LEVEL.hind.forEach(([k, x, z], i) => { if (on(x - 24, 48)) hindModel[k](x, z, S.omk && S.omk[i]); }); for (const m of S.tv || []) if (on(m.x - 30, 60)) spelareModel(m); for (const [x, z, c] of LEVEL.ringar) if (on(x - 20, 40)) put(torus(13, .7), mm(T(x, .7, z), Rx(-Math.PI / 2)), c, { rim: .6, spec: .4, cast: false });
   if (on(PLAN.koh - 40, 80)) {
     const k = PLAN.koh, nu = S.dia && S.dia.vem === 'kohonen', vin = !S.trojor && !nu || S.trojor && S.p.x < k + 200 && S.clock % 260 < 130; contact(k, FLOOR, 9, -46);
     at(mm(T(k, 0, -46), Ry(S.p.x > k ? .5 : -.6), Sc(1.14, 1.14 * BODYY, 1.14)), () => { person('koh', { t: S.t, blink: (S.t + 40) % 190 < 8, talk: !!(nu && S.dia.rader[S.dia.i] && S.dia.rader[S.dia.i][0] === 'koh'), pose: nu && S.dia.i > 1 ? 'offer' : vin ? 'wave' : 'idle', kick: null, ball: null }); if (nu && S.dia.i === 2) { Bx(0, 31.4, 9.4, 9.4, 3.4, 6.6, 1.2, '#f7c81c', { rim: .5 }); Bx(0, 33.2, 9.4, 4, .6, 6.8, .3, '#1c4f9c', { cast: false }); } if (nu && S.dia.i === 3) halBoll3(0, 33, 9.4, 2.8, 0); });
@@ -6274,7 +6290,7 @@ function skolrum(z) {
   Bx(a + 10, 26, -46, 22, 52, 18, 1.4, '#b98552', NS); for (let r = 0; r < 3; r++) for (let q = 0; q < 5; q++) Bx(a + 2.4 + q * 3.8, 11 + r * 16, -37, 3.2, 11 + rnd(q + r) * 2, 4, .4, ['#4a6a8a', '#8a4a4a', '#5a7a5a', '#b08a4a', '#6a5a8a'][(q + r * 2) % 5], NS);
 }
 function q6(r) { return r * 5.6; }
-function klubbaModell(f) { Cap([0, 0, 0], [0, 38, 0], .75, .75, '#22262f', { spec: .8 }); Cap([0, 27, 0], [0, 38.6, 0], 1, 1, f, { rim: .5 }); for (let q = 0; q < 4; q++) Cap([0, -.6, q * 2.2], [0, 2.8, q * 2.2 + .6], .6, .6, '#f2f4f8', NS); Cap([0, -.6, -1], [0, 1.6, 8.6], .9, .8, f, { rim: .5 }); Cap([0, 3, 0], [0, 4, 8.4], .7, .6, f, { rim: .5 }); }
+function klubbaModell(f) { Cap([0, 0, 0], [0, 28, 0], .75, .75, '#22262f', { spec: .8 }); Cap([0, 18, 0], [0, 28.6, 0], 1, 1, f, { rim: .5 }); for (let q = 0; q < 4; q++) Cap([0, -.6, q * 2.2], [0, 2.8, q * 2.2 + .6], .6, .6, '#f2f4f8', NS); Cap([0, -.6, -1], [0, 1.6, 8.6], .9, .8, f, { rim: .5 }); Cap([0, 3, 0], [0, 4, 8.4], .7, .6, f, { rim: .5 }); }
 function klubba3(hand, lean) { const u = S.klt > 0 ? Math.sin((1 - S.klt / 12) * Math.PI) : 0; at(mm(T(hand[0] + .6, hand[1], hand[2] + 1), Rx(-lean - .42 - u * 1.1), T(0, -24, 0)), () => klubbaModell(landslag() ? '#1c4f9c' : '#e0483f')); }
 function bokItem(x, y, i) {
   const f = BOKF[i % 5]; halo(x, y + 2, -5, 17, f, .45);
@@ -7248,10 +7264,11 @@ const BODY = {
 function person(kind, st) {
   const o = LOOK[kind], chef = kind === 'dante', rap = kind === 'jireel', leo = kind === 'messi' || kind === 'koh', sv = kind === 'koh', lng = chef || rap, skin = o.skin, cloth = { rim: .5 }, SK = { skin: 1, rim: .35, spec: .1 }, t = st.t, den = { tex: denimTex, rim: .5 };
   const kk = st.kick == null ? null : st.kick, kb = kk === null ? 0 : Math.sin(Math.PI * Math.min(1, kk)), breathe = Math.sin(t / 22) * .12;
-  const hips = [0, 20.2, kb * 2.2];
+  const kl = !!st.klubb, hips = kl ? [0, 17.6, -2.4] : [0, 20.2, kb * 2.2], G = kl ? ibGrepp(hips, .55, st.sd, 0, Math.sin(t / 8) * 2) : null;
   const foot = s => {
     if (kk !== null && s === 1) { const [y, z] = keyAt(kickKeys, kk); return [3, y, z]; }
     if (st.juggle && s === 1) { const w = Math.max(0, Math.min(1, (10 - st.ballY) / 6)); return [3, 2.6 + (Math.max(2.6, st.ballY - 3.4) - 2.6) * w, 1.5 + 5 * w]; }
+    if (kl) { const v = t * .16 + (s > 0 ? Math.PI : 0); return [s * 3.4, 2.6 + Math.max(0, Math.cos(v)) * 3.4, Math.sin(v) * 4.6 - 1.4]; }
     return [s * 3.1, 2.6, s === 1 ? 1.2 : .6];
   };
   const legs = [-1, 1].map(s => legTo(s, hips, foot(s), [s * .2, 0, 1]));
@@ -7270,11 +7287,11 @@ function person(kind, st) {
     });
   }
   E(hips[0], hips[1], hips[2], 4.4, 2.7, 3.2, o.pants, lng ? den : cloth);
-  const lean = kk === null ? 0 : -.12 * kb;
+  if (G) ibKlubba(G, '#e8452f'); const lean = kl ? .55 : kk === null ? 0 : -.12 * kb;
   at(mm(T(...hips), Rx(lean)), () => {
     at(Sc(1, 1 + breathe * .02, 1 + breathe * .1), () => {
       if (leo) {                                                                                 // Barçatröjan: ränder, krage och märket
-        put(manTorso(), Sc(1, 1, .72), '#ffffff', { tex: sv ? TEX.kitsv : TEX.kitfcb, rim: .5, bump: 0 }); if (sv) put(svDecal(), mm(T(0, .2, .1), Sc(1.3, 1, 1.12)), '#ffffff', { tex: TEX.sv11, cast: false, glow: .12 });
+        put(manTorso(), Sc(1, 1, .72), '#ffffff', { tex: sv ? st.vast ? TEX.kitvast : TEX.kitsv : TEX.kitfcb, rim: .5, bump: 0 }); if (sv && !st.vast) put(svDecal(), mm(T(0, .2, .1), Sc(1.3, 1, 1.12)), '#ffffff', { tex: TEX.sv11, cast: false, glow: .12 });
         put(torus(2.5, .55), mm(T(0, 11.4, .4), Rx(Math.PI / 2 + .12), Sc(1, .86, 1)), sv ? '#1c4f9c' : '#f2c21a', { rim: .5 });
         if (!sv) put(QUAD(), mm(T(2.5, 8.5, 3.95), Ry(.3), Rx(-.08), Sc(2.7, 3.1, 1)), '#ffffff', { tex: TEX.crest, cast: false, rim: .3, bump: 0 });
       } else put(BODY[kind](), I, '#ffffff', { rim: .5, fur: [1.4, .7, 1.4, .3] });
@@ -7289,7 +7306,7 @@ function person(kind, st) {
         for (const s of [-1, 1]) E(s * 2.5, 8.6, 4.15, .42, .42, .25, '#d8b04a', { spec: 1, cast: false }); }
     });
     Cap([0, 10.6, 0], [0, 13.6, .3], 1.95, 1.8, skin, SK);
-    const arms = [-1, 1].map(side => {
+    const arms = G ? G.arms : [-1, 1].map(side => {
       let tg = [side * 8.2, 8.4, 1.6], bend = [side * .8, -.5, -.3];
       if (st.pose === 'wave' && side === 1) { const w = Math.sin(t / 5); tg = [9.6, 21.5, 2 + w * 2.6]; bend = [.9, -.2, -.5]; }
       else if (st.pose === 'offer') { tg = [side * 2.4, 9.6, 8.4]; bend = [side, -.4, -.2]; }
@@ -7317,7 +7334,7 @@ function person(kind, st) {
         for (const [a, b] of [[-1.1, .9], [1, .6], [.1, -1.1], [1.6, -1], [-1.5, -.6]]) E(a, b, .7, .55, .5, .35, '#4a2a18', { cast: false, spec: .5 });
       });
     }
-    at(mm(T(0, 18, .4), Rx(-.04), Rz(Math.sin(t / 37) * .03), Sc(1.15, 1.15 / BODYY, 1.15)), () => {
+    at(mm(T(0, 18, .4), Rx(kl ? -.42 : -.04), Rz(Math.sin(t / 37) * .03), Sc(1.15, 1.15 / BODYY, 1.15)), () => {
       put(manFace(kind), I, '#ffffff', { skin: 1, rim: .35, spec: .12 });
       for (const s of [-1, 1]) { E(s * 5.5, -.3, -.4, .8, 1.5, 1.1, skin, SK); E(s * 5.95, -.3, 0, .35, .9, .6, kind === 'jireel' ? '#5f3722' : '#c98f70', { cast: false }); }
       put(MANHAIR[kind](), I, '#ffffff', chef ? { hair: 1, tex: hairTex, bump: 0, rim: .28, spec: .14 } : { fur: rap ? [2.4, 2.4, 2.4, .6] : [2.2, .6, .9, .8], rim: .25, spec: .07 });
@@ -7940,8 +7957,9 @@ function vagen(j) {                                                             
 }
 const yaws = [1.1, 1.1];
 function girlAt(i, x, y, st) {                           // (x, y) = träffrutans hörn i spelets koordinater
+  if (klubbaNu() && (st.pose === 'run' || st.pose === 'stand')) st = { ...st, gar: st.pose === 'run', pose: 'klubb' };
   const d = GIRLS[i], pose = st.pose, rides = pose === 'ride';
-  const target = pose === 'jubel' ? (i ? -.25 : .25) : S.gang ? (S.gang.inn ? Math.PI * .96 : .12) : st.face * (rides ? 1.38 : pose === 'rutsch' ? 1.5 : pose === 'sing' ? .14 : pose === 'ball' ? .12 : pose === 'stand' ? .62 : pose === 'hang' ? 1.34 : 1.12) - st.face * (st.zv || 0) * .5;
+  const target = pose === 'jubel' ? (i ? -.25 : .25) : S.gang ? (S.gang.inn ? Math.PI * .96 : .12) : st.face * (rides ? 1.38 : pose === 'rutsch' ? 1.5 : pose === 'sing' ? .14 : pose === 'ball' ? .12 : pose === 'stand' ? .62 : pose === 'klubb' ? 1.16 : pose === 'hang' ? 1.34 : 1.12) - st.face * (st.zv || 0) * .5;
   if (!st.still) yaws[i] += (target - yaws[i]) * .22;
   const [sx, sy] = st.squeeze || [1, 1];
   st.yaw = yaws[i];
