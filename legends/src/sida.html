@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#7cc4ee"><meta name="robots" content="noindex,nofollow">
+<title>Alma &amp; Luna – Skolgården</title>
+<meta name="claude:search" content="A side-scrolling platform game in a sunny, film-like 3D schoolyard. Two animated sisters, Alma and Luna, run, jump, swing, slide and bounce past a brick school, collecting stars and apples until they ring the school bell. Alma crawls through a tunnel and Luna glides with an umbrella. Keyboard or touch buttons, in Swedish.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#8fcdf0;font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI Variable Display",system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#slojd{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,#0000 58%,#1b25402e 100%)}
+#hud{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left));right:max(18px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;pointer-events:none;opacity:0;transform:translateY(-14px);transition:opacity .5s,transform .5s}
+.spelar #hud{opacity:1;transform:none}
+.bricka{display:flex;align-items:center;gap:7px;color:#fff;font-weight:800;font-size:26px;font-variant-numeric:tabular-nums;filter:drop-shadow(0 2px 3px #17305088)}
+.bricka svg{width:34px;height:34px;transition:transform .16s cubic-bezier(.3,1.9,.5,1)}.bricka.pop svg{transform:scale(1.35) rotate(14deg)}
+#app svg{width:29px;height:29px;opacity:.62;filter:grayscale(1) brightness(2.2);transition:all .4s}#app svg.har{opacity:1;filter:none;transform:scale(1.12)}
+button{font:inherit;border:0;cursor:pointer;color:#fff;touch-action:none}
+#ljud{pointer-events:auto;width:44px;height:44px;border-radius:50%;background:#1d35574d;display:grid;place-items:center}#ljud svg{width:22px;height:22px}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(3vh,env(safe-area-inset-top)) 0 max(5vh,env(safe-area-inset-bottom));box-sizing:border-box;transition:opacity .5s,transform .6s cubic-bezier(.6,0,.9,.4)}
+.spelar #start{opacity:0;transform:translateY(-8%);pointer-events:none}
+#logga{width:min(66vw,118vh);filter:drop-shadow(0 10px 12px #1c2a5a55)}
+#spela{font-weight:800;font-size:clamp(20px,3.6vh,32px);padding:.5em 1.9em .56em;border-radius:99px;background:#d93672;box-shadow:0 5px 0 #a3204f,0 14px 24px #24305a55;transition:transform .12s,box-shadow .12s}#spela:hover{transform:translateY(-2px) scale(1.03)}#spela:active{transform:translateY(4px);box-shadow:0 1px 0 #a3204f}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#slut{position:fixed;inset:0;background:linear-gradient(#17305ab3,#17305a59 60%,#0000);display:none;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:17vh;gap:2.4vh;color:#fff}#slut.pa{display:flex}#slut>*{animation:in .6s cubic-bezier(.2,1.5,.4,1) both}#slut>:nth-child(2){animation-delay:.18s}#slut>:nth-child(3){animation-delay:.36s}@media(min-aspect-ratio:14/10){#slut{padding-left:38vw;background:linear-gradient(90deg,#0000 30%,#17305ab8 62%)}}@media(prefers-reduced-motion:reduce){#slut>*{animation:none}}@keyframes in{from{opacity:0;transform:scale(.85)}}
+#slut h1{margin:0;font-size:clamp(34px,9vh,84px);font-weight:900;text-shadow:0 4px 0 #e0487c,0 10px 22px #20305a66}#slut p{margin:0;display:flex;gap:26px;font-size:clamp(20px,4vh,34px);font-weight:800}#slut p span{display:flex;gap:8px;align-items:center;filter:drop-shadow(0 2px 4px #17305099)}#slut p svg{width:1.3em;height:1.3em}
+.pl{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));display:none;gap:14px;align-items:flex-end;opacity:0;transition:opacity .4s}.touch .pl{display:flex}.spelar .pl{opacity:1}
+#v{left:max(20px,env(safe-area-inset-left))}#h{right:max(20px,env(safe-area-inset-right))}
+.k{width:78px;height:78px;border-radius:50%;background:#ffffff38;box-shadow:inset 0 0 0 2.5px #ffffffa6,0 3px 10px #1b2f5033;display:grid;place-items:center}.k svg{width:34px;height:34px}.k.ner{background:#ffffff85;transform:scale(.94)}#hb{width:98px;height:98px}#hb svg{width:44px;height:44px}#bb{width:60px;height:60px;margin-bottom:6px}#bb svg{width:30px;height:30px}
+</style>
+</head>
+<body>
+<div id="slojd"></div>
+<div id="hud"><div class="bricka" id="stj"><svg viewBox="0 0 24 24"><path d="M12 1.8l3 6.6 7.200.8-5.400 4.800 1.500 7.100L12 17.500 5.700 21.100l1.500-7.100L1.800 9.200 9 8.400z" fill="#ffd23f" stroke="#e8930c" stroke-width="1.600" stroke-linejoin="round"/></svg><span id="ant">0</span></div><div class="bricka"><span id="app" style="display:flex;gap:4px"></span><button id="ljud" aria-label="Ljud av eller på"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path id="lj" d="M16.500 8.500a5 5 0 010 7M19 6a8.500 8.500 0 010 12"/></svg></button></div></div>
+<div class="pl" id="v"><div class="k" id="kv"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div><div class="k" id="kh"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></div></div>
+<div class="pl" id="h"><div class="k" id="bb"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg></div><div class="k" id="hb"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M5 11.500L12 4.500l7 7"/></svg></div></div>
+<div id="start"><svg id="logga" viewBox="20 0 1040 210" role="img" aria-label="Alma och Luna"></svg><button id="spela">Spela</button></div>
+<div id="slut"><h1>Det ringer in!</h1><p><span id="s1"></span><span id="s2"></span></p><button id="igen" style="font-weight:800;font-size:clamp(18px,3.200vh,28px);padding:.5em 1.700em;border-radius:99px;background:#d93672;box-shadow:0 5px 0 #a3204f">Spela igen</button></div>
+<script type="module">/*SPELET*/</script>
+</body>
+</html>
