@@ -370,7 +370,70 @@ function makeMusic(ctx, dest) {
     if (full) { if (!bryt || s < 8) { if (s === 0 || s === 8 || varv && s === 10) V.kick(t, s === 10 ? .4 : .62); if (s === 4 || s === 12) { noise(t, .12, 'bandpass', 1700, .8, .1); noise(t, .05, 'highpass', 6000, .7, .05); } } if (s % 2 === 0) V.shk(t, s % 4 === 2 ? .5 : .26); if (varv && (s === 7 || s === 15)) V.shk(t, .3); }
     for (const w of (Q.mel[b16] || '').split(' ')) { if (!w) continue; const [a, m, d] = w.split(':').map(Number); if (a === s) { elpiano(t, key + 12 + m, d * stepDur, .17); if (varv && b16 >= 8) elpiano(t + stepDur * 2, key + 24 + m, d * stepDur, .035); } }
   }
+  const K = { m: [0, 3, 7, 10], M: [0, 4, 7, 9], d: [0, 4, 7, 10], s: [0, 5, 7, 10], 5: [0, 7, 12, 19] };
+  const TRUM = {
+    funk:  { k: 'x..x..x...x..x..', s: '....x..o.o..x..o', h: 'x.xxx.x.x.xxx.x.', o: '......x.......x.' },
+    rock:  { k: 'x..x..x.x.x...x.', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.', o: '..............x.' },
+    hipp:  { k: 'x......x..x.....', s: '....x.......x..o', h: 'x.x.x.xxx.x.x.x.', o: '..........x.....' },
+    bryt:  { k: 'x.x.......x..x..', s: '....x..o.o..x..o', h: 'x.x.x.x.x.x.x.x.', o: '......x.........' },
+    stam:  { k: 'x.....x.x.....x.', s: '............x...', h: '..x...x...x...x.', o: '................', t: 'x..o..x.o..x..oo' },
+    halv:  { k: 'x.......x.x.....', s: '........x.......', h: 'x.x.x.x.x.x.x.xx', o: '....x...........' },
+  };
+  const TUFF = {
+    title:      { key: 40, bpm: 112, trum: 'rock', ljud: 'led', dist: 1, ack: [[0, 'm'], [0, 'm'], [8, 'M'], [10, 'd']], bas: ['0.0.8.0.0.7.8.5.', '0.0.8.0.0.3.5.3.'], mel: ['0:12:3 3:15:3 6:17:2 8:19:6', '0:17:3 3:15:3 6:12:2 8:10:4 12:12:4', '0:15:3 3:19:3 6:20:2 8:22:6', '0:22:3 3:20:3 6:17:2 8:14:8'], mel2: ['0:24:4 4:22:2 6:19:6 12:17:2 14:19:2', '0:22:4 4:19:2 6:17:6 12:15:2 14:17:2', '0:20:3 3:19:3 6:15:4 10:17:2 12:19:4', '0:17:6 6:22:4 10:20:2 12:17:4'] },
+    karta:      { key: 45, bpm: 84, trum: 'hipp', ljud: 'glas', sval: 1, ack: [[0, 'm'], [5, 'm'], [8, 'M'], [3, 'M']], bas: ['0-----.0..5.7...', '0-----.0..8.5...'], mel: ['0:19:6 8:22:2 10:24:6', '0:20:6 8:17:8', '0:15:4 4:19:4 8:24:8', '0:22:10'], mel2: ['2:24:2 4:26:2 6:27:6 14:24:2', '0:20:8 10:24:4', '2:19:2 4:20:2 6:22:6 14:19:2', '0:19:12'] },
+    school:     { key: 40, bpm: 102, trum: 'funk', ljud: 'led', ack: [[0, 'm'], [0, 'm'], [5, 'd'], [3, 'M']], bas: ['0..8.0.7..5.0.3.', '0..8.0.7.8.5.3..'], mel: ['0:12:2 3:15:2 6:17:1 7:18:1 8:17:2 10:15:4', '2:12:2 4:10:2 6:12:6', '0:17:2 3:21:2 6:24:4 12:22:2 14:21:2', '0:19:4 6:15:2 8:17:6'], mel2: ['0:24:3 4:22:2 6:19:4 12:22:2', '0:24:2 2:27:2 4:24:2 6:22:6', '0:21:3 4:24:2 6:21:4 12:17:2', '0:19:3 3:17:3 6:15:8'] },
+    mall:       { key: 43, bpm: 110, trum: 'funk', ljud: 'mun', ack: [[0, 'm'], [5, 'd'], [0, 'm'], [10, 'M']], bas: ['0.80..7.8.0.5.7.', '0.80..5.7.8.3.5.'], mel: ['0:19:2 2:22:1 3:24:5 10:22:2 12:19:4', '0:17:2 3:21:2 6:24:2 8:21:6', '0:19:2 2:22:1 3:24:3 6:27:2 8:26:2 10:24:2 12:22:4', '0:17:6 8:14:2 10:17:6'], mel2: ['0:12:2 2:12:1 4:15:2 6:17:4 12:19:4', '0:17:4 6:15:2 8:17:6', '0:22:2 2:24:1 4:22:2 6:19:4 12:15:4', '0:14:4 4:17:4 8:22:8'] },
+    camp:       { key: 38, bpm: 128, trum: 'rock', ljud: 'led', dist: 1, ack: [[0, '5'], [8, '5'], [3, '5'], [10, '5']], bas: ['0.00.00.0.00.5.7', '0.00.00.0.8.7.5.'], mel: ['0:24:3 3:22:3 6:19:6 12:22:4', '0:20:3 3:19:3 6:15:8', '0:19:3 3:22:3 6:27:6 12:26:4', '0:22:10'], mel2: ['0:12:2 2:15:2 4:19:4 8:24:6', '0:20:4 4:24:4 8:22:6', '0:15:2 2:19:2 4:22:4 8:27:6', '0:26:4 4:22:4 8:17:8'] },
+    zone:       { key: 41, bpm: 164, trum: 'bryt', ljud: 'led', sval: 1, ack: [[0, 'm'], [0, 'm'], [8, 'M'], [10, 'd']], bas: ['0---..0-..8-5-..', '0---..0-..7-3-..'], mel: ['0:19:8 8:24:8', '0:22:6 6:19:10', '0:20:8 8:27:8', '0:26:6 6:22:10'], mel2: ['0:12:3 3:19:3 6:24:6 12:22:4', '0:19:3 3:15:3 6:17:10', '0:20:3 3:24:3 6:27:6 12:24:4', '0:22:12'] },
+    chile:      { key: 45, bpm: 98, trum: 'stam', ljud: 'mun', ack: [[0, 'm'], [10, 'M'], [8, 'M'], [7, 'd']], bas: ['0.....0.8...5...', '0.....0.5...3...'], mel: ['0:12:4 4:15:2 6:19:6 12:17:2 14:15:2', '0:17:4 4:14:2 6:10:8', '0:15:4 4:20:2 6:24:6 12:22:2 14:20:2', '0:19:8 8:23:6'], mel2: ['0:24:6 6:22:2 8:19:6', '0:22:6 6:17:2 8:14:6', '0:20:4 4:19:2 6:15:8', '0:14:4 4:19:4 8:23:6'] },
+    salvador:   { key: 40, bpm: 118, trum: 'stam', ljud: 'mun', dist: 1, ack: [[0, 'd'], [1, 'M'], [0, 'd'], [10, 'm']], bas: ['0..0..0.8..7..5.', '0..0..0.8..5..3.'], mel: ['0:12:3 3:13:3 6:16:4 12:13:4', '0:17:4 4:16:2 6:13:8', '0:19:3 3:20:3 6:19:4 12:16:4', '0:17:3 3:13:3 6:10:8'], mel2: ['0:24:4 4:20:2 6:19:8', '0:20:4 4:17:2 6:13:8', '0:19:2 2:20:2 4:22:2 6:24:8', '0:22:4 4:17:4 8:13:6'] },
+    floorball:  { key: 40, bpm: 136, trum: 'rock', ljud: 'led', dist: 1, ack: [[0, '5'], [0, '5'], [3, '5'], [5, '5']], bas: ['00.00.00.0.3.5.3', '00.00.00.0.7.5.3'], mel: ['0:12:2 4:12:2 8:15:2 10:17:4', '0:19:4 6:17:2 8:15:6', '0:15:2 4:15:2 8:19:2 10:22:4', '0:24:4 6:22:2 8:17:6'], mel2: ['0:24:6 8:22:2 10:24:4', '0:27:4 4:24:4 8:19:6', '0:22:6 8:19:2 10:22:4', '0:24:3 3:22:3 6:17:8'] },
+    xmas:       { key: 38, bpm: 94, trum: 'halv', ljud: 'glas', ack: [[0, 'm'], [8, 'M'], [5, 'm'], [7, 'd']], bas: ['0---..0.8.7.5...', '0---..0.5.3.5...'], mel: ['0:24:4 4:26:2 6:27:6 12:26:4', '0:24:4 4:20:2 6:15:8', '0:20:4 4:22:2 6:24:6 12:20:4', '0:23:10'], mel2: ['0:31:4 4:27:4 8:24:8', '0:32:4 4:27:4 8:24:8', '0:29:4 4:27:2 6:24:8', '0:26:4 4:23:4 8:19:8'] },
+    bellagio:   { key: 45, bpm: 116, trum: 'funk', ljud: 'mun', sval: 1, ack: [[0, 'm'], [5, 'm'], [10, 'd'], [3, 'M']], bas: ['0..0.8..0..5.7..', '0..0.8..7..5.3..'], mel: ['0:24:3 3:22:1 4:19:6 12:15:4', '0:20:4 4:17:4 8:12:6', '0:22:3 3:20:1 4:17:6 12:14:4', '0:19:10'], mel2: ['0:12:2 2:15:2 4:19:2 6:24:8', '0:20:2 2:24:2 4:29:8', '0:26:4 4:22:4 8:17:6', '0:22:4 4:19:8'] },
+    bad:        { key: 41, bpm: 76, trum: null, ljud: 'glas', sval: 1, ack: [[0, 'm'], [8, 'M'], [3, 'M'], [10, 'd']], bas: ['0-------8---5---', '0-------5-------'], mel: ['0:19:8 8:24:8', '4:20:4 8:15:8', '0:22:8 8:19:8', '4:17:10'], mel2: ['0:27:6 8:26:8', '0:24:12', '2:22:4 8:19:8', '0:17:12'] },
+    djungel:    { key: 40, bpm: 104, trum: 'stam', ljud: 'mun', dist: .5, ack: [[0, 'm'], [0, 'm'], [10, 'M'], [5, 'd']], bas: ['0.0..8.7.0.3.5..', '0.0..8.7.5.3.0..'], mel: ['0:19:3 3:17:1 4:15:2 6:12:6', '2:15:2 4:17:2 6:19:8', '0:22:3 3:20:1 4:17:2 6:14:6', '0:17:2 2:21:2 4:24:8'], mel2: ['0:24:4 4:27:2 6:24:2 8:22:2 10:19:4', '0:24:4 4:22:2 6:19:8', '0:22:4 4:26:2 6:22:2 8:17:6', '0:21:4 4:17:4 8:15:6'] },
+    djungelnatt:{ key: 38, bpm: 92, trum: 'halv', ljud: 'glas', sval: 1, ack: [[0, 'm'], [8, 'M'], [5, 'm'], [10, 'd']], bas: ['0---..0.8...7...', '0---..0.5...3...'], mel: ['0:19:4 4:22:2 6:24:8', '0:27:4 4:24:2 6:20:8', '0:20:4 4:24:2 6:29:8', '0:26:4 4:22:8'], mel2: ['0:15:4 4:12:2 6:19:8', '0:20:6 6:15:8', '0:17:4 4:20:4 8:24:6', '0:22:12'] },
+    safari:     { key: 43, bpm: 114, trum: 'stam', ljud: 'led', ack: [[0, 'm'], [3, 'M'], [5, 'd'], [0, 'm']], bas: ['0.8.0..0.5.7.8..', '0.8.0..0.7.5.3..'], mel: ['0:12:2 2:15:2 4:17:2 6:19:6', '0:22:4 4:19:2 6:15:8', '0:17:2 2:21:2 4:24:2 6:27:6', '0:24:8'], mel2: ['0:24:3 3:27:3 6:24:4 12:22:4', '0:22:3 3:19:3 6:15:8', '0:24:3 3:21:3 6:17:8', '0:19:4 4:15:2 6:12:8'] },
+    stad:       { key: 42, bpm: 120, trum: 'funk', ljud: 'led', ack: [[0, 'm'], [8, 'M'], [10, 'd'], [0, 'm']], bas: ['0.0.8..0..7.8.5.', '0.0.8..0..5.3.5.'], mel: ['0:12:2 2:12:1 4:15:2 6:19:4 12:17:2 14:15:2', '0:20:4 4:19:2 6:15:8', '0:17:2 2:17:1 4:22:2 6:26:4 12:24:2 14:22:2', '0:24:10'], mel2: ['0:27:3 3:24:3 6:19:8', '0:24:3 3:20:3 6:15:8', '0:26:3 3:22:3 6:17:8', '0:19:2 2:22:2 4:24:8'] },
+    stadnatt:   { key: 40, bpm: 108, trum: 'bryt', ljud: 'led', sval: 1, dist: .5, ack: [[0, 'm'], [8, 'M'], [5, 'm'], [10, 'd']], bas: ['0.0.0.8.0.0.7.5.', '0.0.0.8.0.0.5.3.'], mel: ['0:19:6 6:22:2 8:24:8', '0:27:6 6:24:2 8:20:8', '0:24:6 6:20:2 8:17:8', '0:22:6 6:17:2 8:14:8'], mel2: ['0:24:2 2:24:2 4:22:2 6:19:8', '0:20:2 2:20:2 4:24:2 6:27:8', '0:29:4 4:27:2 6:24:8', '0:26:4 4:22:10'] },
+  };
+  const ton = (ty, f, t, l, c, mal) => { const o = osc(ty, f, t, l); o.detune.value = c; o.connect(mal); return o; };
+  const trumma = {
+    k(t, v) { const g = G(0); env(g, t, .001, .95 * v, .26); const o = ctx.createOscillator(); o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(48, t + .07); o.connect(g); o.start(t); o.stop(t + .32); g.connect(bus.dry); noise(t, .012, 'highpass', 2500, .7, .16 * v, .001); },
+    s(t, v) { noise(t, .17, 'bandpass', 2100, .6, .5 * v); noise(t, .09, 'highpass', 5000, .7, .2 * v); const g = G(0); env(g, t, .001, .36 * v, .11); const o = osc('triangle', 230, t, .14); o.frequency.exponentialRampToValueAtTime(150, t + .08); o.connect(g); send(g, .12); },
+    h(t, v) { noise(t, .032, 'highpass', 8200, .8, .13 * v, .001); }, o(t, v) { noise(t, .19, 'highpass', 7200, .8, .12 * v, .002); }, c(t) { noise(t, 1.3, 'highpass', 4800, .5, .2, .002); },
+    t(t, v, f) { V.tom(t, f, v); },
+  };
+  const slap = (t, m, l, v, hog) => { const f = mtof(m), g = G(0), fl = ctx.createBiquadFilter(), d = Math.max(.1, l); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.42 * v, t + .004); g.gain.exponentialRampToValueAtTime(.2 * v, t + Math.min(.12, d * .7)); g.gain.exponentialRampToValueAtTime(.0001, t + d + .04);
+    fl.type = 'lowpass'; fl.Q.value = hog ? 7 : 4; fl.frequency.setValueAtTime(hog ? 3000 : 1500, t); fl.frequency.exponentialRampToValueAtTime(260, t + Math.min(.22, d + .05)); ton('sawtooth', f, t, d + .05, -5, fl); ton('square', f, t, d + .05, 5, fl); const r = G(.75); ton('sine', f, t, d + .05, 0, r); r.connect(g); fl.connect(g); g.connect(bus.dry); if (hog) noise(t, .02, 'bandpass', 3200, 2, .08, .001); };
+  const riff = (t, m, l, v) => { const g = G(0), sh = ctx.createWaveShaper(), fl = ctx.createBiquadFilter(), pre = G(.8); sh.curve = CURVE; env(g, t, .004, .12 * v, Math.max(.14, l)); fl.type = 'lowpass'; fl.frequency.value = 2300; for (const [q, c] of [[0, -6], [0, 7], [7, 0]]) ton('sawtooth', mtof(m + q), t, l + .1, c, pre); pre.connect(sh); sh.connect(fl); fl.connect(g); send(g, .08); };
+  const LJUD = {
+    led(t, m, l, v) { const f = mtof(m), g = G(0), fl = ctx.createBiquadFilter(), d = Math.max(.12, l * .92); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.15 * v, t + .008); g.gain.setValueAtTime(.12 * v, t + d * .65); g.gain.exponentialRampToValueAtTime(.0001, t + d + .05); fl.type = 'lowpass'; fl.Q.value = 2; fl.frequency.setValueAtTime(4600, t); fl.frequency.exponentialRampToValueAtTime(1900, t + d);
+      const lfo = osc('sine', 5.6, t, d + .05), lg = G(0); lg.gain.setValueAtTime(0, t + Math.min(.16, d * .5)); lg.gain.linearRampToValueAtTime(f * .011, t + Math.min(.4, d)); lfo.connect(lg); for (const [ty, c] of [['square', -5], ['sawtooth', 7]]) { const o = ton(ty, f, t, d + .05, c, fl); lg.connect(o.frequency); o.frequency.setValueAtTime(f * .945, t); o.frequency.exponentialRampToValueAtTime(f, t + .035); } fl.connect(g); send(g, .42); },
+    mun(t, m, l, v) { const f = mtof(m), g = G(0), fl = ctx.createBiquadFilter(), d = Math.max(.12, l * .9); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.15 * v, t + .025); g.gain.setValueAtTime(.13 * v, t + d * .7); g.gain.exponentialRampToValueAtTime(.0001, t + d + .05); fl.type = 'lowpass'; fl.Q.value = 1.2; fl.frequency.setValueAtTime(700, t); fl.frequency.linearRampToValueAtTime(3400, t + .06); fl.frequency.exponentialRampToValueAtTime(1500, t + d); for (const c of [-9, 0, 9]) ton('sawtooth', f, t, d + .05, c, fl); fl.connect(g); send(g, .3); },
+    glas(t, m, l, v) { const f = mtof(m), g = G(0), d = Math.max(.5, l * 1.5); env(g, t, .004, .2 * v, d); const o = osc('sine', f, t, d), mo = osc('sine', f * 3.01, t, d), mg = G(0); mg.gain.setValueAtTime(f * 2.1, t); mg.gain.exponentialRampToValueAtTime(f * .1, t + .6); mo.connect(mg); mg.connect(o.frequency); o.connect(g); send(g, .6); },
+  };
+  const stick = (t, ms, l, v, mork) => { const g = G(0), fl = ctx.createBiquadFilter(); env(g, t, .004, .062 * v, Math.max(.1, l)); fl.type = 'lowpass'; fl.Q.value = 3; fl.frequency.setValueAtTime(mork ? 1500 : 3200, t); fl.frequency.exponentialRampToValueAtTime(600, t + Math.max(.1, l)); for (const m of ms) { ton('sawtooth', mtof(m), t, l + .05, -7, fl); ton('square', mtof(m), t, l + .05, 7, fl); } fl.connect(g); send(g, .35); };
+  
+  function tufft(n, t0, Q) {                                                  // 40 takter: intro, vers, vers, refräng, paus med bara trummor och bas, refräng
+    const bar = Math.floor(n / 16) % 40, s = n % 16, t = t0 + (s % 2 && Q.trum !== 'rock' ? stepDur * .1 : 0), b4 = bar % 4, del = bar < 4 ? 0 : bar < 12 ? 1 : bar < 20 ? 2 : bar < 24 ? 3 : bar < 32 ? 1 : 2, [off, typ] = Q.ack[b4], A = K[typ], rot = Q.key + (off > 7 ? off - 12 : off), BASST = { 0: 0, 3: typ === 'M' || typ === 'd' ? 4 : 3, 5: 7, 7: typ === 'M' ? 9 : 10, 8: 12 }, T_ = Q.trum && TRUM[Q.trum], sista = b4 === 3;
+    if (T_) {
+      if (T_.k[s] === 'x' && !(del === 0 && bar < 2 && s > 8)) trumma.k(t, s === 0 ? 1 : .86); const sn = T_.s[s]; if (sn !== '.' && (del || bar > 1)) trumma.s(t, sn === 'x' ? 1 : .26);
+      if (T_.h[s] === 'x') trumma.h(t, s % 4 === 2 ? 1 : .62); if (T_.o[s] === 'x' && del) trumma.o(t, 1); if (T_.t && T_.t[s] !== '.') trumma.t(t, T_.t[s] === 'x' ? .75 : .45, [150, 110, 190, 125][s % 4]);
+      if (bar % 8 === 7 && s >= 12) { trumma.s(t, .5 + (s - 12) * .16); trumma.t(t, .9, 230 - (s - 12) * 34); } if (s === 0 && [4, 12, 24, 32].includes(bar)) trumma.c(t);
+    }
+    const B = Q.bas[bar % 2], b = B[s]; if (b !== '.' && b !== '-' && (bar > 1 || !Q.trum)) { let l = 1; while (s + l < 16 && B[s + l] === '-') l++; let m = rot + BASST[b]; if (m < 28) m += 12; slap(t, m, stepDur * (l > 1 ? l : .85), s % 4 === 0 ? 1 : .84, b === '8' || b === '7'); if (!Q.trum) return rest(); if (Q.dist && del && del !== 3 && '05'.includes(b)) riff(t, rot + 12 + BASST[b], stepDur * .9, Q.dist); }
+    rest();
+    function rest() {
+      if (Q.sval && s === 0) A.slice(0, 3).forEach((q, i) => mjukt(t, rot + 24 + q, stepDur * 16, .03, 1000 + i * 120));
+      if (!Q.sval && del !== 0) { const st = sista ? [0, 3, 6, 10] : [3, 10]; if (st.includes(s)) stick(t, A.slice(1).map(q => rot + 24 + q), stepDur * (s === 10 ? 2 : 1.1), del === 3 ? .6 : 1, del === 3); }
+      if (Q.sval || del === 2 || del === 0) { const q = A[[0, 2, 1, 3, 2, 1, 3, 2][(s + b4) % 8] % A.length]; if (s % 2 === 0 || del === 2 && s % 4 === 3) droppe(t, rot + 24 + q, s % 4 === 0 ? .06 : .042, del === 2 ? 2400 : 1300); }
+      const M = del === 1 ? Q.mel : del === 2 ? Q.mel2 : null; if (M) for (const w of M[b4].split(' ')) { const [a, m, d] = w.split(':').map(Number); if (a === s) { const h = Q.key + m + (Q.key + m < 55 ? 12 : 0); LJUD[Q.ljud](t, h, d * stepDur, 1); if (del === 2 && Q.ljud !== 'glas') LJUD[Q.ljud](t, h - 12, d * stepDur, .4); } }
+    }
+  }
   function sched(n, t0) {
+    if (TUFF[id]) return tufft(n, t0, TUFF[id]);
     if (LUGN[id]) return lugnt(n, t0, LUGN[id]);
     const bar = Math.floor(n / 16) % 8, s = n % 16, T = tr;
     const t = s % 2 ? t0 + T.swing * stepDur : t0, beat = 60 / T.bpm, barDur = beat * 4;
@@ -408,7 +471,7 @@ function makeMusic(ctx, dest) {
     bus = { dry: ctx.createGain(), send: ctx.createGain() };
     bus.dry.gain.value = 0; bus.dry.gain.setTargetAtTime(1, ctx.currentTime, .08); bus.send.gain.value = 1;
     bus.dry.connect(master); bus.send.connect(dly);
-    stepDur = 60 / tr.bpm / 4; dly.delayTime.value = stepDur * 3;
+    stepDur = 60 / (TUFF[id] ? TUFF[id].bpm : tr.bpm) / 4; dly.delayTime.value = stepDur * 3;
     step = 0; nextT = ctx.currentTime + .08;
   }
   function pump(now) {
@@ -1448,7 +1511,7 @@ for (const L of LEVELS.filter(q => q.emp)) {                                    
 }
 const VAN2 = 71, RULLZ = .3;                                                          // våning 2:s golv, och hur långt in rulltrapporna står
 for (const L of LEVELS.filter(q => q.emp)) {
-  L.rullt = [{ fx: 1034, tx: 884, upp: 1 }, { fx: 2060, tx: 1910, upp: 1 }, { fx: 2850, tx: 2700, upp: -1 }];
+  L.rullt = [{ fx: 1034, tx: 884, upp: 1 }, { fx: 2060, tx: 1910, upp: 1 }, { fx: 2850, tx: 2700, upp: 1, slut: 1 }];
   L.vagg = [{ x: 372, y: VAN2, w: 2328, h: 7, tunn: 1 }]; for (const q of L.solids) if (q.kind === 'bygge') q.h = 104;
   L.quest[0] = [450, 50]; L.stars[2] = [1435, 8]; L.milks.push([2420, 49]);
   for (const [x, n] of [[560, 4], [720, 3], [1120, 4], [1300, 4], [1560, 4], [1760, 4], [2160, 4], [2300, 3], [2560, 4]]) for (let k = 0; k < n; k++) L.apples.push([x + k * 17, 53]);
@@ -1456,30 +1519,60 @@ for (const L of LEVELS.filter(q => q.emp)) {
 }
 const rullY = (r, x) => FLOOR + (VAN2 - FLOOR) * (x - r.fx) / (r.tx - r.fx);
 const rullVid = (x, y) => (LEVEL.rullt || []).find(r => { const u = (x - r.fx) / (r.tx - r.fx); return u > .02 && u < .98 && Math.abs(y - rullY(r, x)) < 9; });      // står någon med fötterna här på en rulltrappa?
+const RNER = .64;                                                                    // bandet ner ligger längre in
+function rullVal() {                                                                  // står hon vid en rulltrappa som går att åka med knappen?
+  if (!LEVEL.rullt || S.mode !== 'play' || S.rt || S.rum != null || S.gang || S.hiss || !S.p.ground || zonNu()) return null; const x = S.p.x + 6, fot = S.p.y + 22;
+  for (const r of LEVEL.rullt) { const d = Math.sign(r.tx - r.fx); if (Math.abs(fot - FLOOR) < 4 && (x - r.fx) * d > -26 && (x - r.fx) * d < 40) return { x: r.fx, trapp: r, v: 1 }; if (Math.abs(fot - VAN2) < 4 && Math.abs(x - r.tx) < 30) return { x: r.tx, trapp: r, v: -1 }; }
+  return null;
+}
+const rullPa = (r, v) => { S.rt = r; S.rv = v; S.rm = v > 0 ? RULLZ : RNER; S.rin = 0; svisch(260, 420, .25, .03); };
 function rullUpdate(p) {
   if (!LEVEL.rullt) return; const mx = p.x + 6, fot = p.y + 22, hemma = S.rum == null && !zonNu() && !S.gang;
   S.hy = (S.hy || 0) + ((hemma ? -46 * Math.max(0, Math.min(1, (FLOOR - 24 - fot) / 80)) : 0) - (S.hy || 0)) * .07; if (S.hy > -.3) S.hy = 0;
   if (!hemma) { S.rt = null; S.rz = S.rz2 = 0; return; }
-  let r = S.rt;
-  if (!r && p.vy >= 0) for (const q of LEVEL.rullt) {                                                  // man går på där bandet börjar, eller landar på det efter ett hopp
-    const d = Math.sign(q.tx - q.fx) * q.upp, x0 = q.upp > 0 ? q.fx : q.tx, y0 = q.upp > 0 ? FLOOR : VAN2, u = (mx - q.fx) / (q.tx - q.fx);
-    if (p.ground && Math.abs(fot - y0) < 4 && (mx - x0) * d > -6 && (mx - x0) * d < 12 && p.vx * d > .2 || S.rz > .15 && u > 0 && u < 1 && fot >= rullY(q, mx) - 3 && fot < rullY(q, mx) + 16) { r = S.rt = q; svisch(260, 420, .25, .03); break; }
+  if (!S.rt && p.vy >= 0) for (const q of LEVEL.rullt) {                                               // gå rakt på bandet, eller landa på det efter ett hopp
+    const d = Math.sign(q.tx - q.fx), u = (mx - q.fx) / (q.tx - q.fx);
+    if (p.ground && Math.abs(fot - FLOOR) < 4 && (mx - q.fx) * d > -6 && (mx - q.fx) * d < 12 && p.vx * d > .2) { rullPa(q, 1); break; }
+    if (q.slut && p.ground && Math.abs(fot - VAN2) < 4 && (q.tx - mx) * d > -8 && (q.tx - mx) * d < 12 && p.vx * d < -.2) { rullPa(q, -1); break; }
+    if (S.rz > .15 && u > 0 && u < 1 && fot >= rullY(q, mx) - 3 && fot < rullY(q, mx) + 16) { rullPa(q, S.rv || 1); S.rin = 1; break; }
   }
+  const r = S.rt;
   if (r) {
-    const d = Math.sign(r.tx - r.fx) * r.upp; if (p.vy < -.5) S.rt = null;                              // hon hoppar
+    const d = Math.sign(r.tx - r.fx) * S.rv; if (p.vy < -.5) S.rt = null;                              // hon hoppar
     else {
-      p.x += d * .85; const u = (p.x + 6 - r.fx) / (r.tx - r.fx);
-      if (u <= 0 || u >= 1) { const ner = u <= 0; S.rt = null; p.y = (ner ? FLOOR : VAN2) - 22; } else p.y = rullY(r, p.x + 6) - 22;
+      const x0 = S.rv > 0 ? r.fx : r.tx, fram = (p.x + 6 - x0) * d; p.x += d * .85 + (fram < 0 ? d * 1.1 : 0); S.rin = Math.min(1, (S.rin || 0) + .07);
+      const u = (p.x + 6 - r.fx) / (r.tx - r.fx), ny = u <= 0 ? FLOOR : u >= 1 ? VAN2 : rullY(r, p.x + 6); p.y += (ny - 22 - p.y) * (S.rin < 1 ? S.rin : 1);
+      if (S.rv > 0 ? u >= 1 || u <= 0 && fram > 0 : u <= 0 || u >= 1 && fram > 0) { S.rt = null; p.y = (u <= 0 ? FLOOR : VAN2) - 22; }
       p.vy = 0; p.ground = true; if (!p.vx) p.face = d;
     }
   }
-  const f = S.partner && S.trail[0]; S.rz = (S.rz || 0) + ((S.rt || !p.ground && S.rz > .1 && LEVEL.rullt.some(q => (mx - q.fx) * (mx - q.tx) < 0) ? RULLZ : 0) - (S.rz || 0)) * .16; S.rz2 = (S.rz2 || 0) + ((f && rullVid(f.x + 6, f.y + 22) ? RULLZ : 0) - (S.rz2 || 0)) * .16;
+  const f = S.partner && S.trail[0]; S.rz = (S.rz || 0) + ((S.rt || !p.ground && S.rz > .1 && LEVEL.rullt.some(q => (mx - q.fx) * (mx - q.tx) < 0) ? S.rm || RULLZ : 0) - (S.rz || 0)) * .16; S.rz2 = (S.rz2 || 0) + ((f && rullVid(f.x + 6, f.y + 22) ? S.rm || RULLZ : 0) - (S.rz2 || 0)) * .16;
 }
 const STADX = 2262;                                                                  // här står hon som pratar (butikens koordinater)
 for (const L of LEVELS.filter(q => q.emp)) {
   const r = L.rum[0], a = GOFF + r.a, b = GOFF + r.b, ute = q => { const x = q.x === undefined ? q[0] : q.x; return x < a || x > b; };
   for (const k of ['solids', 'ledges', 'lifts', 'balls', 'birds', 'apples', 'milks', 'chocolates', 'jboll']) if (L[k]) L[k] = L[k].filter(ute); L.solids = L.solids.filter(q => q.kind !== 'bygge');
   L.stad = (L.stad || []).filter(q => q[0] < 2000 || q[0] > 2600); L.quest[2] = [GOFF + 2500, 160]; L.tokN = L.apples.length;
+}
+const LAN = 48, NORM = { a: 3060, b: 3560, seg: [[[3070, 3394], [3406, 3550]], [[3070, 3394], [3406, 3550]], [[3070, 3550]], [[3070, 3324], [3336, 3550]]],
+  ande: [[0, 1, 3385, 1], [1, 2, 3079, -1], [1, 2, 3541, 1], [0, 1, 3415, -1]], lucka: [3205, 3465] };     // gångarnas väggar, svängarna i ändarna och luckorna till den innersta gången
+for (const L of LEVELS.filter(q => q.emp)) {
+  const X = q => q.x === undefined ? q[0] : q.x, ute = q => X(q) < 3070 || X(q) > 3550, Z = k => -k * LAN;
+  L.rum.push({ k: 'normal', a: NORM.a, b: NORM.b }); for (const x of [3110, 3510]) L.dorrar.push({ x, rum: 1 }); L.front = L.front.filter(q => q.a !== 3060); L.ground.push([GOFF + NORM.a, GOFF + NORM.b]);
+  for (const k of ['ledges', 'solids', 'balls']) L[k] = L[k].filter(q => ute(q) && !(X(q) > 2700 && X(q) < 2910)); for (const q of L.apples) if (q[0] > 2862 && q[0] < 2960) q[1] = 166; for (const q of L.apples) if (!ute(q)) q[1] = 166;
+  L.quest[4] = [2640, 49]; L.quest.push([GOFF + 3112, 160, Z(3)]); L.milks.push([GOFF + 3500, 146, Z(3)]);
+  for (const [x, n, k] of [[3190, 5, 0], [3340, 3, 1], [3130, 5, 1], [3130, 4, 2], [3290, 6, 2], [3470, 3, 1], [3350, 5, 3]]) for (let i = 0; i < n; i++) L.apples.push([GOFF + x + i * 17, 166, Z(k)]);
+  if (L.upp && L.upp[0]) L.upp = L.upp.map(q => q.replace(/Fem/, 'Sex').replace(/fem/, 'sex')); L.tokN = L.apples.length;
+}
+const iNormal = () => LEVEL.emp && S.rum === 1 && !S.gang;
+const normLucka = () => { if (!iNormal() || S.nl < 2 || !S.p.ground) return null; const x = NORM.lucka.find(q => Math.abs(S.p.x + 6 - GOFF - q) < 15); return x ? { x, lucka: 1, till: S.nl === 2 ? 3 : 2 } : null; };
+function normGa(till) { S.ng = { t: 0, fran: S.nl, till }; S.nl = till; S.p.vx = 0; S.nr = S.p.x; svisch(300, 200, .2, .02); }
+function normUpdate(p) {
+  if (!iNormal()) { if (S.rum !== 1) { S.nl = S.nz = S.nz2 = 0; S.ng = null; } return; }
+  const x = p.x + 6 - GOFF, l = S.nl || 0, e = NORM.ande.find(q => (q[0] === l || q[1] === l) && Math.abs(x - q[2]) < 5 && p.vx * q[3] > .3);
+  if (S.nr != null && Math.abs(p.x - S.nr) > 12) S.nr = null;
+  if (e && S.nr == null && p.ground) return normGa(e[0] === l ? e[1] : e[0]);
+  const g = NORM.seg[l], k = g.length > 1 && (S.nx || x) > g[0][1] + 6 ? 1 : 0, c = Math.max(g[k][0] + 8, Math.min(g[k][1] - 8, x)); if (c !== x) { p.x = c + GOFF - 6; p.vx = 0; } S.nx = c;
 }
 const matchtroja = () => !!(S && S.matchtroja && LEVEL.emp && S.mode !== 'karta' && S.mode !== 'title');
 const PLAN = { fram: 4, bak: -62, koh: 1560, duell: 5060, mal: 5400, stopp: 5316 };
@@ -1602,7 +1695,7 @@ function spawn() {
   S.active = first; S.partner = true; S.trail = []; S.fx = []; S.cam = Math.max(0, S.checkpoint - 140);
   S.camY = H - H / ZOOM; S.boost = 0;
   S.riding = false; S.tip = 0; S.odo = 0; S.idle = 0;
-  S.sitt = null; S.boll = S.duell = S.tv = null; S.zv = 0; if (LEVEL.plan) S.p.z = -24; S.rum = S.gang = null; S.dj = S.gz = S.gz2 = S.rz = S.rz2 = 0; S.rt = null; S.bonus = false; S.doorCool = 40; S.got = S.got || null;
+  S.sitt = null; S.boll = S.duell = S.tv = null; S.zv = 0; if (LEVEL.plan) S.p.z = -24; S.rum = S.gang = null; S.dj = S.gz = S.gz2 = S.rz = S.rz2 = 0; S.rt = null; S.nl = S.nz = S.nz2 = 0; S.ng = S.nr = S.nx = null; S.bonus = false; S.doorCool = 40; S.got = S.got || null;
   const ensam = LEVEL.mote && !S.mott; if (ensam) S.lives[S.active] = Math.max(1, S.lives[S.active]); S.film = S.dia = null; S.sal = false; zoomBack();
   if (S.lives[S.active] <= 0) S.active = 1 - S.active;                 // en tjej utan hjärtan kan inte vara med
   S.partner = !ensam && S.lives[1 - S.active] > 0;
@@ -1662,10 +1755,14 @@ function bonusUpdate(p, grab) {
 }
 /* ---------- in i butikerna och ut igen: hon går in i bilden och kameran följer efter ---------- */
 const rumNu = () => LEVEL.emp && S.rum != null ? LEVEL.rum[S.rum] : null, gx0 = () => rumNu() ? GOFF : 0;
-const dorrNu = () => LEVEL.sdorr ? S.mode === 'play' && !S.hiss && !S.bonus && S.p.ground && S.p.y > FLOOR - 24 && LEVEL.sdorr.find(d => Math.abs(S.p.x + 6 - d.x) < 22) || null : LEVEL.emp && S.mode === 'play' && !S.gang && S.p.ground && S.p.y > FLOOR - 24 && LEVEL.dorrar.find(d => (S.rum == null || S.rum === d.rum) && Math.abs(S.p.x - gx0() + 6 - d.x) < 24) || LEVEL.emp && S.mode === 'play' && !S.gang && !S.hiss && S.rum == null && S.p.ground && S.p.y > FLOOR - 24 && LEVEL.hissar.find(h => Math.abs(S.p.x + 6 - h.x) < 22) || null;
+const dorrNu = () => S.rt || S.ng ? null : rullVal() || normLucka() || (S.nl ? null : dorrRiktig());
+const dorrRiktig = () => LEVEL.sdorr ? S.mode === 'play' && !S.hiss && !S.bonus && S.p.ground && S.p.y > FLOOR - 24 && LEVEL.sdorr.find(d => Math.abs(S.p.x + 6 - d.x) < 22) || null : LEVEL.emp && S.mode === 'play' && !S.gang && S.p.ground && S.p.y > FLOOR - 24 && LEVEL.dorrar.find(d => (S.rum == null || S.rum === d.rum) && Math.abs(S.p.x - gx0() + 6 - d.x) < 24) || LEVEL.emp && S.mode === 'play' && !S.gang && !S.hiss && S.rum == null && S.p.ground && S.p.y > FLOOR - 24 && LEVEL.hissar.find(h => Math.abs(S.p.x + 6 - h.x) < 22) || null;
 const mjuk = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
 const kamMal = v => { const r = rumNu(), vw = W / ZOOM, z = zonNu(); if (z) return Math.max(z.a, Math.min(z.b - vw, v)); return r ? Math.max(GOFF + r.a - 22, Math.min(GOFF + r.b + 22 - vw, v)) : Math.max(0, Math.min(LEVEL.mainW - vw, v)); };
 function gangStart(d) {
+  if (d.trapp) { S.p.vx = 0; for (const k in pressed) delete pressed[k]; return rullPa(d.trapp, d.v); }
+  if (d.lucka) return normGa(d.till);
+  S.nl = S.nz = S.nz2 = 0; S.nr = null;
 
   if (d.hiss) { S.hiss = { t: 0, d }; S.p.vx = 0; sfx.zoom(); return; }
   const p = S.p, inn = S.rum == null, D = inn ? GOFF : -GOFF;
@@ -1686,8 +1783,13 @@ function gangUpdate() {
     const q = S.gang, p = S.p, t = ++q.t, u = v => q.inn ? mjuk(v) : 1 - mjuk(v), r = LEVEL.rum[q.d.rum];
     p.x += (q.d.x + gx0() - 6 - p.x) * .14; S.gz = u(t / 40); S.gz2 = u((t - 9) / 40); S.dj = u((t - 8) / 46);
     S.cam += (kamMal(p.x - W / ZOOM * .4 + 18 * p.face) - S.cam) * .06;
-    if (t >= 56) { S.gang = null; S.gz = S.gz2 = S.dj = q.inn ? 1 : 0; p.face = q.inn && q.d.x > (r.a + r.b) / 2 ? -1 : 1; }
+    S.nx = q.d.x; if (t >= 56) { S.gang = null; S.gz = S.gz2 = S.dj = q.inn ? 1 : 0; p.face = q.inn && q.d.x > (r.a + r.b) / 2 ? -1 : 1; }
     return true;
+  }
+  if (S.ng) {
+    const q = S.ng, p = S.p, t = ++q.t; S.nz = q.fran + (q.till - q.fran) * mjuk(t / 26); S.nz2 = q.fran + (q.till - q.fran) * mjuk((t - 7) / 26);
+    const e = NORM.ande.find(e => Math.abs(p.x + 6 - GOFF - e[2]) < 12); S.cam += (kamMal(p.x - W / ZOOM * (e ? e[3] > 0 ? .62 : .3 : .42)) - S.cam) * .05;
+    for (const k in pressed) delete pressed[k]; if (t >= 34) { S.nz = S.nz2 = q.till; S.ng = null; S.nx = p.x + 6 - GOFF; if (e) p.face = -e[3]; return false; } return true;
   }
   const d = dorrNu(); if (!d || !(pressed.KeyZ || pressed.ArrowUp || pressed.KeyW)) return false;
   gangStart(d); return true;
@@ -1910,7 +2012,7 @@ let KLUBBA = false; try { KLUBBA = localStorage.getItem('alma-luna-klubba') === 
 const landslag = () => !!(S && LEVEL.plan && S.trojor && S.mode !== 'karta' && S.mode !== 'title');
 const klubbaNu = () => landslag() && !S.bonus;
 const upp_ = z => (z || 0) * .41;                                      // gnistor och rop följer med inåt i bilden
-const nara = z => !plan() || Math.abs((z || 0) - (S.p.z || 0)) < 12;
+const nara = z => LEVEL.emp && S.rum === 1 ? !S.ng && Math.abs((z || 0) + (S.nl || 0) * LAN) < 12 : !plan() || Math.abs((z || 0) - (S.p.z || 0)) < 12;
 const planLas = () => !!(S.duell && S.duell.st !== 'spel');
 function planUpdate(p) {
   const upp = keys.ArrowUp || keys.KeyW ? 1 : 0, ner = keys.ArrowDown || keys.KeyS ? 1 : 0; if (p.z === undefined) p.z = -24;
@@ -2488,7 +2590,7 @@ function update() {
   if (p.inv > 0) p.inv--;
   for (const f of S.fx) { f.x += f.vx; f.y += f.vy; if (!f.msg && !f.pop && !f.dust && !f.note) f.vy += .09; f.life--; }
   S.fx = S.fx.filter(f => f.life > 0);
-  if (LEVEL.rullt) rullUpdate(p); else tornUpdate(p);
+  if (LEVEL.rullt) { rullUpdate(p); normUpdate(p); } else tornUpdate(p);
   S.trail.push({ z: p.z, zv: S.zv, x: p.x, y: p.y, face: p.face, ground: p.ground, vx: p.vx, swim: S.swim, steg: !!S.steg, rut: S.rutsch ? S.lut || 0 : undefined, bar: !!S.bar, arm: S.armP, pitch: S.swimP });
   if (S.trail.length > 18) S.trail.shift();
   catUpdate(); recordStep(p);
@@ -3805,7 +3907,7 @@ function heart(x, y, s, col = '#ff4766') {
 function hud() {
   if (LEVEL.letters) [...LEVEL.ord].forEach((c, i) => { const on = S.taken.has('l' + i); g.globalAlpha = on ? 1 : .35; text(c, 326 + i * 12, 39, 11, on ? '#f2cf7a' : '#ffffff'); g.globalAlpha = 1; });
   if (LEVEL.lo) { g.save(); if (LEVEL.bocker) g.translate(-68, 0); const on = !!S.lo, c = on ? '#ffd83d' : 'rgba(255,255,255,.45)'; box(350, 46, 24, 15, 7, 'rgba(8,13,30,.6)'); disc(362, 54.5, 4.6, c); g.fillStyle = c; for (const q of [-1, 1]) { g.beginPath(); g.moveTo(362 + q * 4.6, 53.5); g.lineTo(362 + q * 4.2, 47.6); g.lineTo(362 + q * .8, 51); g.fill(); } for (const q of [-1.7, 1.7]) disc(362 + q, 54.2, .8, '#1a1030'); g.restore(); }
-  if (LEVEL.quest) { box(310, 46, 12 + LEVEL.quest.length * 12, 13, 6, 'rgba(8,13,30,.6)'); LEVEL.quest.forEach((q, i) => { const on = S.taken.has('g' + i); g.globalAlpha = on ? 1 : .4; if (LEVEL.bocker) { box(318.4 + i * 12, 48.4, 7.2, 8.4, 1.2, BOKF[i]); R(319.8 + i * 12, 48.4, .9, 8.4, 'rgba(255,255,255,.7)'); } else disc(322 + i * 12, 52.5, 4, on ? SMAK[i % 5] : '#ffffff'); g.globalAlpha = 1; }); }
+  if (LEVEL.quest) { g.save(); g.translate(-12 * Math.max(0, LEVEL.quest.length - 5), 0); box(310, 46, 12 + LEVEL.quest.length * 12, 13, 6, 'rgba(8,13,30,.6)'); LEVEL.quest.forEach((q, i) => { const on = S.taken.has('g' + i); g.globalAlpha = on ? 1 : .4; if (LEVEL.bocker) { box(318.4 + i * 12, 48.4, 7.2, 8.4, 1.2, BOKF[i]); R(319.8 + i * 12, 48.4, .9, 8.4, 'rgba(255,255,255,.7)'); } else disc(322 + i * 12, 52.5, 4, on ? SMAK[i % 5] : '#ffffff'); g.globalAlpha = 1; });  g.restore(); }
   box(16, 7, 42 + MAX_LIVES * 11, 17, 8, 'rgba(8,13,30,.72)');          // hjärtan = liv, varje tjej har sina egna (högst 3)
   for (let k = 0; k < MAX_LIVES; k++) heart(46 + k * 11, 15.5, 4.6, k < S.lives[S.active] ? '#ff4766' : '#ffffff2e');
   face(S.active, 20, 19, 13); face(1 - S.active, 35, 29, 7.5, !S.partner);
@@ -4203,13 +4305,13 @@ function lighting(cam) {
   for (let i = 0; i < 4; i++) {
     const x = ((i * 137 - cam * .2) % 520 + 520) % 520 - 60;
     const ray = g.createLinearGradient(0, 0, 0, FLOOR);
-    ray.addColorStop(0, `rgba(${rr},${rg},${rb},${ra + Math.sin(S.t / 60 + i) * .02})`); ray.addColorStop(1, `rgba(${rr},${rg},${rb},0)`);
+    ray.addColorStop(0, `rgba(${rr},${rg},${rb},${Math.max(0, ra * .35 + Math.sin(S.t / 60 + i) * .008)})`); ray.addColorStop(1, `rgba(${rr},${rg},${rb},0)`);
     g.fillStyle = ray; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 26, 0); g.lineTo(x - 34, FLOOR); g.lineTo(x - 90, FLOOR); g.fill();
   }
   for (let i = 0; i < 22; i++) disc(((rnd(i) * 420 - cam * .6 + Math.sin(S.t / 50 + i) * 8) % 420 + 420) % 420 - 18, 60 + rnd(i + 50) * 115 + Math.sin(S.t / 35 + i * 2) * 5, .5 + rnd(i + 7) * .8, 'rgba(255,240,200,.45)');
   const sun = g.createRadialGradient(W * .86, -6, 4, W * .86, -6, 200);            // solens sken från övre högra hörnet
   sun.addColorStop(0, T.flare[0]); sun.addColorStop(.4, T.flare[1]); sun.addColorStop(1, 'rgba(255,180,100,0)');
-  g.fillStyle = sun; g.fillRect(0, 0, W, H);
+  g.globalAlpha = .4; g.fillStyle = sun; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
   g.globalCompositeOperation = 'soft-light';          // varma högdagrar, kalla skuggor
   const grade = g.createLinearGradient(0, 0, W * .5, H);
   grade.addColorStop(0, T.grade[0]); grade.addColorStop(.55, T.grade[1]); grade.addColorStop(1, T.grade[2]);
@@ -4218,7 +4320,7 @@ function lighting(cam) {
   if (T.wet) { const c = S.t % 900; if (c > 860) { g.globalAlpha = .2 * Math.sin((c - 860) / 40 * Math.PI); g.fillStyle = '#b8c8ff'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; } }      // ett mjukt blixtsken då och då
   cached('kant' + LEVEL.theme, 0, 0, W, H, () => {                   // mörkare mot kanterna, ritas en gång
     const edge = g.createRadialGradient(W / 2, H / 2, H * .5, W / 2, H / 2, W * .62);
-    edge.addColorStop(0, 'rgba(20,8,40,0)'); edge.addColorStop(1, LEVEL.theme === 'skola' || LEVEL.theme === 'mall' ? 'rgba(20,24,40,.22)' : 'rgba(14,6,34,.62)');
+    edge.addColorStop(0, 'rgba(20,8,40,0)'); edge.addColorStop(1, LEVEL.theme === 'skola' || LEVEL.theme === 'mall' ? 'rgba(8,10,28,.6)' : 'rgba(8,4,26,.72)');
     g.fillStyle = edge; g.fillRect(0, 0, W, H);
   });
   g.restore();
@@ -4253,6 +4355,7 @@ function draw() {
   const near = paint => { g.save(); g.scale(zoom, zoom); g.translate(0, -camY); paint(); g.restore(); };   // kameran nära tjejerna
   if (zoom < 1) { g.save(); const dy = zoom * (FLOOR - camY + bakY) - FLOOR; g.translate(0, dy); softBackground(cam); g.restore(); if (dy > 0) g.drawImage(cv, 0, Math.ceil(dy * 4) + 1, cv.width, 2, 0, 0, W, dy + .4); }
   near(() => { if (zoom >= 1) { g.save(); g.translate(0, bakY); softBackground(cam); g.restore(); if (bakY) { const top = Math.ceil((bakY - camY) * zoom * 4) + 2; if (top > 2) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(cv, 0, top, cv.width, 2, 0, 0, cv.width, top); g.restore(); } } } if (D3) backdrop(cam); else { world(cam); boss2d(cam); toys2d(cam); npc2d(cam); cat2d(cam); girls(cam); } });
+  if (S.mode !== 'title') { const natt = LEVEL.bgv === 'natt', q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, natt ? '#a8b0e0' : '#4a68b4'); q.addColorStop(.55, natt ? '#d4d4f0' : '#a294c4'); q.addColorStop(1, natt ? '#b0b0d8' : '#7c7cae'); g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = q; g.fillRect(0, 0, W, H); g.restore(); }
   if (D3) D3.draw(cam, zoom, camY);                                        // banan och tjejerna i riktig 3D
   near(() => { if (LEVEL.theme === 'mall') fountainWater(cam); else pitFill(cam); effects(cam); });
   near(() => lakeFill(cam));
@@ -4352,7 +4455,7 @@ const LIT = compile(`layout(location=0) in vec3 p; layout(location=1) in vec3 n;
     for (int i = 0; i < 2; i++) for (int j = 0; j < 2; j++) sh += 0.18 * texture(shadowMap, vec3(sp.xy + (vec2(i, j) * 2.0 - 1.0) * 0.0019, sp.z - 0.0024));
     if (sp.x < 0.0 || sp.x > 1.0 || sp.y < 0.0 || sp.y > 1.0) sh = 1.0;
     float ndl = dot(n, sD), diff = clamp((ndl + 0.3) / 1.3, 0.0, 1.0);
-    vec3 amb = mix(ambLo, ambHi, n.y * 0.5 + 0.5) * (1.0 + 0.55 * hero) + hero * vec3(0.10, 0.085, 0.08) * clamp(n.z * 0.7 + 0.3, 0.0, 1.0);      // tjejerna får lite extra ljus framifrån
+    vec3 amb = mix(ambLo, ambHi, n.y * 0.5 + 0.5) * (1.0 + 0.95 * hero) + hero * vec3(0.16, 0.14, 0.14) * clamp(n.z * 0.7 + 0.3, 0.0, 1.0);      // tjejerna får lite extra ljus framifrån
     vec3 dif3 = mix(vec3(diff * diff), pow(clamp((ndl + vec3(0.62, 0.42, 0.34)) / vec3(1.62, 1.42, 1.34), 0.0, 1.0), vec3(1.5)), skin);      // huden släpper igenom lite rött ljus i skuggkanten
     float shs = mix(sh, 0.35 + 0.65 * sh, hero);
     float ao = 1.0 - 0.32 * (1.0 - clamp(wp.y / 22.0 + 0.2, 0.0, 1.0)) * (1.0 - clamp(n.y * 1.7, 0.0, 1.0));
@@ -4375,13 +4478,14 @@ const LIT = compile(`layout(location=0) in vec3 p; layout(location=1) in vec3 n;
     }
     vec3 env = mix(envLo, envHi, smoothstep(-0.5, 0.75, rv.y));
     c += env * (0.1 + 0.9 * pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 4.0)) * spec * (0.4 + 0.6 * sh);
+    c += hero * vec3(0.45, 0.62, 1.0) * pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 2.6) * 0.26 * (1.0 - 0.8 * step(0.5, hair)) * clamp(n.y * 0.6 + 0.6, 0.0, 1.0);      // kall ljuskant så att tjejerna syns mot det mörka
     c = mix(c, base * 1.2, glow);
     c = c * 1.12 / (1.0 + c * 0.16);
-    float mx = max(c.r, max(c.g, c.b)); if (mx > 1.0) c = mix(c / mx, vec3(1.0), 0.45 * (1.0 - 1.0 / mx)); c = mix(c, c * c * (3.0 - 2.0 * c), 0.35 + 0.16 * (1.0 - hero));
+    float mx = max(c.r, max(c.g, c.b)); if (mx > 1.0) c = mix(c / mx, vec3(1.0), 0.45 * (1.0 - 1.0 / mx)); c = mix(c, c * c * (3.0 - 2.0 * c), 0.42 + 0.30 * (1.0 - hero));
     c = pow(c, vec3(1.0 / 2.2));
     c *= mix(0.92, 1.0, clamp(glow, 0.0, 1.0));              // vanliga vita ytor når aldrig riktigt vitt, bara det som lyser
-    c = max(mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 1.14), 0.0);      // fylligare färger
-    { float l = dot(c, vec3(0.3, 0.59, 0.11)); c *= mix(vec3(1.0), mix(vec3(0.90, 0.96, 1.12), vec3(1.05, 1.01, 0.94), smoothstep(0.08, 0.62, l)), 1.0 - 0.65 * hero); }      // kalla skuggor, varma högdagrar
+    c = max(mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 1.3), 0.0);      // fylligare färger
+    { float l = dot(c, vec3(0.3, 0.59, 0.11)); c *= mix(vec3(1.0), mix(vec3(0.82, 0.94, 1.22), vec3(1.07, 1.01, 0.92), smoothstep(0.08, 0.62, l)), 1.0 - 0.65 * hero); }      // kalla skuggor, varma högdagrar
     c = mix(c, fogColor, clamp((-wp.z - inf - 34.0) / 330.0, 0.0, 0.5) * fog);
     o = vec4(c * a, a);
   }`);
@@ -4874,6 +4978,31 @@ const stVagg = (rub, typ, fr, br = 124) => tex(512, 384, c => {
   else { const F = ['#22252a', '#2a3f66', '#3a3d44', '#b8322e', '#17181b', '#2f7a6a']; for (let r = 0; r < 3; r++) for (let i = 0; i < 6; i++) { const x = 18 + i * 82, y = 70 + r * 106, f = F[Math.floor(V(i + r * 6) * 6)]; c.fillStyle = f; c.beginPath(); c.roundRect(x, y, 64, 88, [26, 26, 12, 12]); c.fill(); c.fillStyle = 'rgba(255,255,255,.14)'; c.beginPath(); c.roundRect(x + 9, y + 44, 46, 34, 8); c.fill(); fill(c, x + 12, y + 52, 40, 2, '#c9ced2'); c.strokeStyle = f; c.lineWidth = 5; c.beginPath(); c.arc(x + 32, y + 2, 9, Math.PI, 0); c.stroke(); fill(c, x + 26, y + 18, 12, 5, '#e6e8ea'); } }
 });
 const stAffisch = (f, f2, t, k) => tex(384, 192, c => { const q = c.createLinearGradient(0, 0, 384, 192); q.addColorStop(0, f); q.addColorStop(1, f2); c.fillStyle = q; c.fillRect(0, 0, 384, 192); c.save(); c.translate(k ? 96 : 284, 100); c.scale(k ? 1 : -1, 1); c.lineCap = 'round'; c.strokeStyle = c.fillStyle = '#17181b'; c.lineWidth = 22; c.beginPath(); c.moveTo(0, -22); c.lineTo(-12, 24); c.stroke(); c.lineWidth = 15; c.beginPath(); c.moveTo(-10, 24); c.lineTo(26, 36); c.lineTo(18, 80); c.moveTo(-12, 24); c.lineTo(-34, 54); c.lineTo(-72, 50); c.stroke(); c.lineWidth = 11; c.beginPath(); c.moveTo(4, -26); c.lineTo(34, -6); c.lineTo(52, -30); c.moveTo(-2, -26); c.lineTo(-34, -14); c.lineTo(-44, 14); c.stroke(); c.beginPath(); c.arc(10, -56, 16, 0, 7); c.fill(); c.restore(); stOrd(c, t, k ? 262 : 118, 98, 34); });
+const NFARG = ['#e8452f', '#f7b52c', '#37b6a8', '#2f78c4', '#e87aa4', '#8a5ab8', '#f4f4f4', '#7ac143', '#22252a', '#f0813a'];
+const normHand = (c, x, y, h) => {                                                       // handtextad logga, ritad streck för streck
+  const u = h / 10; c.save(); c.translate(x - 15.2 * u, y + 5 * u); c.scale(u, -u); c.lineWidth = 1.55; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = '#ffffff'; const L_ = (...p) => { c.beginPath(); p.forEach(([a, b], k) => k ? c.lineTo(a, b) : c.moveTo(a, b)); c.stroke(); };
+  L_([.6, .3], [.9, 9.6], [6, .5], [6.3, 9.8]); c.beginPath(); c.ellipse(10.2, 2.9, 2.2, 2.7, 0, 0, 7); c.stroke(); L_([14.4, .2], [14.3, 5.6]); c.beginPath(); c.moveTo(14.4, 3.4); c.quadraticCurveTo(15.4, 5.8, 17, 5.2); c.stroke();
+  L_([18.9, .2], [18.8, 5.5]); c.beginPath(); c.moveTo(18.9, 3.6); c.quadraticCurveTo(20.6, 6.8, 21.3, 4.2); c.lineTo(21.3, .3); c.moveTo(21.3, 3.8); c.quadraticCurveTo(23.2, 6.8, 23.8, 4.1); c.lineTo(23.9, .2); c.stroke(); c.beginPath(); c.ellipse(27, 2.5, 1.5, 2.2, 0, 0, 7); c.stroke(); L_([28.6, 5.1], [28.7, .2]); L_([31, 10], [31.1, .2]); c.restore(); };
+const normVaror = nr => tex(512, 256, c => {                                              // schampo, tuber, askar, burkar och godis på rad
+  fill(c, 0, 0, 512, 256, '#f3f3f2'); const R_ = k => rnd(nr * 61 + k); let q = 1; const H_ = 64;
+  for (let r = 0; r < 4; r++) { const y = (r + 1) * H_ - 9; fill(c, 0, r * H_, 512, 10, 'rgba(0,0,0,.2)'); let x = 4;
+    while (x < 500) { const typ = Math.floor(R_(q++) * 5), f = NFARG[Math.floor(R_(q++) * 10)], f2 = NFARG[Math.floor(R_(q++) * 10)], n = 3 + Math.floor(R_(q++) * 4), b = [17, 14, 25, 20, 22][typ], h = [44, 40, 36, 28, 42][typ];
+      for (let i = 0; i < n && x < 508 - b; i++, x += b + 2) { c.fillStyle = f;
+        if (typ === 0) { c.beginPath(); c.roundRect(x, y - h + 9, b, h - 9, 4); c.fill(); fill(c, x + b / 2 - 3, y - h, 6, 10, f2); fill(c, x + 3, y - h + 20, b - 6, 12, '#ffffffd0'); fill(c, x + 5, y - h + 24, b - 10, 2, f2); }
+        else if (typ === 1) { c.beginPath(); c.moveTo(x, y - h); c.lineTo(x + b, y - h); c.lineTo(x + b - 2.5, y - 6); c.lineTo(x + 2.5, y - 6); c.fill(); fill(c, x + 3, y - 7, b - 6, 7, '#ffffff'); fill(c, x + 4, y - h + 8, b - 8, 14, f2); }
+        else if (typ === 2) { fill(c, x, y - h, b, h, f); fill(c, x, y - h, b, 8, f2); fill(c, x + 4, y - h + 13, b - 8, 3, '#ffffff'); dot(c, x + b / 2, y - 10, 5, 5, '#ffffffc0'); }
+        else if (typ === 3) { c.beginPath(); c.roundRect(x, y - h + 7, b, h - 7, 5); c.fill(); fill(c, x + 1, y - h, b - 2, 8, '#22252a'); fill(c, x, y - h + 14, b, 7, '#ffffffd0'); }
+        else { c.beginPath(); c.roundRect(x, y - h, b, h, 3); c.fill(); fill(c, x, y - h, b, 4, '#ffffff80'); dot(c, x + b / 2, y - h / 2, 8, 8, f2); dot(c, x + b / 2, y - h / 2, 4, 4, '#ffffff'); }
+        fill(c, x + b - 3, y - h + 8, 3, h - 8, 'rgba(0,0,0,.14)'); }
+      x += 5; }
+    fill(c, 0, y, 512, 9, '#17181a'); for (let i = 0; i < 9; i++) { fill(c, 14 + i * 56, y + 1, 20, 7, i % 3 ? '#ffffff' : '#37dcc9'); } }
+});
+Object.assign(TEX, Object.fromEntries([0, 1, 2, 3, 4, 5].map(k => ['normH' + k, normVaror(k + 1)])), Object.fromEntries(['HÅR', 'TANDVÅRD', 'SMINK', 'GODIS', 'HEM', 'KASSA'].map((t, k) => ['normT' + k, tex(256, 64, c => { fill(c, 0, 0, 256, 64, '#17181a'); c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 42px "Segoe UI", Arial, sans-serif'; c.fillText(t, 128, 35, 236); fill(c, 0, 58, 256, 6, '#37dcc9'); })])), {
+  normSkylt: tex(512, 232, c => { fill(c, 0, 0, 512, 232, '#37dcc9'); c.fillStyle = '#1d1b1c'; c.beginPath(); c.moveTo(62, 52); c.quadraticCurveTo(250, 30, 448, 46); c.quadraticCurveTo(472, 50, 470, 110); c.quadraticCurveTo(470, 180, 446, 184); c.quadraticCurveTo(250, 198, 66, 188); c.quadraticCurveTo(42, 184, 44, 120); c.quadraticCurveTo(42, 58, 62, 52); c.fill(); normHand(c, 256, 116, 84); }),
+  normOrd2: tex(512, 148, c => { c.fillStyle = '#1d1b1c'; c.beginPath(); c.roundRect(14, 8, 484, 132, 34); c.fill(); normHand(c, 256, 74, 96); }), normOrd: tex(256, 64, c => normHand(c, 128, 32, 46)),
+  normGolv: tex(1024, 128, c => { fill(c, 0, 0, 1024, 128, '#9b9d9c'); for (let i = 0; i < 260; i++) dot(c, rnd(i) * 1024, rnd(i + 300) * 128, 6 + rnd(i + 5) * 30, 4 + rnd(i + 8) * 12, i % 2 ? '#a5a7a612' : '#8c8e8d16'); for (const x of [256, 512, 768]) fill(c, x, 0, 1.6, 128, '#868887'); }),
+  normPil: tex(128, 76, c => { c.fillStyle = '#17181a'; c.beginPath(); c.moveTo(6, 26); c.lineTo(70, 26); c.lineTo(70, 6); c.lineTo(122, 38); c.lineTo(70, 70); c.lineTo(70, 50); c.lineTo(6, 50); c.fill(); }),
+});
 const nrTex = (t, b, f) => tex(128, 96, c => { fill(c, 0, 0, 128, 96, b); stOrd(c, t, 64, 52, 66, f); });
 Object.assign(TEX, {
   stadSkylt: tex(512, 112, c => { c.translate(256, 0); c.scale(1.16, 1); stOrd(c, 'stadium', 0, 58, 104); }), stadOrd: tex(256, 64, c => stOrd(c, 'stadium', 128, 32, 58)),
@@ -4894,15 +5023,15 @@ Object.assign(TEX, {
 });
 const svDecal = () => geo('svdecal', () => grid(raw(), 14, 8, (u, v) => { const y = 9 - v * 5.6, a = (u - .5) * 1.5, r = Math.max(radiusAt(TORSO[0], y), 3.6) + .16, q = Math.sin(a), c = Math.cos(a); return [r * q * 1.1, y, r * c * .8, q, 0, c]; }));
 function shirtTex() { if (landslag()) return TEX.kitsv; const k = KL[0], q = KLADER[0][k]; return k ? SHIRTS[k] || (SHIRTS[k] = tex(256, 64, c => { fill(c, 0, 0, 256, 64, q.a); for (let n = 0; n < 8; n++) fill(c, n * 32 + 8, 0, 16, 64, q.b); })) : TEX.shirt; }
-const PERS = [{ hud: '#c98f68', har: 2, i: 0, l: 1.02 }, { hud: '#eec0a0', har: 3, i: 1, l: .98 }, { hud: '#f0c6a8', har: 4, i: 0, l: 1.05 }];
+const PERS = [{ hud: '#c98f68', har: 2, i: 0, l: 1.02 }, { hud: '#eec0a0', har: 3, i: 1, l: .98 }, { hud: '#f0c6a8', har: 4, i: 0, l: 1.05 }, { hud: '#a9714c', har: 3, i: 1, l: 1, jacka: '#1b1c20' }];
 function personal(k, st) {                                                              // orange jacka, svarta tights, turkosa skor
-  const P = PERS[k], t = st.t + k * 40, OR = '#f0561f', J = { rim: .5 }, SV = '#1b1c20', SK = { skin: 1, rim: .35, spec: .1 }, hips = [Math.sin(t / 60) * .5, 20.4, 0];
+  const P = PERS[k], t = st.t + k * 40, OR = P.jacka || '#f0561f', J = { rim: .5 }, SV = '#1b1c20', SK = { skin: 1, rim: .35, spec: .1 }, hips = [Math.sin(t / 60) * .5, 20.4, 0];
   at(Sc(P.l * .97, P.l * 1.14, P.l * .97), () => {
     for (const q of [-1, 1]) { const L = legTo(q, hips, [q * 2.9, 2.6, q > 0 ? 1.4 : -.4], [q * .2, 0, 1]); Cap(L.hip, L.knee, 2.5, 1.85, SV, J); Cap(L.knee, L.ankle, 1.85, 1.3, SV, J); Bx(L.ankle[0], 1.5, L.ankle[2] + 1.3, 3.4, 2.7, 6, 1.3, '#2fa6a8', { spec: .4, rim: .5 }); Bx(L.ankle[0], .5, L.ankle[2] + 1.3, 3.7, 1, 6.4, .5, '#f4f4f6'); }
     E(hips[0], 20.6, 0, 4.2, 2.8, 3.1, SV, J);
     at(T(hips[0], 20.6, 0), () => {
       put(torsoGeo(1), Sc(1.08, 1, .8), OR, J); E(0, .2, 0, 4.7, 1, 3.4, OR, J); Cap([0, .4, 3.7], [0, 10.2, 3.2], .18, .18, '#22242a', NC); put(torus(2.1, .6), mm(T(0, 11.2, .2), Rx(1.45), Sc(1, .86, 1)), OR, J);
-      put(QUAD(), mm(T(2.4, 8.3, 3.66), Ry(.3), Rx(-.12), Sc(3.6, 1, 1)), '#ffffff', { tex: TEX.stadOrd, glow: .3, cast: false }); Bx(-2.4, 8.3, 3.6, 2.2, 1.1, .3, .1, '#ffffff', NC);
+      put(QUAD(), mm(T(2.4, 8.3, 3.66), Ry(.3), Rx(-.12), Sc(3.6, 1, 1)), '#ffffff', { tex: P.jacka ? TEX.normOrd : TEX.stadOrd, glow: .3, cast: false }); Bx(-2.4, 8.3, 3.6, 2.2, 1.1, .3, .1, '#ffffff', NC);
       Cap([0, 10.8, 0], [0, 13.4, .3], 1.55, 1.4, P.hud, SK);
       for (const q of [-1, 1]) {
         const w = Math.sin(t / 6) * 2, tg = st.pose === 'wave' && q > 0 ? [10.5 + w, 19, 3] : st.pose === 'glad' ? [q * 12.4, 9 + w * .4, 5] : st.pose === 'jobb' ? [q * 2.6, 5.4 + Math.sin(t / 14 + q) * .8, 8] : [q * 6.4, .6, 1.8], A = armTo(q, tg, [q * .7, -.5, -.4]);
@@ -6624,11 +6753,11 @@ function racke(a, b, y, z) { Bx((a + b) / 2, y + 10, z, b - a, 19, .7, .2, '#cfe
 let SKN = 0;
 function overvaning(a, b, z0, z1, y = 106) {                                           // ljus våningskant, glasräcke och butiksfronter
   Bx((a + b) / 2, y + 2, (z0 + z1) / 2, b - a, 11, z0 - z1, 2.4, '#fbfaf8', vitt); Bx((a + b) / 2, y - 4, z0 + .2, b - a, 1, 1, .3, '#fff4dc', { glow: .8, cast: false }); if (z0 !== -28) racke(a, b, y + 7, z0 - 2);
-  Bx((a + b) / 2, y + 62, z1 - 3.4, b - a, 118, 2, .4, '#f1efeb', vitt); const n = Math.max(1, Math.round((b - a) / 92)), d = (b - a) / n; for (let k = 0; k < n; k++) butikf(a + d * (k + .5), y + 8, z1, d - 12, 80, SKN++);
+  Bx((a + b) / 2, y + 62, z1 - 3.4, b - a, 118, 2, .4, '#f1efeb', vitt); const n = Math.max(1, Math.round((b - a) / 92)), d = (b - a) / n; for (let k = 0; k < n; k++) { while (/NORMAL|STADIUM/.test(SKYLTF[SKN % SKYLTF.length][0])) SKN++; butikf(a + d * (k + .5), y + 8, z1, d - 12, 80, SKN++); }
 }
-const BUTIK = { leksak: ['#e8e6e1', '#b0302c', 'sLek', '#ffe8c0'], glass: ['#f4efe8', '#c9788c', 'sGlass', '#ffe4dc'], sport: ['#e8ebee', '#143f86', 'sSport', '#eef4ff'], bio: ['#8f7a4c', '#5c1826', 'sBio', '#c8b0ff'] };
+const BUTIK = { normal: ['#141517', '#141517', '', '#fff4e6'], leksak: ['#e8e6e1', '#b0302c', 'sLek', '#ffe8c0'], glass: ['#f4efe8', '#c9788c', 'sGlass', '#ffe4dc'], sport: ['#e8ebee', '#143f86', 'sSport', '#eef4ff'], bio: ['#8f7a4c', '#5c1826', 'sBio', '#c8b0ff'] };
 function fasad(r, n) {
-  if (r.k === 'sport') return stadFasad(r, n);
+  if (r.k === 'sport') return stadFasad(r, n); if (r.k === 'normal') return normFasad(r, n);
   const lek = r.k === 'leksak', [c1, c2, skylt] = BUTIK[r.k], z = -36, dr = bldL.dorrar.filter(d => d.rum === n).map(d => d.x), mid = (r.a + r.b) / 2;
   const del = [r.a, ...dr.flatMap(x => [x - 20, x + 20]), r.b];
   for (let k = 0; k < del.length; k += 2) { const a = del[k], b = del[k + 1]; Bx((a + b) / 2, 5, z, b - a, 10, 6, 1.4, c2, vitt); const m = Math.max(1, Math.round((b - a) / 62)); for (let q = 0; q <= m; q++) Bx(a + (b - a) * q / m, 43, z, 4, 86, 5, 1.4, c1, vitt); }
@@ -6685,6 +6814,37 @@ function sportrum(r) {
   for (const [x, z, h, f] of [[314, -93, 18, '#d8e84a'], [326, -101, 28, '#2fb5c8']]) { Cap([X(x), 1, z], [X(x), h, z], .8, .8, SV, stal); put(ROR(), mm(T(X(x), h, z), Sc(15, 1.6, 15)), '#34505a', { rim: .4 }); Bx(X(x), h + 2.2, z, 10, 2.6, 4, 1.2, f, { spec: .4 }); Bx(X(x) - 2.6, h + 4, z, 4.6, 3.4, 3.8, 1.2, f, { spec: .4 }); Bx(X(x), h + 1, z, 10.4, .8, 4.2, .3, '#ffffff', NC); }
   for (const [x, z] of [[222, -90], [229, -86]]) fotboll(X(x), 5, z, 4.6);
 }
+function normHylla(a, b, z, h, nr, dubbel) {                                              // en hylla full med varor
+  const w = b - a, m = (a + b) / 2, n = Math.max(1, Math.round(w / 92)), d = w / n, SV = '#17181a'; Bx(m, h / 2, z, w, h, 13, .8, '#eceded', NC); Bx(m, 2, z + .6, w + .6, 4, 13.4, .5, SV, NC);
+  for (let k = 0; k < n; k++) { put(QUAD(), mm(T(a + d * (k + .5), h / 2 + 2, z + 6.8), Sc(d - .6, h - 4, 1)), '#ffffff', { tex: TEX['normH' + (nr + k) % 6], glow: .2, cast: false }); }
+  for (const q of [a, b]) Bx(q, h / 2 + 1, z, 2.2, h + 3, 14.4, .5, SV, NC); Bx(m, h + .8, z, w, 2, 14, .5, SV, NC);
+  if (dubbel) for (let x = a + 8, k = nr; x < b - 8; k++) { const q = 7 + rnd(k) * 7, hh = 4 + rnd(k + 9) * 5; Bx(x + q / 2, h + 1.8 + hh / 2, z, q, hh, 9, .8, NFARG[Math.floor(rnd(k + 4) * NFARG.length)], NC); x += q + 1.5 + (k % 4 ? 0 : 9); }
+}
+function normrum(r) {
+  const a = r.a, b = r.b, w = b - a, mid = (a + b) / 2, SV = '#17181a', TU = '#37dcc9', djup = -72 - 3 * LAN - 34, zr = k => -72 - k * LAN - 24;
+  for (let k = 0; k < 4; k++) { const z0 = k ? -72 - k * LAN + 12 : -44, z1 = -72 - k * LAN - 34; Bx(mid, -1.8, (z0 + z1) / 2, w, 3.2, z0 - z1, .4, '#b9bbbb', NC); put(QUAD(), mm(T(mid, -.1, (z0 + z1) / 2), Rx(-Math.PI / 2), Sc(w, z0 - z1, 1)), '#ffffff', { tex: TEX.normGolv, spec: .6, rim: .1, cast: false }); Bx(mid, -32, (z0 + z1) / 2 - .5, w, 58, z0 - z1 - 2, 1, '#1b1c1f', NC); }
+  // gångarnas hyllor: öppet i ändarna där vägen svänger
+  normHylla(3066, 3350, zr(0), 50, 0, 1); normHylla(3120, 3497, zr(1), 50, 3, 1); normHylla(3066, 3184, zr(2), 50, 1, 1); normHylla(3226, 3444, zr(2), 50, 4, 1); normHylla(3486, 3554, zr(2), 50, 2, 1);
+  for (const [x, z0, z1] of [[3400, -60, zr(1) + 7], [3330, zr(2) - 7, djup]]) { Bx(x, 29, (z0 + z1) / 2, 7, 58, z0 - z1, .8, SV, NC); Bx(x, 59, (z0 + z1) / 2, 8, 2, z0 - z1 + 1, .5, TU, { glow: .4, cast: false }); }
+  for (const [x, q] of [[a - 3, 1], [b + 3, 1]]) Bx(x, 80, (djup - 44) / 2 - 14, 8, 290, -djup - 44 + 22, 1.5, '#24262a', NC);
+  // längst in: hög hylla och turkos vägg med skylten
+  normHylla(3064, 3326, djup - 6, 74, 2, 0); normHylla(3334, 3556, djup - 6, 74, 5, 0); Bx(mid, 112, djup - 14, w, 232, 4, 1, '#1f8f88', NC); stTavla(3195, 112, djup - 11, 124, 56, 'normSkylt', .6); stTavla(3445, 112, djup - 11, 124, 56, 'normSkylt', .6);
+  // svart tak med runda lampor, och skyltar över gångarna
+  Bx(mid, 214, (djup - 44) / 2, w, 12, -djup - 44 + 30, 1, '#101113', NC); for (let k = 0; k < 4; k++) { const z = -72 - k * LAN; Bx(mid, 176, z, w, 1.4, 1.6, .3, '#2b2d31', NC); for (let i = 0; i < 6; i++) { const x = a + 44 + i * 82; Cap([x, 176, z], [x, 168, z], .4, .4, '#2b2d31', NC); Cap([x, 168, z], [x, 160, z], 2.4, 3, '#202226', NC); E(x, 156, z, 6, 6, 6, '#fff8ea', { glow: 1, cast: false }); } }
+  for (const [x, k, t] of [[3190, 0, 0], [3470, 0, 5], [3230, 1, 1], [3470, 1, 2], [3180, 2, 3], [3390, 2, 4]]) { const z = zr(k) + 2; for (const q of [-26, 26]) Cap([x + q, 98, z], [x + q, 176, z], .3, .3, '#101113', NC); Bx(x, 90, z, 66, 17, 2, .6, SV, NC); stTavla(x, 90, z + 1.3, 64, 15.6, 'normT' + t, .45); }
+  // pilar i golvet som visar vägen
+  for (const [x, k, q] of [[3240, 0, 1], [3330, 0, 1], [3290, 1, -1], [3160, 1, -1], [3180, 2, 1], [3330, 2, 1], [3450, 2, 1], [3480, 1, -1]]) put(QUAD(), mm(T(x, .25, -72 - k * LAN + 1), Rx(-Math.PI / 2), Sc(22 * q, 13, 1)), '#ffffff', { tex: TEX.normPil, two: 1, cast: false });
+  // kassan vid utgången
+  Bx(3500, 13, zr(0), 76, 26, 16, 1, SV, NC); Bx(3500, 27, zr(0), 80, 2, 19, .6, '#eceded', vitt); stTavla(3500, 13, zr(0) + 8.3, 46, 20, 'normSkylt', .4); Bx(3484, 34, zr(0), 11, 9, 1.4, .4, '#0f1012', stal); Bx(3484, 29, zr(0), 2, 4, 2, .3, '#0f1012', NC); for (let k = 0; k < 5; k++) Bx(3519 + k * 4.4, 30.6, zr(0) + 4, 3.6, 5, 6, .6, NFARG[k], NC);
+  for (let k = 0; k < 6; k++) Bx(3084, 3 + k * 2.6, -88, 14, 4, 11, 1, k % 2 ? '#202226' : '#2b2d31', { rim: .5 });                                       // korgar
+  for (const [x, k] of [[3300, 0], [3440, 1]]) { const z = -72 - k * LAN - 11; Bx(x, 7, z, 26, 14, 10, 1.4, TU, { rim: .4 }); for (let i = 0; i < 9; i++) E(x - 9 + (i % 5) * 4.6, 15 + (i > 4 ? 2 : 0), z - 2 + (i % 2) * 4, 2.8, 2.4, 2.8, NFARG[i % NFARG.length], NC); }
+}
+function normFasad(r, n) {                                                                // svart front, turkos kant och skylten
+  const z = -36, a = r.a, b = r.b, mid = (a + b) / 2, w = b - a, SV = '#17181a'; Bx(mid, 92, z, w, 28, 9, 1.4, SV, vitt); for (const q of [a + 5, b - 5]) Bx(q, 45, z, 11, 92, 9, 1.4, SV, vitt);
+  Bx(mid, 78.4, z + 5, w - 18, 1.8, 1.2, .4, '#37dcc9', { glow: .9, cast: false }); for (let x = a + 100; x < b - 80; x += 66) Bx(x, 39, z, 1.4, 78, 2, .3, '#2a2c30', stal);
+  for (const d of bldL.dorrar.filter(d => d.rum === n)) { for (const q of [-21, 21]) Bx(d.x + q, 39, z + 1, 2.4, 78, 6, .5, '#2a2c30', stal); Bx(d.x, .5, z + 14, 48, .8, 18, .3, '#2a2c30', NC); }
+  Bx(mid, 94, z + 6, 150, 44, 4, 6, '#37dcc9', { glow: .35, cast: false }); stTavla(mid, 94, z + 8.4, 132, 38, 'normOrd2', .9); overvaning(a, b, -28, -45);
+}
 function stadFasad(r, n) {                                                                // svart båge med dubbla gula ljuslister och glas
   const z = -36, a = r.a, b = r.b, mid = (a + b) / 2, w = b - a, SV = '#17181a', GUL = { glow: 1, cast: false };
   Bx(mid, 98, z, w, 17, 9, 1.4, SV, vitt); for (const q of [a + 8, b - 8]) Bx(q, 45, z, 17, 92, 9, 1.4, SV, vitt);
@@ -6732,7 +6892,7 @@ function julgran(x, z) {
 function vaning2(L) {
   const Y = FLOOR - VAN2, a0 = L.vagg[0].x, b0 = a0 + L.vagg[0].w, golv2 = (a, b, z1) => { Bx((a + b) / 2, Y - 1.5, (13 + z1) / 2, b - a, 3, 13 - z1, .6, '#ffffff', { tex: TEX.mallgolv, planar: 150, spec: .4, rim: .2 }); Bx((a + b) / 2, Y - 4.8, (11 + z1) / 2, b - a, 4, 11 - z1, .8, '#e9e6e0', NC); };
   const hus = [[a0, 800], [1190, 1630], [2100, 2600]]; let x = a0; for (const [a, b] of hus) { if (a > x) golv2(x, a, -11); golv2(a, b, -46); x = b; } golv2(x, b0, -11);
-  for (const r of L.rullt) golv2(Math.max(a0, r.tx - (r.upp > 0 ? 26 : 26)), r.tx, -36);
+  for (const r of L.rullt) golv2(Math.max(a0, r.tx - (r.upp > 0 ? 26 : 26)), r.tx, -60);
   Bx((a0 + b0) / 2, Y - 3.4, 13.4, b0 - a0, 5.6, 1, .4, '#8d969a', NC); Bx((a0 + b0) / 2, Y - 7, 12.6, b0 - a0, .9, .9, .3, '#fff4dc', { glow: .8, cast: false });
   const stang = (a, b, z) => { if (b - a < 8) return; Cap([a, Y + 15, z], [b, Y + 15, z], .8, .8, '#5f676b', stal); for (let q = a; q <= b; q += 34) Cap([q, Y, z], [q, Y + 15, z], .55, .55, '#8d969a', stal); };
   stang(a0 + 1, b0 - 2, 12.4); for (const [a, b] of [[800, 1190], [1630, 2100], [2600, b0]]) { const t = L.rullt.find(r => r.tx >= a && r.tx <= b + 1); stang(a, t ? t.tx - 26 : b, -11); if (t && t.upp > 0) stang(t.tx + 2, b, -11); }
@@ -6742,15 +6902,16 @@ function vaning2(L) {
   for (const [x, f] of [[640, '#4a6a78'], [1480, '#7a5a48'], [2230, '#4a6a78']]) { Bx(x, Y + 5, -33, 40, 7, 12, 2.4, f, vitt); Bx(x, Y + 12, -38, 40, 12, 4, 2, f, vitt); }
   // rulltrapporna: låg kant framtill så att man syns, glas baktill
   for (const r of L.rullt) {
-    const z = -GD * RULLZ, l = Math.hypot(r.tx - r.fx, Y), v = Math.atan2(Y, r.tx - r.fx), vv = r.tx < r.fx ? v - Math.PI : v, m = (r.fx + r.tx) / 2, f = r.upp > 0 ? '#1f55a8' : '#b8322e';
-    at(mm(T(m, Y / 2, z), Rz(vv)), () => { Bx(0, -6, 0, l + 4, 8, 22, 2, '#d9dcde', vitt); Bx(0, -3, 11.4, l + 2, 9, 1.6, .6, f, { spec: .7, rim: .4 }); Bx(0, 4, -11.4, l + 2, 24, 1, .3, '#bfe0e6', { glow: .12, spec: 1, cast: false }); Bx(0, 17, -11.4, l + 6, 2.6, 2.8, 1.2, '#1c1f23', NC); Bx(0, 3, 11.6, l + 6, 2.4, 2.6, 1.1, '#1c1f23', NC); });
-    for (const [x, y] of [[r.fx, 0], [r.tx, Y]]) Bx(x, y + .4, z, 22, 1.4, 21, .4, '#70787d', NC);
+    const z0 = -GD * RULLZ, z1 = -GD * RNER, l = Math.hypot(r.tx - r.fx, Y), v = Math.atan2(Y, r.tx - r.fx), vv = r.tx < r.fx ? v - Math.PI : v, m = (r.fx + r.tx) / 2, zm = (z0 + z1) / 2;
+    at(mm(T(m, Y / 2, zm), Rz(vv)), () => { Bx(0, -8, 0, l + 4, 7, 48, 2, '#3a4046', vitt); for (const [q, h] of [[12.3, 5], [0, 14], [-12.3, 14]]) { const z = q ? (q > 0 ? z0 - zm + 11 : z1 - zm - 11) : 0; Bx(0, -3, z, l + 2, 9, 1.8, .6, '#c9ced2', { spec: 1, rim: .4 }); if (h > 5) Bx(0, h / 2, z, l + 2, h, .7, .2, '#bfe0e6', { glow: .12, spec: 1, cast: false }); Bx(0, h - 2, z, l + 8, 2.6, 2.8, 1.2, '#16181b', NC); } });
+    for (const [x, y] of [[r.fx, 0], [r.tx, Y]]) Bx(x, y + .4, zm, 22, 1.4, 46, .4, '#70787d', NC);
+    for (const [x, y, q, f] of [[r.fx, 0, z0, '#36d07a'], [r.tx, Y, z1, '#36d07a']]) Bx(x, y + 1.3, q, 12, .6, 12, .3, f, { glow: .7, cast: false });
   }
 }
-function rullSteg(on) {                                                                // stegen rör sig
-  const Y = FLOOR - VAN2, z = -GD * RULLZ, n = 18; for (const r of LEVEL.rullt) { if (!on(r.tx < r.fx ? r.tx : r.fx, 150)) continue;
-    for (let k = 0; k < n; k++) { const q = (k + (S.t * .85 / Math.abs(r.tx - r.fx) * n) % 1) / n, u = r.upp > 0 ? q : 1 - q; Bx(r.fx + (r.tx - r.fx) * u, Y * u - 2.4, z, 8.6, 5, 19, .4, k % 2 ? '#8b9398' : '#a3abb0', NC); }
-    const gx = r.upp > 0 ? r.fx : r.tx, gy = r.upp > 0 ? 0 : Y, b = Math.sin(S.t / 12) * 1.6; put(KON(), mm(T(gx + Math.sign(r.tx - r.fx) * r.upp * 8, gy + 52 + b, z), Rz(Math.atan2(Y, r.tx - r.fx) - 1.5708 + (r.upp > 0 ? 0 : Math.PI)), Sc(8, 12, 8)), '#5aff9a', { glow: .8, cast: false });
+function rullSteg(on) {                                                                // stegen rör sig: främre bandet upp, bakre ner
+  const Y = FLOOR - VAN2, n = 16, nu = rullVal(); for (const r of LEVEL.rullt) { const a = Math.min(r.tx, r.fx); if (!on(a, 150)) continue; const D = Math.sign(r.tx - r.fx);
+    for (const v of [1, -1]) { const z = -GD * (v > 0 ? RULLZ : RNER); for (let k = 0; k < n; k++) { const q = (k + (S.t * .85 / Math.abs(r.tx - r.fx) * n) % 1) / n, u = v > 0 ? q : 1 - q; Bx(r.fx + (r.tx - r.fx) * u, Y * u - 2.4, z, 9.6, 5, 20, .4, k % 2 ? '#6f777c' : '#8f979c', NC); }
+      const b = Math.sin(S.t / 12) * 1.6, har = nu && nu.trapp === r && nu.v === v; put(KON(), mm(T((v > 0 ? r.fx : r.tx) + D * v * 8, (v > 0 ? 0 : Y) + 54 + b, z), Rz(Math.atan2(Y, D * Math.abs(r.tx - r.fx)) - 1.5708 + (v > 0 ? 0 : Math.PI)), Sc(har ? 11 : 8, har ? 16 : 12, 8)), '#5aff9a', { glow: har ? 1 : .7, cast: false }); }
   }
 }
 function empWorld(L, bak) { SKN = bak ? 5 : 0;                                                           // två delar: gatan (fram) och allt längre in (bak), så att gatan kan hoppas över inne i butikerna
@@ -6774,15 +6935,12 @@ function empWorld(L, bak) { SKN = bak ? 5 : 0;                                  
   return; }
   golv(800, 1190, -170);
   golv(1630, 2100, -170); golv(2600, 3060, -170);
-  for (const r of L.rum) ({ sport: sportrum })[r.k](r);
+  for (const r of L.rum) ({ sport: sportrum, normal: normrum })[r.k](r);
   // torget: våningar, rulltrappor, grön spiraltrappa och träd
   torgvagg(802, 1188, ['#c85a4a', '#3f7fb0', '#e0a83a', '#5a9a6a', '#8a6ab0']); torgvagg(1632, 2098, ['#3f8fa0', '#7a6ac0', '#4aa08a', '#c07aa0']); torgvagg(2602, 3058, ['#a83a3a', '#3a7a52', '#c89a3a']);
   fontan(1870, -112); julgran(2828, -112);
   for (const x of [1650, 2082]) { Cap([x, 4, -80], [x + 5, 84, -80], 3.4, 2.2, '#a8794a', NC); Bx(x, 7, -80, 22, 14, 18, 4, '#fbf6ec', vitt); for (let k = 0; k < 8; k++) { const a = k * .785; let P = [x + 5, 84, -80]; for (let q = 1; q < 4; q++) { const N = [x + 5 + Math.cos(a) * q * 11, 84 + [0, 8, 4, -8][q], -80 + Math.sin(a) * q * 7]; Cap(P, N, 2.8 - q * .5, 2.2 - q * .5, k % 2 ? '#4fae52' : '#3a9148', NC); P = N; } } }       // palmer
   for (let k = 0; k < 30; k++) { const u = (k % 10) / 9, v = Math.floor(k / 10), x = 2604 + v * 151 + u * 151; E(x, 176 - Math.sin(u * Math.PI) * 22, -60, 3, 3.4, 3, REGN[k % 6], { glow: .8, cast: false }); if (k % 10 < 9) { const n = (k % 10 + 1) / 9; Cap([x, 179 - Math.sin(u * Math.PI) * 22, -60], [2604 + v * 151 + n * 151, 179 - Math.sin(n * Math.PI) * 22, -60], .7, .7, '#2f7a44', NC); } }
-  rulltrapp(1010, 2, 1146, 110, -112, '#1f55a8'); rulltrapp(1146, 114, 1024, 216, -126, '#b8322e');
-  rulltrapp(1660, 2, 1792, 110, -124, '#1f55a8'); rulltrapp(1800, 114, 1676, 216, -134, '#2a6fc4'); rulltrapp(2074, 2, 1944, 110, -124, '#b8322e'); rulltrapp(1936, 114, 2062, 216, -134, '#1f55a8');
-  rulltrapp(2640, 2, 2764, 110, -124, '#1f55a8'); rulltrapp(3030, 2, 2908, 110, -124, '#3f8a4c');
   for (let r = 0; r < 8; r++) for (let k = 0; k < 5; k++) E(1172 + (k - 2) * 7.4, 12 + r * 11.6, -134 + rnd(r * 7 + k) * 4, 6.6, 6.9, 4, ['#3f7240', '#5a8f4c', '#78a860', '#4a7f54'][Math.floor(rnd(r * 9 + k * 5) * 4)], { rim: .5, cast: false });      // växtvägg
   Cap([858, 0, -100], [858, 190, -100], 3.4, 3.4, '#f4f1ea', vitt);
   for (let k = 0; k < 44; k++) { const a = k * .36, y = 2 + k * 2.6, b = a + .36; at(mm(T(858, y, -100), Ry(-a)), () => { Bx(14, 0, 0, 22, 1.8, 9, .7, '#63b84a', { rim: .6, cast: false }); Cap([24, 0, 0], [24, 17, 0], .5, .5, '#3f8a34', NC); }); if (k < 43) Cap([858 + Math.cos(a) * 24, y + 17, -100 + Math.sin(a) * 24], [858 + Math.cos(b) * 24, y + 19.6, -100 + Math.sin(b) * 24], 1.5, 1.5, '#3f8a34', NC); }
@@ -6802,7 +6960,12 @@ function empLive(x0, x1) {
     const nu = S.dia && S.dia.vem === 'stadium', px = S.p.x + 6 - (ute ? 0 : GOFF), tala = nu && S.dia.rader[S.dia.i] && S.dia.rader[S.dia.i][0] === 'st', vand = x => Math.max(-.9, Math.min(.9, (px - x) / 60));
     for (const [k, x, z, pose] of ute && !S.gang ? [[0, STADX, -88, 'idle']] : [[0, STADX, -88, nu ? S.dia.i === 2 ? 'wave' : 'glad' : 'idle'], [1, 2188, -110, 'jobb'], [2, 2450, -86, 'idle']]) { at(mm(T(x, 0, z), Ry(k === 1 ? 0 : vand(x) * .7)), () => personal(k, { t, pose, talk: !k && tala, yaw: k === 1 ? 0 : vand(x) * .3 })); contact(x, FLOOR, 8, z); }
   }
-  for (const d of L.dorrar) if (on(d.x - 10, 20) && (ute || S.rum === d.rum)) { const y = (ute ? 58 : 66) + Math.sin(t / 14) * 2.2, z = ute ? -30 : -62; put(KON(), mm(T(d.x, y, z), Rx(Math.PI), Sc(11, 10, 11)), '#ffb020', { glow: .85, cast: false }); halo(d.x, y, z - 2, 16, '#ffc84a', .5); }
+  if (on(NORM.a, 500)) {                                                                    // Normal: kassan, ljuset och pilarna vid luckorna
+    const nz = S.nz || 0; for (let x = 3110; x < 3560; x += 100) glows.push([x, 84, -70 - nz * LAN, 60, '#fff2e0', .42, 1]);
+    if (nz < .6) { at(mm(T(3504, 0, -114), Ry(.1)), () => personal(3, { t, pose: 'jobb', yaw: 0 })); }
+    if (nz > 1.4) for (const x of NORM.lucka) { const in_ = S.nl === 2, z = -72 - 2 * LAN - (in_ ? 20 : 48), y = 58 + Math.sin(t / 14) * 2; put(KON(), mm(T(x, y, z), Rx(in_ ? Math.PI : Math.PI), Sc(10, 9, 10)), '#36dcc8', { glow: .9, cast: false }); }
+  }
+  for (const d of L.dorrar) if (on(d.x - 10, 20) && !(S.nz > .5) && (ute || S.rum === d.rum)) { const y = (ute ? 58 : 66) + Math.sin(t / 14) * 2.2, z = ute ? -30 : -62; put(KON(), mm(T(d.x, y, z), Rx(Math.PI), Sc(11, 10, 11)), '#ffb020', { glow: .85, cast: false }); halo(d.x, y, z - 2, 16, '#ffc84a', .5); }
   if (on(1800, 140)) { for (let k = 0; k < 30; k++) { const u = (t * .014 + k / 30 * 5) % 1, a = k % 6 / 6 * 6.2832 + .4; E(1870 + Math.cos(a) * u * 44, 52 + u * 46 - u * u * 82, -112 + Math.sin(a) * u * 19, 1.6, 2.4, 1.6, '#dff6ff', { glow: .5, cast: false }); } glows.push([1870, 40, -100, 70, '#bfeef0', .25, 1]); }
   if (on(2740, 170)) { glows.push([2828, 196, -104, 40, '#ffe080', .6 + .2 * Math.sin(t / 16), 1]); for (let k = 0; k < 7; k++) glows.push([2828 + Math.sin(k * 2.4) * (42 - k * 5), 34 + k * 21, -76, 13, REGN[(k + Math.floor(t / 28)) % 6], .7, 1]); }
   for (let k = 0; k < 9; k++) {                                                       // besökare som strosar längst in
@@ -8075,14 +8238,14 @@ function render(view, lens, statics, vw = GLC.width, vh = GLC.height, shadows = 
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const u = LIT.u, TH = lightTheme ? THEMES[lightTheme] : theme();
   gl.useProgram(LIT.p); common(u);
-  gl.uniform4fv(u.view, view); gl.uniform2fv(u.lens, lens); gl.uniform3f(u.eye, view[0], view[1] + lens[1], lens[0] - INZ); gl.uniform1f(u.inz, INZ); gl.uniform1f(u.inf, INZ); gl.uniform1f(u.kap, INZ > 0 && !KART ? 24 - INZ / GD * 74 : 999); gl.uniform1f(u.korn, Math.min(9, (1 - INZ / GD) * 40));
-  const lj = 1 + .42 * (statics && TH.ljus || 0), dk = (v, k) => [v[0] * k * lj, v[1] * k * lj, v[2] * k * lj];       // spelet är mörkare nu: kväll
-  gl.uniform3fv(u.fogColor, dk(TH.fog, .64)); gl.uniform3fv(u.ambLo, dk(TH.lo, .62)); gl.uniform3fv(u.ambHi, dk(TH.hi, .62)); gl.uniform3fv(u.sunCol, dk(TH.sun, .72)); gl.uniform1f(u.fog, statics ? 1 : 0);
+  gl.uniform4fv(u.view, view); gl.uniform2fv(u.lens, lens); gl.uniform3f(u.eye, view[0], view[1] + lens[1], lens[0] - INZ); gl.uniform1f(u.inz, INZ); gl.uniform1f(u.inf, INZ); gl.uniform1f(u.kap, INZ > 0 && !KART ? INZ > GD ? -INZ + 22 - 8 * Math.min(1, (INZ - GD) / LAN) : 24 - INZ / GD * 74 : 999); gl.uniform1f(u.korn, Math.max(0, Math.min(9, (1 - INZ / GD) * 40)));
+  const lj = (1 + .42 * (statics && TH.ljus || 0)) * (statics ? LEVEL.bgv === 'natt' ? .9 : .76 : 1), dk = (v, k) => [v[0] * k * lj, v[1] * k * lj, v[2] * k * lj];       // spelet är mörkare nu: kväll
+  gl.uniform3fv(u.fogColor, dk(TH.fog, .4)); gl.uniform3fv(u.ambLo, dk(TH.lo, .62)); gl.uniform3fv(u.ambHi, dk(TH.hi, .62)); gl.uniform3fv(u.sunCol, dk(TH.sun, .72)); gl.uniform1f(u.fog, statics ? 1 : 0);
   const eh = dk(TH.hi, 1.25), el = dk(TH.lo, .85); gl.uniform3fv(u.envHi, [eh[0] + .12, eh[1] + .12, eh[2] + .12]); gl.uniform3fv(u.envLo, el); gl.uniform1f(u.hero, 0);
   let pn = 0;
   if (statics) {                                           // de åtta starkaste ljusen i bild, mjukt in och ut vid kanterna
     const L = glows.map(q => { const e = Math.min(1, Math.max(0, (view[2] + 60 - Math.abs(q[0] - view[0])) / 50)); return [q, e * q[3] * q[5]]; }).filter(q => q[1] > .5).sort((p, q) => q[1] - p[1]).slice(0, 8);
-    for (const [q, w] of L) { const col = rgb(q[4]), k = 1.1 * w / q[3] * (pn > 5 ? .7 : 1); PLP.set([q[0], q[1], q[2] + (q[2] < -15 ? 9 : 0), 16 + q[3] * 2.1], pn * 4); PLC.set(col.map(v => v * v * k), pn * 3); pn++; }
+    for (const [q, w] of L) { const col = rgb(q[4]), k = 1.75 * w / q[3] * (pn > 5 ? .7 : 1); PLP.set([q[0], q[1], q[2] + (q[2] < -15 ? 9 : 0), 16 + q[3] * 2.1], pn * 4); PLC.set(col.map(v => v * v * k), pn * 3); pn++; }
   }
   gl.uniform1i(u.pn, pn); if (pn) { gl.uniform4fv(u['pl[0]'], PLP); gl.uniform3fv(u['plc[0]'], PLC); }
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, shadowTex); gl.uniform1i(u.shadowMap, 1);
@@ -8250,7 +8413,7 @@ function girlAt(i, x, y, st) {                           // (x, y) = träffrutan
   if (S.sitt) { x = S.sitt.x + (i === S.active ? 0 : 28) - 6; y = FLOOR - 22; st = { ...st, pose: 'bio', z: -18, roll: 0, pitch: 0 }; }
   if (klubbaNu() && (st.pose === 'run' || st.pose === 'stand')) st = { ...st, gar: st.pose === 'run', pose: 'klubb' };
   const d = GIRLS[i], pose = st.pose, rides = pose === 'ride';
-  const target = pose === 'bio' ? Math.PI : pose === 'jubel' ? (i ? -.25 : .25) : S.gang ? (S.gang.inn ? Math.PI * .96 : .12) : st.face * (rides ? 1.38 : pose === 'rutsch' ? 1.5 : pose === 'sing' ? .14 : pose === 'ball' ? .12 : pose === 'stand' ? .62 : pose === 'klubb' ? 1.16 : pose === 'hang' ? 1.34 : 1.12) - st.face * (st.zv || 0) * .5;
+  const target = pose === 'bio' ? Math.PI : pose === 'jubel' ? (i ? -.25 : .25) : S.gang || S.ng && S.ng.t < 24 ? ((S.gang ? S.gang.inn : S.ng.till > S.ng.fran) ? Math.PI * .96 : .12) : st.face * (rides ? 1.38 : pose === 'rutsch' ? 1.5 : pose === 'sing' ? .14 : pose === 'ball' ? .12 : pose === 'stand' ? .62 : pose === 'klubb' ? 1.16 : pose === 'hang' ? 1.34 : 1.12) - st.face * (st.zv || 0) * .5;
   if (!st.still) yaws[i] += (target - yaws[i]) * .22;
   const [sx, sy] = st.squeeze || [1, 1];
   st.yaw = yaws[i];
@@ -8274,7 +8437,7 @@ function photoGirls(still) {                              // bilden före banan:
 function activeGirl(still) {
   if (closeUp()) return photoGirls(still);
   const p = S.p, i = S.active, down = p.squash / 9, up = !p.ground && p.vy < -2.5 ? 1 : 0, show = performance_();
-  const pose = S.rutsch ? 'rutsch' : S.steg ? 'hang' : S.riding ? 'ride' : S.swim ? 'swim' : S.vine ? 'hang' : S.bar ? 'armgang' : show >= 0 ? (i ? 'sing' : 'ball') : S.gang ? (S.gang.t < 42 ? 'run' : 'stand') : p.glide ? 'glide' : plan() ? jublar() ? 'jubel' : poseOf(true, Math.abs(p.vx) + Math.abs(S.zv || 0)) : poseOf(p.ground, p.vx);
+  const pose = S.rutsch ? 'rutsch' : S.steg ? 'hang' : S.riding ? 'ride' : S.swim ? 'swim' : S.vine ? 'hang' : S.bar ? 'armgang' : show >= 0 ? (i ? 'sing' : 'ball') : S.gang || S.ng ? ((S.gang || S.ng).t < 42 ? 'run' : 'stand') : p.glide ? 'glide' : plan() ? jublar() ? 'jubel' : poseOf(true, Math.abs(p.vx) + Math.abs(S.zv || 0)) : poseOf(p.ground, p.vx);
   const breathe = p.ground && !p.vx && pose === 'stand' ? Math.sin(S.t / 18) * .35 : 0, soft = S.riding ? .4 : 1;
   // levande rörelser: studs i steget, huvudet vaggar, och en glädjehopp-puls när man plockar något
   const got = S.apples + S.stars + S.lives[0] + S.lives[1]; if (S.lastGot !== undefined && got > S.lastGot) S.cheer = 16; S.lastGot = got;
@@ -8301,7 +8464,7 @@ function friend(still) {
   const goal = S.riding ? p.x - p.face * 38 - f.x : -f.face * (show >= 0 ? 27 : 19);
   if (S.motLag) { lag = S.motLag; S.motLag = 0; }
   if (lag === null || Math.abs(goal - lag) > 140) lag = goal; else if (!still) lag += (goal - lag) * .14;
-  const pose = f.rut !== undefined ? 'rutsch' : f.steg ? 'hang' : S.riding ? 'ride' : f.swim ? 'swim' : f.bar ? 'armgang' : show >= 0 ? (i ? 'sing' : 'ball') : S.gang ? (S.gang.t < 52 ? 'run' : 'stand') : plan() ? poseOf(true, Math.abs(f.vx) + Math.abs(f.zv || 0)) : poseOf(f.ground, f.vx);
+  const pose = f.rut !== undefined ? 'rutsch' : f.steg ? 'hang' : S.riding ? 'ride' : f.swim ? 'swim' : f.bar ? 'armgang' : show >= 0 ? (i ? 'sing' : 'ball') : S.gang || S.ng ? ((S.gang || S.ng).t < 52 ? 'run' : 'stand') : plan() ? poseOf(true, Math.abs(f.vx) + Math.abs(f.zv || 0)) : poseOf(f.ground, f.vx);
   girlAt(i, f.x + (pose === 'rutsch' ? 0 : lag), o.y + (pose === 'armgang' ? (21.6 + AV.hy) * (i ? .066 : -.066) : 0), { pose, t: show >= 0 ? show : S.t + 7, face: S.riding ? p.face : f.face, arm: (f.arm || 0) + 1.2, z: plan() ? (f.z === undefined ? -24 : f.z) - 4 : show >= 0 ? -3 : -9, zv: plan() ? f.zv : 0, still, blink: blinks(i),
     swim: f.swim, happy: pose === 'ball' || pose === 'swim', odo: S.odo + 9, pitch: f.rut !== undefined ? Math.atan(f.rut) : f.swim ? f.pitch : S.riding && !o.ground ? -.14 : 0 });
 }
@@ -8410,7 +8573,7 @@ function bloom() {                                        // bara det riktigt lj
   g.restore();
 }
 function draw(cam, zoom, camY) {
-  const emp = !!LEVEL.emp, OX = emp ? gx0() : 0, spar = (z, fn) => { ROOT = emp ? T(-OX, 0, -GD * z) : I; fn(); ROOT = I; }; INZ = emp ? GD * (S.dj || 0) : 0; cam -= OX;
+  const emp = !!LEVEL.emp, OX = emp ? gx0() : 0, spar = (z, fn) => { ROOT = emp ? T(-OX, 0, -GD * z) : I; fn(); ROOT = I; }; INZ = emp ? GD * (S.dj || 0) + LAN * (S.nz || 0) : 0; cam -= OX;
   const view = [cam + W / 2 / zoom, FLOOR - camY - H / 2 / zoom, W / 2 / zoom, H / 2 / zoom], p = S.p;
   const trail = (S.boost > 0 && Math.abs(p.vx) > 2 || S.df > 0) && S.mode === 'play';
   { const mal = plan() ? S.duell ? 226 : 188 : 125; LUT = plan() && S.duell ? LUT + (mal - LUT) * .05 : mal; LENS[1] = LUT; }                      // kameran lutar ner lite, så att djupet på planen syns
@@ -8420,7 +8583,7 @@ function draw(cam, zoom, camY) {
     const c = ghost.getContext('2d'); c.clearRect(0, 0, ghost.width, ghost.height); c.drawImage(GLC, 0, GLC.height - ghost.height, ghost.width, ghost.height, 0, 0, ghost.width, ghost.height);
   }
   list = []; front = []; glows = [];
-  if (INZ < GD) things(cam - 60, cam + W / zoom + 60);
+  if (INZ < GD * .999) things(cam - 60, cam + W / zoom + 60);
   if (emp) { ROOT = T(-GOFF, 0, -GD); things(cam + GOFF - 60, cam + GOFF + W / zoom + 60); ROOT = I; try { empLive(cam - 80, cam + W / zoom + 80); } catch (e) { ROOT = I; console.error('emporia', e); } }
   if (LEVEL.sdorr) loSmiter();
   const gq = emp ? null : ghostNow();
@@ -8428,8 +8591,8 @@ function draw(cam, zoom, camY) {
     const al = .62 * Math.min(1, Math.hypot(gq.x - p.x, gq.y - p.y) / 60);
     if (al > .03) { const L0 = list, F0 = front, G0 = glows, y0 = yaws[gq.i]; list = []; front = []; glows = []; yaws[gq.i] = gq.face * 1.12; girlAt(gq.i, gq.x, gq.y, { pose: gq.pose, t: S.t, face: gq.face, still: true, z: -14 }); const gl0 = front; list = L0; front = F0; glows = G0; yaws[gq.i] = y0; const gc = rgb(DCOL[gq.i]), go3 = { a: al, glow: gq.i ? 3 : 2, rim: 0, spec: 0, cast: false }; for (const q of gl0) list.push([q[0], q[1], gc, go3]); }
   }
-  spar((S.gz2 || 0) + (S.rz2 || 0), () => friend(false));
-  if (!S.cannon && !(p.inv > 0 && S.mode === 'play' && S.t % 8 < 3 && !S.gang)) spar((S.gz || 0) + (S.rz || 0), () => activeGirl(false));
+  spar((S.gz2 || 0) + (S.rz2 || 0) + (S.nz2 || 0) * LAN / GD, () => friend(false));
+  if (!S.cannon && !(p.inv > 0 && S.mode === 'play' && S.t % 8 < 3 && !S.gang)) spar((S.gz || 0) + (S.rz || 0) + (S.nz || 0) * LAN / GD, () => activeGirl(false));
   const statics = worlds[levelNo] || (worlds[levelNo] = buildWorld(levelNo));
   render(view, LENS, statics);
   g.drawImage(GLC, 0, 0, W, H);
@@ -8604,7 +8767,7 @@ setInterval(() => { if (S && document.body.dataset.mode !== S.mode) document.bod
   addEventListener('pointerup', autoFs, { once: true });
   const bmBtn = bar.querySelector('.bm');
   setInterval(() => { const sym = muted ? '✕' : '♪'; if (bmBtn.textContent !== sym) bmBtn.textContent = sym; if (document.body.dataset.mode !== S.mode) document.body.dataset.mode = S.mode; const put = (b, t) => { const q = b.querySelector('span'); if (q.textContent !== t) q.textContent = t; };
-    const tyst = S.mode === 'play' && (S.dia || S.film) ? '1' : ''; if (document.body.dataset.tyst !== tyst) document.body.dataset.tyst = tyst; const sw = S.swim ? '1' : ''; if (document.body.dataset.swim !== sw) document.body.dataset.swim = sw; const pn = plan() ? '1' : ''; if (document.body.dataset.plan !== pn) document.body.dataset.plan = pn; const dn = dorrNu(), act = pn ? S.trojor ? 'Skjut' : '' : S.swim ? '' : S.fbNara ? 'Skjut' : dn ? (S.rum == null && !dn.ut ? 'Gå in' : 'Gå ut') : S.hold ? (S.hold === 'ball' ? 'Skjut' : 'Kasta') : klubbaNu() && !S.riding ? 'Skjut' : S.active === 0 && !S.riding && !S.swim ? 'Spark' : ''; if (document.body.dataset.act !== act) document.body.dataset.act = act; if (act) put($('.act'), act);
+    const tyst = S.mode === 'play' && (S.dia || S.film) ? '1' : ''; if (document.body.dataset.tyst !== tyst) document.body.dataset.tyst = tyst; const sw = S.swim ? '1' : ''; if (document.body.dataset.swim !== sw) document.body.dataset.swim = sw; const pn = plan() ? '1' : ''; if (document.body.dataset.plan !== pn) document.body.dataset.plan = pn; const dn = dorrNu(), act = pn ? S.trojor ? 'Skjut' : '' : S.swim ? '' : S.fbNara ? 'Skjut' : dn ? dn.trapp ? (dn.v > 0 ? 'Gå upp' : 'Gå ner') : dn.lucka ? 'Gå in' : (S.rum == null && !dn.ut ? 'Gå in' : 'Gå ut') : S.hold ? (S.hold === 'ball' ? 'Skjut' : 'Kasta') : klubbaNu() && !S.riding ? 'Skjut' : S.active === 0 && !S.riding && !S.swim ? 'Spark' : ''; if (document.body.dataset.act !== act) document.body.dataset.act = act; if (act) put($('.act'), act);
     put(jb, S.mode === 'title' || S.mode === 'intro' ? 'Start' : S.swim ? 'Upp' : 'Hopp'); $('.bc').classList.toggle('off', !S.partner); }, 120);
 })();
 newGame();
