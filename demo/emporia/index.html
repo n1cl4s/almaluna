@@ -1446,6 +1446,41 @@ for (const L of LEVELS.filter(q => q.emp)) {                                    
   L.ground = [[0, 4000], [5000, 6100], ...L.ground.filter(q => q[0] > 6100)]; L.lifts = L.lifts.filter(q => !(q.x > 1700 && q.x < 2020)); L.solids.push({ x: 1856, kind: 'soffa', w: 50, h: 16 });
   for (const q of L.apples) if (q[0] > 1700 && q[0] < 2020) q[1] = 166; for (const x of [1780, 1800, 1940, 1960]) L.apples.push([x, 166]); L.tokN = L.apples.length;
 }
+const VAN2 = 71, RULLZ = .3;                                                          // våning 2:s golv, och hur långt in rulltrapporna står
+for (const L of LEVELS.filter(q => q.emp)) {
+  L.rullt = [{ fx: 1034, tx: 884, upp: 1 }, { fx: 2060, tx: 1910, upp: 1 }, { fx: 2850, tx: 2700, upp: -1 }];
+  L.vagg = [{ x: 372, y: VAN2, w: 2328, h: 7, tunn: 1 }]; for (const q of L.solids) if (q.kind === 'bygge') q.h = 104;
+  L.quest[0] = [450, 50]; L.stars[2] = [1435, 8]; L.milks.push([2420, 49]);
+  for (const [x, n] of [[560, 4], [720, 3], [1120, 4], [1300, 4], [1560, 4], [1760, 4], [2160, 4], [2300, 3], [2560, 4]]) for (let k = 0; k < n; k++) L.apples.push([x + k * 17, 53]);
+  for (const r of L.rullt) for (let k = 1; k < 5; k++) { const u = k / 5; L.apples.push([r.fx + (r.tx - r.fx) * u - 5, FLOOR + (VAN2 - FLOOR) * u - 20]); } L.tokN = L.apples.length;
+}
+const rullY = (r, x) => FLOOR + (VAN2 - FLOOR) * (x - r.fx) / (r.tx - r.fx);
+const rullVid = (x, y) => (LEVEL.rullt || []).find(r => { const u = (x - r.fx) / (r.tx - r.fx); return u > .02 && u < .98 && Math.abs(y - rullY(r, x)) < 9; });      // står någon med fötterna här på en rulltrappa?
+function rullUpdate(p) {
+  if (!LEVEL.rullt) return; const mx = p.x + 6, fot = p.y + 22, hemma = S.rum == null && !zonNu() && !S.gang;
+  S.hy = (S.hy || 0) + ((hemma ? -46 * Math.max(0, Math.min(1, (FLOOR - 24 - fot) / 80)) : 0) - (S.hy || 0)) * .07; if (S.hy > -.3) S.hy = 0;
+  if (!hemma) { S.rt = null; S.rz = S.rz2 = 0; return; }
+  let r = S.rt;
+  if (!r && p.vy >= 0) for (const q of LEVEL.rullt) {                                                  // man går på där bandet börjar, eller landar på det efter ett hopp
+    const d = Math.sign(q.tx - q.fx) * q.upp, x0 = q.upp > 0 ? q.fx : q.tx, y0 = q.upp > 0 ? FLOOR : VAN2, u = (mx - q.fx) / (q.tx - q.fx);
+    if (p.ground && Math.abs(fot - y0) < 4 && (mx - x0) * d > -6 && (mx - x0) * d < 12 && p.vx * d > .2 || S.rz > .15 && u > 0 && u < 1 && fot >= rullY(q, mx) - 3 && fot < rullY(q, mx) + 16) { r = S.rt = q; svisch(260, 420, .25, .03); break; }
+  }
+  if (r) {
+    const d = Math.sign(r.tx - r.fx) * r.upp; if (p.vy < -.5) S.rt = null;                              // hon hoppar
+    else {
+      p.x += d * .85; const u = (p.x + 6 - r.fx) / (r.tx - r.fx);
+      if (u <= 0 || u >= 1) { const ner = u <= 0; S.rt = null; p.y = (ner ? FLOOR : VAN2) - 22; } else p.y = rullY(r, p.x + 6) - 22;
+      p.vy = 0; p.ground = true; if (!p.vx) p.face = d;
+    }
+  }
+  const f = S.partner && S.trail[0]; S.rz = (S.rz || 0) + ((S.rt || !p.ground && S.rz > .1 && LEVEL.rullt.some(q => (mx - q.fx) * (mx - q.tx) < 0) ? RULLZ : 0) - (S.rz || 0)) * .16; S.rz2 = (S.rz2 || 0) + ((f && rullVid(f.x + 6, f.y + 22) ? RULLZ : 0) - (S.rz2 || 0)) * .16;
+}
+const STADX = 2262;                                                                  // här står hon som pratar (butikens koordinater)
+for (const L of LEVELS.filter(q => q.emp)) {
+  const r = L.rum[0], a = GOFF + r.a, b = GOFF + r.b, ute = q => { const x = q.x === undefined ? q[0] : q.x; return x < a || x > b; };
+  for (const k of ['solids', 'ledges', 'lifts', 'balls', 'birds', 'apples', 'milks', 'chocolates', 'jboll']) if (L[k]) L[k] = L[k].filter(ute); L.solids = L.solids.filter(q => q.kind !== 'bygge');
+  L.stad = (L.stad || []).filter(q => q[0] < 2000 || q[0] > 2600); L.quest[2] = [GOFF + 2500, 160]; L.tokN = L.apples.length;
+}
 const matchtroja = () => !!(S && S.matchtroja && LEVEL.emp && S.mode !== 'karta' && S.mode !== 'title');
 const PLAN = { fram: 4, bak: -62, koh: 1560, duell: 5060, mal: 5400, stopp: 5316 };
 const plan = () => !!(S && LEVEL.plan && !S.bonus && S.mode !== 'title' && S.mode !== 'karta');
@@ -1567,7 +1602,7 @@ function spawn() {
   S.active = first; S.partner = true; S.trail = []; S.fx = []; S.cam = Math.max(0, S.checkpoint - 140);
   S.camY = H - H / ZOOM; S.boost = 0;
   S.riding = false; S.tip = 0; S.odo = 0; S.idle = 0;
-  S.sitt = null; S.boll = S.duell = S.tv = null; S.zv = 0; if (LEVEL.plan) S.p.z = -24; S.rum = S.gang = null; S.dj = S.gz = S.gz2 = 0; S.bonus = false; S.doorCool = 40; S.got = S.got || null;
+  S.sitt = null; S.boll = S.duell = S.tv = null; S.zv = 0; if (LEVEL.plan) S.p.z = -24; S.rum = S.gang = null; S.dj = S.gz = S.gz2 = S.rz = S.rz2 = 0; S.rt = null; S.bonus = false; S.doorCool = 40; S.got = S.got || null;
   const ensam = LEVEL.mote && !S.mott; if (ensam) S.lives[S.active] = Math.max(1, S.lives[S.active]); S.film = S.dia = null; S.sal = false; zoomBack();
   if (S.lives[S.active] <= 0) S.active = 1 - S.active;                 // en tjej utan hjärtan kan inte vara med
   S.partner = !ensam && S.lives[1 - S.active] > 0;
@@ -1787,6 +1822,7 @@ const NPCS = {
     lines: [[0, '¡Hola, chicas!'], [110, 'Snygg tröja, Alma!'], [225, '¡Aquí va la pelota!'], [390, 'Sparka den på bossen med Z!']] },
 };
 const SAMTAL = {
+  stadium: () => ({ rader: [['st', 'Wow, snygga tröjor! Ska ni på matchen ikväll?'], ['jag', 'Ja! Vi ska heja på Redhawks.'], ['st', 'Vad kul! Ha det så roligt.']], i: 0 }),
   persson: () => ({ rader: [['cp', 'Tjena! Carl heter jag, nummer 95 i Malmö Redhawks.'], ['jag', 'Hej! Är det match i kväll?'], ['cp', 'Ja, här i arenan. Vill ni heja på oss? Ta varsin matchtröja.'], ['jag', 'Tack! Då hejar vi extra högt.']], i: 0 }),
   kohonen: () => ({ rader: [['koh', 'Hej! Jag heter Gabriel. Vad bra att ni kom.'], ['jag', 'Hej! Är det sant att vi får vara med?'], ['koh', 'Ja. Här är era landslagströjor, och varsin klubba.'], ['koh', 'Och bollen. Målvakten är riktigt bra, så lycka till.']], i: 0 }),
   skolvag: () => ({ rader: [['syster', 'Hej ' + GIRLS[S.active].name + '! Är du också på väg till skolan? Ska vi gå tillsammans?'], ['jag', 'Har du sett Lo? Han följde med mig en bit, sen sprang han iväg. Vi måste hitta honom.'], ['syster', 'Då letar vi på vägen.']], i: 0 }),
@@ -1806,7 +1842,7 @@ const SAMTAL = {
 function pratStart(vem, x, y, slut) { S.dia = { ...SAMTAL[vem](), vem, x, y, slut, sel: 0, t: 0, svar: null }; S.p.vx = 0; S.p.face = x > S.p.x + 6 ? 1 : -1; for (const k in pressed) delete pressed[k]; sfx.swap(); }
 function pratUpdate() {
   const d = S.dia, p = S.p; d.t++; if (p.squash > 0) p.squash--;
-  const vw = W / ZOOM; S.cam += ((zonNu() ? kamMal((p.x + d.x) / 2 - vw * .42) : Math.max(0, Math.min(LEVEL.mainW - vw, (p.x + d.x) / 2 - vw * .27))) - S.cam) * .12; if (ZOOM > 1) S.camY += (Math.max(0, Math.min(H - H / ZOOM, d.y - 62)) - S.camY) * .12;
+  const vw = W / ZOOM; S.cam += ((zonNu() || S.rum != null ? kamMal((p.x + d.x) / 2 - vw * .42) : Math.max(0, Math.min(LEVEL.mainW - vw, (p.x + d.x) / 2 - vw * .27))) - S.cam) * .12; if (ZOOM > 1) S.camY += (Math.max(0, Math.min(H - H / ZOOM, d.y - 62)) - S.camY) * .12;
   if (d.rader) {
     if (d.t > 12 && (pressed.Space || pressed.Enter || pressed.KeyZ || pressed.ArrowRight) || d.t > 420) { d.t = 0; for (const k in pressed) delete pressed[k]; p.buffer = 0; if (++d.i >= d.rader.length) { S.dia = null; d.slut(); } else if (d.rader[d.i][0] === 'lo') meow(); }
     return;
@@ -1819,6 +1855,7 @@ function pratUpdate() {
 function pratKoll(p) {
   if (!p.ground || S.swim) return false;
   if (LEVEL.emp && S.rum == null && p.x > TORG.a - 60) { if (S.matchtroja || p.x < TORG.persson - 50 || p.x > TORG.persson + 40) return false; pratStart('persson', TORG.persson, 124, () => { S.matchtroja = true; nyTroja('rh'); sfx.fan(); flash(p.x + 6, p.y + 6, '255,90,90', 3); confetti(p.x + 6, p.y - 20, 70); }); S.p.face = 1; return true; }
+  if (LEVEL.emp && S.rum === 0 && !S.gang && S.matchtroja && !S.stadPrat && Math.abs(p.x + 6 - GOFF - STADX) < 34) { pratStart('stadium', GOFF + STADX, 124, () => { S.stadPrat = true; }); return true; }
   if (plan()) { if (S.trojor || p.x < PLAN.koh - 52) return false; pratStart('kohonen', PLAN.koh, 124, () => { S.trojor = true; nyTroja('sv'); S.boll = null; sfx.fan(); flash(p.x + 6, p.y + 6, '255,226,90', 3); confetti(p.x + 6, p.y - 20, 70); S.checkpoint = Math.max(S.checkpoint, PLAN.koh); }); S.p.face = 1; return true; }
   if (LEVEL.motMark) {
     if (!S.mott) { if (p.x > LEVEL.mote - 44) { pratStart('skolvag', LEVEL.mote + 6, 124, () => { S.mott = true; S.partner = true; S.trail = []; S.motLag = LEVEL.mote - p.x; }); S.p.face = 1; return true; } }
@@ -2451,7 +2488,7 @@ function update() {
   if (p.inv > 0) p.inv--;
   for (const f of S.fx) { f.x += f.vx; f.y += f.vy; if (!f.msg && !f.pop && !f.dust && !f.note) f.vy += .09; f.life--; }
   S.fx = S.fx.filter(f => f.life > 0);
-  tornUpdate(p);
+  if (LEVEL.rullt) rullUpdate(p); else tornUpdate(p);
   S.trail.push({ z: p.z, zv: S.zv, x: p.x, y: p.y, face: p.face, ground: p.ground, vx: p.vx, swim: S.swim, steg: !!S.steg, rut: S.rutsch ? S.lut || 0 : undefined, bar: !!S.bar, arm: S.armP, pitch: S.swimP });
   if (S.trail.length > 18) S.trail.shift();
   catUpdate(); recordStep(p);
@@ -4232,7 +4269,7 @@ function draw() {
   if (dark > 0) { g.globalAlpha = dark; R(0, 0, W, H, '#05070f'); g.globalAlpha = 1; }
   if (S.mode === 'play') cineBars();
   if (S.mode === 'play' && S.duell && S.duell.st === 'mal') screenUI(() => { const t = S.duell.t, u = Math.min(1, t / 10), k = 1 + (1 - u) * 1.6; g.save(); g.globalAlpha = u * (t > 200 ? Math.max(0, 1 - (t - 200) / 28) : 1); g.translate(192, 74); g.scale(k, k); fancy('MÅL!', 0, 0, 46); g.restore(); });
-  if (S.mode === 'play' && S.dia) { near(() => { const d = S.dia; if (!d.rader) return npcBubble(d.x - cam, d.y, d.namn, d.svar !== null ? d.svar : d.rad); const [v, t] = d.rader[Math.min(d.i, d.rader.length - 1)]; if (v === 'koh' || v === 'cp') return npcBubble(d.x - cam, FLOOR - 86, v === 'cp' ? 'Carl Persson' : 'Gabriel Kohonen', t); const jag = v === 'jag', q = jag ? S.active : 1 - S.active; npcBubble((jag ? S.p.x + 6 : d.x) - cam, v === 'lo' ? d.y : jag ? S.p.y + (q ? -42 : -34) : FLOOR - (q ? 64 : 56), v === 'lo' ? 'Lo' : GIRLS[q].name, t); }); screenUI(pratRita); }
+  if (S.mode === 'play' && S.dia) { near(() => { const d = S.dia; if (!d.rader) return npcBubble(d.x - cam, d.y, d.namn, d.svar !== null ? d.svar : d.rad); const [v, t] = d.rader[Math.min(d.i, d.rader.length - 1)]; if (v === 'st') return npcBubble(d.x - cam, FLOOR - 66, 'Stadium', t); if (v === 'koh' || v === 'cp') return npcBubble(d.x - cam, FLOOR - 86, v === 'cp' ? 'Carl Persson' : 'Gabriel Kohonen', t); const jag = v === 'jag', q = jag ? S.active : 1 - S.active; npcBubble((jag ? S.p.x + 6 : d.x) - cam, v === 'lo' ? d.y : jag ? S.p.y + (q ? -42 : -34) : FLOOR - (q ? 64 : 56), v === 'lo' ? 'Lo' : GIRLS[q].name, t); }); screenUI(pratRita); }
 }
 
 /*3D-START*/
@@ -4613,9 +4650,9 @@ const bump3 = (d, x, y, z, w) => { const l = Math.hypot(x, y, z), k = (d[0] * x 
 const faceP = d => {                                     // ansiktets yta i riktningen d
   const [x, y, z] = d, low = Math.max(0, Math.min(1, (.12 - y) / 1.05)), k = low * low * (3 - 2 * low);
   let o = 0;
-  for (const s of [-1, 1]) { o += .38 * bump3(d, s * .66, -.3, .7, .34); o -= .42 * bump3(d, s * .4, .06, .92, .27); }
+  for (const s of [-1, 1]) { o += .2 * bump3(d, s * .7, -.12, .7, .3); o -= .42 * bump3(d, s * .4, .06, .92, .27); }
   o += .3 * bump3(d, 0, .02, 1, .13) + .95 * bump3(d, 0, -.17, .985, .105) + .2 * bump3(d, 0, -.5, .86, .26) + .22 * bump3(d, 0, -.84, .55, .26);
-  return [x * (5.7 * (1 - .17 * k) + o), y * (5.85 + o) , z * (5.4 * (1 - .05 * k) + o)];
+  return [x * (5.55 * (1 - .27 * k) + o), y * (5.95 + o) , z * (5.4 * (1 - .05 * k) + o)];
 };
 const faceZ = (px, py) => {                              // hur långt fram ansiktet är vid (px, py)
   let d = norm([px / 5.6, py / 5.85, .9]);
@@ -4633,7 +4670,7 @@ const faceGeo = () => geo('ansikte', () => {
   for (let k = 0; k < G.p.length; k += 3) {              // rosiga kinder och nästipp
     const d = norm([G.p[k] / 5.6, G.p[k + 1] / 5.85, G.p[k + 2] / 5.4]);
     const r = Math.min(1, .75 * (bump3(d, .62, -.26, .74, .3) + bump3(d, -.62, -.26, .74, .3)) + .4 * bump3(d, 0, -.17, 1, .14));
-    G.c.push(1, 1 - .13 * r, 1 - .12 * r);
+    G.c.push(1, 1 - .045 * r, 1 - .045 * r);
   }
   return G;
 });
@@ -4646,10 +4683,10 @@ const lock = (pts, wid, thick, color, seed = 0) => put(geo('lock ' + pts.join() 
     return [P[0] + (X[0] * ca * w + N[0] * sa * th) * rf, P[1] + (X[1] * ca * w + N[1] * sa * th) * rf, P[2] + (X[2] * ca * w + N[2] * sa * th) * rf, ...n];
   });
 }), I, color);
-const HAIR2 = [['#231511', '#2e1c16', '#1b100d'], ['#6e4227', '#80502f', '#5d3620']];
+const HAIR2 = [['#231511', '#2e1c16', '#1b100d'], ['#6e4227', '#80502f', '#5d3620'], ['#1d1412', '#2c1f1a', '#140d0c'], ['#7a4a2a', '#955e38', '#643a20'], ['#b98a4c', '#d4a868', '#9a6f3a']];
 const hairTex = tex(256, 64, c => { fill(c, 0, 0, 256, 64, '#f4f4f4'); for (let i = 0; i < 70; i++) fill(c, rnd(i + 40) * 256, 0, 1.5 + rnd(i + 3) * 4, 64, i % 3 ? '#b4b4b455' : '#ffffff88'); });   // mjuka strån längs slingan
 const hairGeo = i => bake('har' + i, () => {
-  const cols = HAIR2[i], part = i ? 0 : -1.5, len = i ? 11.6 : 10;
+  const cols = HAIR2[i], part = i ? 0 : -1.5, len = [10, 11.6, 11, 5.4, 10.4][i];
   put(geo('skal', () => grid(raw(), 48, 30, (u, v) => { const [x, y, z] = ball(u, v); return [x * 5.95, y * 6.15 + .15, z * 5.75 - .3, x, y, z]; }, (u, v) => { const [x, y, z] = ball(u, v); return !(z > .2 && y < .78) && y > -.62; })), I, cols[2]);
   const scalp = (az, el, r = 6.1) => [Math.sin(az) * Math.cos(el) * r * .98, Math.sin(el) * r, Math.cos(az) * Math.cos(el) * r * .95 - .25];
   for (const s of [-1, 1]) for (let k = 11; k >= 0; k--) {                         // bakifrån och fram, de främsta överst
@@ -4660,14 +4697,14 @@ const hairGeo = i => bake('har' + i, () => {
     lock([P0, a1, a2, hang(-2.4, 5.95, 1), hang(-5.4, 5.5 + i * .4, 2), hang(-8, 5 + i * .6, 3), hang(-L, 4.3 + i * .7, 4)], [.95, w, w * 1.08, w, w * .92, w * .72, .12], .62, cols[k === 1 && i ? 1 : k % 3 === 1 ? 1 : k % 3 === 2 ? 2 : 0], k);
   }
   const bz = (x, y) => faceZ(x, y) + .12;
-  for (const s of [-1, 1]) chain([[s * 1.05, 2.72, bz(s * 1.05, 2.72)], [s * 2.2, 3.02, bz(s * 2.2, 3.02)], [s * 3.45, 2.5, bz(s * 3.45, 2.5) + .05]], [.2, .22, .08], cols[0]);   // ögonbryn
+  for (const s of [-1, 1]) chain([[s * .95, 2.02, bz(s * .95, 2.02)], [s * 2.35, 2.36, bz(s * 2.35, 2.36)], [s * 3.6, 2.02, bz(s * 3.6, 2.02) + .05]], [.25, .25, .07], cols[0]);   // ögonbryn
 });
 const eyeTex = [0, 1].map(i => tex(256, 256, c => {      // ögat målas på framsidan av ett klot
   fill(c, 0, 0, 256, 256, '#fbf8f6');
   const sh = c.createLinearGradient(0, 40, 0, 130); sh.addColorStop(0, '#b9a4a6'); sh.addColorStop(1, '#b9a4a600'); fill(c, 0, 0, 256, 256, sh);
   const col = [['#2a1409', '#6b3a1c', '#a8673a'], ['#2a1609', '#7a4a22', '#bd8044']][i];
   const ir = c.createRadialGradient(128, 130, 6, 128, 130, 40); ir.addColorStop(0, col[1]); ir.addColorStop(.62, col[2]); ir.addColorStop(.86, col[1]); ir.addColorStop(1, col[0]);
-  c.save(); c.translate(128, 130); c.scale(.98, 1.82); c.translate(-128, -130);
+  c.save(); c.translate(128, 130); c.scale(1.04, 2.3); c.translate(-128, -130);
   c.fillStyle = ir; c.beginPath(); c.arc(128, 130, 40, 0, 7); c.fill(); dot(c, 128, 130, 20, 20, '#0d0605');
   const top = c.createLinearGradient(0, 90, 0, 136); top.addColorStop(0, '#120806dd'); top.addColorStop(1, '#12080600'); c.fillStyle = top; c.beginPath(); c.arc(128, 130, 40, 0, 7); c.fill();
   c.restore(); dot(c, 142, 92, 10, 19, '#ffffff'); dot(c, 114, 168, 5, 9, '#ffffffa0');
@@ -4680,25 +4717,25 @@ const smileGeo = () => geo('leende', () => grid(raw(), 18, 8, (u, v) => {
   return [x, y, z, ...norm([x * .16, -.18, 1])];
 }));
 function head(i, st) {                                   // mitten av huvudet i (0, 0, 0)
-  const skin = GIRLS[i].skin, t = st.t || 0, fast = st.pose === 'run' || st.pose === 'ride' || st.pose === 'swim', air = st.pose === 'jump' || st.pose === 'glide';
+  const skin = st.hud || GIRLS[i].skin, t = st.t || 0, fast = st.pose === 'run' || st.pose === 'ride' || st.pose === 'swim', air = st.pose === 'jump' || st.pose === 'glide';
   put(bake('hud' + i, () => { put(faceGeo(), I, '#ffffff'); for (const s of [-1, 1]) { E(s * 5.35, -.5, -.2, .7, 1.3, .95, '#ffe2dc'); } }), I, skin, { skin: 1, rim: .35, spec: .1 });
-  const sw = soften(i, 'har', fast ? [Math.sin(t / 5) * .7, 0, -4.2 + Math.sin(t / 3.5) * .9] : air ? [0, 0, -2.4] : [Math.sin(t / 38) * .35, 0, Math.sin(t / 51) * .25], st.still ? 0 : t);
-  put(hairGeo(i), I, '#ffffff', { hair: 1, tex: hairTex, bump: 0, rim: .28, spec: .18, wave: sw });
+  const sw = st.har ? undefined : soften(i, 'har', fast ? [Math.sin(t / 5) * .7, 0, -4.2 + Math.sin(t / 3.5) * .9] : air ? [0, 0, -2.4] : [Math.sin(t / 38) * .35, 0, Math.sin(t / 51) * .25], st.still ? 0 : t);
+  put(hairGeo(st.har || i), I, '#ffffff', { hair: 1, tex: hairTex, bump: 0, rim: .28, spec: .18, wave: sw });
   for (const s of [-1, 1]) {
     const x = s * 2.12, y = .12, z = faceZ(x, y);
     at(mm(T(x, y, z - .28), Ry(s * .34), Rx(-.04)), () => {
-      if (st.blink) { E(0, 0, 0, 1.44, 1.62, .56, skin, { skin: 1, cast: false, rim: .1 }); chain([[-1.35, -.35, .45], [0, -.85, .62], [1.35, -.35, .45]], [.12, .2, .12], '#1c0f0d', { cast: false }); return; }
-      E(0, 0, 0, 1.4, 1.62, .66, '#ffffff', { tex: eyeTex[i], spec: .35, cast: false, rim: 0, glow: .22 });
-      chain([[-1.42, .3, .26], [-.95, 1.12, .44], [0, 1.5, .5], [.95, 1.12, .44], [1.42, .3, .26]], [.07, .17, .22, .17, .07], '#1c0f0d', { cast: false, rim: 0 });   // övre fransrad
-      chain([[s * 1.12, .95, .36], [s * 1.5, 1.1, .22], [s * 1.82, 1.42, .08]], [.15, .11, .03], '#1c0f0d', { cast: false, rim: 0 });
+      if (st.blink) { E(0, 0, 0, 1.3, 1.04, .56, skin, { skin: 1, cast: false, rim: .1 }); chain([[-1.25, -.2, .42], [0, -.55, .58], [1.25, -.2, .42]], [.1, .17, .1], '#1c0f0d', { cast: false }); return; }
+      E(0, .46, -.06, 1.36, .72, .68, skin, { skin: 1, cast: false, rim: .1 }); E(0, 0, 0, 1.3, .98, .66, '#ffffff', { tex: eyeTex[i], spec: .35, cast: false, rim: 0, glow: .22 });
+      chain([[-1.32, .22, .26], [-.85, .62, .5], [0, .76, .6], [.85, .66, .5], [1.34, .34, .26]], [.07, .17, .2, .18, .07], '#1c0f0d', { cast: false, rim: 0 });   // övre fransrad
+      chain([[s * 1.05, .56, .4], [s * 1.45, .62, .22], [s * 1.8, .84, .06]], [.14, .1, .03], '#1c0f0d', { cast: false, rim: 0 });
     });
   }
   if (st.sing !== undefined) {                           // munnen rör sig som när man sjunger
     const o = st.sing, z = faceZ(0, -3.1);
     E(0, -3.05 - o * .25, z - .12, 1.25 - o * .3, .24 + o * .95, .42, '#5e1420', { cast: false, rim: 0 });
     if (o > .45) E(0, -3.35 - o * .5, z + .12, .7, .32, .22, '#e0626c', { cast: false, rim: 0 });
-  } else if (st.happy || fast) put(smileGeo(), I, '#ffffff', { tex: smileTex, two: 1, cast: false, rim: 0, glow: .12 });
-  else { const m = (x, y) => [x, y, faceZ(x, y) + .04]; chain([m(-1.45, -2.5), m(-.6, -2.98), m(.6, -2.98), m(1.45, -2.5)], [.1, .17, .17, .1], '#a03a3c', { cast: false, rim: .1 }); }
+  } else if (st.happy && st.pose !== 'ball' && st.pose !== 'swim') put(smileGeo(), I, '#ffffff', { tex: smileTex, two: 1, cast: false, rim: 0, glow: .12 });
+  else { const m = (x, y) => [x, y, faceZ(x, y) + .04]; chain([m(-1.35, -2.86), m(-.5, -2.98), m(.5, -2.92), m(1.45, -2.5)], [.07, .17, .17, .07], '#a5524e', { cast: false, rim: .1 }); }
 }
 
 /* --- leder som räknas ut från var fötter och händer ska vara: cykla, dansa, sjunga --- */
@@ -4811,7 +4848,7 @@ const RIG = {
   },
 };
 
-const BODYY = 1.02, HEADS = .9, HEADY = 17.5;             // kroppens höjd, huvudets storlek och plats: tonåringar, inte småbarn
+const BODYY = 1.02, HEADS = .76, HEADY = 16.9, LANG = 1.13, SMAL = .95;             // kroppens höjd, huvudets storlek och plats: tonåringar, inte småbarn
 const SHIRTS = [];
 const LKL = { n: 'Landslaget', a: '#f7c81c', b: '#f7c81c', s: '#f7c81c', sh: '#1c4f9c', side: '#f7c81c', shoe: '#f4f4fa', sole: '#1c4f9c', h: '#1c4f9c', c: '#1c4f9c', p: '#1c4f9c', t: '#ffffff' };
 function rhLogga(c) {                                                                   // egen handritad version: sköld, klubbnamn och hökens huvud rakt framifrån, ruta 320 x 320
@@ -4827,6 +4864,26 @@ function rhLogga(c) {                                                           
 const MANPROF = [[4.6, -1.2], [4.7, 1], [4.75, 3.4], [5.35, 6.2], [5.75, 8.4], [5.3, 10], [3.7, 11.2], [1.8, 11.9]];
 const cpDekal = (y0, y1, br) => geo('cpdekal' + y0, () => grid(raw(), 16, 14, (u, v) => { const y = y0 - v * (y0 - y1), r = radiusAt(MANPROF, y) + .2, x = (u - .5) * br, q = x / r, k = Math.sqrt(Math.max(0, 1 - q * q)); return [x, y, r * k * .72 + .08, q, 0, k]; }));
 const RHDEK = (n, namn) => tex(256, 200, c => { c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.fillStyle = '#ffffff'; c.font = '800 34px "Helvetica Neue", Arial, sans-serif'; c.fillText(namn, 128, 26, 230); c.font = '900 138px "Helvetica Neue", Arial, sans-serif'; c.lineWidth = 12; c.strokeStyle = '#c8202c'; c.strokeText(n, 128, 124); c.fillText(n, 128, 124); });
+const stOrd = (c, t, x, y, z, f = '#ffffff', al = 'center') => { c.fillStyle = f; c.textAlign = al; c.textBaseline = 'middle'; c.font = '800 ' + z + 'px "Eurostile Extended", "Bahnschrift", "Segoe UI", Arial, sans-serif'; c.fillText(t, x, y); };
+const plagg = (c, x, y, w, h, f, byx) => { c.fillStyle = f; c.beginPath(); if (byx) { c.moveTo(x - w * .34, y); c.lineTo(x + w * .34, y); c.lineTo(x + w * .4, y + h); c.lineTo(x + w * .08, y + h); c.lineTo(x, y + h * .34); c.lineTo(x - w * .08, y + h); c.lineTo(x - w * .4, y + h); } else { c.moveTo(x - w * .16, y); c.lineTo(x + w * .16, y); c.lineTo(x + w * .5, y + h * .16); c.lineTo(x + w * .42, y + h * .42); c.lineTo(x + w * .3, y + h * .36); c.lineTo(x + w * .3, y + h); c.lineTo(x - w * .3, y + h); c.lineTo(x - w * .3, y + h * .36); c.lineTo(x - w * .42, y + h * .42); c.lineTo(x - w * .5, y + h * .16); } c.fill(); c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(x + w * .1, y + h * .1, w * .2, h * .86); c.strokeStyle = '#8d9398'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, y - 8); c.lineTo(x, y); c.stroke(); };
+const skon = (c, x, y, w, f, f2) => { c.fillStyle = f; c.beginPath(); c.moveTo(x, y - w * .1); c.lineTo(x + w * .02, y - w * .44); c.quadraticCurveTo(x + w * .16, y - w * .34, x + w * .3, y - w * .46); c.quadraticCurveTo(x + w * .5, y - w * .22, x + w * .84, y - w * .2); c.quadraticCurveTo(x + w, y - w * .16, x + w, y - w * .06); c.lineTo(x, y - w * .06); c.fill(); c.fillStyle = f2; c.fillRect(x, y - w * .09, w, w * .09); c.save(); c.translate(x + w * .44, y - w * .2); c.rotate(-.5); c.fillRect(-w * .1, 0, w * .22, w * .05); c.restore(); };
+const stVagg = (rub, typ, fr, br = 124) => tex(512, 384, c => {
+  const V = k => rnd(k * 2.7 + fr); fill(c, 0, 0, 512, 384, typ === 'skor' ? '#4a4e53' : '#eceeef'); if (typ !== 'skor') for (let y = 60; y < 384; y += 14) fill(c, 0, y, 512, 2, '#cfd3d6'); fill(c, 0, 0, 512, 52, '#17181b'); c.save(); c.translate(256, 0); c.scale(124 / br, 1); stOrd(c, rub, 0, 27, 30); c.restore();
+  if (typ === 'skor') { for (const x of [0, 170, 341]) fill(c, x, 52, 3, 332, '#2c2f33'); const F = ['#f2762a', '#ffd23a', '#2fb5c8', '#f4f4f4', '#22252a', '#d8e84a', '#e83e5a', '#3f78d8']; for (let r = 0; r < 7; r++) { fill(c, 8, 98 + r * 46, 496, 3, '#8d9398'); for (let i = 0; i < 9; i++) skon(c, 14 + i * 55 + (i > 5 ? 8 : i > 2 ? 4 : 0), 98 + r * 46, 42, F[Math.floor(V(i + r * 9) * 8)], i % 3 ? '#ffffff' : '#17181b'); } }
+  else if (typ === 'kladd') { const F = fr === 1 ? ['#1c1d21', '#e8452f', '#2f78c4', '#f4f4f4', '#3a3d44', '#7ac143'] : ['#1c1d21', '#8a2f4a', '#4a3a7a', '#e88aa8', '#2f8f8a', '#d8dade']; for (let r = 0; r < 2; r++) { fill(c, 10, 76 + r * 158, 492, 4, '#9aa0a5'); for (let i = 0; i < 12; i++) { const f = F[Math.floor(V((i >> 1) + r * 7) * 6)]; plagg(c, 32 + i * 41, 88 + r * 158, 54, r ? 130 : 108, f, r && i > 5); } } }
+  else { const F = ['#22252a', '#2a3f66', '#3a3d44', '#b8322e', '#17181b', '#2f7a6a']; for (let r = 0; r < 3; r++) for (let i = 0; i < 6; i++) { const x = 18 + i * 82, y = 70 + r * 106, f = F[Math.floor(V(i + r * 6) * 6)]; c.fillStyle = f; c.beginPath(); c.roundRect(x, y, 64, 88, [26, 26, 12, 12]); c.fill(); c.fillStyle = 'rgba(255,255,255,.14)'; c.beginPath(); c.roundRect(x + 9, y + 44, 46, 34, 8); c.fill(); fill(c, x + 12, y + 52, 40, 2, '#c9ced2'); c.strokeStyle = f; c.lineWidth = 5; c.beginPath(); c.arc(x + 32, y + 2, 9, Math.PI, 0); c.stroke(); fill(c, x + 26, y + 18, 12, 5, '#e6e8ea'); } }
+});
+const stAffisch = (f, f2, t, k) => tex(384, 192, c => { const q = c.createLinearGradient(0, 0, 384, 192); q.addColorStop(0, f); q.addColorStop(1, f2); c.fillStyle = q; c.fillRect(0, 0, 384, 192); c.save(); c.translate(k ? 96 : 284, 100); c.scale(k ? 1 : -1, 1); c.lineCap = 'round'; c.strokeStyle = c.fillStyle = '#17181b'; c.lineWidth = 22; c.beginPath(); c.moveTo(0, -22); c.lineTo(-12, 24); c.stroke(); c.lineWidth = 15; c.beginPath(); c.moveTo(-10, 24); c.lineTo(26, 36); c.lineTo(18, 80); c.moveTo(-12, 24); c.lineTo(-34, 54); c.lineTo(-72, 50); c.stroke(); c.lineWidth = 11; c.beginPath(); c.moveTo(4, -26); c.lineTo(34, -6); c.lineTo(52, -30); c.moveTo(-2, -26); c.lineTo(-34, -14); c.lineTo(-44, 14); c.stroke(); c.beginPath(); c.arc(10, -56, 16, 0, 7); c.fill(); c.restore(); stOrd(c, t, k ? 262 : 118, 98, 34); });
+const nrTex = (t, b, f) => tex(128, 96, c => { fill(c, 0, 0, 128, 96, b); stOrd(c, t, 64, 52, 66, f); });
+Object.assign(TEX, {
+  stadSkylt: tex(512, 112, c => { c.translate(256, 0); c.scale(1.16, 1); stOrd(c, 'stadium', 0, 58, 104); }), stadOrd: tex(256, 64, c => stOrd(c, 'stadium', 128, 32, 58)),
+  stadGolv: tex(2048, 332, c => { fill(c, 0, 0, 2048, 332, '#54575b'); for (let i = 0; i < 90; i++) fill(c, rnd(i) * 2048, Math.floor(rnd(i + 99) * 12) * 28, 130 + rnd(i + 7) * 160, 27, i % 2 ? '#4f5256' : '#595c60'); for (let y = 0; y < 332; y += 28) fill(c, 0, y, 2048, 1.4, '#45484c'); c.strokeStyle = '#f2f3f4'; c.lineWidth = 5; for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(110 + k * 52, 332); c.bezierCurveTo(140 + k * 52, 200 + k * 10, 330 + k * 20, 120 + k * 40, 620, 112 + k * 40); c.bezierCurveTo(1000, 104 + k * 40, 1300, 150 + k * 40, 1640, 140 + k * 40); c.lineTo(2048, 120 + k * 40); c.stroke(); } }),
+  stadStart: tex(512, 160, c => { fill(c, 0, 0, 512, 160, '#26282b'); for (let k = 0; k < 4; k++) { stOrd(c, k + 1, 64 + k * 128, 84, 104); } for (let k = 0; k <= 4; k++) fill(c, Math.min(506, k * 128), 0, 6, 160, '#ffffff'); fill(c, 0, 0, 512, 6, '#ffffff'); fill(c, 0, 154, 512, 6, '#ffffff'); }),
+  stKlad1: stVagg('TRÄNING', 'kladd', 1), stKlad2: stVagg('LÖPNING', 'kladd', 2, 86), stSkor: stVagg('FOTBOLL', 'skor', 3), stVask: stVagg('VÄSKOR', 'vaska', 5, 62),
+  stA1: stAffisch('#f08a3a', '#c8382a', 'SPRING', 1), stA2: stAffisch('#4ab0c8', '#1f4a7a', 'SPELA', 0), stA3: stAffisch('#b8c43a', '#4a7a3a', 'TRÄNA', 1),
+  st84: nrTex('84', '#f4f5f6', '#1a1b1e'), st7: nrTex('7', '#f4f5f6', '#1a1b1e'), st1: nrTex('1', '#34505a', '#ffffff'), st2: nrTex('2', '#34505a', '#ffffff'), st3: nrTex('3', '#34505a', '#ffffff'),
+  stProv: tex(384, 96, c => { fill(c, 0, 0, 384, 96, '#1c1d20'); stOrd(c, '← PROVRUM', 192, 50, 52); }), stSkarm: tex(128, 80, c => { fill(c, 0, 0, 128, 80, '#15181d'); fill(c, 5, 5, 118, 70, '#24506e'); fill(c, 14, 16, 60, 8, '#ffffff'); fill(c, 14, 32, 84, 5, '#9cc4dc'); fill(c, 14, 44, 70, 5, '#9cc4dc'); }),
+});
 Object.assign(TEX, {
   kitrh: tex(512, 256, c => { fill(c, 0, 0, 512, 256, '#17171a'); fill(c, 0, 104, 512, 40, '#c8202c'); fill(c, 0, 92, 512, 5, '#c8202c'); fill(c, 0, 151, 512, 5, '#c8202c'); fill(c, 0, 0, 512, 12, '#c8202c'); fill(c, 0, 244, 512, 12, '#c8202c'); }),
   rhMarke: tex(256, 200, c => { c.translate(31, 2); c.scale(.61, .61); rhLogga(c); }), rhBrost: tex(320, 320, c => rhLogga(c)),
@@ -4837,6 +4894,24 @@ Object.assign(TEX, {
 });
 const svDecal = () => geo('svdecal', () => grid(raw(), 14, 8, (u, v) => { const y = 9 - v * 5.6, a = (u - .5) * 1.5, r = Math.max(radiusAt(TORSO[0], y), 3.6) + .16, q = Math.sin(a), c = Math.cos(a); return [r * q * 1.1, y, r * c * .8, q, 0, c]; }));
 function shirtTex() { if (landslag()) return TEX.kitsv; const k = KL[0], q = KLADER[0][k]; return k ? SHIRTS[k] || (SHIRTS[k] = tex(256, 64, c => { fill(c, 0, 0, 256, 64, q.a); for (let n = 0; n < 8; n++) fill(c, n * 32 + 8, 0, 16, 64, q.b); })) : TEX.shirt; }
+const PERS = [{ hud: '#c98f68', har: 2, i: 0, l: 1.02 }, { hud: '#eec0a0', har: 3, i: 1, l: .98 }, { hud: '#f0c6a8', har: 4, i: 0, l: 1.05 }];
+function personal(k, st) {                                                              // orange jacka, svarta tights, turkosa skor
+  const P = PERS[k], t = st.t + k * 40, OR = '#f0561f', J = { rim: .5 }, SV = '#1b1c20', SK = { skin: 1, rim: .35, spec: .1 }, hips = [Math.sin(t / 60) * .5, 20.4, 0];
+  at(Sc(P.l * .97, P.l * 1.14, P.l * .97), () => {
+    for (const q of [-1, 1]) { const L = legTo(q, hips, [q * 2.9, 2.6, q > 0 ? 1.4 : -.4], [q * .2, 0, 1]); Cap(L.hip, L.knee, 2.5, 1.85, SV, J); Cap(L.knee, L.ankle, 1.85, 1.3, SV, J); Bx(L.ankle[0], 1.5, L.ankle[2] + 1.3, 3.4, 2.7, 6, 1.3, '#2fa6a8', { spec: .4, rim: .5 }); Bx(L.ankle[0], .5, L.ankle[2] + 1.3, 3.7, 1, 6.4, .5, '#f4f4f6'); }
+    E(hips[0], 20.6, 0, 4.2, 2.8, 3.1, SV, J);
+    at(T(hips[0], 20.6, 0), () => {
+      put(torsoGeo(1), Sc(1.08, 1, .8), OR, J); E(0, .2, 0, 4.7, 1, 3.4, OR, J); Cap([0, .4, 3.7], [0, 10.2, 3.2], .18, .18, '#22242a', NC); put(torus(2.1, .6), mm(T(0, 11.2, .2), Rx(1.45), Sc(1, .86, 1)), OR, J);
+      put(QUAD(), mm(T(2.4, 8.3, 3.66), Ry(.3), Rx(-.12), Sc(3.6, 1, 1)), '#ffffff', { tex: TEX.stadOrd, glow: .3, cast: false }); Bx(-2.4, 8.3, 3.6, 2.2, 1.1, .3, .1, '#ffffff', NC);
+      Cap([0, 10.8, 0], [0, 13.4, .3], 1.55, 1.4, P.hud, SK);
+      for (const q of [-1, 1]) {
+        const w = Math.sin(t / 6) * 2, tg = st.pose === 'wave' && q > 0 ? [10.5 + w, 19, 3] : st.pose === 'glad' ? [q * 12.4, 9 + w * .4, 5] : st.pose === 'jobb' ? [q * 2.6, 5.4 + Math.sin(t / 14 + q) * .8, 8] : [q * 6.4, .6, 1.8], A = armTo(q, tg, [q * .7, -.5, -.4]);
+        Cap(A.sh, A.elbow, 1.9, 1.55, OR, J); Cap(A.elbow, A.wrist, 1.55, 1.25, OR, J); E(A.hand[0], A.hand[1], A.hand[2], 1.4, 1.6, 1.4, P.hud, SK); for (let f = -1; f < 2; f++) { const d = norm(sub3(A.hand, A.wrist)); Cap(A.hand, step3([A.hand[0] + f * .6, A.hand[1], A.hand[2] + .2], d, 2), .5, .4, P.hud, SK); }
+      }
+      at(mm(T(0, 16.7, .4), Rz(Math.sin(t / 47) * .05), Ry(st.yaw || 0), Sc(.74, .75, .74)), () => { head(P.i, { t, har: P.har, hud: P.hud, still: true, happy: st.pose === 'wave', sing: st.talk ? Math.abs(Math.sin(t / 4)) * .7 : undefined, blink: t % 170 < 7 }); if (P.har === 3) E(0, 6.6, -2.6, 2.9, 2.5, 2.8, '#7a4a2a', { hair: 1, tex: hairTex }); });
+    });
+  });
+}
 const KITT = {};
 const kitTyg = k => KITT[k] || (KITT[k] = tex(512, 256, c => {
   const q = KITS[k]; fill(c, 0, 0, 512, 256, q.a);
@@ -4867,7 +4942,8 @@ function girlModel(i, st) {                              // fötterna i (0, 0, 0
   const legs = rig ? rig.legs : a.legs.map(([th, bend], k) => { const side = k ? 1 : -1, hip = [side * 2.15, 20.6, 0], knee = step3(hip, dir(th), 9.2); return { side, hip, knee, ankle: step3(knee, dir(th - bend), 9), shin: th - bend }; });
   const drop = rig || pose === 'jump' || pose === 'glide' || pose === 'swim' ? 0 : 2.6 - Math.min(legs[0].ankle[1], legs[1].ankle[1]);
   const SK = { skin: 1, rim: .35, spec: .1 }, lag = laget(i), hk = lag === 'rh', nat = !!lag && !hk, Q = nat && KITS[lag], K = nat ? { ...LKL, a: Q.a, s: Q.a, sh: Q.sh, side: Q.m === 'rand' || Q.sh === Q.c ? Q.a : Q.c, h: Q.sh, p: Q.sh } : KLADER[i][KL[i]], cloth = { rim: .55, spec: K.spec || 0 }, shorts = d.shorts || nat, black = i && !nat ? K.h : K.sh, hood = { rim: .85, spec: K.spec || 0 };
-  at(mm(T(0, drop, 0), Sc(1, BODYY, 1)), () => {                              // lite kortare kropp, stort huvud: som figurerna i Nintendo Switch Sports
+  const fast_ = ['ride', 'hang', 'armgang', 'rygg', 'swim'].includes(pose), KY = fast_ ? BODYY : LANG, KX = fast_ ? 1 : SMAL;
+  at(mm(T(0, drop * KY, 0), Sc(KX, KY, KX)), () => {                              // lite kortare kropp, stort huvud: som figurerna i Nintendo Switch Sports
     for (const L of legs) {
       if (shorts) {                                                        // bara ben, vita strumpor, svarta shorts
         Cap(L.hip, L.knee, 2.1, 1.55, skin, SK); Cap(L.knee, L.ankle, 1.55, 1.05, skin, SK);
@@ -4939,7 +5015,7 @@ function girlModel(i, st) {                              // fötterna i (0, 0, 0
           E(top[0], top[1] + 6.4, top[2], .7, 1.1, .7, '#3c3f4a');
         }
       }
-      const hs = st.pose === 'armgang' ? AV.head : 1; at(mm(T(0, HEADY - (1 - hs) * 7, .4), Sc(hs), Rz((rig && rig.tilt || 0) + (st.sway || 0)), Rx(-lean * .75 - (st.swim ? (st.pitch || 0) * .95 : 0)), Ry(-(st.yaw || 0) * (st.swim ? .6 : .38)), Sc(HEADS, HEADS / BODYY, HEADS)), () => head(i, st));  // hon tittar lite mot oss
+      const hs = st.pose === 'armgang' ? AV.head : 1; at(mm(T(0, HEADY - (1 - hs) * 7, .4), Sc(hs), Rz((rig && rig.tilt || 0) + (st.sway || 0)), Rx(-lean * .75 - (st.swim ? (st.pitch || 0) * .95 : 0)), Ry(-(st.yaw || 0) * (st.swim ? .6 : .38)), Sc(HEADS / KX, HEADS * 1.05 / KY, HEADS / KX)), () => head(i, st));  // hon tittar lite mot oss
     });
     if (rig && rig.ball) football(rig.ball, st.t); if (rig && rig.kl) ibKlubba(rig.kl, '#1c4f9c');
   });
@@ -6547,11 +6623,12 @@ function glasvag(a, b, djup, cols, rader, hojd) {                               
 function racke(a, b, y, z) { Bx((a + b) / 2, y + 10, z, b - a, 19, .7, .2, '#cfe4e6', { glow: .1, spec: 1, cast: false }); Bx((a + b) / 2, y + 20.4, z, b - a, 1.6, 2, .6, '#5f676b', stal); for (let x = a + 4; x < b; x += 38) Bx(x, y + 10, z + .6, 1.2, 20, 1, .3, '#8d969a', stal); }
 let SKN = 0;
 function overvaning(a, b, z0, z1, y = 106) {                                           // ljus våningskant, glasräcke och butiksfronter
-  Bx((a + b) / 2, y + 2, (z0 + z1) / 2, b - a, 11, z0 - z1, 2.4, '#fbfaf8', vitt); Bx((a + b) / 2, y - 4, z0 + .2, b - a, 1, 1, .3, '#fff4dc', { glow: .8, cast: false }); racke(a, b, y + 7, z0 - 2);
+  Bx((a + b) / 2, y + 2, (z0 + z1) / 2, b - a, 11, z0 - z1, 2.4, '#fbfaf8', vitt); Bx((a + b) / 2, y - 4, z0 + .2, b - a, 1, 1, .3, '#fff4dc', { glow: .8, cast: false }); if (z0 !== -28) racke(a, b, y + 7, z0 - 2);
   Bx((a + b) / 2, y + 62, z1 - 3.4, b - a, 118, 2, .4, '#f1efeb', vitt); const n = Math.max(1, Math.round((b - a) / 92)), d = (b - a) / n; for (let k = 0; k < n; k++) butikf(a + d * (k + .5), y + 8, z1, d - 12, 80, SKN++);
 }
 const BUTIK = { leksak: ['#e8e6e1', '#b0302c', 'sLek', '#ffe8c0'], glass: ['#f4efe8', '#c9788c', 'sGlass', '#ffe4dc'], sport: ['#e8ebee', '#143f86', 'sSport', '#eef4ff'], bio: ['#8f7a4c', '#5c1826', 'sBio', '#c8b0ff'] };
 function fasad(r, n) {
+  if (r.k === 'sport') return stadFasad(r, n);
   const lek = r.k === 'leksak', [c1, c2, skylt] = BUTIK[r.k], z = -36, dr = bldL.dorrar.filter(d => d.rum === n).map(d => d.x), mid = (r.a + r.b) / 2;
   const del = [r.a, ...dr.flatMap(x => [x - 20, x + 20]), r.b];
   for (let k = 0; k < del.length; k += 2) { const a = del[k], b = del[k + 1]; Bx((a + b) / 2, 5, z, b - a, 10, 6, 1.4, c2, vitt); const m = Math.max(1, Math.round((b - a) / 62)); for (let q = 0; q <= m; q++) Bx(a + (b - a) * q / m, 43, z, 4, 86, 5, 1.4, c1, vitt); }
@@ -6572,14 +6649,49 @@ function rumsskal(r, vagg, vt, golv) {
 }
 function fotboll(x, y, z, k) { E(x, y, z, k, k, k, '#ffffff', { spec: .6, rim: .5, cast: false }); for (const [a, b] of [[0, 0], [.75, .35], [-.75, .3], [.1, -.8], [0, .85]]) { const c = Math.sqrt(Math.max(.1, 1 - a * a - b * b)); E(x + a * k, y + b * k, z + c * k * .86, k * .28, k * .28, k * .2, '#23232e', NC); } }
 function troja(x, y, z, f, f2, nr) { Bx(x, y, z, 19, 25, 4, 2, f, NC); for (const q of [-1, 1]) at(mm(T(x + q * 11, y + 7, z), Rz(q * .7)), () => Bx(0, 0, 0, 9, 8, 3.6, 1.4, f2, NC)); for (const q of [-6, 0, 6]) Bx(x + q, y, z + 2.2, 2.8, 24, .6, .2, f2, NC); E(x, y + 12, z + 1, 4, 2, 2.6, '#2a2a34', NC); Bx(x, y + 17, z - 1, 14, 1, 1, .4, '#d7dde6', NC); }
+const stTavla = (x, y, z, w, h, t, gl = .2) => put(QUAD(), mm(T(x, y, z), Sc(w, h, 1)), '#ffffff', { tex: TEX[t], glow: gl, cast: false });
+function stStall(x, z, F, n = 13, w = 34) {                                            // klädställ med galgar
+  const ST = '#b9bec2'; for (const q of [-1, 1]) { Cap([x + q * w / 2, 1.4, z], [x + q * w / 2, 43, z], .7, .7, ST, stal); Bx(x + q * w / 2, 1.2, z, 2, 1.4, 14, .5, ST, stal); } Cap([x - w / 2, 43, z], [x + w / 2, 43, z], .7, .7, ST, stal);
+  for (let k = 0; k < n; k++) { const gx = x - w / 2 + 2.4 + k * (w - 4.8) / (n - 1), f = F[Math.floor(k / n * F.length)], l = 22 + rnd(k + x) * 3; Bx(gx, 40 - l / 2, z, 1.9, l, 13, .7, f, { rim: .4 }); Bx(gx, 41, z, .7, 2, 4, .2, '#f0f0f2', NC); }
+  Bx(x, 49, z, 8, 10, .8, .2, '#ffffff', { glow: .1, cast: false });
+}
+function stDocka(x, z, y, f, b, sho, yaw = 0) {                                          // provdocka
+  const V = '#e9eaec', M = { rim: .4, spec: .25 }; at(mm(T(x, y, z), Ry(yaw)), () => { for (const q of [-1, 1]) { Cap([q * 2.4, 25, 0], [q * 2.9, 13, .8], 2.5, 1.8, b, M); Cap([q * 2.9, 13, .8], [q * 3, 3, 0], 1.8, 1.2, b, M); Bx(q * 3, 1.5, 1.4, 3.2, 2.8, 6, 1.2, sho, M); Cap([q * 5.2, 39, 0], [q * 8.4, 31, -.6], 1.9, 1.6, f, M); Cap([q * 8.4, 31, -.6], [q * 4.6, 26.4, 2.6], 1.5, 1.1, f, M); E(q * 4.4, 26, 3, 1.2, 1.4, 1.2, V, M); } E(0, 26, 0, 4.6, 3, 3.3, b, M); put(torsoGeo(0), mm(T(0, 27.6, 0), Sc(1.1, 1.1, .84)), f, M); Cap([0, 39, 0], [0, 43, .2], 1.5, 1.4, V, M); E(0, 47, .4, 3.5, 4.7, 3.9, V, M); });
+}
+function stLada(x, z, w, h, t, b, tak) { Bx(x, h / 2, z, w, h, w * .7, .8, b, { rim: .3 }); if (tak) Bx(x, h + .8, z, w + 1.6, 2.6, w * .7 + 1.6, .8, tak, { rim: .4 }); stTavla(x, h / 2, z + w * .35 + .3, Math.min(w - 2, h * 1.25), h * .86, t, .08); }
 function sportrum(r) {
-  rumsskal(r, '#1f7a4e', TEX.sportvagg, TEX.sportgolv);
-  [['#8fd0f4', '#ffffff'], ['#a01c44', '#2a3f9a'], ['#8fd0f4', '#ffffff'], ['#ffd23d', '#2a64c8'], ['#ffffff', '#e2403a'], ['#8fd0f4', '#ffffff']].forEach(([f, g], i) => troja(r.a + 100 + i * 30, 100, -110, f, g)); Bx(r.a + 175, 119, -111, 190, 2, 2, .8, '#c9d0da', NC);
-  for (let v = 0; v < 2; v++) { const y = 28 + v * 30; Bx(r.a + 175, y, -107, 196, 3, 16, 1, '#f6fff8', vitt); for (let k = 0; k < 10; k++) { const x = r.a + 88 + k * 19.4; if ((k + v) % 3 === 0) fotboll(x, y + 9, -105, 7); else if ((k + v) % 3 === 1) { E(x, y + 8.6, -105, 6.8, 6.8, 6.8, '#ff8a3a', { spec: .4, cast: false }); E(x, y + 8.6, -105, 7, .7, 7, '#5a2a14', NC); } else { Bx(x, y + 4, -105, 14, 5, 8, 2, REGN[(k + v * 2) % 6], vitt); Bx(x - 3, y + 8.5, -105, 7, 6, 7, 2, '#ffffff', vitt); } } }
-  const mx = r.b - 130; for (const q of [-58, 58]) Cap([mx + q, 0, -84], [mx + q, 62, -84], 2, 2, '#ffffff', vitt); Cap([mx - 58, 62, -84], [mx + 58, 62, -84], 2, 2, '#ffffff', vitt);                                              // fotbollsmålet
-  for (let k = -5; k <= 5; k++) Cap([mx + k * 10.5, 62, -85], [mx + k * 10.5, 0, -104], .4, .4, '#e6f2ee', NC); for (let k = 1; k < 7; k++) { const u = k / 7; Cap([mx - 57, 62 * (1 - u), -85 - 19 * u], [mx + 57, 62 * (1 - u), -85 - 19 * u], .4, .4, '#e6f2ee', NC); }
-  for (let k = 0; k < 6; k++) { const x = r.a + 14 + k * 9; Cap([x, 4, -104], [x + 5, 62, -111], 1.1, 1.1, REGN[k], NC); Bx(x - 2, 4, -102, 10, 5, 3, 1.4, '#24242e', NC); }                                                       // innebandyklubbor
-  for (let k = 0; k < 8; k++) { const x = r.a + 34 + k * 62; Bx(x, 168, -90, 40, 3, 10, 1.4, '#ffffff', { glow: .95, cast: false }); for (const q of [-15, 15]) Cap([x + q, 169, -90], [x + q, 226, -90], .3, .3, '#c9d0da', NC); }
+  const a = r.a, w = r.b - r.a, mid = (r.a + r.b) / 2, X = d => a + d, SV = '#26282b', VI = '#f2f3f4';
+  Bx(mid, -2, -76, w, 3, 82, .4, '#54575b', NC); put(QUAD(), mm(T(mid, -.3, -76.5), Rx(-Math.PI / 2), Sc(w, 81, 1)), '#ffffff', { tex: TEX.stadGolv, spec: .5, rim: .1, cast: false }); Bx(mid, -30, -88, w, 54, 56, 2, '#3a3c40', NC);
+  Bx(mid, 110, -118, w, 226, 4, 1, '#5d6166', NC); for (const q of [r.a - 3, r.b + 3]) Bx(q, 80, -88, 8, 290, 58, 1.5, '#37393d', NC);
+  // taket: svart, med rör, ljusrör och spotlights
+  Bx(mid, 222, -80, w, 22, 74, 1, '#4a4d52', NC); Cap([r.a, 190, -104], [r.b, 190, -104], 5, 5, '#9a9ea3', NC); Cap([r.a, 200, -84], [r.b, 200, -84], 2.4, 2.4, '#7a7e83', NC); for (let k = 0; k < 9; k++) Bx(X(28 + k * 56), 204, -80, 5, 8, 72, .6, '#6a6e73', NC); for (let k = 0; k < 6; k++) { Bx(X(42 + k * 84), 172, -84, 62, 2.6, 4, .6, '#ffffff', { glow: 1, cast: false }); for (const q of [-24, 24]) Cap([X(42 + k * 84) + q, 173, -84], [X(42 + k * 84) + q, 211, -84], .3, .3, '#2c2e31', NC); }
+  Bx(mid, 146, -78, w, 1.4, 1.8, .3, '#141517', NC); for (let k = 0; k < 14; k++) { const x = X(20 + k * 35.5); Cap([x, 145, -78], [x + (k % 2 ? 2 : -2), 139, -82], 2.4, 2.9, '#e6e7e9', NC); E(x + (k % 2 ? 2.4 : -2.4), 137.4, -83, 2.1, 1.4, 2.1, '#fff6dc', { glow: 1, cast: false }); }
+  // väggarna
+  Bx(X(41), 52, -114.6, 78, 96, 3, .6, '#ee6a2a', NC); for (let k = 0; k < 3; k++) { Bx(X(17 + k * 24), 66, -112.6, 21, 14, 1.4, .4, '#101215', NC); stTavla(X(17 + k * 24), 66, -111.6, 19.4, 12.4, 'stSkarm', .5); }
+  for (const [x, b, t] of [[146, 124, 'stKlad1'], [278, 130, 'stSkor'], [391, 86, 'stKlad2'], [467, 62, 'stVask']]) { Bx(X(x), 50, -114.4, b, 98, 3.4, .5, SV, NC); stTavla(X(x), 50, -112.4, b - 3, 95, t, .26); }
+  for (const [x, t] of [[110, 'stA1'], [278, 'stA2'], [432, 'stA3']]) { Bx(X(x), 122, -115, 84, 43, 2, .4, '#141517', NC); stTavla(X(x), 122, -113.6, 81, 40, t, .32); }
+  for (const x of [206, 346]) { Bx(X(x), 79, -108, 9, 160, 12, .8, VI, NC); Bx(X(x), 116, -108, 9.6, 60, 12.6, .8, SV, NC); }
+  // kassan, motionscykeln och korgarna
+  Bx(X(92), 14, -100, 34, 28, 14, 1, SV, { rim: .4 }); Bx(X(92), 28.8, -100, 37, 2, 17, .6, VI, vitt); Bx(X(104), 36, -101, 11, 9, 1.4, .4, '#101215', stal); Bx(X(104), 31, -101, 2, 4, 2, .3, '#101215', NC); stTavla(X(92), 14, -92.7, 22, 5.4, 'stadOrd', .5);
+  Bx(X(32), 3, -98, 46, 6, 22, 1, VI, vitt); for (const [x, k] of [[18, 5.4], [46, 7]]) put(torus(k, 1.1), T(X(x), 13, -98), SV, stal); Cap([X(18), 13, -98], [X(30), 16, -98], 1.2, 1.2, VI, stal); Cap([X(30), 16, -98], [X(46), 13, -98], 1.4, 1.4, VI, stal); Cap([X(30), 16, -98], [X(24), 31, -98], 1.3, 1.1, '#c9ced2', stal); Bx(X(23), 33, -98, 10, 2.4, 5, 1, SV, NC); Cap([X(42), 15, -98], [X(40), 37, -98], 1.3, 1.1, VI, stal); Cap([X(40), 37, -102], [X(44), 40, -94], .8, .8, SV, NC); Bx(X(42), 41, -98, 4, 5, 6, .6, '#24506e', { glow: .3, cast: false });
+  for (let k = 0; k < 6; k++) Bx(X(120), 4 + k * 3.2, -92, 13 + k * .5, 5, 10 + k * .4, 1.2, k % 2 ? '#e0402a' : '#d03522', { rim: .5 });
+  // klädställen och dockorna
+  stStall(X(178), -99, ['#7ac143', '#7ac143', '#1c1d21', '#1c1d21', '#2f78c4']); stLada(X(146), -98, 27, 16, 'st84', VI); for (let k = 0; k < 5; k++) Bx(X(136 + k * 5), 18 + (k % 2) * 2.4, -98, 5.6, 4, 13, 1, ['#1c1d21', '#e8452f', '#8d9398', '#2f78c4', '#f4f4f4'][k], NC);
+  Bx(X(370), 4, -97, 42, 8, 22, .8, VI, vitt); stDocka(X(359), -98, 8, '#1f2126', '#2a2c32', '#e8452f', .25); stDocka(X(381), -98, 8, '#e0486a', '#1c1d21', '#2fb5c8', -.2);
+  stStall(X(418), -99, ['#4a3a7a', '#4a3a7a', '#2f8f8a', '#1c1d21', '#e88aa8'], 12, 30); stLada(X(484), -97, 21, 17, 'st7', VI);
+  for (const q of [-18, 18]) Cap([X(446) + q, 132, -84], [X(446) + q, 146, -84], .3, .3, '#141517', NC); Bx(X(446), 124, -84, 60, 16, 2, .4, '#1c1d20', NC); stTavla(X(446), 124, -82.8, 58, 14.6, 'stProv', .3);
+  // fotbollshörnan på konstgräs, med prispallslådorna och skorna på runda bord
+  Bx(X(277), .4, -97, 126, 1.2, 33, .5, '#5a9a3a', { rim: .5, fur: [2, 2, 2, .9], cast: false }); for (const [x, z, h, t] of [[238, -99, 15, 'st2'], [264, -101, 21, 'st1'], [288, -96, 11, 'st3']]) stLada(X(x), z, 22, h, t, '#a39d92', '#34505a');
+  for (const [x, z, h, f] of [[314, -93, 18, '#d8e84a'], [326, -101, 28, '#2fb5c8']]) { Cap([X(x), 1, z], [X(x), h, z], .8, .8, SV, stal); put(ROR(), mm(T(X(x), h, z), Sc(15, 1.6, 15)), '#34505a', { rim: .4 }); Bx(X(x), h + 2.2, z, 10, 2.6, 4, 1.2, f, { spec: .4 }); Bx(X(x) - 2.6, h + 4, z, 4.6, 3.4, 3.8, 1.2, f, { spec: .4 }); Bx(X(x), h + 1, z, 10.4, .8, 4.2, .3, '#ffffff', NC); }
+  for (const [x, z] of [[222, -90], [229, -86]]) fotboll(X(x), 5, z, 4.6);
+}
+function stadFasad(r, n) {                                                                // svart båge med dubbla gula ljuslister och glas
+  const z = -36, a = r.a, b = r.b, mid = (a + b) / 2, w = b - a, SV = '#17181a', GUL = { glow: 1, cast: false };
+  Bx(mid, 98, z, w, 17, 9, 1.4, SV, vitt); for (const q of [a + 8, b - 8]) Bx(q, 45, z, 17, 92, 9, 1.4, SV, vitt);
+  for (const [d, y] of [[4, 94], [10, 88]]) { Bx(mid, y, z + 5, w - d * 2, 2.6, 1.4, .5, '#ffd91f', GUL); for (const q of [a + d, b - d]) Bx(q, y / 2, z + 5, 2.6, y, 1.4, .5, '#ffd91f', GUL); }
+  for (let x = a + 74; x < b - 60; x += 72) if (!bldL.dorrar.some(d => d.rum === n && Math.abs(d.x - x) < 26)) Bx(x, 43, z, 1.2, 84, 1.6, .3, '#8d969a', stal);
+  for (const d of bldL.dorrar.filter(d => d.rum === n)) { for (const q of [-21, 21]) { Bx(d.x + q, 26, z + 2, 1.4, 52, 9, .4, '#cfe4e6', { spec: 1, glow: .15, cast: false }); Bx(d.x + q, 3, z + 2, 4, 6, 10, .6, SV, NC); } put(QUAD(), mm(T(d.x, .5, z + 15), Rx(-Math.PI / 2), Sc(54, 20, 1)), '#ffffff', { tex: TEX.stadStart, cast: false }); }
+  put(QUAD(), mm(T(a + 152, 72, z + 5), Sc(116, 25, 1)), '#ffffff', { tex: TEX.stadSkylt, glow: 1, cast: false }); overvaning(a, b, -28, -45);
 }
 const EMPSOL = {
   bygge(x, w) { Bx(x + w / 2, 62, -8, w, 124, 40, 2, '#f1ede6', { spec: .2 }); for (const y of [12, 104]) Bx(x + w / 2, y, -8, w + 1, 16, 41, 2, '#ffffff', { tex: TEX.byggrand, planar: 60 }); for (const q of [12, w - 12]) { Cap([x + q, 124, 10], [x + q, 130, 10], 2, 2, '#3a3a44'); E(x + q, 134, 10, 4.4, 4.4, 4.4, '#ffa020', { glow: .9 }); }
@@ -6617,6 +6729,30 @@ function julgran(x, z) {
   for (let k = 0; k < 5; k++) { const a = k * 1.2566 + Math.PI / 2; Cap([x, 196, z], [x + Math.cos(a) * 12, 196 + Math.sin(a) * 12, z], 4, .8, '#ffd84a', { glow: 1, cast: false }); }
   for (const [d, w, h, f, g] of [[-62, 24, 20, '#2f8fe0', '#ffffff'], [-42, 18, 30, '#d8283c', '#ffd23d'], [44, 28, 22, '#6fd06a', '#ffffff'], [68, 20, 16, '#b07af0', '#ffd23d'], [40, 16, 12, '#ffc83d', '#d8283c']]) { const y = d === 40 ? 28 : h / 2; Bx(x + d, y, z + 26, w, h, 18, 1.6, f, vitt); Bx(x + d, y, z + 26, 4, h + .8, 18.8, .8, g, NC); }
 }
+function vaning2(L) {
+  const Y = FLOOR - VAN2, a0 = L.vagg[0].x, b0 = a0 + L.vagg[0].w, golv2 = (a, b, z1) => { Bx((a + b) / 2, Y - 1.5, (13 + z1) / 2, b - a, 3, 13 - z1, .6, '#ffffff', { tex: TEX.mallgolv, planar: 150, spec: .4, rim: .2 }); Bx((a + b) / 2, Y - 4.8, (11 + z1) / 2, b - a, 4, 11 - z1, .8, '#e9e6e0', NC); };
+  const hus = [[a0, 800], [1190, 1630], [2100, 2600]]; let x = a0; for (const [a, b] of hus) { if (a > x) golv2(x, a, -11); golv2(a, b, -46); x = b; } golv2(x, b0, -11);
+  for (const r of L.rullt) golv2(Math.max(a0, r.tx - (r.upp > 0 ? 26 : 26)), r.tx, -36);
+  Bx((a0 + b0) / 2, Y - 3.4, 13.4, b0 - a0, 5.6, 1, .4, '#8d969a', NC); Bx((a0 + b0) / 2, Y - 7, 12.6, b0 - a0, .9, .9, .3, '#fff4dc', { glow: .8, cast: false });
+  const stang = (a, b, z) => { if (b - a < 8) return; Cap([a, Y + 15, z], [b, Y + 15, z], .8, .8, '#5f676b', stal); for (let q = a; q <= b; q += 34) Cap([q, Y, z], [q, Y + 15, z], .55, .55, '#8d969a', stal); };
+  stang(a0 + 1, b0 - 2, 12.4); for (const [a, b] of [[800, 1190], [1630, 2100], [2600, b0]]) { const t = L.rullt.find(r => r.tx >= a && r.tx <= b + 1); stang(a, t ? t.tx - 26 : b, -11); if (t && t.upp > 0) stang(t.tx + 2, b, -11); }
+  Cap([a0 + 1, Y + 15, 12.4], [a0 + 1, Y + 15, -44], .8, .8, '#5f676b', stal);
+  for (const [a, b] of [[360, 800], [1190, 1630], [2100, 2600]]) overvaning(a, b, -40, -56, 212);        // våningen ovanför
+  for (const [x, z] of [[392, -32], [786, -34], [1204, -34], [1616, -34], [2114, -34], [2586, -34]]) { Bx(x, Y + 5, z, 12, 10, 12, 3, '#fbf6ec', vitt); for (let k = 0; k < 7; k++) E(x + Math.cos(k * 2.4) * 4, Y + 16 + k * 2.4, z + Math.sin(k * 2.4) * 4, 4.6, 5, 4.4, ['#5d9150', '#78a860', '#4f8148'][k % 3], NC); }
+  for (const [x, f] of [[640, '#4a6a78'], [1480, '#7a5a48'], [2230, '#4a6a78']]) { Bx(x, Y + 5, -33, 40, 7, 12, 2.4, f, vitt); Bx(x, Y + 12, -38, 40, 12, 4, 2, f, vitt); }
+  // rulltrapporna: låg kant framtill så att man syns, glas baktill
+  for (const r of L.rullt) {
+    const z = -GD * RULLZ, l = Math.hypot(r.tx - r.fx, Y), v = Math.atan2(Y, r.tx - r.fx), vv = r.tx < r.fx ? v - Math.PI : v, m = (r.fx + r.tx) / 2, f = r.upp > 0 ? '#1f55a8' : '#b8322e';
+    at(mm(T(m, Y / 2, z), Rz(vv)), () => { Bx(0, -6, 0, l + 4, 8, 22, 2, '#d9dcde', vitt); Bx(0, -3, 11.4, l + 2, 9, 1.6, .6, f, { spec: .7, rim: .4 }); Bx(0, 4, -11.4, l + 2, 24, 1, .3, '#bfe0e6', { glow: .12, spec: 1, cast: false }); Bx(0, 17, -11.4, l + 6, 2.6, 2.8, 1.2, '#1c1f23', NC); Bx(0, 3, 11.6, l + 6, 2.4, 2.6, 1.1, '#1c1f23', NC); });
+    for (const [x, y] of [[r.fx, 0], [r.tx, Y]]) Bx(x, y + .4, z, 22, 1.4, 21, .4, '#70787d', NC);
+  }
+}
+function rullSteg(on) {                                                                // stegen rör sig
+  const Y = FLOOR - VAN2, z = -GD * RULLZ, n = 18; for (const r of LEVEL.rullt) { if (!on(r.tx < r.fx ? r.tx : r.fx, 150)) continue;
+    for (let k = 0; k < n; k++) { const q = (k + (S.t * .85 / Math.abs(r.tx - r.fx) * n) % 1) / n, u = r.upp > 0 ? q : 1 - q; Bx(r.fx + (r.tx - r.fx) * u, Y * u - 2.4, z, 8.6, 5, 19, .4, k % 2 ? '#8b9398' : '#a3abb0', NC); }
+    const gx = r.upp > 0 ? r.fx : r.tx, gy = r.upp > 0 ? 0 : Y, b = Math.sin(S.t / 12) * 1.6; put(KON(), mm(T(gx + Math.sign(r.tx - r.fx) * r.upp * 8, gy + 52 + b, z), Rz(Math.atan2(Y, r.tx - r.fx) - 1.5708 + (r.upp > 0 ? 0 : Math.PI)), Sc(8, 12, 8)), '#5aff9a', { glow: .8, cast: false });
+  }
+}
 function empWorld(L, bak) { SKN = bak ? 5 : 0;                                                           // två delar: gatan (fram) och allt längre in (bak), så att gatan kan hoppas över inne i butikerna
   const spar = q => q.x > 9500 === bak;
   const golv = (a, b, z1) => { Bx((a + b) / 2, -1.5, (13 + z1) / 2, b - a, 3, 13 - z1, .8, '#ffffff', { tex: TEX.mallgolv, planar: 150, cast: false, spec: .5, rim: .2 }); Bx((a + b) / 2, -5, -8, b - a, 5, 43, 1, '#8d969a', { cast: false, spec: .8 }); Bx((a + b) / 2, -34, -9, b - a - 1, 56, 41, 1, '#b9b6b0', { cast: false, spec: .3 }); };
@@ -6631,7 +6767,7 @@ function empWorld(L, bak) { SKN = bak ? 5 : 0;                                  
   Bx(52, 84, -34, 96, 22, 5, 1, '#2a2622', vitt); put(QUAD(), mm(T(52, 84, -31), Sc(90, 18, 1)), '#ffffff', { tex: TEX.sEmp, glow: .7, cast: false });
   L.rum.forEach(fasad); for (const r of L.front) {                                        // vanliga skyltfönster där det inte går att gå in
     const n = r.k.length, w = (r.b - r.a) / n; r.k.forEach((k, i) => { const x = r.a + w * (i + .5); butikf(x, 1, -36, w - 9, 92, k); Bx(x - w / 2, 48, -34, 8, 96, 9, 1.6, '#f4f1ec', vitt); Bx(x, .4, -22, w - 30, .8, 11, .3, '#b9b2a8', NC); }); Bx(r.b, 48, -34, 8, 96, 9, 1.6, '#f4f1ec', vitt); Bx((r.a + r.b) / 2, 98, -35, r.b - r.a, 8, 8, 1.4, '#f4f1ec', vitt); overvaning(r.a, r.b, -28, -45);
-  } zonVarld(L);
+  } zonVarld(L); vaning2(L);
   // utgången: det blå glaset
   glasvag(3564, 4000, 60, ['#2fb8c0', '#1a97a8', '#62d4d6', '#0f7688', '#9be6e4'], 5, 215);
   Bx(L.goal + 24, 24, -26, 40, 50, 6, 2.6, '#eef4fa', vitt); Bx(L.goal + 24, 20, -22.6, 29, 40, 1, .2, '#dff4ff', { glow: .6, cast: false });
@@ -6661,6 +6797,11 @@ function empLive(x0, x1) {
     for (let x = r.a + 60; x < r.b; x += 110) glows.push([x, 60, -78, 44, BUTIK[r.k][3], r.k === 'bio' ? .05 : .5, 1]);
     if (inne < .95) { const dr = L.dorrar.filter(d => d.rum === n).map(d => d.x), del = [r.a, ...dr.flatMap(x => [x - 20, x + 20]), r.b]; for (let k = 0; k < del.length; k += 2) if (on(del[k], del[k + 1] - del[k])) Bx((del[k] + del[k + 1]) / 2, 47, -36, del[k + 1] - del[k], 76, .6, .2, '#bfe6ff', { a: .13, spec: 1, cast: false }); }
   });
+  if (ute) rullSteg(on);
+  if (on(STADX - 170, 440)) {                                                              // personalen
+    const nu = S.dia && S.dia.vem === 'stadium', px = S.p.x + 6 - (ute ? 0 : GOFF), tala = nu && S.dia.rader[S.dia.i] && S.dia.rader[S.dia.i][0] === 'st', vand = x => Math.max(-.9, Math.min(.9, (px - x) / 60));
+    for (const [k, x, z, pose] of ute && !S.gang ? [[0, STADX, -88, 'idle']] : [[0, STADX, -88, nu ? S.dia.i === 2 ? 'wave' : 'glad' : 'idle'], [1, 2188, -110, 'jobb'], [2, 2450, -86, 'idle']]) { at(mm(T(x, 0, z), Ry(k === 1 ? 0 : vand(x) * .7)), () => personal(k, { t, pose, talk: !k && tala, yaw: k === 1 ? 0 : vand(x) * .3 })); contact(x, FLOOR, 8, z); }
+  }
   for (const d of L.dorrar) if (on(d.x - 10, 20) && (ute || S.rum === d.rum)) { const y = (ute ? 58 : 66) + Math.sin(t / 14) * 2.2, z = ute ? -30 : -62; put(KON(), mm(T(d.x, y, z), Rx(Math.PI), Sc(11, 10, 11)), '#ffb020', { glow: .85, cast: false }); halo(d.x, y, z - 2, 16, '#ffc84a', .5); }
   if (on(1800, 140)) { for (let k = 0; k < 30; k++) { const u = (t * .014 + k / 30 * 5) % 1, a = k % 6 / 6 * 6.2832 + .4; E(1870 + Math.cos(a) * u * 44, 52 + u * 46 - u * u * 82, -112 + Math.sin(a) * u * 19, 1.6, 2.4, 1.6, '#dff6ff', { glow: .5, cast: false }); } glows.push([1870, 40, -100, 70, '#bfeef0', .25, 1]); }
   if (on(2740, 170)) { glows.push([2828, 196, -104, 40, '#ffe080', .6 + .2 * Math.sin(t / 16), 1]); for (let k = 0; k < 7; k++) glows.push([2828 + Math.sin(k * 2.4) * (42 - k * 5), 34 + k * 21, -76, 13, REGN[(k + Math.floor(t / 28)) % 6], .7, 1]); }
@@ -8287,8 +8428,8 @@ function draw(cam, zoom, camY) {
     const al = .62 * Math.min(1, Math.hypot(gq.x - p.x, gq.y - p.y) / 60);
     if (al > .03) { const L0 = list, F0 = front, G0 = glows, y0 = yaws[gq.i]; list = []; front = []; glows = []; yaws[gq.i] = gq.face * 1.12; girlAt(gq.i, gq.x, gq.y, { pose: gq.pose, t: S.t, face: gq.face, still: true, z: -14 }); const gl0 = front; list = L0; front = F0; glows = G0; yaws[gq.i] = y0; const gc = rgb(DCOL[gq.i]), go3 = { a: al, glow: gq.i ? 3 : 2, rim: 0, spec: 0, cast: false }; for (const q of gl0) list.push([q[0], q[1], gc, go3]); }
   }
-  spar(S.gz2 || 0, () => friend(false));
-  if (!S.cannon && !(p.inv > 0 && S.mode === 'play' && S.t % 8 < 3 && !S.gang)) spar(S.gz || 0, () => activeGirl(false));
+  spar((S.gz2 || 0) + (S.rz2 || 0), () => friend(false));
+  if (!S.cannon && !(p.inv > 0 && S.mode === 'play' && S.t % 8 < 3 && !S.gang)) spar((S.gz || 0) + (S.rz || 0), () => activeGirl(false));
   const statics = worlds[levelNo] || (worlds[levelNo] = buildWorld(levelNo));
   render(view, LENS, statics);
   g.drawImage(GLC, 0, 0, W, H);
