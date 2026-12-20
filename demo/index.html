@@ -1386,6 +1386,16 @@ for (const L of LEVELS.filter(q => q.emp)) {
   L.quest = L.quest.map(q => bio(q) ? [13500, 150] : q); L.stars = L.stars.map(q => bio(q) ? [13128, 148] : q);
   for (const x of [14420, 14480, 14580, 14620, 14660, 14700, 14820, 14880, 15160, 15220]) L.apples.push([x, 166]); L.tokN = L.apples.length;
 }
+for (const L of LEVELS.filter(q => q.emp)) {                                           // kvar: sportbutiken, takparken, garaget, torget
+  const X = q => q.x === undefined ? q[0] : q.x, bort = q => { const x = X(q); return x > 10300 && x < 12050 || x > 12950 && x < 13650 || x > 6400 && x < 7500; };
+  for (const k of ['solids', 'ledges', 'lifts', 'balls', 'apples', 'milks', 'chocolates', 'mark', 'jboll', 'ground', 'zoner', 'cps']) if (L[k]) L[k] = L[k].filter(q => k === 'zoner' ? q.k !== 'lek' : k === 'cps' ? true : !bort(q));
+  L.hissar = L.hissar.filter(h => !(h.x > 6400 && h.x < 7500) && !(h.till > 6400 && h.till < 7500));
+  L.rum = L.rum.filter(r => r.k === 'sport'); L.dorrar = L.dorrar.filter(d => d.rum === 2).map(d => ({ ...d, rum: 0 })); L.front = [{ a: 360, b: 800, k: [11, 3, 8, 13] }, { a: 1190, b: 1630, k: [15, 6, 5, 2] }, { a: 3060, b: 3560, k: [7, 4, 0, 12, 10] }];
+  L.solids = L.solids.filter(q => !(q.kind === 'bygge' && q.x !== 2300)); L.solids.push({ x: 600, kind: 'soffa', w: 50, h: 16 }, { x: 3120, kind: 'planter', w: 30, h: 15 });
+  L.ledges.push({ x: 486, y: 138, w: 56 }, { x: 566, y: 102, w: 62 }, { x: 3190, y: 138, w: 56 }, { x: 3272, y: 104, w: 56 }, { x: 3354, y: 72, w: 60 });
+  L.quest = [[597, 70], [5690, 14], [GOFF + 2460, 54], [8200, 84], [3384, 42]]; L.stars = [[5300, 34], [8600, 62], [1435, 76]];
+  for (const [x, y, n] of [[500, 122, 3], [700, 166, 4], [3204, 122, 3], [3286, 88, 3], [3460, 166, 4]]) for (let k = 0; k < n; k++) L.apples.push([x + k * 15, y]); L.tokN = L.apples.length;
+}
 const matchtroja = () => !!(S && S.matchtroja && LEVEL.emp && S.mode !== 'karta' && S.mode !== 'title');
 const PLAN = { fram: 4, bak: -62, koh: 1560, duell: 5060, mal: 5400, stopp: 5316 };
 const plan = () => !!(S && LEVEL.plan && !S.bonus && S.mode !== 'title' && S.mode !== 'karta');
@@ -1567,34 +1577,23 @@ function bonusUpdate(p, grab) {
 }
 /* ---------- in i butikerna och ut igen: hon går in i bilden och kameran följer efter ---------- */
 const rumNu = () => LEVEL.emp && S.rum != null ? LEVEL.rum[S.rum] : null, gx0 = () => rumNu() ? GOFF : 0;
-const stolNu = () => { const r = rumNu(); if (!r || r.k !== 'bio' || S.mode !== 'play' || S.gang || !S.p.ground) return null; const x = S.p.x + 6 - GOFF; return x > r.a + 84 && x < r.b - 84 ? { sitt: 1, x: S.p.x + 6 } : null; };
-const dorrNu = () => stolNu() || dorrNu0();
-const dorrNu0 = () => LEVEL.sdorr ? S.mode === 'play' && !S.hiss && !S.bonus && S.p.ground && S.p.y > FLOOR - 24 && LEVEL.sdorr.find(d => Math.abs(S.p.x + 6 - d.x) < 22) || null : LEVEL.emp && S.mode === 'play' && !S.gang && S.p.ground && S.p.y > FLOOR - 24 && LEVEL.dorrar.find(d => (S.rum == null || S.rum === d.rum) && Math.abs(S.p.x - gx0() + 6 - d.x) < 24) || LEVEL.emp && S.mode === 'play' && !S.gang && !S.hiss && S.rum == null && S.p.ground && S.p.y > FLOOR - 24 && LEVEL.hissar.find(h => Math.abs(S.p.x + 6 - h.x) < 22) || null;
+const dorrNu = () => LEVEL.sdorr ? S.mode === 'play' && !S.hiss && !S.bonus && S.p.ground && S.p.y > FLOOR - 24 && LEVEL.sdorr.find(d => Math.abs(S.p.x + 6 - d.x) < 22) || null : LEVEL.emp && S.mode === 'play' && !S.gang && S.p.ground && S.p.y > FLOOR - 24 && LEVEL.dorrar.find(d => (S.rum == null || S.rum === d.rum) && Math.abs(S.p.x - gx0() + 6 - d.x) < 24) || LEVEL.emp && S.mode === 'play' && !S.gang && !S.hiss && S.rum == null && S.p.ground && S.p.y > FLOOR - 24 && LEVEL.hissar.find(h => Math.abs(S.p.x + 6 - h.x) < 22) || null;
 const mjuk = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
 const kamMal = v => { const r = rumNu(), vw = W / ZOOM, z = zonNu(); if (z) return Math.max(z.a, Math.min(z.b - vw, v)); return r ? Math.max(GOFF + r.a - 22, Math.min(GOFF + r.b + 22 - vw, v)) : Math.max(0, Math.min(LEVEL.mainW - vw, v)); };
 function gangStart(d) {
-  if (d.sitt) { const m = GOFF + (LEVEL.rum[S.rum].a + LEVEL.rum[S.rum].b) / 2; S.sitt = { t: 0, x: m + Math.round((Math.max(m - 110, Math.min(m + 84, d.x)) - m) / 28) * 28 }; S.p.vx = 0; S.fade = 14; sfx.swap(); for (const k in pressed) delete pressed[k]; return; }
+
   if (d.hiss) { S.hiss = { t: 0, d }; S.p.vx = 0; sfx.zoom(); return; }
   const p = S.p, inn = S.rum == null, D = inn ? GOFF : -GOFF;
   S.gang = { t: 0, inn, d }; S.rum = inn ? d.rum : null; p.x += D; S.cam += D; for (const q of S.trail) q.x += D;
   p.vx = p.vy = 0; S.cat = null; S.fx = []; S.kb = []; S.shot = null; p.inv = Math.max(p.inv, 70); sfx.zoom();
 }
-const FILMV = [0, 4, 7, 4, 9, 7, 4, 2, 0, 4, 7, 11, 12, 11, 7, 4, 5, 9, 12, 9, 7, 5, 4, 2, 4, 7, 5, 4, 2, 4, 0, -1], FILMB = [0, 0, 5, 5, 7, 7, 0, 7];
-function sittUpdate() {
-  const q = S.sitt, p = S.p, r = LEVEL.rum[S.rum], t = ++q.t; if (!r || S.rum == null) { S.sitt = null; return false; }
-  if (!Z0) Z0 = ZOOM; ZOOM += (1.2 - ZOOM) * .05; const vw = W / ZOOM; S.cam += (GOFF + (r.a + r.b) / 2 - vw / 2 - S.cam) * .08; S.camY += (190 - H / ZOOM - S.camY) * .08; p.x = q.x - 6; p.vx = p.vy = 0; p.ground = true;
-  if (t > 60 && t % 22 === 0) { const n = t / 22, v = FILMV[n % 32]; if (v > -1) klang(392 * 2 ** (v / 12), .4, .05); if (n % 4 === 0) klang(98 * 2 ** (FILMB[n / 4 % 8] / 12), .7, .06); }                              // filmens egen lilla visa
-  if (t > 30 && Object.keys(pressed).some(k => pressed[k] && k !== 'KeyM')) { S.sitt = null; zoomBack(); S.fade = 12; S.trail = []; S.cam = kamMal(p.x - W / ZOOM * .4); for (const k in pressed) delete pressed[k]; p.buffer = 0; sfx.swap(); }
-  return true;
-}
 function gangUpdate() {
-  if (S.sitt) return sittUpdate();
   if (S.hiss) {
     const q = S.hiss, p = S.p; if (++q.t <= 14) S.fade = q.t;
     else if (q.t === 15) {
       const ut = q.d.till < 4100; if (LEVEL.sdorr) { if (q.d.ut) S.checkpoint = Math.max(S.checkpoint, q.d.till - 10); } else if (ut) S.checkpoint = S.gatCp || S.checkpoint; else { S.gatCp = S.checkpoint; S.checkpoint = q.d.till; }
       p.x = q.d.till - 6; p.y = FLOOR - 22; p.vx = p.vy = 0; p.ground = true; p.face = !LEVEL.sdorr && q.d.till % 1000 > 800 ? -1 : 1; S.trail = []; S.cat = null; S.ctrail = []; S.fx = []; S.kb = []; S.shot = null; p.inv = Math.max(p.inv, 60); S.cam = kamMal(p.x - W / ZOOM * .4); S.fade = 15; klang(880, .5, .1); klang(660, .7, .1, .18);
-      const z = zonNu(); if (z && !LEVEL.sdorr) tell({ tak: 'Takparken', lek: 'Leklandet', gar: 'Garaget', torg: 'Hyllie stationstorg' }[z.k], 1800);
+      const z = zonNu(); if (z && !LEVEL.sdorr) tell({ tak: 'Takparken', gar: 'Garaget', torg: 'Hyllie stationstorg' }[z.k], 1800);
     } else { S.hiss = null; return false; }
     return true;
   }
@@ -4761,10 +4760,22 @@ const RIG = {
 const BODYY = 1.02, HEADS = .9, HEADY = 17.5;             // kroppens höjd, huvudets storlek och plats: tonåringar, inte småbarn
 const SHIRTS = [];
 const LKL = { n: 'Landslaget', a: '#f7c81c', b: '#f7c81c', s: '#f7c81c', sh: '#1c4f9c', side: '#f7c81c', shoe: '#f4f4fa', sole: '#1c4f9c', h: '#1c4f9c', c: '#1c4f9c', p: '#1c4f9c', t: '#ffffff' };
+function rhLogga(c) {                                                                   // egen handritad version: sköld, klubbnamn och hökens huvud rakt framifrån, ruta 320 x 320
+  const P = (f, d, sk, lw) => { const p = new Path2D(d); if (f) { c.fillStyle = f; c.fill(p); } if (sk) { c.strokeStyle = sk; c.lineWidth = lw || 4; c.stroke(p); } }, sk = 'M48 78 Q104 78 160 54 Q216 78 272 78 Q262 118 282 160 Q288 236 160 306 Q32 236 38 160 Q58 118 48 78 Z'; c.lineJoin = c.lineCap = 'round'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = '#ffffff'; c.font = '900 40px Georgia, "Times New Roman", serif'; c.fillText('MALMÖ', 160, 26, 130);
+  P('#c8202c', sk, '#ffffff', 16); c.save(); c.clip(new Path2D(sk)); c.fillStyle = '#17171a'; c.fillRect(0, 0, 320, 146); c.fillStyle = '#ffffff'; c.fillRect(0, 144, 320, 5); c.restore(); P(null, sk, '#17171a', 4);
+  c.font = '900 54px Georgia, "Times New Roman", serif'; c.lineWidth = 3; [...'REDHAWKS'].forEach((b, i) => { const u = i - 3.5; c.save(); c.translate(160 + u * 26, 108 + u * u * .5); c.scale(.62, 1); c.fillStyle = '#e02a34'; c.fillText(b, 0, 0); c.restore(); });
+  for (const [x, y, r] of [[236, 214, -.5], [262, 206, -.72]]) { c.save(); c.translate(x, y); c.rotate(r); P('#d4222e', 'M0 0 Q20 34 6 92 Q-18 60 -14 8 Z', '#ffffff', 5); P(null, 'M-2 6 Q4 44 4 84', '#17171a', 3); c.restore(); }
+  P('#ffffff', 'M160 126 Q102 124 74 166 Q52 196 60 232 L84 222 L82 250 L108 238 L116 262 L138 252 L160 270 L182 252 L204 262 L212 238 L238 250 L236 222 L260 232 Q268 196 246 166 Q218 124 160 126 Z', '#17171a', 6);
+  for (const q of [-1, 1]) { c.save(); c.translate(160, 0); c.scale(q, 1); P(null, 'M20 140 Q54 146 72 170 M12 154 Q44 158 62 180', '#b9bcc4', 4); P('#17171a', 'M12 206 L84 176 Q92 204 70 222 Q44 232 18 222 Z'); P('#ffc928', 'M30 210 L66 194 Q70 208 58 214 Q44 218 30 210 Z'); c.fillStyle = '#17171a'; c.beginPath(); c.arc(51, 205, 6, 0, 7); c.fill(); c.restore(); }
+  P('#f6b41c', 'M160 178 Q186 184 188 222 Q184 240 174 248 L146 248 Q136 240 132 222 Q134 184 160 178 Z', '#17171a', 5); P('#f2efe6', 'M140 236 Q160 224 180 236 Q184 274 160 304 Q136 274 140 236 Z', '#17171a', 5); c.fillStyle = '#17171a'; for (const q of [-1, 1]) { c.beginPath(); c.ellipse(160 + q * 12, 218, 4, 6, 0, 0, 7); c.fill(); }
+}
+const MANPROF = [[4.6, -1.2], [4.7, 1], [4.75, 3.4], [5.35, 6.2], [5.75, 8.4], [5.3, 10], [3.7, 11.2], [1.8, 11.9]];
+const cpDekal = (y0, y1, br) => geo('cpdekal' + y0, () => grid(raw(), 16, 14, (u, v) => { const y = y0 - v * (y0 - y1), r = radiusAt(MANPROF, y) + .2, x = (u - .5) * br, q = x / r, k = Math.sqrt(Math.max(0, 1 - q * q)); return [x, y, r * k * .72 + .08, q, 0, k]; }));
 const RHDEK = (n, namn) => tex(256, 200, c => { c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.fillStyle = '#ffffff'; c.font = '800 34px "Helvetica Neue", Arial, sans-serif'; c.fillText(namn, 128, 26, 230); c.font = '900 138px "Helvetica Neue", Arial, sans-serif'; c.lineWidth = 12; c.strokeStyle = '#c8202c'; c.strokeText(n, 128, 124); c.fillText(n, 128, 124); });
 Object.assign(TEX, {
   kitrh: tex(512, 256, c => { fill(c, 0, 0, 512, 256, '#17171a'); fill(c, 0, 104, 512, 40, '#c8202c'); fill(c, 0, 92, 512, 5, '#c8202c'); fill(c, 0, 151, 512, 5, '#c8202c'); fill(c, 0, 0, 512, 12, '#c8202c'); fill(c, 0, 244, 512, 12, '#c8202c'); }),
-  rhMarke: tex(256, 200, c => { c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ffffff'; c.font = '800 32px "Helvetica Neue", Arial, sans-serif'; c.fillText('MALMÖ', 128, 22); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(62, 46); c.lineTo(194, 46); c.lineTo(186, 138); c.lineTo(128, 190); c.lineTo(70, 138); c.fill(); c.fillStyle = '#c8202c'; c.beginPath(); c.moveTo(69, 52); c.lineTo(187, 52); c.lineTo(179, 134); c.lineTo(128, 181); c.lineTo(77, 134); c.fill(); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(82, 78); c.quadraticCurveTo(128, 48, 172, 82); c.lineTo(160, 96); c.quadraticCurveTo(164, 138, 120, 156); c.lineTo(112, 138); c.lineTo(98, 144); c.lineTo(100, 124); c.lineTo(86, 120); c.fill(); c.fillStyle = '#f2b530'; c.beginPath(); c.moveTo(146, 96); c.quadraticCurveTo(188, 96, 172, 136); c.quadraticCurveTo(160, 116, 142, 120); c.fill(); c.fillStyle = '#141416'; c.beginPath(); c.moveTo(116, 88); c.lineTo(150, 96); c.lineTo(134, 104); c.fill(); }),
+  rhMarke: tex(256, 200, c => { c.translate(31, 2); c.scale(.61, .61); rhLogga(c); }), rhBrost: tex(320, 320, c => rhLogga(c)),
   rh95: RHDEK('95', 'PERSSON'), rhAlma: RHDEK('11', 'ALMA'), rhLuna: RHDEK('14', 'LUNA'),
   kitvast: tex(256, 128, c => { fill(c, 0, 0, 256, 128, '#3fc46a'); fill(c, 0, 0, 256, 12, '#2a9a4e'); fill(c, 0, 116, 256, 12, '#2a9a4e'); }),
   kitsv: tex(512, 256, c => { fill(c, 0, 0, 512, 256, '#f7c81c'); fill(c, 0, 0, 512, 22, '#1c4f9c'); fill(c, 0, 238, 512, 18, '#1c4f9c'); }),
@@ -6418,7 +6429,7 @@ Object.assign(TEX, {
   sEmp: board('EMPORIA', 512, '#2a2622', '#f2cf7a', '#2a2622'), sLek: board('LEKSAKER', 512, '#b0302c', '#ffffff', '#b0302c'), sSport: board('STADIUM', 512, '#143f86', '#ffffff', '#143f86'), sBio: board('BIOGRAF', 512, '#c8283c', '#fff0c0', '#ffd23d'), sGlass: board('GLASSBAR', 512, '#f07fa4', '#ffffff', '#fff3e0'),
 });
 const SKYLTF = [['APPLE', '#eceef0', '#2a2b2e', 'teknik'], ['NIKE', '#141414', '#ffffff', 'skor'], ['ZARA', '#f4f2ee', '#161616', 'mode'], ['H&M', '#f7f5f2', '#c8102a', 'mode'], ['SEPHORA', '#101012', '#ffffff', 'skonhet'], ["LEVI'S", '#b3202f', '#ffffff', 'jeans'], ['RITUALS', '#2d2520', '#e2c48c', 'skonhet'],
-  ['NORMAL', '#1c6f9c', '#ffffff', 'varor'], ['CLAS OHLSON', '#1d4b96', '#ffffff', 'verktyg'], ['STADIUM', '#143f86', '#ffffff', 'skor'], ['NEW YORKER', '#17171a', '#f0484c', 'mode'], ['AKADEMIBOKHANDELN', '#20406e', '#ffffff', 'bok'], ['CHANEL', '#0d0d0e', '#f2e9dc', 'skonhet'], ['LINDEX', '#f8f6f3', '#b5182c', 'mode'], ['KICKS', '#1b1b20', '#ffffff', 'skonhet'], ['ESPRESSO HOUSE', '#4a3326', '#f3e7d4', 'kafe']];
+  ['NORMAL', '#1c6f9c', '#ffffff', 'varor'], ['CLAS OHLSON', '#1d4b96', '#ffffff', 'verktyg'], ['STADIUM', '#143f86', '#ffffff', 'skor'], ['NEW YORKER', '#17171a', '#f0484c', 'mode'], ['AKADEMIBOKHANDELN', '#20406e', '#ffffff', 'bok'], ['CHANEL', '#0d0d0e', '#f2e9dc', 'skonhet'], ['LINDEX', '#f8f6f3', '#b5182c', 'mode'], ['KICKS', '#1b1b20', '#ffffff', 'skonhet'], ['KONDITORI KATARINA', '#4a3326', '#f3e7d4', 'kafe']];
 const SKYLT_T = {};
 const butikTex = k => SKYLT_T[k] || (SKYLT_T[k] = tex(256, 256, c => {                  // hela fronten målas en gång: skylt, glas och varor
   const [namn, b, ink, typ] = SKYLTF[k]; fill(c, 0, 0, 256, 256, '#24272a'); fill(c, 0, 0, 256, 58, b); let z = 34; c.textAlign = 'center'; c.textBaseline = 'middle'; do { c.font = '700 ' + z + 'px "Helvetica Neue", Arial, sans-serif'; z--; } while (c.measureText(namn).width > 228 && z > 12); c.fillStyle = ink; c.fillText(namn, 128, 31);
@@ -6493,64 +6504,6 @@ function sportrum(r) {
   for (let k = 0; k < 6; k++) { const x = r.a + 14 + k * 9; Cap([x, 4, -104], [x + 5, 62, -111], 1.1, 1.1, REGN[k], NC); Bx(x - 2, 4, -102, 10, 5, 3, 1.4, '#24242e', NC); }                                                       // innebandyklubbor
   for (let k = 0; k < 8; k++) { const x = r.a + 34 + k * 62; Bx(x, 168, -90, 40, 3, 10, 1.4, '#ffffff', { glow: .95, cast: false }); for (const q of [-15, 15]) Cap([x + q, 169, -90], [x + q, 226, -90], .3, .3, '#c9d0da', NC); }
 }
-const FILMC = document.createElement('canvas'); FILMC.width = 512; FILMC.height = 256; let filmN = -1;
-// en egen liten film: djuren håller show på den stora scenen
-function djur(c, x, y, k, sort, b, m) {                                                 // b = takten (-1 till 1), m = munnen (0 till 1)
-  const P = { rav: ['#d9722c', '#fbeede', '#7a3414'], bjorn: ['#7a5236', '#c9a27c', '#4c3020'], pingvin: ['#232a36', '#f6f6f2', '#141820'], katt: ['#8f8a86', '#f2eeea', '#55504c'], kanin: ['#e9dfd4', '#ffffff', '#c9b8a8'] }[sort], el = (X, Y, rx, ry, f, r = 0) => { c.fillStyle = f; c.beginPath(); c.ellipse(X, Y, rx, ry, r, 0, 7); c.fill(); };
-  c.save(); c.translate(x, y); c.scale(k, k); el(0, 2, 26, 5, 'rgba(0,0,0,.35)'); c.translate(0, -Math.abs(b) * 5); c.rotate(b * .05);
-  if (sort === 'rav') el(26, -26, 9, 22, P[0], .9 + b * .2), el(38, -38, 6, 9, P[1], .9 + b * .2); if (sort === 'katt') { c.strokeStyle = P[0]; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(16, -12); c.quadraticCurveTo(44, -14, 36 + b * 6, -44); c.stroke(); }
-  for (const q of [-1, 1]) { el(q * 9, -3, 8, 5, P[2]); el(q * 9, -10, 6, 10, P[0]); } el(0, -34, 20, 25, P[0]); el(0, -30, 13, 19, P[1]);
-  for (const q of [-1, 1]) { c.save(); c.translate(q * 17, -48); c.rotate(q * (-.7 - .9 * Math.max(0, b * q)) ); el(0, 13, 6, 16, P[0]); c.restore(); }
-  if (sort === 'kanin') for (const q of [-1, 1]) { el(q * 8, -104, 6, 22, P[0], q * (.12 + b * .08)); el(q * 8, -104, 3, 16, '#f0b8b8', q * (.12 + b * .08)); } else if (sort === 'rav' || sort === 'katt') for (const q of [-1, 1]) { c.fillStyle = P[0]; c.beginPath(); c.moveTo(q * 5, -90); c.lineTo(q * 22, -108); c.lineTo(q * 23, -80); c.fill(); c.fillStyle = P[2]; c.beginPath(); c.moveTo(q * 11, -91); c.lineTo(q * 19, -101); c.lineTo(q * 20, -85); c.fill(); } else if (sort === 'bjorn') for (const q of [-1, 1]) { el(q * 18, -92, 9, 9, P[0]); el(q * 18, -92, 5, 5, P[1]); }
-  el(0, -74, 24, 21, P[0]); if (sort === 'pingvin') { el(-8, -74, 10, 13, P[1]); el(8, -74, 10, 13, P[1]); } else el(0, -66, 13, 10, P[1]);
-  for (const q of [-1, 1]) { el(q * 9, -78, 5, 6, '#ffffff'); el(q * 9 + b * 1.4, -77, 3, 4, '#1a1418'); el(q * 9 + 1, -79, 1.2, 1.4, '#ffffff'); } if (sort === 'pingvin') { c.fillStyle = '#f0a02c'; c.beginPath(); c.moveTo(-6, -70); c.lineTo(6, -70); c.lineTo(0, -62 + m * 4); c.fill(); } else { el(0, -70, 4, 3, '#1a1418'); el(0, -61, 5 + m, 1.5 + m * 5, '#7a1f2c'); }
-  c.restore();
-}
-function filmMala(n) {                                                                  // n = filmens ruta, 60 i sekunden
-  const c = FILMC.getContext('2d'), t = n % 2520, sl = (a, b) => Math.max(0, Math.min(1, (t - a) / (b - a))), b = Math.sin(n / 22 * Math.PI), m = Math.max(0, Math.sin(n / 7)) * .9; c.setTransform(1, 0, 0, 1, 0, 0);
-  const scen = (a, q, g1) => { const G = c.createLinearGradient(0, 0, 0, 200); G.addColorStop(0, a); G.addColorStop(1, q); c.fillStyle = G; c.fillRect(0, 0, 512, 256); c.fillStyle = g1; c.fillRect(0, 196, 512, 60); for (let i = 0; i < 12; i++) { c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(i * 44 + 20, 196, 2, 60); } };
-  const ljus = (x, tx, f, w = 60) => { const G = c.createLinearGradient(x, 0, tx, 214); G.addColorStop(0, f + 'b0'); G.addColorStop(1, f + '10'); c.fillStyle = G; c.beginPath(); c.moveTo(x - 6, 0); c.lineTo(x + 6, 0); c.lineTo(tx + w, 222); c.lineTo(tx - w, 222); c.fill(); c.fillStyle = f + '40'; c.beginPath(); c.ellipse(tx, 222, w, 11, 0, 0, 7); c.fill(); };
-  const publik = h => { for (let i = 0; i < 19; i++) { const x = i * 29 + 4, y = 250 + (i % 3) * 5 - Math.abs(Math.sin(n / 22 * Math.PI + i)) * h; c.fillStyle = '#0c0a14'; c.beginPath(); c.arc(x, y, 14, 0, 7); c.fill(); if (i % 3 === 0 && h > 3) { c.fillRect(x - 13, y - 30, 5, 26); c.fillRect(x + 8, y - 30, 5, 26); } } };
-  const not = (x, i) => { const u = (n / 110 + i * .31) % 1, X = x + Math.sin(u * 6 + i) * 22 + i * 12, Y = 110 - u * 90; c.globalAlpha = 1 - u; c.fillStyle = ['#ffe08a', '#9fe0ff', '#ffb0c8'][i % 3]; c.beginPath(); c.ellipse(X, Y, 6, 4.4, -.4, 0, 7); c.fill(); c.fillRect(X + 4, Y - 20, 2.4, 20); c.globalAlpha = 1; };
-  if (t < 300) { scen('#1a0f2c', '#3a1b44', '#4a2c22'); c.textAlign = 'center'; c.fillStyle = '#ffe2a0'; c.font = '800 44px "Trebuchet MS", sans-serif'; c.fillText('Stora scenen', 256, 118); c.font = '400 20px "Trebuchet MS", sans-serif'; c.fillStyle = '#e8c8b0'; c.fillText('en film med sång och päls', 256, 150); for (let i = 0; i < 26; i++) { c.fillStyle = (i + Math.floor(n / 10)) % 2 ? '#ffd877' : '#8a6030'; c.beginPath(); c.arc(56 + i * 16, 64, 4, 0, 7); c.arc(56 + i * 16, 178, 4, 0, 7); c.fill(); } }
-  else if (t < 960) { scen('#101a3c', '#33387a', '#5a3a2a'); ljus(120, 256 + Math.sin(n / 60) * 40, '#ffe6a8', 70); ljus(400, 256 + Math.sin(n / 60) * 40, '#ffb8d0', 60); c.fillStyle = '#b8303a'; c.beginPath(); c.ellipse(120, 176, 30, 24, 0, 0, 7); c.fill(); c.fillStyle = '#f0e6d8'; c.beginPath(); c.ellipse(120, 176, 22, 18, 0, 0, 7); c.fill(); djur(c, 120, 176, .82, 'bjorn', b, 0); for (const q of [-1, 1]) { c.fillStyle = '#e8c04a'; c.beginPath(); c.ellipse(120 + q * 46, 130, 20, 4, b * q * .1, 0, 7); c.fill(); } c.fillStyle = '#1c1c24'; c.fillRect(356, 150, 84, 10); c.fillRect(362, 160, 8, 46); c.fillRect(426, 160, 8, 46); djur(c, 398, 178, .8, 'kanin', -b, 0); c.fillStyle = '#f6f6f2'; for (let i = 0; i < 12; i++) c.fillRect(358 + i * 7, 144, 6, 7); djur(c, 256 + Math.sin(n / 60) * 40, 220, 1.25, 'rav', b, m); c.fillStyle = '#2a2a32'; c.fillRect(254 + Math.sin(n / 60) * 40, 152, 4, 68); c.beginPath(); c.arc(256 + Math.sin(n / 60) * 40, 148, 8, 0, 7); c.fill(); for (let i = 0; i < 5; i++) not(310, i); publik(3); }
-  else if (t < 1560) { scen('#063a44', '#1c7a80', '#2c4a5a'); for (let i = 0; i < 3; i++) ljus(90 + i * 166, 90 + i * 166 + Math.sin(n / 34 + i) * 30, ['#9fe8ff', '#ffe6a8', '#c8b0ff'][i], 50); for (let i = 0; i < 5; i++) { const h = i * .5, y = 214 - Math.max(0, Math.sin(n / 22 * Math.PI - h)) * 26; djur(c, 76 + i * 90, y, .95, 'pingvin', Math.sin(n / 22 * Math.PI - h), i === 2 ? m : 0); } publik(5); }
-  else if (t < 2220) { scen('#3a0f34', '#a83a5a', '#5a2c2a'); for (let i = 0; i < 5; i++) ljus(40 + i * 108, 256 + Math.sin(n / 26 + i * 1.3) * 190, ['#ffe6a8', '#ffb0d0', '#a8e0ff', '#ffd08a', '#d0b8ff'][i], 46); djur(c, 70, 196, .9, 'pingvin', b, 0); djur(c, 150, 204, 1, 'bjorn', -b, m * .6); djur(c, 364, 204, 1, 'kanin', -b, m * .6); djur(c, 442, 196, .95, 'rav', b, m * .6); djur(c, 256, 222, 1.35, 'katt', b, m); for (let i = 0; i < 44; i++) { c.save(); c.translate((i * 83 + Math.sin(n / 30 + i) * 14) % 512, (i * 47 + n * (1 + i % 3 * .4)) % 256); c.rotate(n / 20 + i); c.fillStyle = ['#ffd34a', '#ff6a8a', '#7ad0ff', '#8ae08a', '#ffffff'][i % 5]; c.fillRect(-3, -2, 6, 4); c.restore(); } publik(10); }
-  else { scen('#120c1c', '#1c1428', '#120c1c'); c.textAlign = 'center'; c.fillStyle = '#ffe2a0'; c.font = '800 46px "Trebuchet MS", sans-serif'; c.fillText('Slut', 256, 138); }
-  const u = t < 300 ? sl(20, 90) * (1 - sl(250, 300)) : sl(300, 400) * (1 - sl(2420, 2500)), g1 = u * 290; for (const q of [0, 1]) for (let i = 0; i < 8; i++) { const w = 36, x = q ? 512 - i * 34 + g1 - 2 : i * 34 - g1 - 34; c.fillStyle = i % 2 ? '#8e1826' : '#b02234'; c.fillRect(x, 0, w, 256); c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(x + w - 8, 0, 8, 256); }          // ridån
-}
-function filmBild() { const n = S.sitt ? Math.max(0, S.sitt.t - 40) : Math.floor(S.t) + 960, k = Math.floor(n / 3); if (k === filmN) return; filmN = k; filmMala(n); gl.bindTexture(gl.TEXTURE_2D, TEX.film.t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, FILMC); gl.generateMipmap(gl.TEXTURE_2D); }
-const biostol = (x, z, y, hog) => { Bx(x, y + hog / 2 + 4, z, 22, hog, 5, 2.4, '#b3222e', { rim: .5, cast: false }); Bx(x, y + hog / 2, z + 2.8, 20.5, hog - 5, 1.6, .7, '#221e20', NC); Bx(x, y + 11, z - 8, 20, 6, 13, 2.2, '#c22a36', NC); for (const q of [-12.6, 12.6]) Bx(x + q, y + 11, z - 5, 3.4, 16, 17, 1.4, '#1c191b', { spec: .4, cast: false }); };
-function biorum(r) {                                                                    // salongen: en stor duk, röda fåtöljer med svarta armstöd, mörka väggar med ljuslister
-  const mid = (r.a + r.b) / 2, w = r.b - r.a, golv = '#2a2226';
-  Bx(mid, -1.5, -130, w, 3, 190, .6, golv, NC); Bx(mid, -30, -88, w, 54, 106, 2, '#1c181b', NC); Bx(mid, 130, -222, w, 270, 4, 1, '#17141a', NC); for (const q of [r.a - 3, r.b + 3]) Bx(q, 100, -128, 8, 330, 190, 1.5, '#2b2228', NC);
-  for (const q of [-1, 1]) for (let k = 0; k < 4; k++) { const x = mid + q * (w / 2 - 6), z = -84 - k * 34; Bx(x, 74, z, 3, 110, 22, 1, '#4a2a30', NC); Bx(x - q * 2, 126, z, 2, 3, 20, .6, '#ffcf8a', { glow: 1, cast: false }); }
-  Bx(mid, 112, -217, 352, 180, 4, 1, '#0a090c', NC); put(QUAD(), mm(T(mid, 112, -214), Sc(336, 168, 1)), '#ffffff', { tex: TEX.film, glow: 1, cast: false });
-  for (const q of [-1, 1]) for (let k = 0; k < 5; k++) Bx(mid + q * (182 + k * 11), 112, -212 + (k % 2) * 4, 12, 214, 8, 3.6, k % 2 ? '#7c1a26' : '#641420', { rim: .4, cast: false }); Bx(mid, 5, -206, w, 10, 24, 1, '#1a1518', NC); Bx(mid, 10.4, -194, w, 1, 1.4, .4, '#ff9a5a', { glow: .8, cast: false });
-  const R0 = [[-168, 0, 22], [-138, 0, 24], [-85, 0, 25]]; R0.forEach(([z, y, h], n) => { for (let k = 0; k < (n === 2 ? 10 : 13); k++) { const x = mid + (k - (n === 2 ? 4 : 6)) * 28; biostol(x, z, y, h); if (n < 2 && (k * 5 + n * 3) % 4 === 0) { const f = ['#4a2c1a', '#c8a058', '#1c1420', '#8a5a34'][(k + n) % 4]; E(x, h + 15, z - 6, 5.4, 6.2, 5.4, f, { rim: .4, cast: false }); Cap([x - 5, h + 5, z - 7], [x + 5, h + 5, z - 7], 4, 4, ['#3a5a7a', '#7a3a4a', '#4a6a4a'][k % 3], NC); } } });
-  for (const x of [r.a + 50, r.b - 50]) { Bx(x, .4, -64, 36, 1, 13, .4, '#ffdfa0', { glow: .55, cast: false }); for (let k = 0; k < 5; k++) Bx(x + (x < mid ? 24 : -24), .6, -80 - k * 26, 3, 1, 8, .3, '#ffb060', { glow: .9, cast: false }); }
-}
-function leksaksrum(r) {
-  rumsskal(r, '#2f5aa8', TEX.stjarnvagg, TEX.lekgolv);
-  for (let y = 30, v = 0; y < 130; y += 34, v++) for (let x = r.a + 14, k = 0; x < r.b - 40; x += 70, k++) {                          // hyllor fulla med leksaker
-    Bx(x + 32, y, -107, 64, 3, 16, 1, '#fff6e4', vitt); for (const q of [0, 64]) Bx(x + q, y - 15, -110, 2.4, 32, 10, .8, '#fff6e4', vitt);
-    for (let i = 0; i < 4; i++) { const px = x + 9 + i * 15, f = REGN[(i * 2 + k + v * 3) % 6], f2 = REGN[(i + k * 2 + v + 1) % 6], s0 = Math.floor(rnd(i + k * 7 + v * 31) * 5);
-      if (s0 === 0) nalle(px, y + 2, -106, .62, ['#a8713f', '#e8c69a', '#f2a3ba'][(i + k) % 3], '#fff0da'); else if (s0 === 1) { E(px, y + 8, -105, 6.4, 6.4, 6.4, f, { spec: .6, cast: false }); E(px, y + 8, -104, 6.6, 1.4, 6, '#ffffff', NC); }
-      else if (s0 === 2) { Bx(px, y + 6, -105, 10, 9, 9, 1, f, vitt); Bx(px, y + 14, -105, 8, 7, 8, 1, f2, vitt); } else if (s0 === 3) { Bx(px, y + 6, -105, 13, 6, 8, 2, f, vitt); Bx(px - 1, y + 10.5, -105, 7, 4, 7, 1.4, '#cfeeff', vitt); for (const q of [-4, 4]) E(px + q, y + 3.4, -100.6, 2.2, 2.2, 1, '#24242e', NC); }
-      else { put(ROR(), mm(T(px, y + 9, -105), Sc(8, 14, 8)), '#f4f6fa', NC); E(px, y + 18, -105, 4, 5, 4, f, NC); for (const q of [-1, 1]) Bx(px + q * 4.4, y + 4, -105, 3, 6, 2, .6, f, NC); } }
-  }
-  nalle(r.a + 252, 0, -96, 1.7, '#b97a44', '#f6dcb4'); E(r.a + 252, 26, -84, 6, 2.6, 2, '#e2403a', NC);                           // jättenallen
-  for (let k = 0; k < 10; k++) { const x = r.a + 30 + k * 42, y = 152 + (k % 3) * 12; Cap([x, y + 8, -84], [x, 230, -84], .3, .3, '#ffffff', NC); E(x, y, -84, 8, 9.6, 8, REGN[k % 6], { spec: .9, rim: .8, cast: false }); }
-}
-function glassrum(r) {
-  rumsskal(r, '#e58aa6', TEX.randvagg, TEX.glassgolv);
-  const x0 = r.a + 70, w = 250, K = ['#ffd9e4', '#8a5230', '#bff0c8', '#fff2b0', '#ff9ab4', '#c9a0f0', '#ffb45a', '#a8e4ff'];
-  Bx(x0 + w / 2, 14, -106, w, 28, 15, 3, '#fffaf2', vitt); Bx(x0 + w / 2, 25, -98.4, w, 3, 1.4, .6, '#ffb84a', { glow: .5, cast: false });
-  K.forEach((f, i) => { const x = x0 + 18 + i * 30.5; Bx(x, 29, -105, 27, 4, 13, 1, '#d7dde6', stal); for (let q = 0; q < 5; q++) E(x - 8 + (q % 3) * 8, 32 + (q > 2 ? 3 : 0), -107 + (q % 2) * 5, 6, 4.4, 5, f, { spec: .4, rim: .5, cast: false }); });
-  for (const [x, k, c] of [[r.a + 34, 1.35, ['#ff9ab4', '#fff2b0']], [r.b - 92, 1.5, ['#bff0c8', '#8a5230', '#ffd9e4']]]) strut(x, 0, -102, k, c);
-  for (let i = 0; i < 6; i++) strut(x0 + 20 + i * 42, 62, -111, .62, [K[i], K[(i + 3) % 8]]); Bx(x0 + w / 2, 61, -110, w, 3, 12, 1, '#c9834a', NC);
-  for (let k = 0; k < 9; k++) { const x = r.a + 32 + k * 47; Cap([x, 210, -86], [x, 150, -86], .3, .3, '#c99a5a', NC); E(x, 146, -86, 7, 7, 7, '#fff0c0', { glow: .9, cast: false }); }
-}
 const EMPSOL = {
   bygge(x, w) { Bx(x + w / 2, 62, -8, w, 124, 40, 2, '#f1ede6', { spec: .2 }); for (const y of [12, 104]) Bx(x + w / 2, y, -8, w + 1, 16, 41, 2, '#ffffff', { tex: TEX.byggrand, planar: 60 }); for (const q of [12, w - 12]) { Cap([x + q, 124, 10], [x + q, 130, 10], 2, 2, '#3a3a44'); E(x + q, 134, 10, 4.4, 4.4, 4.4, '#ffa020', { glow: .9 }); }
     put(QUAD(), mm(T(x + w / 2, 60, 13), Sc(w - 8, 56, 1)), '#ffffff', { tex: TEX.oppnar, cast: false }); },
@@ -6599,7 +6552,9 @@ function empWorld(L, bak) { SKN = bak ? 5 : 0;                                  
   Bx(40, 110, -42, 150, 220, 10, 2, '#f4f1ec', vitt); for (let k = 0; k < 6; k++) for (let r = 0; r < 3; r++) Bx(-18 + k * 21, 36 + r * 46, -36.4, 17, 38, 1.4, .5, '#9fcdf0', { spec: 1, glow: .25, cast: false });
   glasvag(112, 350, 74, ['#e8a02c', '#d4831a', '#f2bc4e', '#b96a14', '#f7d27a'], 5, 215);
   Bx(52, 84, -34, 96, 22, 5, 1, '#2a2622', vitt); put(QUAD(), mm(T(52, 84, -31), Sc(90, 18, 1)), '#ffffff', { tex: TEX.sEmp, glow: .7, cast: false });
-  L.rum.forEach(fasad); zonVarld(L);
+  L.rum.forEach(fasad); for (const r of L.front) {                                        // vanliga skyltfönster där det inte går att gå in
+    const n = r.k.length, w = (r.b - r.a) / n; r.k.forEach((k, i) => { const x = r.a + w * (i + .5); butikf(x, 1, -36, w - 9, 92, k); Bx(x - w / 2, 48, -34, 8, 96, 9, 1.6, '#f4f1ec', vitt); Bx(x, .4, -22, w - 30, .8, 11, .3, '#b9b2a8', NC); }); Bx(r.b, 48, -34, 8, 96, 9, 1.6, '#f4f1ec', vitt); Bx((r.a + r.b) / 2, 98, -35, r.b - r.a, 8, 8, 1.4, '#f4f1ec', vitt); overvaning(r.a, r.b, -28, -45);
+  } zonVarld(L);
   // utgången: det blå glaset
   glasvag(3564, 4000, 60, ['#2fb8c0', '#1a97a8', '#62d4d6', '#0f7688', '#9be6e4'], 5, 215);
   Bx(L.goal + 24, 24, -26, 40, 50, 6, 2.6, '#eef4fa', vitt); Bx(L.goal + 24, 20, -22.6, 29, 40, 1, .2, '#dff4ff', { glow: .6, cast: false });
@@ -6608,7 +6563,7 @@ function empWorld(L, bak) { SKN = bak ? 5 : 0;                                  
   golv(1630, 1720, -170); golv(2020, 2100, -170); damm(1720, 2020, -170); golv(2600, 3060, -170);
   // våningen under, sedd genom öppningen
   Bx(1870, -52, -56, 300, 96, 3, .6, '#e2e0db', NC); Bx(1870, -100, -22, 300, 4, 70, .6, '#c9c5bd', NC); for (let k = 0; k < 4; k++) butikf(1758 + k * 75, -92, -53, 66, 74, 3 + k * 4); racke(1724, 2016, 0, -53);
-  for (const r of L.rum) ({ leksak: leksaksrum, glass: glassrum, sport: sportrum, bio: biorum })[r.k](r);
+  for (const r of L.rum) ({ sport: sportrum })[r.k](r);
   // torget: våningar, rulltrappor, grön spiraltrappa och träd
   torgvagg(802, 1188, ['#c85a4a', '#3f7fb0', '#e0a83a', '#5a9a6a', '#8a6ab0']); torgvagg(1632, 2098, ['#3f8fa0', '#7a6ac0', '#4aa08a', '#c07aa0']); torgvagg(2602, 3058, ['#a83a3a', '#3a7a52', '#c89a3a']);
   fontan(1870, -112); julgran(2828, -112);
@@ -6630,10 +6585,6 @@ function empLive(x0, x1) {
     if (!on(r.a, r.b - r.a)) return;
     for (let x = r.a + 60; x < r.b; x += 110) glows.push([x, 60, -78, 44, BUTIK[r.k][3], r.k === 'bio' ? .05 : .5, 1]);
     if (inne < .95) { const dr = L.dorrar.filter(d => d.rum === n).map(d => d.x), del = [r.a, ...dr.flatMap(x => [x - 20, x + 20]), r.b]; for (let k = 0; k < del.length; k += 2) if (on(del[k], del[k + 1] - del[k])) Bx((del[k] + del[k + 1]) / 2, 47, -36, del[k + 1] - del[k], 76, .6, .2, '#bfe6ff', { a: .13, spec: 1, cast: false }); }
-    if (r.k === 'bio' && S.rum != null) filmBild();
-    if (r.k !== 'leksak') return;
-    const lop = r.b - r.a - 20; Bx((r.a + r.b) / 2, 133, -92, r.b - r.a, 2, 12, .6, '#c9834a', NC);                              // leksakståget under taket
-    for (let k = 0; k < 4; k++) { const x = r.a + 10 + ((t * .55 - k * 19) % lop + lop) % lop; Bx(x, 141, -92, 15, k ? 8 : 10, 9, 2, REGN[k], { rim: .6, cast: false }); if (!k) { Cap([x + 4, 145, -92], [x + 4, 152, -92], 1.6, 2, '#2b2b36', NC); Bx(x - 4, 149, -92, 6, 7, 8, 1.4, '#2f8fe0', NC); } for (const q of [-4, 4]) E(x + q, 136.6, -87, 2.4, 2.4, 1, '#24242e', NC); }
   });
   for (const d of L.dorrar) if (on(d.x - 10, 20) && (ute || S.rum === d.rum)) { const y = (ute ? 58 : 66) + Math.sin(t / 14) * 2.2, z = ute ? -30 : -62; put(KON(), mm(T(d.x, y, z), Rx(Math.PI), Sc(11, 10, 11)), '#ffb020', { glow: .85, cast: false }); halo(d.x, y, z - 2, 16, '#ffc84a', .5); }
   if (on(1800, 140)) { for (let k = 0; k < 30; k++) { const u = (t * .014 + k / 30 * 5) % 1, a = k % 6 / 6 * 6.2832 + .4; E(1870 + Math.cos(a) * u * 44, 52 + u * 46 - u * u * 82, -112 + Math.sin(a) * u * 19, 1.6, 2.4, 1.6, '#dff6ff', { glow: .5, cast: false }); } glows.push([1870, 40, -100, 70, '#bfeef0', .25, 1]); }
@@ -6855,11 +6806,6 @@ function zonVarld(L) {
   for (const [x, z, k] of [[5030, -50, 1], [5150, -58, 1.25], [5186, -40, .8], [5424, -54, 1.1], [5560, -46, .9], [5816, -50, 1.2], [5950, -58, 1], [6000, -44, .8]]) at(mm(T(x, 0, z), Sc(k, k, k)), () => { Cap([0, 0, 0], [1, 34, 0], 2.4, 1.6, '#8a6a4c', NC); for (let q = 0; q < 8; q++) E(Math.cos(q * 2.4) * 11, 40 + (q % 4) * 7, Math.sin(q * 2.4) * 8, 12, 9.6, 11, ['#5d9150', '#78a860', '#4f8148'][q % 3], { rim: .5, cast: false }); });
   for (const [a, b] of [[5000, 5210], [5400, 5600], [5790, 6100]]) racke(a + 2, b - 2, 0, -71);
   for (const x of [5080, 5470, 5920]) { Bx(x, 9, -13, 34, 2.4, 9, .8, '#b08a62', NC); for (const q of [-13, 13]) Bx(x + q, 4, -13, 2.4, 8, 8, .4, '#4a5256', NC); Bx(x, 16, -17, 34, 6, 1.6, .6, '#b08a62', NC); }
-  // leklandet: bollhav, rutschkanor, ballonger
-  mark(6500, 7400, -110, '#ffd45a', '#e8a0c0'); for (let k = 0; k < 15; k++) Bx(6530 + k * 60, 0, 2, 58, .8, 22, .3, ['#63c4f0', '#ff8a9a', '#86d67a', '#ffffff'][k % 4], NC); Bx(6950, 110, -112, 900, 226, 4, 1, '#ffffff', { tex: TEX.stjarnvagg, planar: 90, cast: false });
-  Bx(6950, 9, -24, 820, 18, 5, 2.4, '#e8407a', vitt); for (let k = 0; k < 230; k++) E(6546 + rnd(k) * 808, 10 + rnd(k + 300) * 9, -32 - rnd(k + 700) * 44, 6.4, 6.4, 6.4, REGN[k % 6], { spec: .6, rim: .5, cast: false });
-  for (const [x, c, d] of [[6600, '#ff4f7a', 1], [7010, '#2fa8f0', -1], [7250, '#56c850', 1]]) { let P = null; for (let q = 0; q <= 14; q++) { const u = q / 14, N = [x + d * (u * 84 + Math.sin(u * 7) * 16), 168 - u * 148, -66 + Math.cos(u * 7) * 12]; if (P) Cap(P, N, 11, 11, c, { rim: .7, spec: .6, cast: false }); P = N; } Cap([x, 0, -66], [x, 170, -66], 4, 4, '#ffffff', NC); Bx(x, 172, -66, 46, 6, 36, 2, '#ffc020', vitt); put(KON(), mm(T(x, 194, -66), Sc(56, 36, 44)), c, vitt); }
-  for (let k = 0; k < 12; k++) E(6540 + k * 74, 150 + (k % 3) * 18, -50, 8, 9.6, 8, REGN[k % 6], { spec: .9, rim: .8, cast: false });
   // garaget: betong, pelare, parkerade bilar, lysrör
   mark(7800, 8900, -100, '#5a6072', '#3a4052'); Bx(8350, 110, -102, 1100, 226, 4, 1, '#8a92a6', { cast: false }); Bx(8350, 24, -99, 1100, 12, 2, .5, '#ffc020', NC); Bx(8350, 206, -50, 1100, 10, 100, 2, '#6a7286', NC);
   for (let x = 7900; x < 8880; x += 160) { Bx(x, 100, -30, 20, 202, 20, 2, '#a8b0c0', { spec: .2, cast: false }); Bx(x, 20, -30, 21, 30, 21, 2, '#ffffff', { tex: TEX.byggrand, planar: 60, cast: false }); Bx(x + 80, 196, -30, 76, 4, 8, 1.6, '#f4faff', { glow: 1, cast: false }); for (const q of [-46, 46]) Bx(x + 80 + q, .6, -62, 2.4, .6, 56, .2, '#ffffff', NC); }
@@ -7301,7 +7247,7 @@ const LIVE = {
 };
 /* --- vännerna på vägen: Dante Zia, Jireel och Messi. Riktiga ansikten i samma stil som tjejerna --- */
 const LOOK = {
-  cp: { skin: '#e9bd9c', hair: ['#33231a', '#443024', '#281b14'], beard: '#4a3222', ba: .5, shape: [5.45, 6.05, 5.3, .14, .33, .3], pants: '#1d1e24', shoe: '#f2f2f4', size: 1.16, h: 62, eye: 1 },
+  cp: { skin: '#f0c4a6', hair: ['#9c5c34', '#b27042', '#7a4426'], beard: '#9a5a36', ba: .66, shape: [5.15, 6.25, 5.25, .16, .34, .3], pants: '#1d1e24', shoe: '#f2f2f4', size: 1.2, h: 63, eye: 1 },
   koh: { skin: '#edc3a2', hair: ['#6a4a30', '#80603e', '#523822'], beard: '#8a6a4a', ba: .06, shape: [5.4, 6, 5.3, .12, .3, .28], pants: '#1c4f9c', shoe: '#f4f4fa', size: 1.14, h: 60, eye: 1 },
   dante: { skin: '#dba680', hair: ['#2a1a12', '#3a251a', '#1d120c'], beard: '#3a2a22', ba: .36, shape: [5.6, 6.05, 5.35, .1, .26, .24], pants: '#2c3450', shoe: '#5a3a24', size: 1.15, h: 62, eye: 0 },
   jireel: { skin: '#7a4a2e', hair: ['#14100e', '#1c1613', '#0d0a09'], beard: '#140d0a', ba: .84, shape: [5.35, 6.2, 5.3, .16, .3, .36], pants: '#1b1c24', shoe: '#f4f4f6', size: 1.15, h: 66, eye: 0 },
@@ -7343,7 +7289,9 @@ const manFace = kind => geo('man ' + kind, () => {
 });
 const manSmile = kind => geo('leende ' + kind, () => grid(raw(), 18, 8, (u, v) => { const t = u * 2 - 1, x = t * 2, b = Math.sqrt(Math.max(0, 1 - t * t)), y = -2.5 - .26 * (1 - t * t) - v * 1.15 * b; return [x, y, manZ(kind, x, y) + .1, ...norm([x * .14, -.18, 1])]; }));
 const MANHAIR = {
-  cp: () => clay('har cp', () => { const [a, b, c] = LOOK.cp.hair; E(0, 2, -1.6, 5.7, 4.7, 4.9, c); E(0, -.6, -3.6, 4.9, 3.6, 2.6, c); for (const q of [-1, 1]) { E(q * 5.1, .7, .3, .7, 2.5, 1.3, c, { k: .7 }); for (let k = 0; k < 5; k++) Cap([q * (.8 + k * .9), 5.6 - k * .5, 3.4 - k * .3], [q * (2 + k * .95), 5.5 - k * 1, .2 - k * .5], 1, .6, [a, b, c][k % 3], { k: .6 }); } for (let q = 0; q < 3; q++) for (let k = 0; k < 9; k++) { const u = k / 8, x = -4 + u * 8, d = Math.abs(u - .5), j = rnd(k + q * 17) - .5; Cap([x, 6 - d * 2, 2 - q * 2.2 - d], [x * 1.12 + j, 5.8 - d * 2.4, -1 - q * 1.8 - d], .9, .5, [a, b, c][(k + q) % 3], { k: .5 }); } }, 1, .42),
+  cp: () => clay('har cp', () => {                                                        // kopparbrunt, det som syns under hjälmen
+    const [a, b, c] = LOOK.cp.hair; E(0, 1.2, -1.6, 5.3, 4, 4.5, c); E(0, -1.4, -3.5, 4.7, 3.6, 2.4, c); for (const q of [-1, 1]) { E(q * 4.95, .2, .8, .6, 2.6, 1.2, c, { k: .7 }); for (let k = 0; k < 4; k++) Cap([q * (1 + k), -3, -4.9 + k * .3], [q * (1.4 + k), -5.4, -5.3 + k * .3], .8, .3, k % 2 ? a : b, { k: .5 }); }
+  }, 1, .42),
   koh: () => clay('har koh', () => { const [a, b, c] = LOOK.koh.hair; E(0, 2, -1.6, 5.6, 4.6, 4.7, c); for (const q of [-1, 1]) E(q * 5.05, .9, .6, .6, 2.2, 1, c, { k: .7 }); for (let q = 0; q < 3; q++) for (let k = 0; k < 11; k++) { const u = k / 10, x = -4.2 + u * 8.4, d = Math.abs(u - .5), j = rnd(k + q * 20) - .5; Cap([x, 5.4 - d * 1.8, 3 - q * 2.4 - d * 2], [x + j * 1.4, 6.6 - d * 2 - q * .2, 2.4 - q * 2.4 - d], .85, .45, [a, b, c][(k + q) % 3], { k: .5 }); } }, 1, .42),
   messi: () => clay('har messi', () => {                                                       // korta sidor, fyllig topp som kammas upp och åt sidan
     const [a, b, c] = LOOK.messi.hair; E(0, 2, -1.6, 5.62, 4.5, 4.65, c); for (const s of [-1, 1]) E(s * 5.05, .9, .7, .6, 2.1, .9, c, { k: .7 });
@@ -7386,7 +7334,8 @@ function person(kind, st) {
   };
   const legs = [-1, 1].map(s => legTo(s, hips, foot(s), [s * .2, 0, 1]));
   for (const L of legs) {
-    if (lng) { Cap(L.hip, L.knee, 2.6, 2.05, o.pants, den); Cap(L.knee, L.ankle, 2.05, 1.75, o.pants, den); E(...step3(L.ankle, [0, 1, 0], .4), 1.95, .7, 1.95, chef ? '#3d4870' : '#2a2c38', den); }
+    if (cp) { const k = [L.knee[0], L.knee[1], L.knee[2] + .5], m = mix3(L.hip, L.knee, .86); Cap([L.hip[0], L.hip[1] - .4, L.hip[2]], m, 4.1, 3.9, '#19191c', cloth); Cap(mix3(L.hip, m, .93), m, 3.98, 3.95, '#c8202c', NC); Cap(k, L.ankle, 3.1, 2.3, '#19191c', cloth); E(k[0], k[1], k[2] + .9, 2.9, 2.6, 2.5, '#222226', cloth); Cap(mix3(k, L.ankle, .34), mix3(k, L.ankle, .6), 2.98, 2.72, '#c8202c', cloth); Cap(mix3(k, L.ankle, .4), mix3(k, L.ankle, .43), 3, 2.98, '#ffffff', NC); Cap(mix3(k, L.ankle, .53), mix3(k, L.ankle, .56), 2.88, 2.84, '#ffffff', NC); }
+    else if (lng) { Cap(L.hip, L.knee, 2.6, 2.05, o.pants, den); Cap(L.knee, L.ankle, 2.05, 1.75, o.pants, den); E(...step3(L.ankle, [0, 1, 0], .4), 1.95, .7, 1.95, chef ? '#3d4870' : '#2a2c38', den); }
     else {
       const mid = mix3(L.hip, L.knee, .74);
       Cap(L.hip, L.knee, 2.5, 2, skin, SK); Cap(L.knee, L.ankle, 1.95, 1.35, skin, SK); Cap(L.hip, mid, 2.9, 2.95, o.pants, cloth);
@@ -7399,14 +7348,14 @@ function person(kind, st) {
       Bx(0, -2.35, 1.3, 3.9, .7, 6.6, .35, s2);
     });
   }
-  E(hips[0], hips[1], hips[2], 4.4, 2.7, 3.2, o.pants, lng ? den : cloth);
+  if (cp) E(hips[0], hips[1] - .6, hips[2], 6.4, 3.8, 4.6, '#19191c', cloth); else E(hips[0], hips[1], hips[2], 4.4, 2.7, 3.2, o.pants, lng ? den : cloth);
   if (G) ibKlubba(G, '#e8452f'); const lean = kl ? .55 : kk === null ? 0 : -.12 * kb;
   at(mm(T(...hips), Rx(lean)), () => {
     at(Sc(1, 1 + breathe * .02, 1 + breathe * .1), () => {
       if (leo) {                                                                                 // Barçatröjan: ränder, krage och märket
-        put(manTorso(), Sc(1, 1, .72), '#ffffff', { tex: cp ? TEX.kitrh : sv ? st.vast ? TEX.kitvast : TEX.kitsv : TEX.kitfcb, rim: .5, bump: 0 }); if (sv && !st.vast) put(svDecal(), mm(T(0, .2, .1), Sc(1.3, 1, 1.12)), '#ffffff', { tex: TEX.sv11, cast: false, glow: .12 });
+        if (cp) { for (const q of [-1, 1]) E(q * 5.4, 9.5, 0, 3.6, 2.9, 3.9, '#17171a', cloth); put(torus(5.75, .5), mm(T(0, -1.9, 0), Sc(1, 1, .82), Rx(Math.PI / 2)), '#c8202c', NC); } put(manTorso(), cp ? mm(T(0, -.6, 0), Sc(1.24, 1.06, .92)) : Sc(1, 1, .72), '#ffffff', { tex: cp ? TEX.kitrh : sv ? st.vast ? TEX.kitvast : TEX.kitsv : TEX.kitfcb, rim: .5, bump: 0 }); if (sv && !st.vast) put(svDecal(), mm(T(0, .2, .1), Sc(1.3, 1, 1.12)), '#ffffff', { tex: TEX.sv11, cast: false, glow: .12 });
         put(torus(2.5, .55), mm(T(0, 11.4, .4), Rx(Math.PI / 2 + .12), Sc(1, .86, 1)), cp ? '#c8202c' : sv ? '#1c4f9c' : '#f2c21a', { rim: .5 });
-        if (cp) for (const r of [0, Math.PI]) put(svDecal(), mm(T(0, -.6, r ? -.1 : .1), Ry(r), Sc(1.32, 1.16, 1.14)), '#ffffff', { tex: r ? TEX.rh95 : TEX.rhMarke, cast: false, glow: .12 });
+        if (cp) for (const r of [0, Math.PI]) put(r ? cpDekal(9.7, 3.2, 7.6) : cpDekal(9.6, 1.2, 8.2), mm(T(0, -.6, 0), Sc(1.24, 1.06, 1.27), Ry(r)), '#ffffff', { tex: r ? TEX.rh95 : TEX.rhBrost, cast: false, glow: .16 });
         if (!sv && !cp) put(QUAD(), mm(T(2.5, 8.5, 3.95), Ry(.3), Rx(-.08), Sc(2.7, 3.1, 1)), '#ffffff', { tex: TEX.crest, cast: false, rim: .3, bump: 0 });
       } else put(BODY[kind](), I, '#ffffff', { rim: .5, fur: [1.4, .7, 1.4, .3] });
       if (rap) {                                                                                 // silverkedja
@@ -7421,7 +7370,7 @@ function person(kind, st) {
     });
     Cap([0, 10.6, 0], [0, 13.6, .3], 1.95, 1.8, skin, SK);
     const arms = G ? G.arms : [-1, 1].map(side => {
-      let tg = [side * 8.2, 8.4, 1.6], bend = [side * .8, -.5, -.3];
+      let tg = cp ? [side * 10.2, .6, 3.4] : [side * 8.2, 8.4, 1.6], bend = [side * .8, -.5, -.3];
       if (st.pose === 'wave' && side === 1) { const w = Math.sin(t / 5); tg = [9.6, 21.5, 2 + w * 2.6]; bend = [.9, -.2, -.5]; }
       else if (st.pose === 'offer') { tg = [side * 2.4, 9.6, 8.4]; bend = [side, -.4, -.2]; }
       else if (kk !== null) { tg = [side * 10, 10.5 + side * kb * 2, 1 - side * kb * 4]; bend = [side * .9, -.3, -.2]; }
@@ -7431,7 +7380,13 @@ function person(kind, st) {
       const fore = mix3(elbow, wrist, .12);
       if (rap) { Cap(sh, elbow, 2.25, 1.85, '#44669a', den); Cap(elbow, mix3(elbow, wrist, .86), 1.85, 1.6, '#44669a', den); Cap(mix3(elbow, wrist, .8), mix3(elbow, wrist, .9), 1.75, 1.75, '#33507e', den); }
       else if (chef) { Cap(elbow, wrist, 1.55, 1.15, skin, SK); Cap(sh, elbow, 2.15, 1.75, '#8fb4dc', den); Cap(mix3(sh, elbow, .86), fore, 1.95, 1.9, '#a9c8ea', den); }
-      else if (cp) { Cap(sh, elbow, 2.3, 2, '#17171a', cloth); Cap(elbow, mix3(elbow, wrist, .9), 2, 1.7, '#17171a', cloth); Cap(mix3(sh, elbow, .6), mix3(sh, elbow, .95), 2.24, 2.1, '#c8202c', cloth); Cap(mix3(elbow, wrist, .8), mix3(elbow, wrist, .92), 1.82, 1.78, '#c8202c', cloth); }
+      else if (cp) {
+        Cap(sh, elbow, 3.2, 2.9, '#17171a', cloth); Cap(elbow, mix3(elbow, wrist, .8), 2.9, 2.5, '#17171a', cloth); Cap(mix3(sh, elbow, .5), mix3(sh, elbow, .98), 3.16, 3.02, '#c8202c', cloth); Cap(mix3(sh, elbow, .4), mix3(sh, elbow, .43), 3.14, 3.12, '#c8202c', NC); Cap(mix3(elbow, wrist, .28), mix3(elbow, wrist, .32), 2.86, 2.84, '#c8202c', NC);
+        const d = norm(sub3(hand, wrist)), G1 = { spec: .35, rim: .5 }; Cap(mix3(elbow, wrist, .74), step3(wrist, d, .6), 2.5, 2.3, '#1c1c20', G1); Cap(mix3(elbow, wrist, .8), mix3(elbow, wrist, .86), 2.6, 2.56, '#c8202c', NC); Cap(wrist, step3(hand, d, 1.2), 2.4, 2.2, '#1c1c20', G1);
+        for (let f = 0; f < 4; f++) { const q = [hand[0] + (f - 1.5) * 1.05, hand[1], hand[2] + .4]; Cap(step3(q, d, .8), step3(q, d, 3), .82, .74, '#222227', G1); } Cap([hand[0] - side * 1.4, hand[1] + .3, hand[2] + .9], [hand[0] - side * 2.6, hand[1] - .2, hand[2] + 2], .9, .76, '#222227', G1);
+        if (side === -1 && st.pose !== 'offer') { const g = step3(hand, d, 1.4), up = [g[0] + 1.6, g[1] + 15, g[2] - 1.4], ner = [g[0] - 3.4, -17.8, g[2] + 5]; Cap(up, ner, .62, .62, '#1a1a1d', { spec: .6 }); Cap(mix3(up, ner, .72), mix3(up, ner, .98), .66, .66, '#c8202c', NC); E(up[0], up[1], up[2], .95, .95, .95, '#f2f2f4', NC); Cap(ner, [ner[0] - 1, ner[1] - .5, ner[2] + 6.4], .85, .6, '#1a1a1d', NC); Bx(ner[0] - .5, ner[1] + .1, ner[2] + 3.2, .8, 2.4, 7, .4, '#1a1a1d', NC); }
+        continue;
+      }
       else { Cap(sh, elbow, 1.6, 1.4, skin, SK); Cap(elbow, wrist, 1.4, 1.1, side === -1 && !sv ? '#c9a58e' : skin, side === -1 && !sv ? { tex: inkTex, rim: .35, bump: 0 } : SK); Cap(sh, mix3(sh, elbow, .62), 2.1, 1.95, sv ? '#f7c81c' : side === 1 ? '#1b3fa0' : '#a3123c', cloth); if (side === 1) Cap(mix3(sh, elbow, .5), mix3(sh, elbow, .64), 2.1, 2.06, '#f2c21a', { glow: .1 }); }
       E(hand[0], hand[1], hand[2], 1.45, 1.65, 1.35, skin, SK);
       for (let f = 0; f < 4; f++) { const d = norm(sub3(hand, wrist)), q = [hand[0] + (f - 1.5) * .68, hand[1], hand[2] + .25]; Cap(step3(q, d, .7), step3(q, d, 2.2 - Math.abs(f - 1.4) * .25), .44, .36, skin, SK); }
@@ -7449,7 +7404,7 @@ function person(kind, st) {
         for (const [a, b] of [[-1.1, .9], [1, .6], [.1, -1.1], [1.6, -1], [-1.5, -.6]]) E(a, b, .7, .55, .5, .35, '#4a2a18', { cast: false, spec: .5 });
       });
     }
-    at(mm(T(0, 18, .4), Rx(kl ? -.42 : -.04), Rz(Math.sin(t / 37) * .03), Sc(1.15, 1.15 / BODYY, 1.15)), () => {
+    at(mm(T(0, cp ? 18.4 : 18, .4), Rx(kl ? -.42 : -.04), Rz(Math.sin(t / 37) * .03), Sc(1.15, 1.15 / BODYY, 1.15)), () => {
       put(manFace(kind), I, '#ffffff', { skin: 1, rim: .35, spec: .12 });
       for (const s of [-1, 1]) { E(s * 5.5, -.3, -.4, .8, 1.5, 1.1, skin, SK); E(s * 5.95, -.3, 0, .35, .9, .6, kind === 'jireel' ? '#5f3722' : '#c98f70', { cast: false }); }
       put(MANHAIR[kind](), I, '#ffffff', chef ? { hair: 1, tex: hairTex, bump: 0, rim: .28, spec: .14 } : { fur: rap ? [2.4, 2.4, 2.4, .6] : [2.2, .6, .9, .8], rim: .25, spec: .07 });
@@ -7468,6 +7423,10 @@ function person(kind, st) {
       if (st.talk) { const op = .35 + .65 * Math.abs(Math.sin(t / 3.2)), z = manZ(kind, 0, -3); E(0, -2.95 - op * .2, z - .1, 1.35, .25 + op * .8, .42, '#5e1420', { cast: false, rim: 0 }); E(0, -2.72 + op * .1, z + .16, .95, .2, .2, '#ffffff', { cast: false, glow: .2 }); }
       else if (chef || rap) put(manSmile(kind), I, '#ffffff', { tex: smileTex, two: 1, cast: false, rim: 0, glow: .12, bump: 0 });
       else chain([m(-1.6, -2.62), m(-.6, -2.98), m(.6, -2.98), m(1.6, -2.62)], [.09, .19, .19, .09], ml, { cast: false, rim: .1 });
+      if (cp) {                                                                                  // svart hjälm med klart visir och hakband
+        const H = { spec: .8, rim: .5 }; put(geo('cphjalm', () => lathe([[6.75, 2.1], [6.8, 3.4], [6.5, 5.3], [5.6, 7], [3.8, 8.1], [.1, 8.5]], 40)), mm(T(0, .3, -.5), Rx(-.1), Sc(.97, 1, 1.02)), '#18181b', { ...H, two: 1 }); E(0, .4, -3.9, 5.5, 5, 3, '#18181b', H); for (const q of [-1, 1]) { E(q * 5.9, .9, -1.2, 1.1, 3.4, 2.4, '#18181b', H); for (let k = 0; k < 3; k++) Bx(q * (1.5 + k * 1.3), 8 - k * .7, -.6 - k * .3, .6, .5, 3.2, .2, '#3a3a40', NC); Cap([q * 5.7, -1.6, -.4], [q * 3.4, -5.6, 2.4], .24, .24, '#111113', NC); } Cap([-3.4, -5.6, 2.4], [3.4, -5.6, 2.4], .26, .26, '#111113', NC);
+        put(geo('cpvisir', () => grid(raw(), 22, 5, (u, v) => { const a = (u - .5) * 2.5, y = 3 - v * 4.1, r = 6.95 - v * .15; return [r * Math.sin(a), y, r * Math.cos(a) - .4, Math.sin(a), 0, Math.cos(a)]; })), I, '#dcecf6', { a: .2, two: 1, spec: 1, cast: false }); for (const q of [-1, 1]) E(q * 6.5, 2.2, 1.8, .5, .5, .5, '#c9ced4', NC);
+      }
       if (rap) at(mm(T(0, 1.5, -.3), Rx(-.14)), () => {                                           // svart buckethatt
         put(geo('buckethatt', () => lathe([[8.3, 1.2], [8.1, 1.5], [6.25, 3.3], [5.95, 6.4], [5.5, 7.4], [4.6, 7.8], [.1, 7.95]], 44)), I, '#1a1b22', { two: 1, rim: .8, fur: [1.6, 1.6, 1.6, .5] });
         put(torus(6.28, .16), mm(T(0, 3.35, 0), Rx(Math.PI / 2)), '#3a3c48', { cast: false }); put(torus(7.4, .07), mm(T(0, 2.2, 0), Rx(Math.PI / 2)), '#3a3c48', { cast: false });
@@ -8420,7 +8379,7 @@ setInterval(() => { if (S && document.body.dataset.mode !== S.mode) document.bod
   addEventListener('pointerup', autoFs, { once: true });
   const bmBtn = bar.querySelector('.bm');
   setInterval(() => { const sym = muted ? '✕' : '♪'; if (bmBtn.textContent !== sym) bmBtn.textContent = sym; if (document.body.dataset.mode !== S.mode) document.body.dataset.mode = S.mode; const put = (b, t) => { const q = b.querySelector('span'); if (q.textContent !== t) q.textContent = t; };
-    const tyst = S.mode === 'play' && (S.dia || S.film) ? '1' : ''; if (document.body.dataset.tyst !== tyst) document.body.dataset.tyst = tyst; const sw = S.swim ? '1' : ''; if (document.body.dataset.swim !== sw) document.body.dataset.swim = sw; const pn = plan() ? '1' : ''; if (document.body.dataset.plan !== pn) document.body.dataset.plan = pn; const dn = dorrNu(), act = pn ? S.trojor ? 'Skjut' : '' : S.swim ? '' : S.fbNara ? 'Skjut' : S.sitt ? 'Res dig' : dn ? dn.sitt ? 'Sitt' : (S.rum == null && !dn.ut ? 'Gå in' : 'Gå ut') : S.hold ? (S.hold === 'ball' ? 'Skjut' : 'Kasta') : klubbaNu() && !S.riding ? 'Skjut' : S.active === 0 && !S.riding && !S.swim ? 'Spark' : ''; if (document.body.dataset.act !== act) document.body.dataset.act = act; if (act) put($('.act'), act);
+    const tyst = S.mode === 'play' && (S.dia || S.film) ? '1' : ''; if (document.body.dataset.tyst !== tyst) document.body.dataset.tyst = tyst; const sw = S.swim ? '1' : ''; if (document.body.dataset.swim !== sw) document.body.dataset.swim = sw; const pn = plan() ? '1' : ''; if (document.body.dataset.plan !== pn) document.body.dataset.plan = pn; const dn = dorrNu(), act = pn ? S.trojor ? 'Skjut' : '' : S.swim ? '' : S.fbNara ? 'Skjut' : dn ? (S.rum == null && !dn.ut ? 'Gå in' : 'Gå ut') : S.hold ? (S.hold === 'ball' ? 'Skjut' : 'Kasta') : klubbaNu() && !S.riding ? 'Skjut' : S.active === 0 && !S.riding && !S.swim ? 'Spark' : ''; if (document.body.dataset.act !== act) document.body.dataset.act = act; if (act) put($('.act'), act);
     put(jb, S.mode === 'title' || S.mode === 'intro' ? 'Start' : S.swim ? 'Upp' : 'Hopp'); $('.bc').classList.toggle('off', !S.partner); }, 120);
 })();
 newGame();
