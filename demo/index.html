@@ -1407,7 +1407,7 @@ LEVELS.forEach(L => {
     L.birds = [[5480, 96], [5860, 100]]; L.mork = [7640, 9060];
     L.looks = { ljus: .5, fog: [.22, .20, .48], lo: [.17, .13, .22], hi: [.28, .32, .60], sun: [1.15, 1.02, 1.12], tint: '#2a2a7a24', dark: '#04081c20', ray: [190, 200, 255, .05], flare: ['rgba(160,190,255,.2)', 'rgba(120,150,255,.06)'] };
   }
-  if (L.emp) L.upp = ['Fem kassar saknas. Leta i hela Emporia.', 'Kasse', 'Alla kassar'];
+  if (L.emp) L.upp = ['Sex kassar saknas. Leta i hela Emporia.', 'Kasse', 'Alla kassar'];
   L.cps.sort((a, b) => a - b); L.tokN = L.apples.length; L.lookK = L.lookT = null;
 });
 { const kopia = (i, id, name, o) => { const L = JSON.parse(JSON.stringify(LEVELS[i])); Object.assign(L, { id, name, lookK: null, lookT: null, variant: i + 1, grad: [-900, -800] }, o); for (const k of ['lampor', 'lov']) delete L[k]; LEVELS.push(L); return L; };
@@ -1562,7 +1562,7 @@ for (const L of LEVELS.filter(q => q.emp)) {
   for (const k of ['ledges', 'solids', 'balls']) L[k] = L[k].filter(q => ute(q) && !(X(q) > 2700 && X(q) < 2910)); for (const q of L.apples) if (q[0] > 2862 && q[0] < 2960) q[1] = 166; for (const q of L.apples) if (!ute(q)) q[1] = 166;
   L.quest[4] = [2640, 49]; L.quest.push([GOFF + 3112, 160, Z(3)]); L.milks.push([GOFF + 3500, 146, Z(3)]);
   for (const [x, n, k] of [[3190, 5, 0], [3340, 3, 1], [3130, 5, 1], [3130, 4, 2], [3290, 6, 2], [3470, 3, 1], [3350, 5, 3]]) for (let i = 0; i < n; i++) L.apples.push([GOFF + x + i * 17, 166, Z(k)]);
-  if (L.upp && L.upp[0]) L.upp = L.upp.map(q => q.replace(/Fem/, 'Sex').replace(/fem/, 'sex')); L.tokN = L.apples.length;
+  L.tokN = L.apples.length;
 }
 const iNormal = () => LEVEL.emp && S.rum === 1 && !S.gang;
 const normLucka = () => { if (!iNormal() || S.nl < 2 || !S.p.ground) return null; const x = NORM.lucka.find(q => Math.abs(S.p.x + 6 - GOFF - q) < 15); return x ? { x, lucka: 1, till: S.nl === 2 ? 3 : 2 } : null; };
