@@ -104,7 +104,7 @@ try { const q = localStorage.getItem('alma-luna-gfx'); LOW = q ? q === 'low' : m
   if (!q && !LOW) { const p = document.createElement('canvas').getContext('webgl'), e = p && p.getExtension('WEBGL_debug_renderer_info'); MED = !p || /intel|uhd|iris|vega|radeon\(tm\) graphics|swiftshader|basic render/i.test(p.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : p.RENDERER)); LOW = !p || /swiftshader|basic render/i.test(p.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : p.RENDERER)); const x = p && p.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
 } catch (e) {}
 let PHONE = false; try { PHONE = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 700; } catch (e) {}
-let ZOOM = PHONE ? 1.28 : 0.9; const BOOST = 480;               // kameran lite längre bort, så att man ser mer av banan, och hur länge de snabba skorna räcker (8 s)
+let ZOOM = PHONE ? 1.04 : 0.78; const BOOST = 480;               // kameran lite längre bort, så att man ser mer av banan, och hur länge de snabba skorna räcker (8 s)
 
 /* ---------- ljud ---------- */
 let audio = null, muted = false, keepAlive = null;
@@ -456,7 +456,7 @@ function finishRun() {
   saveBoard();
   const idx = list.indexOf(entry);
   const before = topN(), grade = rankOf(secs), ORD = 'DCBAS', dt = S.gh ? (S.clock - S.gh.c) / 60 : null; if (ORD.indexOf(grade) > ORD.indexOf(B['r' + LK()] || 'x')) { B['r' + LK()] = grade; saveBoard(); }
-  if (KLKRAV.some(k => k > before && k <= topN())) tell('Nya kläder upplåsta!', 5000);
+  if (KLKRAV.some(k => k > before && k <= topN())) tell('Nya kläder upplåsta', 5000);
   if (!S.gh || S.clock < S.gh.c) saveGhost();
   S.result = { grade, dt, raw: S.clock / 60, entry, rank: idx >= 0 ? idx + 1 : 0, newTime, secs, score, medals, saved };
   if ([0, 1, 2, 3].every(i => B['rv3_' + LEVELS[i].id]) && !PLUS_OPEN) { PLUS_OPEN = true; try { localStorage.setItem('alma-luna-plus', '1'); } catch (e) {} S.result.unlocked = true; }   // Svår omstart öppnas
@@ -1214,7 +1214,7 @@ LEVELS.forEach((L, nr) => {
   });
   if (L.theme === 'skola') { L.mote = 190; L.lo = [4142, 80]; }
   if (L.theme === 'innebandy') L.quest = [[308, 110, 56], [2825, 92, 60], [4858, 80, 52], [6200, 82, 48], [7224, 82, 48]].map(([x, y, w]) => [x + w / 2 - 6, y - 34]);
-  L.upp = { bellagio: ['Glassbutiken har tappat 5 smaker. Hitta dem!', 'Smak', 'Alla smaker!'], innebandy: ['Förskolans 5 nallar är borta. Hitta dem!', 'Nalle', 'Alla nallar!'], mall: ['Någon har glömt 5 kassar i butikerna. Hitta dem!', 'Kasse', 'Alla kassar!'] }[L.theme];
+  L.upp = { bellagio: ['Fem glassmaker saknas.', 'Smak', 'Alla smaker'], innebandy: ['Fem nallar saknas.', 'Nalle', 'Alla nallar'], mall: ['Någon har glömt 5 kassar i butikerna. Hitta dem!', 'Kasse', 'Alla kassar!'] }[L.theme];
 });
 const lediga = (L, behov, n, hinder, lo, hi) => {                     // n jämnt utspridda platta bitar utan annat i vägen
   const ut = []; for (const [a, b] of L.ground) { if (a > 9500 || b < lo || a > hi) continue; let x = Math.max(a + 10, lo); const slut = Math.min(b - 10, hi); const H = hinder.filter(q => q[1] > a && q[0] < b).sort((p, q) => p[0] - q[0]); H.push([slut, slut]);
@@ -1293,7 +1293,7 @@ LEVELS.forEach(L => {
     L.birds = [[5480, 96], [5860, 100]]; L.mork = [7640, 9060];
     L.looks = { ljus: .5, fog: [.22, .20, .48], lo: [.17, .13, .22], hi: [.28, .32, .60], sun: [1.15, 1.02, 1.12], tint: '#2a2a7a24', dark: '#04081c20', ray: [190, 200, 255, .05], flare: ['rgba(160,190,255,.2)', 'rgba(120,150,255,.06)'] };
   }
-  if (L.emp) L.upp = ['5 kassar är borta! Leta i hela Emporia.', 'Kasse', 'Alla kassar!'];
+  if (L.emp) L.upp = ['Fem kassar saknas. Leta i hela Emporia.', 'Kasse', 'Alla kassar'];
   L.cps.sort((a, b) => a - b); L.tokN = L.apples.length; L.lookK = L.lookT = null;
 });
 { const kopia = (i, id, name, o) => { const L = JSON.parse(JSON.stringify(LEVELS[i])); Object.assign(L, { id, name, lookK: null, lookT: null, variant: i + 1, grad: [-900, -800] }, o); for (const k of ['lampor', 'lov']) delete L[k]; LEVELS.push(L); return L; };
@@ -1339,12 +1339,31 @@ for (const L of LEVELS.filter(q => q.id === 0 || q.id === 'v0')) {
   rad(120, 166, 5); bag(380, 70, 4, 30, 150); bag(600, 80, 5); rad(1660, 166, 3); rad(1900, 166, 5); A.push([2099, 120], [2099, 96]); bag(2240, 210, 8, -20, 110); bag(2760, 100, 5); rad(3050, 166, 4); bag(3300, 290, 10, 96, 130); A.push([3709, 120], [3709, 96]); rad(3870, 166, 5); bag(4030, 180, 8, 50); bag(4280, 90, 5, 40); rad(4600, 166, 4); rad(5010, 166, 5); bag(5250, 190, 8, -20, 112); rad(5590, 166, 4); A.push([5699, 120], [5699, 96]); bag(5740, 110, 6, 40, 130); rad(6070, 166, 5); rad(12150, 166, 2); rad(12296, 144, 1); rad(12950, 166, 2); rad(13140, 136, 2); rad(13700, 166, 3);
   L.cps = [1505, 2060, 3180, 4220, 5200, 6130]; L.checkpoint = 2060; L.tokN = A.length; L.lampor = null;
 }
+LEVELS.forEach(L => { L.snakes = []; L.plants = []; L.jatte = []; });
+{ const L = LEVELS[0], st = (x, h) => ({ x, kind: 'stangsel', w: 32, h, k: 0 });
+  L.dack = [1270, 3895, 4110, 4620, 5810]; L.lov = [];
+  L.solids.push(st(1430, 30), st(2418, 34), st(3450, 32), st(3552, 38), st(5622, 36), st(6086, 38));
+}
+// klätterställning med stege och rutschkana där jätteträdet stod
+for (const L of LEVELS.filter(q => q.torn)) {
+  const ut = q => { const x = q.x === undefined ? q[0] : q.x; return x < 690 || x > 1490; };
+  for (const k of ['apples', 'chocolates', 'milks', 'stars', 'lifts', 'vines', 'letters', 'quest']) if (L[k]) L[k + '_'] = L[k].length, L[k] = L[k].filter(ut);
+  L.torn = { a: 800, b: 946, topp: 76, bana: [946, 76, 1130, 184], ut: [0, 0] }; L.vagg = [{ x: 838, y: 76, w: 112, h: 7, tunn: 1 }]; L.stegar = [{ x: 850, y: 76 }];
+  L.apples.push([720, 166], [738, 166], [756, 166], [876, 54], [896, 54], [916, 54], [985, 66], [1030, 98], [1075, 136], [1190, 166], [1210, 166], [1330, 166], [1350, 166], [1370, 166], [1439, 126], [1500, 166], [1520, 166]);
+  if (L.sdorr) {
+    const hy = (x, y, w, inne) => ({ x, y, w, inne }); L.solids = L.solids.filter(q => q.x !== 2090 && q.x !== 1580); L.solids.push({ x: 1574, kind: 'bench', w: 28, h: 13, k: 0 });
+    L.ledges.push(hy(1622, 124, 66, 'cykel'), hy(2048, 32, 66, 'gren'), ...L.hus.map(h => hy(h.a - 2, 76, h.b - h.a + 4, 'tak')));
+    L.apples = L.apples.filter(q => q[0] !== 2099); L.apples.push([1640, 100], [1668, 100], [1740, 54], [1764, 54], [1788, 54], [1940, 54], [1964, 54], [1988, 54], [2880, 54], [2980, 54], [3080, 54], [4800, 54], [4915, 54], [5030, 54]);
+    L.letters.splice(1, 0, [2081, -2]); L.quest.splice(1, 0, [930, 28]); L.stars.unshift([1905, 34]);
+  } else { if (L.letters && L.letters.length < L.letters_) L.letters.push([900, 44]); if (L.stars.length < L.stars_) L.stars.unshift([930, 40]); }
+  L.tokN = L.apples.length;
+}
 const zonNu = () => LEVEL.zoner && S && S.p && S.rum == null && LEVEL.zoner.find(z => S.p.x > z.a - 60 && S.p.x < z.b + 60) || null;
 const bitar = () => MAIN.filter(L => PIECES.has(L.id)).length;                               // pusselbitar från banorna som finns
 const THEMES = {
   karta: { fog: [.55, .80, .95], lo: [.22, .20, .25], hi: [.33, .41, .56], sun: [1.36, 1.17, .92], ljus: .72 },
-  skola:    { fog: [.96, .78, .58], lo: [.23, .17, .19], hi: [.34, .42, .62], sun: [1.78, 1.40, .92], tint: '#ffb04a0a', dark: '#20103008', haze: '#ffe2b0', ray: [255, 222, 150, .13],
-              flare: ['rgba(255,232,160,.46)', 'rgba(255,196,110,.15)'], grade: ['#ffd27a', '#ffb478', '#4a5cb0'], fall: 'leaf', fg: 'host', token: 'apple', pit: null, ljus: 1 },
+  skola:    { fog: [.84, .88, .86], lo: [.22, .20, .20], hi: [.38, .44, .56], sun: [1.60, 1.42, 1.14], tint: '#ffe0b008', dark: '#18203008', haze: null, ray: [255, 244, 214, .05],
+              flare: ['rgba(255,246,220,.16)', 'rgba(255,230,180,.05)'], grade: ['#fff0cc', '#f4e6d0', '#5a6c98'], fall: 'leaf', fg: 'ren', token: 'apple', pit: null, ljus: 1 },
   mall:     { fog: [.70, .66, .62], lo: [.20, .15, .14], hi: [.34, .38, .56], sun: [1.5, 1.32, 1.04], tint: '#ffe8c012', dark: '#2a1c1844', haze: null, ray: [255, 224, 160, .05],
               flare: ['rgba(255,214,236,.30)', 'rgba(255,190,220,.10)'], grade: ['#ffb45a', '#ff9d6a', '#3346b8'], fall: null, fg: null, token: 'coin', pit: 'water' },
   camp:     { fog: [.30, .27, .52], lo: [.11, .10, .20], hi: [.22, .28, .58], sun: [1.5, 1.42, 1.25], tint: '#2a2a7a22', dark: '#0a0a2c50', haze: '#8c9cff', ray: [200, 215, 255, .07],
@@ -1688,7 +1707,7 @@ function pratKoll(p) {
     else if (!S.lo && Math.abs(p.x - LEVEL.lo[0]) < 34 && Math.abs(p.y + 22 - LEVEL.lo[1]) < 6) { meow(); pratStart('loHittad', LEVEL.lo[0] + 8, LEVEL.lo[1] - 24, () => { S.lo = true; S.apples += 25; sfx.fan(); }); return true; }
   } else
   if (LEVEL.mote && !S.mott && (p.x > 1715 || p.x > LEVEL.mote - 40 && p.x < LEVEL.mote + 60 && !S.krok.some(k => !k.dead && Math.abs(k.x + 29 - LEVEL.mote) < 240))) { pratStart('syster', LEVEL.mote + 6, 44, () => { S.mott = true; S.partner = true; S.trail = []; }); return true; }
-  if (LEVEL.lo && !S.lo && Math.abs(p.x - LEVEL.lo[0]) < 34 && Math.abs(p.y + 22 - LEVEL.lo[1]) < 6) { meow(); pratStart('lo', LEVEL.lo[0] + 8, LEVEL.lo[1] - 24, () => { S.lo = true; S.apples += 25; sfx.fan(); tell('Lo är hittad!', 3500); }); return true; }
+  if (LEVEL.lo && !S.lo && Math.abs(p.x - LEVEL.lo[0]) < 34 && Math.abs(p.y + 22 - LEVEL.lo[1]) < 6) { meow(); pratStart('lo', LEVEL.lo[0] + 8, LEVEL.lo[1] - 24, () => { S.lo = true; S.apples += 25; sfx.fan(); tell('Lo är hittad', 3500); }); return true; }
   const N = S.npc; if (N && N.st === 'idle' && SAMTAL[N.kind] && Math.abs(p.x + 6 - N.x) < 60) { pratStart(N.kind, N.x, FLOOR - 62, () => { N.st = 'talk'; N.t = NPCS[N.kind].give - 2; }); return true; }
   return false;
 }
@@ -1737,7 +1756,7 @@ const klubbaNu = () => KLUBBA && LEVEL.theme === 'innebandy' && S.mode !== 'kart
 function skolUpdate(p) {
   const L = LEVEL; S.fbNara = false; if (!L.sdorr) return; const z = zonNu();
   if (S.mott && !S.lo && !z) {                                                        // Lo syns en bit bort, men springer vidare
-    const q = S.loS || (S.loS = { n: 0, v: 0, x: L.loV[0] }); if (q.n < L.loV.length) { if (!q.v && p.x > q.x - 92 && p.x < q.x + 60) { q.v = .5; meow(); if (!q.n) say(p.x + 6, p.y - 30, 'Lo! Vänta!'); } if (q.v) { q.v = Math.min(5.4, q.v + .16); q.x += q.v; if (q.x > L.loV[q.n] + 420) { q.n++; q.v = 0; q.x = L.loV[q.n]; } } }
+    const q = S.loS || (S.loS = { n: 0, v: 0, x: L.loV[0] }); if (q.n < L.loV.length) { if (!q.v && p.x > q.x - 92 && p.x < q.x + 60) { q.v = .5; meow(); if (!q.n) say(p.x + 6, p.y - 30, 'Lo, vänta.'); } if (q.v) { q.v = Math.min(5.4, q.v + .16); q.x += q.v; if (q.x > L.loV[q.n] + 420) { q.n++; q.v = 0; q.x = L.loV[q.n]; } } }
   }
   if (!S.lo && p.x > L.goal - 24 && !z && !S.bonus) { p.x = L.goal - 24; if (p.vx > 0) p.vx = 0; if (S.clock % 130 === 1) say(p.x - 20, p.y - 32, 'Vi kan inte gå in utan Lo.'); }
   if (!z || z.k !== 'gym') { if (S.fb && !z) S.fb = null; }
@@ -1756,7 +1775,10 @@ function skolUpdate(p) {
   if (z && z.k === 'B') { const q = L.solids.find(o => o.kind === 'piano'), pa = p.ground && Math.abs(p.y + 22 - FLOOR + q.h) < 3 && p.x + 12 > q.x && p.x < q.x + q.w, t = pa ? Math.max(0, Math.min(6, Math.floor((p.x + 6 - q.x) / q.w * 7))) : -1; if (t >= 0 && t !== S.tang) klang([262, 294, 330, 392, 440, 523, 587][t], .9, .14); S.tang = t; }
 }
 function nyttFore(p) {
-  if (S.klt > 0) S.klt--; skolUpdate(p);                                                             // före rörelsen: fläktar, vespa, virvelvind
+  if (S.klt > 0) S.klt--; skolUpdate(p);
+  { const t = (LEVEL.stegar || []).find(q => Math.abs(p.x + 6 - q.x) < 11 && p.y + 22 > q.y + 1 && p.y < FLOOR - 20), upp = keys.Space || keys.ArrowUp || keys.KeyW, ner = keys.ArrowDown || keys.KeyS;
+    S.steg = t && !S.bonus && !S.riding && (upp || S.steg && !p.ground) ? (S.steg || 0) + 1 : 0;
+    if (S.steg) { p.vy = upp ? -1.75 : ner ? 1.8 : .55; p.vx *= .25; p.x += (t.x - 6 - p.x) * .25; p.glide = false; p.sats = 0; p.coyote = p.buffer = 0; if (upp && S.steg % 13 === 1) beep(300 + (S.steg % 26 ? 30 : 0), .04, 'triangle', -40); } }                                                             // före rörelsen: fläktar, vespa, virvelvind
   for (const f of LEVEL.flakt) if (p.x + 6 > f.x && p.x + 6 < f.x + f.w && p.y + 22 > FLOOR - f.h - 40) { const over = FLOOR - f.h - p.y - 22; p.vy = over > 0 ? Math.min(p.vy, .7) : Math.max(p.vy - .62, -3.1); p.bounce = 1; p.glide = false; if (S.clock % 50 === 0) svisch(300, 900, .5, .05); }
   const A = LEVEL.akbana; if (A && !S.bonus) {
     if (!S.rv && p.ground && p.x > A[0] && p.x < A[0] + 60) { S.rv = S.riding = true; p.roll = 0; sfx.bell(); burst(p.x + 6, p.y + 14, '#fff0c8', 14, 2); S.hk = {}; beep(90, .4, 'sawtooth', 70); }
@@ -1900,16 +1922,7 @@ function tornUpdate(p) {
   const T_ = LEVEL.torn; if (!T_ || S.bonus) { S.hy = (S.hy || 0) * .9; return; }
   const [a, , c] = T_.bana, mx = p.x + 6;
   if (mx > a && mx < c) { const y = banY(mx); if (S.rutsch && p.vy >= 0 && !(p.ground && p.y + 22 < y - 8) || !S.rutsch && p.vy >= 0 && p.y + 22 >= y - 3 && p.y + 22 < y + 22) { if (!S.rutsch) svisch(500, 1400, .5, .1); S.rutsch = 1; p.y = y - 22; p.vy = 0; p.ground = true; if (S.t % 4 === 0) burst(mx - 6, y, '#fff3c0', 2, 1); } else S.rutsch = 0; } else S.rutsch = 0;
-  const inne = p.x > T_.a - 60 && p.x < c + 40, mal = inne ? Math.min(0, p.y - 92) : 0; S.hy = (S.hy || 0) + (mal - (S.hy || 0)) * .11; if (S.hy > -.3) S.hy = 0;
-  S.rull = S.rull || []; if (!LEVEL.lugn && p.x > T_.a && p.x < T_.b && p.y < 160 && S.clock % [250, 200, 160][DIFF] === 20) { S.rull.push({ x: T_.ut[0], y: T_.ut[1], vx: 1.05, vy: 0, a: 0 }); beep(110, .16, 'triangle', 40); }
-  for (const e of S.rull) {                                                         // pumpor rullar ner samma väg som man klättrar
-    const f0 = e.y + 14; e.x += e.vx * DSPEED(); e.vy = Math.min(5, e.vy + .25); e.y += e.vy; e.a -= e.vx * .14; let mark = 0;
-    for (const v of LEVEL.vagg) { if (v.tunn) continue; if (v.stock) { if (e.x + 14 > v.x && e.x < v.x + v.w && e.y + 10 > v.y) { e.vx = -e.vx; e.x += e.vx * 3; } continue; } if (e.x + 10 > v.x && e.x + 4 < v.x + v.w && f0 <= v.y + 5.1 && e.y + 14 >= v.y) { if (e.vy > 2) beep(130, .07, 'triangle', -40); e.y = v.y - 14; e.vy = 0; mark = v; } }
-    if (mark && e.golv !== mark) { e.golv = mark; e.vx = mark.y > 0 ? -Math.abs(e.vx) : Math.abs(e.vx); }
-    if (e.y > FLOOR - 14) { e.y = FLOOR - 14; e.vy = 0; } if (e.x < T_.a - 4 && e.y > 0) { e.dead = 1; burst(e.x + 7, e.y + 7, '#f08a26', 12, 1.8); }
-    if (!e.dead && S.rullFoe) S.rullFoe(e, e.x + 1, e.y + 1, 12, 12); if (S.mode !== 'play') return;
-  }
-  S.rull = S.rull.filter(e => !e.dead);
+  const inne = !zonNu() && p.x < LEVEL.mainW, mal = inne ? Math.min(0, p.y - 70) : 0; S.hy = (S.hy || 0) + (mal - (S.hy || 0)) * .11; if (S.hy > -.3) S.hy = 0;
 }
 function loseLife(paid) {
   S.falls++;
@@ -2103,7 +2116,6 @@ function update() {
   if (p.y > H + 20 && !poolAt(p.x + 6) && !(LEVEL.lake && p.x + 12 > LEVEL.lake.a && p.x < LEVEL.lake.b)) { sfx.hurt(); loseLife(); return; }
 
   // bollar och duvor
-  S.rullFoe = (e, x, y, w, h) => foe(e, x, y, w, h);
   const foe = (e, x, y, w, h) => {
     if (e.dead || !hit(p, x, y, w, h)) return;
     const stomp = p.vy > 0 && oldFeet <= y + 6;
@@ -2262,7 +2274,7 @@ function update() {
   for (const f of S.fx) { f.x += f.vx; f.y += f.vy; if (!f.msg && !f.pop && !f.dust && !f.note) f.vy += .09; f.life--; }
   S.fx = S.fx.filter(f => f.life > 0);
   tornUpdate(p);
-  S.trail.push({ x: p.x, y: p.y, face: p.face, ground: p.ground, vx: p.vx, swim: S.swim, rut: S.rutsch ? S.lut || 0 : undefined, bar: !!S.bar, arm: S.armP, pitch: S.swimP });
+  S.trail.push({ x: p.x, y: p.y, face: p.face, ground: p.ground, vx: p.vx, swim: S.swim, steg: !!S.steg, rut: S.rutsch ? S.lut || 0 : undefined, bar: !!S.bar, arm: S.armP, pitch: S.swimP });
   if (S.trail.length > 18) S.trail.shift();
   catUpdate(); recordStep(p);
   const vw = W / ZOOM;
@@ -2270,7 +2282,7 @@ function update() {
   const bx = S.cine > 24 && S.boss ? Math.min(p.x - 34, (p.x + S.boss.x + S.boss.w) / 2 - vw * .5 + 10) : null;
   if (iSalen()) { const [a, b] = S.boss.arena, mal = S.boss.hp > 0 || p.x < b ? (a + b) / 2 - vw / 2 + 6 + (p.x - (a + b) / 2) * Math.max(.12, 1.24 - vw / (b - a)) : p.x - vw * .4; S.cam += (Math.min(LEVEL.mainW - vw, mal) - S.cam) * .1; }
   else if (LEVEL.emp || zonNu()) S.cam += (kamMal(p.x - vw * .4 + ahead) - S.cam) * .1; else S.cam += (Math.max(S.bonus ? LEVEL.rx - 120 : 0, Math.min((S.bonus ? LEVEL.width : LEVEL.mainW) - vw, bx !== null ? bx : p.x - vw * .4 + ahead)) - S.cam) * (bx !== null ? .07 : .1);
-  if (LEVEL.torn && !S.bonus && vw > 380 && p.x > LEVEL.torn.a && p.x < LEVEL.torn.b && !S.rutsch) S.cam += ((LEVEL.torn.a + LEVEL.torn.b) / 2 - 4 - vw / 2 - S.cam) * .12;
+  if (0 && LEVEL.torn && !S.bonus && vw > 380 && p.x > LEVEL.torn.a && p.x < LEVEL.torn.b && !S.rutsch) S.cam += ((LEVEL.torn.a + LEVEL.torn.b) / 2 - 4 - vw / 2 - S.cam) * .12;
   const floorView = Math.max(Math.min(22, H - H / ZOOM), Math.min(H - H / ZOOM, p.y - 58));
   S.camY += (Math.max(0, Math.min(floorView, p.y - 40)) - S.camY) * .09;   // följer med uppåt på hyllorna, och högre bara om hon annars hamnar utanför
 }
@@ -3044,27 +3056,12 @@ function skolhus(v) {                                                           
   else { kant(46, 74, 150); plat(48, 76, 146, 22); kant(8, 98, 196); plat(10, 100, 192, 15); band(10, 115, 192, 8, 12); tegel(10, 123, 192, 39, '#c9744e'); R(96, 130, 20, 32, G_); R(98.4, 133, 7, 28, '#ffe0a4'); R(106.8, 133, 7, 28, '#ffe0a4'); }
 }
 function bgSkola(cam) {
-  shade(0, 0, W, FLOOR, ['#3d8bd2', '#86c2ea', '#ffe6bc', '#ffd09a']);
-  glow(228, 86, 150, '255,222,146', .55); glow(228, 86, 48, '255,244,200', .8); disc(228, 86, 9, '#fffdf0');
-  repeat(cam * .025 + S.t * .035, 240, (x, i) => { const v = ((i % 3) + 3) % 3; cached('smoln' + v, x + rnd(i) * 60, 34 + rnd(i + 4) * 34, 128, 58, () => stackmoln(128, 58, v * 17 + 3)); });
-  repeat(cam * .04, 720, x => cached('sk1', x, 44, 720, 112, () => {                                   // blå berg med ett gammalt slott i diset
-    ridge(720, 112, wave(720, 52, 26, 0, 1.1), '#a7b8de'); ridge(720, 112, wave(720, 34, 17, 0, 3.9), '#b9c2dc');
-    const c = '#9aa4cc', hi = '#ded6e2'; for (const [dx, w, h] of [[0, 22, 12], [-3, 5, 21], [8, 6, 27], [20, 5, 19]]) { R(214 + dx, 64 - h, w, h, c); R(214 + dx + w - 2, 64 - h, 2, h, hi); if (w < 12) { g.fillStyle = '#8490bc'; g.beginPath(); g.moveTo(213 + dx, 65 - h); g.lineTo(214 + dx + w / 2, 56 - h); g.lineTo(215 + dx + w, 65 - h); g.fill(); } }
-  }));
-  shade(0, 92, W, 36, ['#ffe9c800', '#ffe9c8a0']);
-  const bx = ((300 - cam * .05 + Math.sin(S.t / 400) * 8) % 560 + 560) % 560 - 60, by = 80 + Math.sin(S.t / 130) * 3;                                    // luftballong
-  for (const [w, c] of [[13, '#e8503a'], [8.6, '#ffd05a'], [3.6, '#e8503a']]) { g.fillStyle = c; g.beginPath(); g.ellipse(bx, by, w, 15, 0, 0, 7); g.fill(); } disc(bx + 5, by - 6, 3, '#ffffff50'); stroke('M' + (bx - 6) + ' ' + (by + 13) + 'L' + (bx - 2.4) + ' ' + (by + 21) + 'M' + (bx + 6) + ' ' + (by + 13) + 'L' + (bx + 2.4) + ' ' + (by + 21), '#7a4a34', .6); box(bx - 3, by + 21, 6, 4.4, 1, '#9a6238');
-  repeat(cam * .09, 640, x => cached('sk2', x, 60, 640, 78, () => {                                    // åkrar och en by med vit kyrka
-    ridge(640, 78, wave(640, 40, 14, 0, 2.6), '#a9bf86'); ridge(640, 78, wave(640, 27, 11, 0, 5.4), '#d2bf72');
-    for (let k = 0; k < 26; k++) { const q = rnd(k + 3) * 620, y = 47 + rnd(k + 8) * 10; if (k % 2) { R(q, y - 6, 9, 6, ['#f4e2c4', '#d8654a', '#e8c070'][k % 3]); g.fillStyle = '#a84a38'; g.beginPath(); g.moveTo(q - 1, y - 6); g.lineTo(q + 4.5, y - 10.5); g.lineTo(q + 10, y - 6); g.fill(); } else malatTrad(q, y - 5, 4.6, k % 4, k); }
-    R(402, 34, 10, 26, '#fff4e2'); R(412, 44, 22, 16, '#f8e8d2'); g.fillStyle = '#8a4a40'; g.beginPath(); g.moveTo(411, 44); g.lineTo(416, 37); g.lineTo(431, 37); g.lineTo(436, 44); g.fill(); g.fillStyle = '#6a8a8c'; g.beginPath(); g.moveTo(401, 34); g.lineTo(407, 14); g.lineTo(413, 34); g.fill();
-  }));
-  shade(0, 102, W, 28, ['#ffe2b400', '#ffe2b48c']);
-  repeat(cam * .16, 560, x => cached('sk3', x, 74, 560, 80, () => { for (const [n, y, r, o] of [[24, 46, 11, 0], [27, 56, 10, 50]]) for (let k = 0; k < n; k++) malatTrad(14 + k * (532 / (n - 1)), y + rnd(k + o) * 9, r * (.8 + rnd(k + o + 5) * .45), [1, 3, 0, 2, 1, 0, 3][(k * 3 + o) % 7], k * 13 + o); }));   // höstskogen
-  shade(0, 108, W, 34, ['#ffd9a000', '#ffd9a078']);
-  repeat(cam * .29, 176, (x, i) => { const v = ((i % 3) + 3) % 3; cached('skhus' + v, x, 56, 116, 80, () => { g.save(); g.scale(.48, .48); skolhus(v); g.restore(); }); });
-  for (let k = 0; k < 7; k++) { const x = ((S.t * .32 + k * 13 + (k % 3) * 7 - cam * .07) % 620 + 620) % 620 - 60, y = 72 + (k % 4) * 5 + Math.sin(S.t / 60 + k) * 3, f = Math.sin(S.t / 7 + k) * 2; stroke('M' + (x - 4) + ' ' + (y - f) + 'Q' + (x - 1.6) + ' ' + (y - 1.4) + ' ' + x + ' ' + y + 'Q' + (x + 1.6) + ' ' + (y - 1.4) + ' ' + (x + 4) + ' ' + (y - f), '#4a4468c0', .9); }   // flyttfåglar
-  repeat(cam * .42, 480, x => cached('sk4', x, 92, 480, 62, () => { for (let k = 0; k < 24; k++) { const f = [0, 1, 0, 3][k % 4], q = k * 20 + 8; for (let j = 0; j < 5; j++) disc(q + (rnd(k * 5 + j) - .5) * 20, 40 + rnd(k + j) * 12, 10, HOSTF[f][0]); for (let j = 0; j < 9; j++) disc(q + (rnd(k * 7 + j) - .5) * 22, 31 + rnd(k + j + 4) * 12, 2.4 + rnd(j) * 2, HOSTF[f][j % 3 ? 1 : 2]); } }));
+  shade(0, 0, W, FLOOR, ['#7fb2dc', '#b4d3ea', '#e6ecec', '#f2ead8']);
+  repeat(cam * .02 + S.t * .02, 330, (x, i) => cached('lmoln' + (i & 1), x + rnd(i) * 70, 26 + rnd(i + 4) * 30, 150, 40, () => { g.fillStyle = '#ffffff'; g.globalAlpha = .6; for (const [a, b, c, d] of i & 1 ? [[60, 22, 46, 8], [84, 16, 28, 9]] : [[74, 22, 54, 7], [56, 16, 26, 8]]) { g.beginPath(); g.ellipse(a, b, c, d, 0, 0, 7); g.fill(); } g.globalAlpha = 1; }));
+  repeat(cam * .06, 720, x => cached('lkulle', x, 78, 720, 80, () => ridge(720, 80, wave(720, 34, 9, 0, 2.2), '#b9cfc6')));
+  repeat(cam * .14, 560, x => cached('lskog', x, 84, 560, 74, () => { const q = g.createLinearGradient(0, 14, 0, 74); q.addColorStop(0, '#9dba94'); q.addColorStop(1, '#8aab82'); g.fillStyle = q; g.beginPath(); g.moveTo(0, 74); for (let k = 0; k <= 28; k++) { const X = k * 20, Y = 30 + Math.sin(k / 28 * 6.283 * 2) * 5 + (k % 28 ? rnd(k % 28) * 5 : 0); g.arc(X, Y, 13, Math.PI, 0); } g.lineTo(580, 74); g.fill(); }));
+  repeat(cam * .26, 330, (x, i) => { const v = i & 1 ? 2 : 0; cached('lhus' + v, x + 40, 66, 116, 80, () => { g.save(); g.scale(.48, .48); skolhus(v); g.restore(); }); });
+  shade(0, 118, W, 40, ['#e9ead800', '#dfe6cfd0']);
 }
 BG.skola = bgSkola;
 const LOVC = ['#e8872c', '#d8542a', '#f2b838', '#b8642a'];                      // lövens färger
@@ -3124,7 +3121,7 @@ function fallers(cam) {
   const k = theme().fall, mi = theme().mist;
   if (mi) mist(cam, mi, .75);
   if (k === 'rain') return rain(cam);
-  if (k === 'leaf' && LEVEL.theme === 'skola') repeat(cam * 1.1 + S.t * .4, 58, (x, i) => { const v = .22 + rnd(i) * .22, y = (S.t * v + rnd(i + 3) * 220) % 196 - 8, t = S.t / (20 + rnd(i + 1) * 16) + i, n = 3 + rnd(i + 6) * 2; g.save(); g.translate(x + Math.sin(t) * 12, y); g.rotate(Math.sin(t) * 1.1 + i); g.scale(1, .35 + .65 * Math.abs(Math.cos(t * 1.3))); g.fillStyle = LOVC[((i % 4) + 4) % 4]; g.beginPath(); g.moveTo(-n, 0); g.quadraticCurveTo(0, -n * .8, n, 0); g.quadraticCurveTo(0, n * .8, -n, 0); g.fill(); g.restore(); });
+  if (k === 'leaf' && LEVEL.theme === 'skola') repeat(cam * 1.1 + S.t * .4, 210, (x, i) => { const v = .22 + rnd(i) * .22, y = (S.t * v + rnd(i + 3) * 220) % 196 - 8, t = S.t / (20 + rnd(i + 1) * 16) + i, n = 3 + rnd(i + 6) * 2; g.save(); g.translate(x + Math.sin(t) * 12, y); g.rotate(Math.sin(t) * 1.1 + i); g.scale(1, .35 + .65 * Math.abs(Math.cos(t * 1.3))); g.fillStyle = LOVC[((i % 4) + 4) % 4]; g.beginPath(); g.moveTo(-n, 0); g.quadraticCurveTo(0, -n * .8, n, 0); g.quadraticCurveTo(0, n * .8, -n, 0); g.fill(); g.restore(); });
   else if (k === 'leaf') repeat(cam * 1.1 + S.t * .35, 97, (x, i) => { const y = (S.t * (.25 + rnd(i) * .2) + rnd(i + 3) * 200) % 180; R(x + Math.sin(S.t / 22 + i) * 9, y, 3, 2, i % 2 ? '#f0a030cc' : '#e0602acc'); });
   else if (k === 'snow') repeat(cam * 1.1 + S.t * .3, 53, (x, i) => { const y = (S.t * (.35 + rnd(i) * .35) + rnd(i + 3) * 200) % 190; disc(x + Math.sin(S.t / 26 + i) * 11, y, .8 + rnd(i + 5) * 1.1, i % 3 ? '#ffffffdd' : '#dcecffcc'); });
   else if (k === 'ember') repeat(cam * 1.1 + S.t * .2, 61, (x, i) => { const y = 190 - (S.t * (.3 + rnd(i) * .3) + rnd(i + 3) * 200) % 190; disc(x + Math.sin(S.t / 18 + i) * 10, y, .7 + rnd(i + 5) * 1.1, i % 3 ? '#ffa040cc' : '#ffe080cc'); });
@@ -3583,18 +3580,19 @@ function effects(cam) {
 }
 function face(i, x, y, r, dim) {                                   // runt porträtt
   g.globalAlpha = dim ? .4 : 1;
-  disc(x, y, r + 2, '#6e3f14'); disc(x, y, r + 1, '#ffd45c'); disc(x, y, r - .5, '#cfe9ff');
+  disc(x, y, r + .8, 'rgba(255,255,255,.9)'); disc(x, y, r - .5, '#aebfcc');
   g.save(); g.beginPath(); g.arc(x, y, r - .5, 0, 7); g.clip();
   if (D3) g.drawImage(D3.portrait(i), x - r, y - r, r * 2, r * 2); else drawHead(i, x, y, r / 7.8);
   g.restore();
   g.globalAlpha = 1;
 }
 function heart(x, y, s, col = '#ff4766') {
+  if (col === '#ff4766') { s *= .86; shape(`M${x} ${y + s}C${x - s * 1.6} ${y - s * .1} ${x - s} ${y - s * 1.3} ${x} ${y - s * .45}C${x + s} ${y - s * 1.3} ${x + s * 1.6} ${y - s * .1} ${x} ${y + s}Z`, '#d9505f', .01); return; } s *= .86;
   shape(`M${x} ${y + s}C${x - s * 1.6} ${y - s * .1} ${x - s} ${y - s * 1.3} ${x} ${y - s * .45}C${x + s} ${y - s * 1.3} ${x + s * 1.6} ${y - s * .1} ${x} ${y + s}Z`, col, .8);
   if (col === '#ff4766') disc(x - s * .5, y - s * .45, s * .22, '#ffffffcc');
 }
 function hud() {
-  if (LEVEL.letters) [...LEVEL.ord].forEach((c, i) => { const on = S.taken.has('l' + i); g.globalAlpha = on ? 1 : .35; text(c, 318 + i * 14, 40, 14, on ? '#ffd23d' : '#ffffff'); g.globalAlpha = 1; });
+  if (LEVEL.letters) [...LEVEL.ord].forEach((c, i) => { const on = S.taken.has('l' + i); g.globalAlpha = on ? 1 : .35; text(c, 326 + i * 12, 39, 11, on ? '#f2cf7a' : '#ffffff'); g.globalAlpha = 1; });
   if (LEVEL.lo) { g.save(); if (LEVEL.bocker) g.translate(-68, 0); const on = !!S.lo, c = on ? '#ffd83d' : 'rgba(255,255,255,.45)'; box(350, 46, 24, 15, 7, 'rgba(8,13,30,.6)'); disc(362, 54.5, 4.6, c); g.fillStyle = c; for (const q of [-1, 1]) { g.beginPath(); g.moveTo(362 + q * 4.6, 53.5); g.lineTo(362 + q * 4.2, 47.6); g.lineTo(362 + q * .8, 51); g.fill(); } for (const q of [-1.7, 1.7]) disc(362 + q, 54.2, .8, '#1a1030'); g.restore(); }
   if (LEVEL.quest) { box(310, 46, 12 + LEVEL.quest.length * 12, 13, 6, 'rgba(8,13,30,.6)'); LEVEL.quest.forEach((q, i) => { const on = S.taken.has('g' + i); g.globalAlpha = on ? 1 : .4; if (LEVEL.bocker) { box(318.4 + i * 12, 48.4, 7.2, 8.4, 1.2, BOKF[i]); R(319.8 + i * 12, 48.4, .9, 8.4, 'rgba(255,255,255,.7)'); } else disc(322 + i * 12, 52.5, 4, on ? SMAK[i % 5] : '#ffffff'); g.globalAlpha = 1; }); }
   box(16, 7, 42 + MAX_LIVES * 11, 17, 8, 'rgba(8,13,30,.72)');          // hjärtan = liv, varje tjej har sina egna (högst 3)
@@ -3607,7 +3605,7 @@ function hud() {
   box(W - 104, 6, 98, 20, 10, 'rgba(8,13,30,.72)');
   token2d(W - 92, 16.5, theme().token);
   text(`${S.apples}`, W - 83, 20, 11, '#fff', 'left');
-  text(`★ ${S.stars}/3`, W - 13, 20, 11, '#ffd83d', 'right');
+  text(`★ ${S.stars}/3`, W - 13, 20, 11, '#f2cf7a', 'right');
   if (S.boost > 0 && (S.boost > 120 || S.t % 16 < 9)) {                      // hur länge skorna räcker
     box(14, 42, 76, 9, 4.5, '#2a1830cc'); box(29, 44.5, 57 * S.boost / BOOST, 4, 2, '#ffe14d'); shoe(14, 40);
   }
@@ -3698,7 +3696,7 @@ function kartaIn(bana) {
   levelNo = bana; const gjord = kklar(bana); newGame(); S.active = first; K.inne = true; startLevel(); if (gjord) { S.mode = 'play'; S.t = 0; S.fade = 14; S.cam = Math.max(0, S.checkpoint - 140); }
 }
 function kartaSteg(go) {
-  if (S.fade > 0) S.fade--; if (K.fest > 0) { K.fest--; if (K.fest % 26 === 0) kgnist(K.x + (Math.random() - .5) * 160, K.z - 20 - Math.random() * 60, 16); if (K.fest === 400) tell('Alla banor klara! Fest!', 5000); }
+  if (S.fade > 0) S.fade--; if (K.fest > 0) { K.fest--; if (K.fest % 26 === 0) kgnist(K.x + (Math.random() - .5) * 160, K.z - 20 - Math.random() * 60, 16); if (K.fest === 400) tell('Alla banor klara', 5000); }
   K.gnist = K.gnist.filter(q => { q.x += q.vx; q.y += q.vy; q.z += q.vz; q.vy -= .09; if (q.y < 1) { q.y = 1; q.vy *= -.4; q.vx *= .8; q.vz *= .8; } return --q.t > 0; });
   KBRO.forEach((b, i) => { if (KS.t.length >= b.n && K.bro[i] < 1 && !K.kam) { if (K.bro[i] === 0) { K.kam = { t: 0, x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2, bro: i }; sfx.star(); } } });
   if (K.kam) {                                                                       // kameran visar vad som hände
@@ -3720,7 +3718,7 @@ function kartaSteg(go) {
   if (!kgar(nx, nz)) { if (kgar(nx, K.z)) nz = K.z; else if (kgar(K.x, nz)) nx = K.x; else { nx = K.x; nz = K.z; } }
   K.x = nx; K.z = nz; const gick = Math.hypot(nx - ox, nz - oz); K.gar = gick > .25; if (K.mal) K.mal.still = gick < .3 ? (K.mal.still || 0) + 1 : 0;
   if (K.gar) { const y = Math.atan2(nx - ox, nz - oz); let d = y - K.yaw; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; K.yaw += d * .22; K.spar.push([nx, nz, K.yaw]); if (K.spar.length > 40) K.spar.shift(); if (S.t % 15 === 0) beep(150 + Math.random() * 40, .04, 'sine', -50); }
-  KTASS.forEach(([a, b], i) => { if (!KS.t.includes(i) && Math.hypot(a - K.x, b - K.z) < 17) { KS.t.push(i); kspara(); sfx.star(); kgnist(a, b, 26); K.tassT = S.t; if (KS.t.length === KTASS.length) tell('Alla tassar! Lo får en krona!', 5000); } });
+  KTASS.forEach(([a, b], i) => { if (!KS.t.includes(i) && Math.hypot(a - K.x, b - K.z) < 17) { KS.t.push(i); kspara(); sfx.star(); kgnist(a, b, 26); K.tassT = S.t; if (KS.t.length === KTASS.length) tell('Alla tassar hittade. Lo får en krona.', 5000); } });
   KSPAK.forEach((q, i) => { if (!KS.v.includes(i) && Math.hypot(q.x - K.x, q.z - K.z) < 24) { KS.v.push(i); kspara(); sfx.zoom(); const P = KPORT[i]; K.kam = { t: 0, x: P[0], z: P[1], v: i, text: q.text }; } });
   const kort = KPORT.findIndex(([a, b]) => Math.hypot(a - K.x, b - K.z) < 30), ny = kort < 0 ? null : kort; if (ny !== K.kort) { K.kort = ny; K.kortT = S.t; if (ny !== null) klang(660, .4, .08); }
   kkam();
@@ -3888,7 +3886,7 @@ function titleScreen() {
     if (PLUS) box(132, 191, 120, 9.5, 4.75, '#e0483f'); else { g.save(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = .7; g.beginPath(); g.roundRect(132.4, 191.4, 119.2, 8.7, 4.35); g.stroke(); g.restore(); }
     plain(PLUS ? 'Svår omstart: på  (H)' : 'Svår omstart: av  (H)', 192, 197.9, 6, PLUS ? W_ : DIM, 600);
   }
-  { const p = 1 + .03 * Math.sin(S.t / 12); PB = [[130, 200, 124, 15, 'Space']]; g.save(); g.translate(192, 207); g.scale(p, p); box(-62, -8, 124, 16, 8, '#2c1250'); box(-60.6, -6.8, 121.2, 13.2, 6.6, '#ffd83d'); plain('Spela', 0, 3.4, 9.5, '#2a1830', 900); g.restore(); }
+  { const p = 1; PB = [[130, 200, 124, 15, 'Space']]; g.save(); g.translate(192, 207); g.scale(p, p); box(-60.6, -7.4, 121.2, 14.8, 4, '#ffffff'); plain('Spela', 0, 3, 8.6, '#16202e', 600); g.restore(); }
   g.restore();
   if (puzzleOpen) puzzleScreen();
 }
@@ -3919,7 +3917,7 @@ function fancy(txt, x, y, size) {                                  // samma stil
 const BACK = document.createElement('canvas'); BACK.width = W * 1.7; BACK.height = H * 1.7;
 let backAt = -9, backLevel = -1, backSkip = false;      // backSkip: på en seg dator ritas bakgrunden bara om varannan bildruta
 function softBackground(cam) {
-  const s = LEVEL.theme === 'skola' ? 2.1 : D3 ? 1.3 : 1.7;                                                   // suddigare bakom 3D-banan, så att den lyfter fram
+  const s = LEVEL.theme === 'skola' ? 1.1 : D3 ? 1.3 : 1.7;                                                   // suddigare bakom 3D-banan, så att den lyfter fram
   if (BACK.width !== Math.round(W * s)) { BACK.width = W * s; BACK.height = H * s; }
   if (D3 && (backSkip || LOW || MED) && backLevel === levelNo && S.t - backAt === 1) return void g.drawImage(BACK, 0, 0, W, H);   // annars ritas den varje bildruta, så att den rör sig lika mjukt som banan
   backAt = S.t; backLevel = levelNo;
@@ -3953,6 +3951,7 @@ const HOSTFG = ['#7a3512', '#9c5218', '#5a2a14', '#b87a24'];
 const paintGren = () => { stroke('M-4 4Q40 10 92 -2', '#3a2018', 4); for (let k = 0; k < 22; k++) leaf(4 + k * 4, 4 + Math.sin(k) * 4, 13 + rnd(k) * 12, .35 + rnd(k + 8) * 2.2, HOSTFG[k % 4]); };
 const paintGras = () => { for (let k = 0; k < 16; k++) leaf(14 + k * 4, 56, 24 + rnd(k) * 26, -Math.PI * (.28 + rnd(k + 3) * .44), ['#3c5420', '#566c26', '#7a6a22'][k % 3]); };
 function foreground(scroll) {
+  if (theme().fg === 'ren') return;
   if (theme().fg === 'host') { g.save(); g.globalAlpha = .92; const v = Math.sin(S.t / 40) * 1.6;
     repeat(scroll * 1.35, 330, (x, i) => g.drawImage(prop('hgras', 90, 56, paintGras), x + rnd(i) * 80 - 30 + v, H - 30 + rnd(i + 5) * 10, 90, 56));
     repeat(scroll * 1.25, 420, (x, i) => g.drawImage(prop('hgren', 96, 44, paintGren), x + rnd(i + 9) * 90, -13 - rnd(i) * 7 + v * .5, 96, 44)); g.restore(); return; }
@@ -4007,7 +4006,7 @@ function lighting(cam) {
   if (T.wet) { const c = S.t % 900; if (c > 860) { g.globalAlpha = .2 * Math.sin((c - 860) / 40 * Math.PI); g.fillStyle = '#b8c8ff'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; } }      // ett mjukt blixtsken då och då
   cached('kant' + LEVEL.theme, 0, 0, W, H, () => {                   // mörkare mot kanterna, ritas en gång
     const edge = g.createRadialGradient(W / 2, H / 2, H * .5, W / 2, H / 2, W * .62);
-    edge.addColorStop(0, 'rgba(20,8,40,0)'); edge.addColorStop(1, LEVEL.theme === 'skola' ? 'rgba(44,14,26,.36)' : 'rgba(14,6,34,.62)');
+    edge.addColorStop(0, 'rgba(20,8,40,0)'); edge.addColorStop(1, LEVEL.theme === 'skola' ? 'rgba(20,24,40,.22)' : 'rgba(14,6,34,.62)');
     g.fillStyle = edge; g.fillRect(0, 0, W, H);
   });
   g.restore();
@@ -4619,7 +4618,7 @@ const RIG = {
   },
 };
 
-const BODYY = 1.02, HEADS = 1.16, HEADY = 17.5;             // kroppens höjd, huvudets storlek och plats: tonåringar, inte småbarn
+const BODYY = 1.02, HEADS = .98, HEADY = 17.5;             // kroppens höjd, huvudets storlek och plats: tonåringar, inte småbarn
 const SHIRTS = [];
 function shirtTex() { const k = KL[0], q = KLADER[0][k]; return k ? SHIRTS[k] || (SHIRTS[k] = tex(256, 64, c => { fill(c, 0, 0, 256, 64, q.a); for (let n = 0; n < 8; n++) fill(c, n * 32 + 8, 0, 16, 64, q.b); })) : TEX.shirt; }
 function girlModel(i, st) {                              // fötterna i (0, 0, 0), ansiktet mot +z
@@ -4914,8 +4913,6 @@ function milk(x, y) { at(mm(T(x, y, 0), Ry(Math.sin(S.t / 34) * .5)), () => {   
 function starItem(x, y, i) { at(mm(T(x, y, 0), Ry(Math.sin(S.t / 22 + i) * .65)), () => {
   halo(0, 0, -4, 13 + Math.sin(S.t / 6) * 2, '#fff2a0', .65);
   put(STAR(), I, '#ffc524', { spec: 1, rim: 1, glow: .22 });
-  for (const s of [-1, 1]) E(s * 1.6, .8, 2.5, .75, 1.15, .45, '#2a1622');
-  chain([[-1.6, -1.4, 2.3], [0, -2.4, 2.5], [1.6, -1.4, 2.3]], [.3, .35, .3], '#2a1622');
 }); }
 function chip3d(x, y, i) { at(mm(T(x, y, 0), Ry(Math.sin(S.t / 26 + i) * .9), Rz(.25 + Math.sin(S.t / 31 + i) * .12)), () => {   // chips: platt, gul och vågig
   halo(0, 0, -4, 8.5 + Math.sin(S.t / 7 + i) * 1, '#ffe08a', .5);
@@ -5067,6 +5064,7 @@ function schoolGround(a, b) {
   Bx(mid, -1.3, -8, len, 2.6, 40, 1.2, '#ffffff', { tex: TEX.asfalt, planar: 90, cast: false, rim: .1 });
   Bx(mid, -4.6, -6, len + 1.2, 4.8, 44.4, 2.3, '#7cb444', { cast: false, rim: .6 });
   if (LEVEL.theme !== 'skola') for (let x = a + 3, k = 0; x < b - 2; x += 4.6, k++) E(x, -6.6 - rnd(x) * 1.4, 14.6, 3, 2.8 + rnd(x + 1) * 1.8, 1.8, k % 2 ? '#62a038' : '#86bc48', { rim: .8, fur: [.9, .9, .9, 1] });
+  if (LEVEL.theme === 'skola') { Bx(mid, -31, -8, len - 1.4, 50, 39, 2, '#7d6a5a', { cast: false, rim: .2 }); Bx(mid, -2.2, 11.6, len, 4.6, 4, .8, '#b9bcbd', { cast: false, rim: .4 }); return; }       // ren kantsten och jord
   for (let x = a + 9; x < b - 6; x += 17 + rnd(x) * 14) for (let k = -1; k < 2; k++) Cap([x + k * 1.3, -1, -26], [x + k * 2.8, 3.2 + rnd(x + k) * 2.4, -26], .7, .15, '#56ac48', { cast: false });
   Bx(mid, -31, -8, len - 1.4, 50, 39, 5, '#ffffff', { tex: TEX.dirt, planar: 52, cast: false, rim: .35 });
   for (let x = a + 6, k = 0; x < b - 30; x += 26 + rnd(x + 12) * 22, k++) {   // uthuggna stenblock i jordväggen
@@ -5942,6 +5940,10 @@ function bjork(x, z, k = 1) {                                                   
   at(mm(T(x, -3, z), Sc(k)), () => { Cap([0, -4, 0], [2, 66, 0], 2.8, 1.2, '#f4f0e6', { rim: .7 }); for (let j = 0; j < 9; j++) Bx(.3 + j * .2 + (rnd(j) - .5) * 1.4, 4 + j * 6.4, 2.3 - j * .1, 2.2, 1, .6, .3, '#3a3434', { cast: false });
     vind(1.8, 70, () => { put(clay('bjorkkrona', () => B.forEach(([a, c, d, q], j) => E(a, c, d, q, q * 1.1, q * .85, HF3[3][j % 3])), 3.4, 2.6, 1.2, .24), I, '#ffffff', { cast: true, rim: 1, fur: [.5, .5, .5, 1] }); B.forEach(([a, c, d, q], j) => blad(a, c, d, q, 14, HF3[3], j * 17 + Math.floor(x))); }); });
 }
+function rentrad(x, z, f, k = 1) {                                                // enkelt träd: stam och en mjuk krona
+  const C = [['#6f9a4a', '#7fab55', '#8fba62'], ['#cf8a3e', '#dc9c4c', '#e6ae60'], ['#5f8a48', '#6d9a52', '#7ca95f']][f];
+  at(mm(T(x, -3, z), Sc(k)), () => { Cap([0, -4, 0], [0, 46, 0], 3.6, 2.4, '#6f5644', { rim: .4 }); vind(1.2, 70, () => { for (const [a, b, c, r, q] of [[0, 62, 0, 21, 1], [-14, 52, 2, 14, 0], [14, 53, 1, 14.5, 0], [3, 76, -2, 14, 2]]) E(a, b, c, r, r * .9, r * .86, C[q], { rim: .5 }); }); });
+}
 const TUVA = v => geo('tuva' + v, () => { const G = raw(); for (let k = 0; k < 11; k++) { const a = (k / 10 - .5) * 1.5 + (rnd(k + v * 20) - .5) * .4, h = .55 + rnd(k + v * 20 + 5) * .5, x0 = (k / 10 - .5) * 1.1, z0 = (rnd(k + v * 9) - .5) * .5, b = .052 + rnd(k + 3) * .025; grid(G, 1, 4, (u, w) => { const q = (u - .5) * 2 * b * (1 - w * w * .96), l = a * w * w * .62; return [x0 + l * h + q, w * h * (1 - Math.abs(a) * .16 * w), z0 + w * w * .12, (u - .5) * .9, .55, .8]; }); } return G; });
 const strax = (x, y, z, w, h, seed, c) => put(TUVA(seed % 5), mm(T(x, y, z), Sc(w, h, w)), c || ['#6fae3a', '#8cc24a', '#a9cc54', '#5c9c34', '#c2c65a'][seed % 5], { two: 1, rim: .9 });
 const grastuva = (x, y, z, n, h, seed) => { for (let k = 0; k < n; k++) leafAt2(x + (k - n / 2) * 1.5, y, z + rnd(seed + k) * 2, Math.PI / 2 + (rnd(seed + k + 4) - .5) * .9, h * (.65 + rnd(seed + k + 8) * .6), ['#5c9a36', '#86bc48', '#b4cc58', '#47842e'][(k + seed) % 4], .1 + rnd(seed + k) * .4); };
@@ -6024,9 +6026,19 @@ Object.assign(solidModels, {
   skbank(x, w, h) { const k = Math.floor(x / 72) % 4; pult(x, w, h, '#7a8aa0'); Bx(x + 11, h + .7, 2, 12, 1.4, 9, .4, BOKF[k], NS); Bx(x + 24, h + .4, 3, 9, .6, 11, .2, '#ffffff', NS); Bx(x - 6, 12, 0, 12, 2, 13, .8, '#c98a4a', { rim: .4 }); Bx(x - 11.4, 20, 0, 1.8, 14, 13, .8, '#c98a4a', { rim: .4 }); for (const z of [-5, 5]) Cap([x - 8, 0, z], [x - 8, 12, z], .8, .8, '#5a6274', { spec: .7 }); },
   kateder(x, w, h) { Bx(x + w / 2, h / 2 - 1, 0, w - 4, h - 3, 20, 1.2, '#a8703f', { rim: .4 }); Bx(x + w / 2, h - 1.4, 0, w, 3, 25, 1, '#c48a52', { rim: .5, spec: .3 }); for (let k = 0; k < 3; k++) Bx(x + w - 12, 6 + k * 6.4, 10.6, 15, 5, 1, .5, '#8f5c32', NS); Bx(x + 10, h + 2, -2, 13, 4, 9, .6, '#3f7fb0', NS); Bx(x + 10, h + 5, -2, 12, 2.6, 8.4, .6, '#e0a03a', NS); Cap([x + 26, h, -3], [x + 26, h + 5, -3], 2, 2.2, '#e8e2d4', NS); for (let q = 0; q < 4; q++) Cap([x + 25 + q * .8, h + 4, -3], [x + 23.5 + q * 1.8, h + 11, -3], .35, .35, BOKF[q], NS); },
   piano(x, w, h) { Bx(x + w / 2, h / 2, -3, w, h, 16, 1.2, '#6a3f28', { rim: .5, spec: .6 }); Bx(x + w / 2, h - 1, 0, w + 2, 2.6, 23, 1, '#7d4c30', { rim: .5, spec: .7 }); Bx(x + w / 2, 17, 9, w - 6, 2.4, 8, .5, '#f8f4ea', NS); for (let k = 0; k < 13; k++) if (k % 7 !== 2 && k % 7 !== 6) Bx(x + 6 + k * (w - 12) / 13 + 2, 18.4, 7.4, 1.8, 1.6, 5, .3, '#1c1c24', NS); for (const q of [4, w - 4]) Cap([x + q, 0, 10], [x + q, 16, 10], 1.6, 1.2, '#5a3420'); },
+  stangsel(x, w, h) {                                                             // lågt gunnebostängsel i grönt
+    const G_ = '#2f5a4c', M = { spec: .6, rim: .4 }, a = x + 1.6, b = x + w - 1.6, t = h - 2;
+    for (const z of [-7, 7]) { for (const q of [a, b]) { Cap([q, 1, z], [q, t, z], 1.5, 1.5, G_, M); Bx(q, 1.6, z, 6, 3.2, 6, .8, '#b4b7b6', { rim: .3 }); } for (const y of [t - 1, 6]) Cap([a, y, z], [b, y, z], 1, 1, G_, M); for (let k = 1; k < 7; k++) Cap([a + (b - a) * k / 7, 6, z], [a + (b - a) * k / 7, t - 1, z], .42, .42, '#5d9080', { cast: false }); for (let y = 10; y < t - 2; y += 4.6) Cap([a, y, z], [b, y, z], .42, .42, '#5d9080', { cast: false }); }
+    Bx(x + w / 2, h - 1.6, 0, w, 3.2, 18, 1.4, '#f2c53a', { rim: .4 });
+  },
   skplint(x, w, h) { for (let k = 0; k < 3; k++) Bx(x + w / 2, 4.6 + k * 8.4, 0, w - k * 1.6, 8, 22, 1, k % 2 ? '#c89058' : '#d6a068', { rim: .4 }); Bx(x + w / 2, h - 3, 0, w - 2, 6, 22, 2.6, '#8a5a3a', { rim: .5 }); for (const q of [-9, 9]) Bx(x + w / 2 + q, 13, 11.4, 6, 2.4, .8, .4, '#4a2c1c', NS); },
 });
 function rumHylla(l) {
+  if (l.inne === 'tak') { Bx(l.x + l.w / 2, FLOOR - l.y - 1.6, -10, l.w + 4, 3.2, 44, .8, '#2b4a43', NS); for (const q of [l.x + 2, l.x + l.w - 2]) Cap([q, 0, 8], [q, FLOOR - l.y - 3, 8], 1.4, 1.4, '#2a3a37', { spec: .5 }); return; }
+  if (l.inne === 'cykel') { const h = FLOOR - l.y, a = l.x + 4, b = l.x + l.w - 4; Bx(l.x + l.w / 2, h - 1.8, -4, l.w, 3.6, 40, .9, '#2b4a43', { rim: .4 }); for (const q of [a, b]) for (const z of [-18, 10]) Cap([q, 0, z], [q, h - 3, z], 1.2, 1.2, '#4a585c', { spec: .7 }); for (const y of [12, 30, 46]) Cap([a, y, -18], [b, y, -18], .7, .7, '#7c898c', { spec: .7 });
+    for (const [q, f] of [[l.x + 20, '#3f6f9a'], [l.x + 46, '#a8443a']]) { for (const d of [-8, 8]) put(torus(6.6, .8), T(q + d, 7.4, -8), '#22262a', { spec: .4 }); Cap([q - 8, 7.4, -8], [q - 3, 17, -8], .7, .7, f, { spec: .7 }); Cap([q - 3, 17, -8], [q + 6, 17, -8], .7, .7, f, { spec: .7 }); Cap([q - 3, 17, -8], [q, 7.4, -8], .7, .7, f, { spec: .7 }); Cap([q, 7.4, -8], [q + 6, 17, -8], .7, .7, f, { spec: .7 }); Cap([q + 8, 7.4, -8], [q + 5.4, 20.5, -8], .7, .7, f, { spec: .7 }); Cap([q + 3, 21, -8], [q + 7, 21, -8], .6, .6, '#22262a', NS); Bx(q - 4, 19, -8, 5, 1.4, 2.4, .6, '#22262a', NS); } return; }
+  if (l.inne === 'gren') { const h = FLOOR - l.y, m = l.x + l.w / 2, C = ['#5f8a48', '#6d9a52', '#7cab5e']; Cap([m + 6, -4, -24], [m + 2, h + 34, -22], 8.4, 5, '#6f5644', { rim: .4 }); Cap([m + 2, h - 26, -20], [l.x + 4, h - 4, -2], 4, 2.6, '#6f5644', { rim: .4 }); Cap([m + 2, h - 22, -20], [l.x + l.w - 4, h - 4, -2], 4, 2.6, '#6f5644', { rim: .4 }); Cap([l.x, h - 3, 0], [l.x + l.w, h - 3, 0], 3, 3, '#7d6250', { rim: .4 });
+    vind(1, 80, () => { for (const [a, b, c, r, q] of [[0, 44, -34, 34, 1], [-34, 22, -34, 24, 0], [36, 24, -32, 25, 0], [-18, 66, -36, 24, 2], [24, 66, -36, 23, 2], [-50, 2, -30, 15, 0], [54, 4, -30, 15, 1]]) E(m + a, h + b, c, r, r * .9, r * .7, C[q], { rim: .5 }); }); return; }
   const y = FLOOR - l.y, m = l.x + l.w / 2;
   if (l.inne === 'gym') { Bx(m, y - 2.4, 0, l.w, 4.8, 22, 1.4, '#d9a862', { rim: .5, spec: .4 }); for (const q of [l.x + 4, l.x + l.w - 4]) Cap([q, 0, -9], [q, y - 4, -9], 1.6, 1.6, '#5a6a80', { spec: .7 }); Bx(m, y - 5.4, 11.2, l.w, 2, 1, .4, '#c84a3a', NS); return; }
   Bx(m, y - 1.8, -2, l.w, 3.6, 22, 1, '#b98552', { rim: .5 }); for (const q of [l.x + 8, l.x + l.w - 8]) Cap([q, y - 3, 6], [q, y - 14, -14], 1, 1, '#5a6274', NS);
@@ -6082,8 +6094,9 @@ function bokItem(x, y, i) {
   const f = BOKF[i % 5]; halo(x, y + 2, -5, 17, f, .45);
   at(mm(T(x, y + 1 + Math.sin(S.t / 18 + i) * 1.2, 2), Ry(.45 + Math.sin(S.t / 34 + i) * .5), Rz(-.14)), () => { Bx(0, 0, -1.7, 11, 14, 1, .4, f, { rim: .6, spec: .4 }); Bx(0, 0, 1.7, 11, 14, 1, .4, f, { rim: .6, spec: .4 }); Bx(.5, 0, 0, 10, 12.8, 2.6, .3, '#fbf6e8', NS); Bx(-5.3, 0, 0, 1.4, 14, 4.4, .7, f, { rim: .6 }); Bx(.8, 2.4, 2.4, 6.4, 3.4, .3, .1, '#fbf6e8', NS); });
 }
-function loSmiter() { const q = S.loS; if (!S.lo && S.mott && q && q.n < LEVEL.loV.length && q.x) catModel({ x: q.x, f: FLOOR, dir: q.v || S.p.x > q.x ? 1 : -1, ph: q.v ? S.t * .62 : 0, idle: q.v ? 0 : 99, air: false, t: S.t, z: 2, v: q.v, mun: 0, mj: 0 }); }
+function loSmiter() { const q = S.loS; if (!S.lo && S.mott && q && q.n < LEVEL.loV.length && q.x) catModel({ x: q.x, f: FLOOR - Math.max(0, ...LEVEL.solids.map(o => { const u = (q.x - o.x - o.w / 2) / (o.w / 2 + 34); return Math.abs(u) < 1 ? (o.h + 12) * (1 - u * u) : 0; })), dir: q.v || S.p.x > q.x ? 1 : -1, ph: q.v ? S.t * .62 : 0, idle: q.v ? 0 : 99, air: false, t: S.t, z: 2, v: q.v, mun: 0, mj: 0 }); }
 function skolLive(on) {
+  if (on(2030, 110) && !S.taken.has('l1')) { const d = Math.hypot(S.p.x + 6 - 2081, S.p.y - 2), mal = Math.max(0, Math.min(1, (d - 34) / 50)); S.lovk = (S.lovk === undefined ? 1 : S.lovk) + (mal - (S.lovk === undefined ? 1 : S.lovk)) * .12; const k = S.lovk; if (k > .04) for (const [a, b, r, f] of [[0, 2, 15, '#6d9a52'], [-15, -5, 11, '#5f8a48'], [15, -4, 11.5, '#7cab5e'], [2, 15, 11, '#7cab5e']]) E(2085 + a * (2 - k), 184 + b, 16, r * k, r * k * .9, r * k * .8, f, { rim: .5, cast: false }); }
   const L = LEVEL, t = S.t;
   for (const d of L.sdorr) if (on(d.x - 14, 28)) put(KON(), mm(T(d.x, (d.ut ? 92 : 64) + Math.sin(t / 16) * 1.6, d.ut ? -50 : -10), Rx(Math.PI), Sc(7, 6.4, 7)), '#ffffff', { glow: .7, cast: false });
   for (const z of L.zoner) if (on(z.a, z.b - z.a)) {
@@ -6094,29 +6107,14 @@ function skolLive(on) {
 }
 
 function jattetrad(L, sno) {
-  const mx = (L.torn.a + L.torn.b) / 2, H_ = y => FLOOR - y, BARK = { rim: .5 }, F = { rim: .9, fur: [.6, .6, .6, 1] }, C = sno ? ['#f4f9ff', '#dfeaff', '#ffffff'] : ['#e8742a', '#f0b430', '#d8542a', '#f8cc4a', '#e0942a'];
-  const lov = (x, y, rx, ry, n, f) => { for (let k = 0; k < n; k++) { const a = k * 2.4, r = Math.sqrt((k + .5) / n), q = 8 + rnd(f + k) * 6; E(x + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r, -128 + (1 - r) * 22 + rnd(f + k * 3) * 6, q * 1.25, q, q, C[Math.floor(rnd(f + k * 7) * C.length)], F); } };
-  // stammen och de stora grenarna bakom
-  for (let k = 0; k < 9; k++) { const a = k / 9 * TAU; Cap([mx + Math.cos(a) * 46, -8, -128 + Math.sin(a) * 18], [mx + Math.cos(a) * 24, 590, -128 + Math.sin(a) * 10], 34, 20, k % 2 ? '#7a4c30' : '#6a4028', BARK); Cap([mx + Math.cos(a) * 30, 34, -120], [mx + Math.cos(a) * 128, -6, -110 + Math.sin(a) * 26], 17, 6, '#6a4028', BARK); }
-  for (const [y, d, l] of [[96, -1, 190], [150, 1, 200], [250, -1, 180], [300, 1, 190], [390, -1, 190], [440, 1, 180], [520, -1, 150], [540, 1, 150]]) { Cap([mx, y, -124], [mx + d * l, y + 46, -112], 15, 7, '#74482e', BARK); lov(mx + d * (l - 4), y + 66, 56, 34, 24, y); }
-  for (let k = 0; k < 7; k++) lov(mx - 190 + k * 63, 596 + (k % 2) * 26, 62, 42, 22, k * 31);
-  // ljusa fönster och dörrar i stammen
-  for (const [x, y] of [[mx - 8, 56], [mx + 18, 178], [mx - 18, 296], [mx + 4, 420]]) { put(ROR(), mm(T(x, y, -90), Rx(Math.PI / 2), Sc(30, 5, 30)), '#4a2c1c'); put(ROR(), mm(T(x, y, -87), Rx(Math.PI / 2), Sc(23, 3, 23)), '#ffd980', { glow: .7, cast: false }); Bx(x, y, -85, 2, 23, 1, .4, '#4a2c1c', NC); Bx(x, y, -85, 23, 2, 1, .4, '#4a2c1c', NC); }
-  for (const v of L.vagg) {
-    const y = H_(v.y), cx = v.x + v.w / 2;
-    if (v.stock) { for (let k = 0; k < 3; k++) { const z = 10 - k * 17; Cap([cx, y - v.h - 4, z], [cx, y - 4, z], 8.4, 8, k % 2 ? '#8a5836' : '#9c6640', BARK); E(cx, y - 2, z, 8, 3.4, 8, sno ? '#ffffff' : '#c8935c', NC); } for (let h = 40; h < v.h - 20; h += 74) put(torus(8.4, 1.1), mm(T(cx, y - v.h + h, 10), Rx(Math.PI / 2), Sc(1.08)), '#e8d0a0', NC); continue; }
-    if (v.tunn) { Bx(cx, y - 3.4, -4, v.w, 6.8, 30, 2, '#c8935c', { rim: .5 }); Bx(cx, y - .4, -4, v.w + 2, 2, 31, 1, sno ? '#ffffff' : '#8cc04a', { rim: .5 }); Cap([cx, y - 5, -14], [cx + (cx < mx ? 20 : -20), y - 34, -70], 3, 4.4, '#74482e', BARK); continue; }
-    const n = Math.round(v.w / 20), w = v.w / n; for (let k = 0; k < n; k++) Bx(v.x + w * (k + .5), y - 7, -4, w - .9, 13, 46, 1.6, ['#b07a48', '#bc8652', '#a66f40'][k % 3], { rim: .5 });
-    Bx(cx, y - .2, -4, v.w + 1, 2.4, 47, 1.1, sno ? '#ffffff' : '#86bc46', { rim: .5 }); for (let k = 0; k < v.w / 9; k++) E(v.x + 3 + k * 9, y - 2.2 - rnd(k) * 2, 19, 5.4, 3 + rnd(k + 4) * 2.4, 2.6, sno ? '#f4f9ff' : ['#7cb03e', '#92c850'][k % 2], NC);
-    for (let k = 0; k < v.w / 74; k++) { const x = v.x + 34 + k * 74; if (x > v.x + v.w - 10) break; Cap([x, y - 14, 10], [x, y - 24, 10], .5, .5, '#4a3020', NC); E(x, y - 28, 10, 3.6, 4.4, 3.6, '#ffe39a', { glow: 1, cast: false }); Bx(x, y - 23.4, 10, 4.4, 1.6, 4.4, .6, '#4a3020', NC); }
-    for (let k = 0; k < v.w / 60; k++) Cap([v.x + 12 + k * 60, y + 2, -24], [v.x + 12 + k * 60, y + 19, -24], 1.3, 1.1, '#d8a86c', NC); Cap([v.x + 4, y + 17, -24], [v.x + v.w - 4, y + 17, -24], 1.1, 1.1, '#e8c48a', NC);
-  }
-  // hålet som pumporna kommer ur, och kojan högst upp
-  put(ROR(), mm(T(L.torn.ut[0] + 2, H_(-54), -20), Rx(Math.PI / 2), Sc(30, 8, 30)), '#8a5836', BARK); put(ROR(), mm(T(L.torn.ut[0] + 2, H_(-54), -14), Rx(Math.PI / 2), Sc(23, 4, 23)), '#2a1812', NC);
-  const ty = H_(L.torn.topp); Cap([1136, ty, -30], [1136, ty + 74, -30], 1.8, 1.4, '#f4f0e6'); for (let k = 0; k < 5; k++) Bx(1140 + k * 6, ty + 64, -30, 6.2, 18 - k * 2.6, 1, .4, k % 2 ? '#6cb4ee' : '#ff7ab8', { rim: .5, cast: false });
+  const H_ = y => FLOOR - y, BARK = { rim: .5 }, v = L.vagg[0], y = H_(v.y), m = v.x + v.w / 2, S_ = '#3c4a52', M = { spec: .7, rim: .4 };
+  for (const x of [v.x + 4, v.x + v.w - 4]) for (const z of [-20, 14]) { Cap([x, -2, z], [x, z < 0 ? y + 30 : y - 4, z], 1.9, 1.9, S_, M); }
+  Bx(m, y - 3.2, -3, v.w, 6.4, 38, 1.2, '#b98a5c', { tex: TEX.plank, planar: 34, rim: .3 }); Bx(m, y - .4, -3, v.w + 1, 1.2, 39, .5, sno ? '#ffffff' : '#c99a6a', { rim: .3 });
+  for (const h of [14, 29]) Cap([v.x + 4, y + h, -20], [v.x + v.w - 4, y + h, -20], 1, 1, S_, M); for (let k = 1; k < 8; k++) Cap([v.x + 4 + k * 13, y, -20], [v.x + 4 + k * 13, y + 29, -20], .5, .5, S_, NC);
+  for (const t of L.stegar) { for (const q of [-7, 7]) Cap([t.x + q, -2, 13], [t.x + q, y + 12, 13], 1.2, 1.2, '#c9ced0', M); for (let h = 6; h < y; h += 9) Cap([t.x - 7, h, 13], [t.x + 7, h, 13], .9, .9, '#e2e5e6', M); }
   // rutschkanan
   const [a, , c] = L.torn.bana, yy = x => { const u = (x - a) / (c - a); return H_(L.torn.bana[1] + (L.torn.bana[3] - L.torn.bana[1]) * u * u * (3 - 2 * u)); }; const N = 44;
-  for (let k = 0; k < N; k++) { const x0 = a + (c - a) * k / N, x1 = a + (c - a) * (k + 1) / N, y0 = yy(x0), y1 = yy(x1), l = Math.hypot(x1 - x0, y1 - y0) + 1.6, r = Math.atan2(y1 - y0, x1 - x0); at(mm(T((x0 + x1) / 2, (y0 + y1) / 2, -2), Rz(r)), () => { Bx(0, -2.4, 0, l, 4.4, 26, 1.2, k % 6 < 3 ? '#ffb83a' : '#ffcf5e', { spec: .9, rim: .6 }); for (const z of [-14, 14]) Bx(0, 1.6, z, l, 9, 3, 1.4, '#e8483a', { spec: .8, rim: .6 }); }); if (k % 7 === 3) Cap([x0, y0 - 5, -8], [x0, -2, -8], 2.6, 2.6, '#8a5836', BARK); }
+  for (let k = 0; k < N; k++) { const x0 = a + (c - a) * k / N, x1 = a + (c - a) * (k + 1) / N, y0 = yy(x0), y1 = yy(x1), l = Math.hypot(x1 - x0, y1 - y0) + 1.6, r = Math.atan2(y1 - y0, x1 - x0); at(mm(T((x0 + x1) / 2, (y0 + y1) / 2, -2), Rz(r)), () => { Bx(0, -2.4, 0, l, 4.4, 26, 1.2, '#c9cfd2', { spec: 1, rim: .4 }); for (const z of [-14, 14]) Bx(0, 1, z, l, 7, 2, .9, '#b23b34', { spec: .6, rim: .4 }); }); if (k % 7 === 3) Cap([x0, y0 - 5, -8], [x0, -2, -8], 1.8, 1.8, '#3c4a52', BARK); }
 }
 function rullPumpor() { for (const e of S.rull || []) { at(mm(T(e.x + 7, FLOOR - e.y - 7, 0), Rz(e.a)), () => at(T(0, -7.4, 0), () => pumpa(0, 0, 9.4))); contact(e.x + 7, e.y + 14, 9); } }
 function kojtrad(x, z) {                                                        // den gamla eken med trädkojan
@@ -6138,8 +6136,9 @@ const OMR = ['lek', 'tradgard', 'park', 'skog'], OML = 440;                     
 function skolvarld(L) {
   const X1 = L.mainW + 120;
   for (let x = -260; x < X1; x += 240) { Bx(x + 120, -7, -118, 240.5, 10, 180, .6, '#ffffff', { tex: TEX.gras, planar: 90, cast: false, rim: .1 }); Bx(x + 120, -42, -33, 240.5, 62, 6, .6, '#5a3a2a', { cast: false, tex: TEX.dirt, planar: 60 }); }
-  for (let x = -40, k = 0; x < X1; x += 62 + rnd(k) * 46, k++) hosttrad(x, -168 - rnd(k + 5) * 30, [1, 0, 3, 2, 0, 1][k % 6], .92 + rnd(k + 2) * .3, .45);                    // skogsbrynet längst bort
-  for (let x = -220, k = 0; x < X1; x += 17 + rnd(k) * 15, k++) E(x, 1 + rnd(k + 3) * 4, -206 + rnd(k + 8) * 10, 15 + rnd(k + 1) * 8, 11 + rnd(k + 2) * 8, 10, ['#7c9c42', '#b98a34', '#8aa84a', '#c06a34', '#6c9040'][Math.floor(rnd(k + 5) * 5)], { rim: .9, cast: false, fur: [.35, .35, .35, 1.4] });
+  for (let x = -60, k = 0; x < X1; x += 250 + rnd(k) * 120, k++) rentrad(x, -172, k % 3, 1.05 + rnd(k + 2) * .25);
+  if (0) for (let x = -40, k = 0; x < X1; x += 62 + rnd(k) * 46, k++) hosttrad(x, -168 - rnd(k + 5) * 30, [1, 0, 3, 2, 0, 1][k % 6], .92 + rnd(k + 2) * .3, .45);                    // skogsbrynet längst bort
+  for (let x = -260; x < X1; x += 240) Bx(x + 120, 5, -202, 240.6, 18, 14, 5, '#6d9455', { cast: false, rim: .5 });                  // klippt häck
   for (const t of L.tunnels || []) {                                            // tegelvalv med murgröna, där bara Alma får plats
     const m = t.x + t.w / 2, K = { tex: TEX.tegel, planar: 30, rim: .5 }; Bx(m, 16 + t.h / 2, -2, t.w, t.h - 32, 26, 1.2, '#ffffff', K); for (const d of [-1, 1]) Bx(m + d * (t.w / 2 - 4), 16, -2, 8, 32.5, 26, .8, '#ffffff', K);
     Bx(m, 15, -2.6, t.w - 15, 30, 24, 4, '#2a1a1c', { cast: false }); for (let k = 0; k <= 8; k++) { const a = k / 8 * Math.PI; at(mm(T(m + Math.cos(a) * 9.6, 20 + Math.sin(a) * 9.6, 11.6), Rz(a)), () => Bx(0, 0, 0, 5, 3.5, 2, .7, k === 4 ? '#ffe9c0' : '#e2cba6', { rim: .5 })); } for (const d of [-1, 1]) for (let k = 0; k < 4; k++) Bx(m + d * 9.6, 2.6 + k * 4.8, 11.6, 5, 4.3, 2, .7, k % 2 ? '#e2cba6' : '#d4ba94', { rim: .5 });
@@ -6147,22 +6146,14 @@ function skolvarld(L) {
     for (let k = 0; k < 64; k++) { const u = Math.pow(rnd(k + t.x), 1.4), q = (rnd(k + 70) - .5) * t.w * 1.05; leafAt2(m + q, t.h - 1 - u * 74 * (.35 + Math.abs(q) / t.w * 1.5), 11.4 + rnd(k + 5) * 1.4, -1.57 + (rnd(k + 9) - .5) * 1.8, 5.4, k % 5 === 0 ? LOVC[k % 4] : ['#5f9436', '#86b048', '#4a7e2e'][k % 3], .35); }
     for (const [d, h] of [[-1, 12], [1, 9]]) vind(1.2, 12, () => strax(m + d * (t.w / 2 + 2), -1, 8, 11, h, t.x + d + 3));
   }
+  const fri = (x, m) => !(L.hus || []).some(h => x > h.a - m && x < h.b + m) && !(L.torn && x > L.torn.a - 20 && x < L.torn.b + 260) && x < L.goal - 110;
   for (let i = 0, a = -180; a < X1; a += OML, i++) {
-    const o = OMR[i % 4], b = a + OML, m = a + OML / 2, v = Math.floor(i / 4) % 2; stangsel[o](a, b - 4);
-    if (o === 'lek') { (v ? gungor : lektorn)(a + 120, -84); (v ? lektorn : gungor)(a + 300, -88); hosttrad(a + 30, -112, 1); hosttrad(a + 210, -118, 3, 1.08); hosttrad(a + 396, -108, 2, .95); }
-    else if (o === 'tradgard') { vaxthus(a + 130, -86); for (let k = 0; k < 8; k++) solros(a + 208 + k * 11 + rnd(k) * 4, -62 - (k % 2) * 8, 32 + rnd(k + i) * 14); for (const [d, z, r] of [[226, -36, 6], [240, -34, 4.4], [318, -36, 7], [336, -35, 5], [60, -35, 5.4]]) pumpa(a + d, z, r); hosttrad(a + 340, -104, 0, 1.05); bjork(a + 400, -92, 1.05); bjork(a + 44, -100, .95); }
-    else if (o === 'park') { kojtrad(m, -92); bjork(a + 50, -84, 1.05); bjork(a + 78, -102, .9); hosttrad(a + 378, -106, 3, 1.05); hosttrad(a + 116, -122, 2, .9); }
-    else { for (const [d, z, f, k] of [[40, -92, 2, 1.1], [128, -110, 1, 1.15], [214, -82, 0, 1], [300, -112, 3, 1.12], [388, -90, 1, 1.05]]) hosttrad(a + d, z, f, k); bjork(a + 172, -98, 1); for (const [d, r] of [[84, 5], [93, 3.4], [258, 5.6], [270, 4], [348, 4.4]]) svamp(a + d, -36, r); }
-    for (let x = a; x < b; x += 15 + rnd(x) * 12) vind(1.2, 12, () => { strax(x, -2, -31 - rnd(x + 2) * 8, 10 + rnd(x + 6) * 5, 11 + rnd(x + 5) * 7, Math.floor(x + 900)); strax(x + 7, -2, -38, 9, 10 + rnd(x + 9) * 5, Math.floor(x + 903)); });
+    if (i % 2 === 0) { if (fri(a + 150, 50)) (i % 4 ? lektorn : gungor)(a + 150, -92); if (fri(a + 330, 50)) rentrad(a + 330, -108, i % 3, 1); }
+    else { if (fri(a + 90, 50)) rentrad(a + 90, -100, 0, 1.08); if (fri(a + 270, 50)) rentrad(a + 270, -116, i % 4 === 1 ? 1 : 2, .98); }
   }
-  for (const x of lovhogar(L)) lovhog(x, -17, 1);
   L.ground.forEach(([a, b]) => { if (L.sdorr && a > L.mainW) return; if (b > L.mainW + 40) b = Math.min(b, L.mainW);
-    for (let x = a + 6; x < b - 6; x += 10 + rnd(x) * 16) leafAt2(x, .35, -22 + rnd(x + 1) * 30, rnd(x + 2) * TAU, 3.6 + rnd(x + 3) * 2, LOVC[Math.floor(rnd(x + 4) * 4)], 1.45);                // löv på stenen
-    vind(1.2, 12, () => { for (let x = a + 3; x < b - 3; x += 4 + rnd(x) * 4.5) { const t = .5 + .5 * Math.sin(x * .021) + (rnd(x + 5) - .5) * .5; strax(x, -2.6, 13 + rnd(x + 1) * 2, 7 + rnd(x + 2) * 3, 4.2 + Math.max(0, t) * 5.4, Math.floor(x + 300)); } });
-    for (let x = a + 5; x < b - 5; x += 5 + rnd(x) * 4) put(TUVA(Math.floor(x) % 5), mm(T(x, -5.4, 15.4), Rx(Math.PI), Sc(7.5 + rnd(x + 4) * 3, 4 + rnd(x + 3) * 5.5, 5)), ['#5f9a34', '#77ae40', '#4f8a2e'][Math.floor(x) % 3], { two: 1, rim: .7 });   // gräs som hänger över kanten
-    for (let x = a + 40 + rnd(a) * 30; x < b - 20; x += 46 + rnd(x) * 80) vind(1.2, 12, () => { const c = ['#ffffff', '#ffd23d', '#ff9ac0', '#b08aff'][Math.floor(rnd(x) * 4)]; for (let k = 0; k < 3; k++) { const q = x + k * 3.4, h = 5 + rnd(x + k) * 4; Cap([q, -2, 14.6], [q + .6, h, 15], .28, .22, '#5f8f34', { cast: false }); for (let j = 0; j < 5; j++) leafAt2(q + .6, h, 15.2, j * 1.257, 2.3, c, .12); E(q + .6, h, 15.6, .65, .65, .4, c === '#ffd23d' ? '#b8642a' : '#ffc02e', { cast: false }); } });   // ängsblommor
-                                                 // gräskanten närmast
-    for (let x = a + 130 + rnd(a) * 60; x < b - 110; x += 560 + rnd(x) * 200) put(QUAD(), mm(T(x, .3, 0), Rx(-Math.PI / 2), Sc(84, 30, 1)), '#ffffff', { tex: TEX.krita, cast: false, spec: 0, rim: 0 });
+    for (let x = a + 40; x < b - 6; x += 90 + rnd(x) * 120) leafAt2(x, .35, -22 + rnd(x + 1) * 30, rnd(x + 2) * TAU, 3.4, LOVC[Math.floor(rnd(x + 4) * 4)], 1.45);
+    if (0) for (let x = a + 130 + rnd(a) * 60; x < b - 110; x += 560 + rnd(x) * 200) put(QUAD(), mm(T(x, .3, 0), Rx(-Math.PI / 2), Sc(84, 30, 1)), '#ffffff', { tex: TEX.krita, cast: false, spec: 0, rim: 0 });
   });
   for (let x = 190; x < L.mainW; x += 330) { Cap([x, -8, -40], [x, 60, -40], 1.7, 1.2, '#2f4450', { spec: .7 }); put(torus(2.6, .8), mm(T(x, 8, -40), Rx(Math.PI / 2)), '#3f5a66', { spec: .8 }); Cap([x, 60, -40], [x + 4, 66.6, -40], 1.1, 1, '#2f4450', { spec: .7 }); Cap([x + 4, 66.6, -40], [x + 11, 66, -40], 1, .8, '#2f4450', { spec: .7 }); put(geo('lykthatt', () => lathe([[5, 0], [4.4, 1.4], [1.4, 3.6], [.01, 5]], 18)), T(x + 11, 61.6, -40), '#2f4450', { spec: .8, two: 1 }); E(x + 11, 60.2, -40, 3, 3, 3, '#ffedaa', { glow: 1 }); }
 }
@@ -6171,8 +6162,6 @@ LEDGES.skola = l => {                                                           
   Bx(m, y - 3, 0, w + 4, 6, 22, 1.8, '#ffffff', { tex: TEX.plank, planar: 34, rim: .6, spec: .15 }); Cap([x - 2, y - 5.4, 10], [x + w + 2, y - 5.4, 10], 2.5, 2.5, '#8a5a38', { rim: .7, fur: [.12, .6, .6, 1] });
   for (const q of [x + 5, x + w - 5]) { const d0 = q < m ? 1 : -1; Cap([q, -3, -8], [q, y - 6, -8], 3, 2.4, '#8a6040', { rim: .6, fur: [.5, .1, .5, 1] }); for (const d of [0, 1.8, 3.6]) put(torus(3, .8), mm(T(q, y - 13 - d, -8), Rx(Math.PI / 2)), '#ecd8a8'); E(q - d0 * 3, .4, -6, 4.4, 2.6, 3.6, '#a89a8c', { fur: STONE }); Cap([q, y - 20, -8], [q + d0 * 11, y - 7, -6], 1.4, 1.4, '#a67a52'); }
   if (y > 60) { for (let k = y - 26; k > 12; k -= 13) Cap([x + 5, k, -8], [x + w - 5, k, -8], .55, .55, '#ecd8a8'); for (let q = x + 17; q < x + w - 8; q += 12) Cap([q, 4, -8], [q, y - 8, -8], .5, .5, '#ecd8a8'); }
-  E(x + 8, y - .9, -6, 9, 1.5, 6, '#86a440', { fur: [.8, .8, .8, 1] }); E(x + w - 9, y - 1, -7, 7, 1.4, 5, '#7a983a', { fur: [.8, .8, .8, 1] });
-  for (let k = 0; k < 4 + w / 14; k++) { const q = x + 1 + rnd(seed + k) * (w - 2), n = 3 + Math.floor(rnd(seed + k + 5) * 5); for (let j = 0; j < n; j++) leafAt2(q + Math.sin(j + k) * 1.2, y - 5 - j * 3, 12 + rnd(j) * .6, -Math.PI / 2 + (j % 2 ? .8 : -.8), 4.4, j > n - 3 && k % 2 ? LOVC[(j + k) % 4] : ['#5f9436', '#86b048', '#4a7e2e'][(j + k) % 3], .3); }
 };
 /* ---------- Emporia ---------- */
 Object.assign(TEX, {
@@ -7746,7 +7735,7 @@ function photoGirls(still) {                              // bilden före banan:
 function activeGirl(still) {
   if (closeUp()) return photoGirls(still);
   const p = S.p, i = S.active, down = p.squash / 9, up = !p.ground && p.vy < -2.5 ? 1 : 0, show = performance_();
-  const pose = S.rutsch ? 'rutsch' : S.riding ? 'ride' : S.swim ? 'swim' : S.vine ? 'hang' : S.bar ? 'armgang' : show >= 0 ? (i ? 'sing' : 'ball') : S.gang ? (S.gang.t < 42 ? 'run' : 'stand') : p.glide ? 'glide' : poseOf(p.ground, p.vx);
+  const pose = S.rutsch ? 'rutsch' : S.steg ? 'hang' : S.riding ? 'ride' : S.swim ? 'swim' : S.vine ? 'hang' : S.bar ? 'armgang' : show >= 0 ? (i ? 'sing' : 'ball') : S.gang ? (S.gang.t < 42 ? 'run' : 'stand') : p.glide ? 'glide' : poseOf(p.ground, p.vx);
   const breathe = p.ground && !p.vx && pose === 'stand' ? Math.sin(S.t / 18) * .35 : 0, soft = S.riding ? .4 : 1;
   // levande rörelser: studs i steget, huvudet vaggar, och en glädjehopp-puls när man plockar något
   const got = S.apples + S.stars + S.lives[0] + S.lives[1]; if (S.lastGot !== undefined && got > S.lastGot) S.cheer = 16; S.lastGot = got;
@@ -7772,7 +7761,7 @@ function friend(still) {
   const goal = S.riding ? p.x - p.face * 38 - f.x : -f.face * (show >= 0 ? 27 : 19);
   if (S.motLag) { lag = S.motLag; S.motLag = 0; }
   if (lag === null || Math.abs(goal - lag) > 140) lag = goal; else if (!still) lag += (goal - lag) * .14;
-  const pose = f.rut !== undefined ? 'rutsch' : S.riding ? 'ride' : f.swim ? 'swim' : f.bar ? 'armgang' : show >= 0 ? (i ? 'sing' : 'ball') : S.gang ? (S.gang.t < 52 ? 'run' : 'stand') : poseOf(f.ground, f.vx);
+  const pose = f.rut !== undefined ? 'rutsch' : f.steg ? 'hang' : S.riding ? 'ride' : f.swim ? 'swim' : f.bar ? 'armgang' : show >= 0 ? (i ? 'sing' : 'ball') : S.gang ? (S.gang.t < 52 ? 'run' : 'stand') : poseOf(f.ground, f.vx);
   girlAt(i, f.x + (pose === 'rutsch' ? 0 : lag), o.y + (pose === 'armgang' ? (21.6 + AV.hy) * (i ? .066 : -.066) : 0), { pose, t: show >= 0 ? show : S.t + 7, face: S.riding ? p.face : f.face, arm: (f.arm || 0) + 1.2, z: show >= 0 ? -3 : -9, still, blink: blinks(i),
     swim: f.swim, happy: pose === 'ball' || pose === 'swim', odo: S.odo + 9, pitch: f.rut !== undefined ? Math.atan(f.rut) : f.swim ? f.pitch : S.riding && !o.ground ? -.14 : 0 });
 }
@@ -7883,7 +7872,6 @@ function draw(cam, zoom, camY) {
   list = []; front = []; glows = [];
   if (INZ < GD) things(cam - 60, cam + W / zoom + 60);
   if (emp) { ROOT = T(-GOFF, 0, -GD); things(cam + GOFF - 60, cam + GOFF + W / zoom + 60); ROOT = I; try { empLive(cam - 80, cam + W / zoom + 80); } catch (e) { ROOT = I; console.error('emporia', e); } }
-  if (S.rull && S.rull.length) rullPumpor();
   if (LEVEL.sdorr) loSmiter();
   const gq = emp ? null : ghostNow();
   if (gq && gq.x > cam - 30 && gq.x < cam + W / zoom + 30) {
