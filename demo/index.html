@@ -4920,12 +4920,32 @@ function hangAt(v, face) {                                // var kroppen ska var
 }
 const jublar = () => !!(S.duell && S.duell.st === 'mal' && S.duell.t > 16);
 const jubelHopp = i => { const t = S.duell ? S.duell.t : 0; return i && t < 110 ? 0 : Math.abs(Math.sin((t + i * 14) / 11)) * 15; };
-const ibGrepp = (hips, lean, sd, sving, dr) => {                          // övre handen i skaftets topp, nedre en bit ner, bladet platt i golvet framför fötterna
-  const top = [-sd * 1.4, hips[1] + 5, hips[2] + 8.4], blad = [sd * 4 + dr, 1, top[2] + 14.5 + sving], low = mix3(top, blad, .27), c = Math.cos(lean), q = Math.sin(lean), loc = p => { const y = p[1] - hips[1], z = p[2] - hips[2]; return [p[0], y * c + z * q, z * c - y * q]; };
-  return { top, blad, arms: [-1, 1].map(e => armTo(e, loc(e === sd ? low : top), [e, -.5, e === sd ? -.1 : -.5])) };
+const ibGrepp = (hips, lean, sd, sving, dr) => {                          // övre handen i skaftets topp vid höften, nedre en bit ner, klubban snett framför kroppen
+  const top = [-sd * 3.1, hips[1] + 3.6, hips[2] + 8], blad = [sd * 4.6 + dr, .5, top[2] + 13.5 + sving], c = Math.cos(lean), q = Math.sin(lean), loc = p => { const y = p[1] - hips[1], z = p[2] - hips[2]; return [p[0], y * c + z * q, z * c - y * q]; };
+  const A0 = loc(top), z = norm(sub3(loc(blad), A0));                                          // z = längs skaftet mot bladet, dit tummarna pekar
+  return { top, blad, arms: [-1, 1].map(e => {
+    const g = mix3(A0, loc(blad), e === sd ? .33 : .05), sh = [e * 4.55, 9.5, 0], r = sub3(sh, g), k = r[0] * z[0] + r[1] * z[1] + r[2] * z[2], y = norm([r[0] - z[0] * k, r[1] - z[1] * k, r[2] - z[2] * k]), x = cross(y, z), m = x[0] * e * .5 + x[1] * .5 + x[2] > 0 ? 1 : -1;
+    const A = armTo(e, g, [e, -.5, e === sd ? -.1 : -.5]), w = step3(step3(g, y, 2.1), z, -.5), [elbow] = ik(sh, w, 5.9, 5.3, [e, -.5, e === sd ? -.1 : -.5]);
+    return { ...A, elbow, wrist: w, hand: g, gm: m, gM: [...x, 0, ...y, 0, ...z, 0, ...g, 1] };
+  }) };
+};
+const grepGeo = m => bake('grepp' + m, () => {                                            // handen runt skaftet: handrygg, fyra fingrar runt om och tummen på andra sidan
+  const V = '#ffffff', P = (g, r, z) => [m * Math.cos(g) * r, Math.sin(g) * r, z]; E(m * .72, 1.02, -.1, .92, .98, 1.32, V); Cap([0, 2, -.4], [m * .45, 1.2, -.2], 1, .95, V);
+  for (let f = 0; f < 4; f++) { const z = .98 - f * .64, r = [.42, .43, .41, .36][f], a = [.62, -.25, -1.15, -2.05].map(g => P(g, 1.12, z)); for (let k = 0; k < 3; k++) Cap(a[k], a[k + 1], r * (1 - k * .05), r * (.95 - k * .05), V); }
+  Cap([-m * .1, 1.35, .75], [-m * .85, .85, 1.5], .55, .48, V); Cap([-m * .85, .85, 1.5], [-m * 1.02, -.15, 1.85], .48, .4, V);
+});
+const ibBlad = v => bake('ibblad' + v, () => {                                         // bladet: böjd ram med snedställda ribbor, hålen är riktiga
+  const V = '#ffffff', L = 9.6, bx = u => v * (1.5 * u * u - .1), hj = u => .42 + .18 * u, tp = u => 2.5 + 1.25 * Math.sin(Math.min(1, u * 1.18) * 1.9) - Math.max(0, u - .82) * 5.2, p = (u, h) => [bx(u) + v * h * .18, hj(u) + (tp(u) - hj(u)) * h, -1.2 + u * L], N = 10;
+  for (let k = 0; k < N; k++) { const a = k / N, b = (k + 1) / N; Cap(p(a, 0), p(b, 0), .4, .4, V); Cap(p(a, 1), p(b, 1), .34, .34, V); } Cap(p(0, 0), p(0, 1), .42, .42, V); Cap(p(1, 0), p(1, 1), .38, .36, V);
+  for (let k = 0; k < 8; k++) { const a = .02 + k * .115; Cap(p(a, 0), p(Math.min(1, a + .13), 1), .2, .2, V); Cap(p(a + .13, 0), p(a, 1), .2, .2, V); } for (let k = 0; k < N; k++) Cap(p(k / N, .5), p((k + 1) / N, .5), .17, .17, V);
+});
+const BLADV = { spec: .5, rim: .5, glow: .06 };
+const skaft = (ner, upp) => {                                                             // skaftet: svart kolfiber, vit lindning upptill och en ändknopp
+  Cap(ner, upp, .46, .5, '#16181e', { spec: .9, rim: .5 }); const a = mix3(upp, ner, .4), d = norm(sub3(upp, ner)); Cap(a, upp, .6, .64, '#f2f3f6', { rim: .4 }); for (let k = 0; k < 9; k++) { const c = mix3(a, upp, (k + .5) / 9); Cap(c, step3(c, d, .16), .67, .67, '#cfd3dc', { cast: false }); }
+  E(upp[0], upp[1], upp[2], .85, .85, .85, '#16181e', { spec: .5 }); Cap(mix3(ner, upp, .3), mix3(ner, upp, .36), .52, .52, '#f2f3f6', { cast: false });
 };
 const ibSving = () => { const u = S.klt > 0 ? 1 - S.klt / 12 : 0; return u ? u < .4 ? -17 * Math.sin(u / .4 * 1.57) : -17 + 26 * Math.sin((u - .4) / .6 * 1.57) : 0; };
-const ibKlubba = ({ top, blad }, f) => { Cap([blad[0], blad[1] + 1, blad[2]], top, .7, .75, '#22262f', { spec: .8 }); Cap(mix3(top, blad, .42), step3(top, norm(sub3(top, blad)), 1.4), .98, .98, '#f4f6fa', { rim: .5 }); at(T(...blad), () => { Bx(0, 1.7, 4.2, .8, 3.6, 10, .4, f, { rim: .5 }); Cap([0, .3, -1], [0, .5, 9.4], .8, .8, '#2f74d8', { rim: .5 }); Cap([0, 3.4, -.8], [0, 3.1, 9.2], .6, .6, '#2f74d8', { rim: .5 }); for (let q = 0; q < 3; q++) E(0, 1.8, 1.6 + q * 2.7, .95, .7, .85, '#12305f', { cast: false }); }); };
+const ibKlubba = ({ top, blad }) => { skaft([blad[0], blad[1] + 2, blad[2] - .6], top); at(T(...blad), () => put(ibBlad(blad[0] > 0 ? -1 : 1), I, '#fbfcff', BLADV)); };
 const RIG = {
   bio(i, st) { const hips = [0, 15, 0], w = Math.sin(S.t / 46 + i * 2); return { hips, lean: -.1, tilt: w * .07, arms: [-1, 1].map(q => armTo(q, [q * 2.6, 3.4, 7], [q, -.5, 0])), legs: [-1, 1].map(q => legTo(q, hips, [q * 3, 2.6, 9], [0, .6, 1])) }; },
   klubb(i, st) {
@@ -5169,7 +5189,7 @@ function girlModel(i, st) {                              // fötterna i (0, 0, 0
         Cap(L.hip, L.knee, 2.1, 1.55, skin, SK); Cap(L.knee, L.ankle, 1.55, 1.05, skin, SK);
         Cap(mix3(L.knee, L.ankle, .42), L.ankle, 1.55, 1.3, nat ? Q.a : '#f6f6fb', { ...cloth, veck: [.5, 3, .5, .16] }); Cap(mix3(L.knee, L.ankle, .38), mix3(L.knee, L.ankle, .44), 1.68, 1.66, nat ? Q.a : '#f6f6fb', slat);
         const hem = mix3(L.hip, L.knee, .62);
-        Cap(L.hip, hem, 2.55, 2.45, black, cloth); Cap(mix3(L.hip, L.knee, .59), hem, 2.5, 2.52, black, slat);
+        Cap(L.hip, hem, 2.15, 2.45, black, cloth); Cap(mix3(L.hip, L.knee, .59), hem, 2.5, 2.52, black, slat);
         Cap([L.hip[0] + L.side * 2.35, L.hip[1], L.hip[2]], [hem[0] + L.side * 2.36, hem[1], hem[2]], .34, .34, K.side, { cast: false, glow: K.glow ? .8 : 0 });
       } else {
         Cap(L.hip, L.knee, 2.45, 2.05, K.p, cloth); Cap(L.knee, L.ankle, 2.05, 1.95, K.p, { ...cloth, veck: [.7, 2.8, .7, .34] }); Cap(mix3(L.knee, L.ankle, .9), mix3(L.knee, L.ankle, .97), 2.05, 2.1, K.p, slat);
@@ -5211,7 +5231,7 @@ function girlModel(i, st) {                              // fötterna i (0, 0, 0
         E(ball[0], ball[1], ball[2], 1.7, 1.7, 1.7, '#8d93a8', { spec: 1, rim: 1.4 });               // nätkulan
         put(torus(1.55, .38), mm(T(...step3(ball, along, -.75)), Rz(-Math.atan2(along[0], along[1]))), '#ff5fa2', { spec: .8, glow: .35 });
       }
-      for (const { side, sh, elbow, wrist, hand } of arms) {
+      for (const { side, sh, elbow, wrist, hand, gM, gm } of arms) {
         if (!hk) Cap([side * 1.7, i && !nat ? 10.7 : 10.5, -.3], [sh[0] - side * .35, sh[1] - .1, sh[2]], i && !nat ? 1.5 : 1.15, i && !nat ? 1.75 : 1.5, i && !nat ? black : K.s, slat);
         if (hk) { Cap(sh, elbow, 2, 1.75, '#17171a', cloth); Cap(elbow, wrist, 1.75, 1.5, '#17171a', cloth); Cap(mix3(sh, elbow, .62), mix3(sh, elbow, .95), 1.92, 1.82, '#c8202c', cloth); Cap(mix3(elbow, wrist, .86), wrist, 1.6, 1.56, '#c8202c', cloth); }
         else if (i === 0 || nat) {
@@ -5221,8 +5241,8 @@ function girlModel(i, st) {                              // fötterna i (0, 0, 0
           Cap(sh, elbow, 1.72, 1.6, black, hood); Cap(elbow, wrist, 1.6, 1.5, black, hood);
           Cap(mix3(elbow, wrist, .82), wrist, 1.34, 1.3, K.w, { glow: K.glow ? .7 : 0 });
         }
-        put(handGeo(side, pose === 'stand' ? 0 : pose === 'jump' || pose === 'swim' || pose === 'glide' && side < 0 ? 1 : 2), handM(hand, norm(sub3(hand, wrist))), skin, SK);
-        if (side === 1 && klubbaNu() && !['ride', 'swim', 'hang', 'armgang', 'rygg', 'ball', 'sing', 'glide', 'rutsch', 'klubb'].includes(st.pose)) klubba3(hand, lean);
+        if (gM) put(grepGeo(gm), gM, skin, SK); else put(handGeo(side, side === 1 && klubbaNu() && !rig ? 2 : pose === 'stand' ? 0 : pose === 'jump' || pose === 'swim' || pose === 'glide' && side < 0 ? 1 : 2), handM(hand, norm(sub3(hand, wrist))), skin, SK);
+        if (side === 1 && klubbaNu() && !['ride', 'swim', 'hang', 'armgang', 'rygg', 'ball', 'sing', 'glide', 'rutsch', 'klubb'].includes(st.pose)) klubba3(hand, wrist);
         if (st.pose === 'glide' && side === 1) {                            // paraplyet
           const top = [hand[0] - 1.5, hand[1] + 17, hand[2]];
           Cap(hand, top, .4, .4, '#3c3f4a');
@@ -6704,8 +6724,8 @@ function skolrum(z) {
   Bx(a + 10, 26, -46, 22, 52, 18, 1.4, '#b98552', NS); for (let r = 0; r < 3; r++) for (let q = 0; q < 5; q++) Bx(a + 2.4 + q * 3.8, 11 + r * 16, -37, 3.2, 11 + rnd(q + r) * 2, 4, .4, ['#4a6a8a', '#8a4a4a', '#5a7a5a', '#b08a4a', '#6a5a8a'][(q + r * 2) % 5], NS);
 }
 function q6(r) { return r * 5.6; }
-function klubbaModell(f) { Cap([0, 0, 0], [0, 28, 0], .75, .75, '#22262f', { spec: .8 }); Cap([0, 18, 0], [0, 28.6, 0], 1, 1, f, { rim: .5 }); for (let q = 0; q < 4; q++) Cap([0, -.6, q * 2.2], [0, 2.8, q * 2.2 + .6], .6, .6, '#f2f4f8', NS); Cap([0, -.6, -1], [0, 1.6, 8.6], .9, .8, f, { rim: .5 }); Cap([0, 3, 0], [0, 4, 8.4], .7, .6, f, { rim: .5 }); }
-function klubba3(hand, lean) { const u = S.klt > 0 ? Math.sin((1 - S.klt / 12) * Math.PI) : 0; at(mm(T(hand[0] + .6, hand[1], hand[2] + 1), Rx(-lean - .42 - u * 1.1), T(0, -24, 0)), () => klubbaModell(landslag() ? '#1c4f9c' : '#e0483f')); }
+function klubbaModell() { skaft([0, 1.8, -.4], [0, 28, 0]); put(ibBlad(1), T(0, -.4, 0), '#fbfcff', BLADV); }
+function klubba3(hand, wrist) { const u = S.klt > 0 ? Math.sin((1 - S.klt / 12) * Math.PI) : 0; at(mm(handM(hand, norm(sub3(hand, wrist))), T(.75, 1.15, 0), Rx(-Math.PI / 2 - .2 - u * .9), T(0, -24, 0)), () => klubbaModell()); }
 function bokItem(x, y, i) {
   const f = BOKF[i % 5]; halo(x, y + 2, -5, 17, f, .45);
   at(mm(T(x, y + 1 + Math.sin(S.t / 18 + i) * 1.2, 2), Ry(.45 + Math.sin(S.t / 34 + i) * .5), Rz(-.14)), () => { Bx(0, 0, -1.7, 11, 14, 1, .4, f, { rim: .6, spec: .4 }); Bx(0, 0, 1.7, 11, 14, 1, .4, f, { rim: .6, spec: .4 }); Bx(.5, 0, 0, 10, 12.8, 2.6, .3, '#fbf6e8', NS); Bx(-5.3, 0, 0, 1.4, 14, 4.4, .7, f, { rim: .6 }); Bx(.8, 2.4, 2.4, 6.4, 3.4, .3, .1, '#fbf6e8', NS); });
@@ -8026,7 +8046,7 @@ function person(kind, st) {
       else if (kk !== null) { tg = [side * 10, 10.5 + side * kb * 2, 1 - side * kb * 4]; bend = [side * .9, -.3, -.2]; }
       return armTo(side, tg, bend);
     });
-    for (const { side, sh, elbow, wrist, hand } of arms) {
+    for (const { side, sh, elbow, wrist, hand, gM, gm } of arms) {
       const fore = mix3(elbow, wrist, .12);
       if (rap) { Cap(sh, elbow, 2.25, 1.85, '#44669a', den); Cap(elbow, mix3(elbow, wrist, .86), 1.85, 1.6, '#44669a', den); Cap(mix3(elbow, wrist, .8), mix3(elbow, wrist, .9), 1.75, 1.75, '#33507e', den); }
       else if (chef) { Cap(elbow, wrist, 1.55, 1.15, skin, SK); Cap(sh, elbow, 2.15, 1.75, '#8fb4dc', den); Cap(mix3(sh, elbow, .86), fore, 1.95, 1.9, '#a9c8ea', den); }
@@ -8038,6 +8058,7 @@ function person(kind, st) {
         continue;
       }
       else { Cap(sh, elbow, 1.6, 1.4, skin, SK); Cap(elbow, wrist, 1.4, 1.1, side === -1 && !sv ? '#c9a58e' : skin, side === -1 && !sv ? { tex: inkTex, rim: .35, bump: 0 } : SK); Cap(sh, mix3(sh, elbow, .62), 2.1, 1.95, sv ? '#f7c81c' : side === 1 ? '#1b3fa0' : '#a3123c', cloth); if (side === 1) Cap(mix3(sh, elbow, .5), mix3(sh, elbow, .64), 2.1, 2.06, '#f2c21a', { glow: .1 }); }
+      if (gM) { put(grepGeo(gm), gM, skin, SK); continue; }
       E(hand[0], hand[1], hand[2], 1.45, 1.65, 1.35, skin, SK);
       for (let f = 0; f < 4; f++) { const d = norm(sub3(hand, wrist)), q = [hand[0] + (f - 1.5) * .68, hand[1], hand[2] + .25]; Cap(step3(q, d, .7), step3(q, d, 2.2 - Math.abs(f - 1.4) * .25), .44, .36, skin, SK); }
       Cap([hand[0] - side * .9, hand[1] + .2, hand[2] + .6], [hand[0] - side * 1.9, hand[1] + 1, hand[2] + 1.2], .5, .4, skin, SK);
