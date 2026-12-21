@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#5aa8f0"><meta name="robots" content="noindex,nofollow">
+<title>Alma &amp; Luna – demo 2</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#5aa8f0;font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI Variable Display",system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#svart{position:fixed;inset:0;background:#140a24;opacity:0;pointer-events:none;transition:opacity .35s}
+#hud{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;gap:12px;pointer-events:none;opacity:0;transition:opacity .4s}
+.spelar #hud{opacity:1}
+.bricka{display:flex;align-items:center;gap:6px;color:#fff;font-weight:900;font-size:24px;filter:drop-shadow(0 2px 2px #2a1a3599)}
+.bricka svg{width:30px;height:30px}
+#ord{display:flex;gap:.3em;background:#2a1a3566;border-radius:99px;padding:.15em .7em;font-size:20px;font-weight:900;color:#ffffff88}
+#ord:empty{display:none}
+#ord b.har{color:#ffd84a;transform:scale(1.2)}
+#katter{display:flex;gap:4px}
+.katt svg{width:26px;height:26px;opacity:.35;filter:grayscale(1)}
+.katt.har svg{opacity:1;filter:none}
+#lag{width:54px;height:30px;position:relative}
+#lag::before,#lag::after{content:"";position:absolute;bottom:0;width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-sizing:border-box}
+#lag::before{left:0;background:#ff8a2a}#lag::after{left:22px;background:#9a6ae0}
+#lag[data-vem="1"]::before{z-index:0}#lag[data-vem="1"]::after{z-index:1}
+#lag.en[data-vem="0"]::after,#lag.en[data-vem="1"]::before{opacity:.25}
+#nav{display:none;align-items:center;gap:4px;color:#fff;font-weight:900;font-size:22px;filter:drop-shadow(0 2px 2px #2a1a3599)}
+#nav svg{width:26px;height:26px}
+.nav #nav{display:flex}.nav #stj,.nav #ord,.nav #katter{display:none}
+#banamn{position:fixed;top:max(56px,calc(env(safe-area-inset-top) + 44px));left:0;right:0;text-align:center;color:#fff;font-weight:900;font-size:28px;filter:drop-shadow(0 2px 3px #2a1a35aa);pointer-events:none;opacity:0}
+.spelar:not(.nav) #banamn{animation:namn 2.6s ease forwards}
+@keyframes namn{0%{opacity:0;transform:translateY(-10px)}15%,70%{opacity:1;transform:none}100%{opacity:0}}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(5vh,env(safe-area-inset-top)) 0 max(6vh,env(safe-area-inset-bottom));box-sizing:border-box;transition:opacity .5s}
+.spelar #start{opacity:0;pointer-events:none}
+#logga{font-size:clamp(44px,11vh,96px);font-weight:900;letter-spacing:.02em;line-height:1;text-align:center}
+#logga .a{color:#7cc8ff}#logga .l{color:#ff86c0}#logga .h{color:#ff4f8a}
+#logga span{-webkit-text-stroke:6px #2a1a35;paint-order:stroke fill;filter:drop-shadow(0 5px 0 #2a1a3555)}
+#spela{font:inherit;font-weight:900;font-size:26px;color:#fff;background:#ff5a9a;border:4px solid #fff;border-radius:99px;padding:.35em 1.6em;box-shadow:0 6px 0 #c03a72;cursor:pointer}
+.knapp{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;background:#ffffff38;border:3px solid #ffffffaa;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .4s, transform .08s;touch-action:none}
+.spelar .knapp{opacity:1;pointer-events:auto}
+.knapp.ned{transform:scale(.9);background:#ffffff66}
+.knapp svg{width:34px;height:34px}
+#vK{left:max(18px,env(safe-area-inset-left))}#hK{left:calc(max(18px,env(safe-area-inset-left)) + 90px)}
+#hoppK{right:max(18px,env(safe-area-inset-right));width:88px;height:88px}#bytK{right:calc(max(18px,env(safe-area-inset-right)) + 104px)}
+@media (pointer:fine){.knapp{display:none}}
+#klar{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .4s}
+.klar #klar{opacity:1}
+#klarText{background:#2a1a35cc;border-radius:28px;padding:18px 34px;display:flex;flex-direction:column;align-items:center;gap:10px;color:#fff;font-weight:900;font-size:30px;transform:scale(.8);transition:transform .5s cubic-bezier(.3,1.8,.5,1)}
+.klar #klarText{transform:none}
+#klarText .rad{display:flex;align-items:center;gap:8px}#klarText svg{width:36px;height:36px}
+#klarText .ord b{color:#ffffff55}#klarText .ord b.har{color:#ffd84a}
+</style>
+</head>
+<body>
+<canvas id="duk"></canvas>
+<div id="hud">
+  <div style="display:flex;gap:14px;align-items:center">
+    <div class="bricka" id="stj"><svg viewBox="0 0 24 24"><path d="M12 1.8l3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.5 5.7 21.1l1.5-7.1L1.8 9.2 9 8.4z" fill="#ffd23a" stroke="#fff6d0" stroke-width="1.6" stroke-linejoin="round"/></svg><span id="stjAntal">0</span></div>
+    <div id="nav"><svg viewBox="0 0 24 24"><path d="M4 21c0-6 2-9 4-10L6 3l5 4h2l5-4-2 8c2 1 4 4 4 10z" fill="#f4ede4" stroke="#2a1a35" stroke-width="1.6" stroke-linejoin="round"/></svg><span id="totKatter">0</span></div>
+    <div id="katter"></div>
+  </div>
+  <div id="ord"></div>
+  <div id="lag" class="tva" data-vem="0"></div>
+</div>
+<div id="banamn"></div>
+<div id="start"><div id="logga"><span class="a">ALMA</span><span class="h">♥</span><span class="l">LUNA</span></div><button id="spela">Spela</button></div>
+<div id="klar"><div id="klarText"></div></div>
+<button class="knapp" id="vK" aria-label="Vänster"><svg viewBox="0 0 24 24"><path d="M15 4L7 12l8 8" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button class="knapp" id="hK" aria-label="Höger"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button class="knapp" id="bytK" aria-label="Byt"><svg viewBox="0 0 24 24"><path d="M4 9h13l-3-3M20 15H7l3 3" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button class="knapp" id="hoppK" aria-label="Hopp"><svg viewBox="0 0 24 24"><path d="M5 15l7-8 7 8" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<div id="svart"></div>
+<script>/*SPELET*/</script>
+</body>
+</html>

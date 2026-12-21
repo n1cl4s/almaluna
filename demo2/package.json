@@ -1,0 +1,6 @@
+{
+  "name": "alma-luna-demo2",
+  "private": true,
+  "scripts": { "build": "node verktyg/bygg.js" },
+  "devDependencies": { "esbuild": "0.28.2", "three": "0.187.0" }
+}
