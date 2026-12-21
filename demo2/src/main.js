@@ -7,6 +7,14 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { BANOR, DORRAR } from './banor.js';
 import { TJEJER, byggTjej, posera, stjarna, kattunge, fiende, lykta, vanbubbla, klocka, dorr, bokstav, lada, mat } from './figurer.js';
 import { ljud, startaLjud } from './ljud.js';
+import { byggSkogMark, byggSkogKuliss, SKOG_U } from './skog.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 const { sin, cos, abs, min, max, floor, hypot, random, PI } = Math, $ = i => document.getElementById(i), kl = document.body.classList;
 
@@ -18,6 +26,7 @@ const VARLD = {
   skola: { himmel: ['#5aa8f0', '#bfe6ff'], dimma: '#bfe6ff', mark: '#9a6a4a', topp: '#6ccf5a', plat: '#d8a070', moln: '#ffffff', sol: '#fff2d8' },
   godis: { himmel: ['#ff9ccf', '#ffe2f0'], dimma: '#ffe0ef', mark: '#c07a5a', topp: '#fff4f8', plat: '#7ee0c8', moln: '#ffd4ea', sol: '#fff0e8' },
   moln: { himmel: ['#4a8ef0', '#d8f0ff'], dimma: '#d4ecff', mark: '#e8f0ff', topp: '#ffffff', plat: '#ffffff', moln: '#ffffff', sol: '#fff8e8' },
+  skog: { himmel: ['#6fb4ea', '#fff0c8'], dimma: '#cfe6d0', mark: '#7a4a2e', topp: '#5fbf3a', plat: '#8a5a36', moln: '#8a5a36', sol: '#fff0cc' },
   natt: { himmel: ['#140a30', '#4a2a7a'], dimma: '#2a1a50', mark: '#3a2a5a', topp: '#7a5ac0', plat: '#5a4a8a', moln: '#6a5aa0', sol: '#c8b8ff' },
 };
 
@@ -29,14 +38,21 @@ const antalKatter = () => Object.values(SPAR.katter).reduce((a, l) => a + l.filt
 
 /* ---------- three.js ---------- */
 const duk = $('duk'), R = new THREE.WebGLRenderer({ canvas: duk, antialias: true });
-R.setPixelRatio(min(devicePixelRatio, 2)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.outputColorSpace = THREE.SRGBColorSpace;
+R.setPixelRatio(min(devicePixelRatio, 2)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
 const scen = new THREE.Scene(), kam = new THREE.PerspectiveCamera(36, 1, .1, 400);
 const sol = new THREE.DirectionalLight('#ffffff', 2.6), hem = new THREE.HemisphereLight('#ffffff', '#806a7a', 1.5);
-sol.castShadow = true; sol.shadow.mapSize.setScalar(1024); Object.assign(sol.shadow.camera, { left: -14, right: 14, top: 10, bottom: -10, near: 1, far: 60 }); sol.shadow.bias = -.0005;
+sol.castShadow = true; sol.shadow.mapSize.setScalar(2048); sol.shadow.radius = 3; Object.assign(sol.shadow.camera, { left: -14, right: 14, top: 10, bottom: -10, near: 1, far: 60 }); sol.shadow.bias = -.0005;
 scen.add(sol, sol.target, hem);
 let varldG = null;  // allt som hör till den aktuella banan
+scen.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture; scen.environmentIntensity = .35;
+// efterbehandling: glöd, skärpedjup och färgton
+const LAG = matchMedia('(pointer: coarse)').matches;
+const komp = new EffectComposer(R), bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .35, .6, .85), bokeh = new BokehPass(scen, kam, { focus: 9.6, aperture: .0035, maxblur: .007 });
+const ton = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uVarm: { value: 1 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: 'uniform sampler2D tDiffuse; uniform float uVarm; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(.299,.587,.114)); c.rgb = mix(vec3(l), c.rgb, 1.12); c.rgb *= mix(vec3(1.), vec3(1.04,1.,.94), uVarm); vec2 d = vUv - .5; c.rgb *= 1. - dot(d, d) * .75; gl_FragColor = c; }' });
+komp.addPass(new RenderPass(scen, kam)); if (!LAG) komp.addPass(bokeh); komp.addPass(bloom); komp.addPass(ton); komp.addPass(new OutputPass());
 
-function storlek() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); kam.aspect = w / h; kam.updateProjectionMatrix(); }
+function storlek() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); komp.setSize(w, h); komp.setPixelRatio(min(devicePixelRatio, 2)); kam.aspect = w / h; kam.updateProjectionMatrix(); }
 addEventListener('resize', storlek); storlek();
 
 /* ---------- himmel ---------- */
@@ -77,7 +93,8 @@ function laddaBana(id, dorrUt) {
     else if (DORRAR[c]) B.dorrar.push({ x: x + .5, y, till: DORRAR[c], t: 0 });
   }
   B.katterTot = ki;
-  byggMark(); byggKuliss(); byggSaker();
+  if (D.varld === 'skog') { const top = byggSkogMark(varldG, B); byggSkogKuliss(varldG, B, top); scen.fog = new THREE.Fog(f.dimma, 16, 58); } else { byggMark(); byggKuliss(); }
+  byggSaker();
   // spelarna
   const ut = dorrUt && B.dorrar.find(d => d.till === dorrUt), s = ut ? [ut.x + 1.6, ut.y] : B.start;
   B.cp = [s[0], s[1]];
@@ -159,7 +176,7 @@ function byggSaker() {
   for (const l of B.lyktor) { l.o = lykta(); l.o.position.set(l.x, l.y, -.6); varldG.add(l.o); }
   for (const b of B.bubblor) { b.o = vanbubbla(); b.o.position.set(b.x, b.y, 0); varldG.add(b.o); }
   if (B.mal) { B.mal.o = klocka(); B.mal.o.position.set(B.mal.x, B.mal.y, -.5); varldG.add(B.mal.o); }
-  const fd = { godis: ['#ff7ab8', 'Godisskogen'], moln: ['#5ab0ff', 'Molnöarna'], natt: ['#3a1a6a', 'Nattslottet'] };
+  const fd = { skog: ['#5fbf3a', 'Lumskogen'], godis: ['#ff7ab8', 'Godisskogen'], moln: ['#5ab0ff', 'Molnöarna'], natt: ['#3a1a6a', 'Nattslottet'] };
   for (const d of B.dorrar) { d.o = dorr(fd[d.till][0], fd[d.till][1]); d.o.position.set(d.x, d.y, -.9); varldG.add(d.o); }
   for (let i = 0; i < 2; i++) { varldG.add(TJ[i].g); varldG.add(skugga[i]); }
 }
@@ -288,7 +305,7 @@ function steg(dt) {
   // dörrar i skolgården: stå i dörren en stund så går man in
   for (const d of B.dorrar) {
     const i = S.lage === 'spel' && abs(px - d.x) < .6 && abs(P.y - d.y) < .3 && P.mark;
-    d.t = i ? d.t + dt : max(0, d.t - dt * 2); d.o.userData.port.material.color.set(i ? '#fff6c8' : { godis: '#ff7ab8', moln: '#5ab0ff', natt: '#3a1a6a' }[d.till]).lerp(new THREE.Color({ godis: '#ff7ab8', moln: '#5ab0ff', natt: '#3a1a6a' }[d.till]), 1 - min(1, d.t / .8));
+    d.t = i ? d.t + dt : max(0, d.t - dt * 2); d.o.userData.port.material.color.set(i ? '#fff6c8' : { skog: '#5fbf3a', godis: '#ff7ab8', moln: '#5ab0ff', natt: '#3a1a6a' }[d.till]).lerp(new THREE.Color({ skog: '#5fbf3a', godis: '#ff7ab8', moln: '#5ab0ff', natt: '#3a1a6a' }[d.till]), 1 - min(1, d.t / .8));
     if (d.t > .8) { d.t = 0; ljud('dorr'); bytBana(d.till); }
   }
   // mål
@@ -376,13 +393,13 @@ function rita(dt) {
   S.skak = max(0, (S.skak || 0) - dt);
   const sk = S.skak * .5; kam.position.set(kpos.x + (random() - .5) * sk, kpos.y + .5 + (random() - .5) * sk, avst); kam.lookAt(kpos.x, kpos.y, 0);
   sol.position.set(kpos.x - 6, kpos.y + 14, 10); sol.target.position.set(kpos.x, kpos.y - 2, 0);
-  R.render(scen, kam);
+  SKOG_U.tid.value = t; bokeh.uniforms.focus.value = avst; komp.render(dt);
 }
 
 /* ---------- start ---------- */
 function borja() { if (S.lage !== 'titel') return; startaLjud(); kl.add('spelar'); S.lage = 'spel'; kamKlar = false; }
 $('spela').addEventListener('click', borja);
-laddaBana('skola'); S.lage = 'titel';
+laddaBana(BANOR[location.hash.slice(1)] ? location.hash.slice(1) : 'skola'); S.lage = 'titel';
 let fore = performance.now(), ack = 0;
 function loop(nu) {
   requestAnimationFrame(loop); const dt = min(.05, (nu - fore) / 1000); fore = nu; ack += dt;

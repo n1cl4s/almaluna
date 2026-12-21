@@ -7,11 +7,14 @@ const { sin, cos, PI, max, min } = Math;
 const ton = (() => { const d = new Uint8Array([90, 170, 255]); const t = new THREE.DataTexture(d, 3, 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
 const MC = {};
 export function mat(f, o = {}) { const k = f + JSON.stringify(o); return MC[k] || (MC[k] = new THREE.MeshToonMaterial({ color: f, gradientMap: ton, ...o })); }
-const kontur = new THREE.MeshBasicMaterial({ color: '#2a1a35', side: THREE.BackSide });
+const kontur = new THREE.MeshBasicMaterial({ color: '#3a2030', side: THREE.BackSide });
+const MM = {};
+// mjukt material för figurerna (som i Yooka-Laylee): ljus, lite glans, ingen hård kontur
+export function mjuk(f) { return MM[f] || (MM[f] = new THREE.MeshStandardMaterial({ color: f, roughness: .5, metalness: 0 })); }
 
 // Lägger till en form + en något större baksida som blir en kontur.
 function del(geo, farg, foralder, pos = [0, 0, 0], skala = [1, 1, 1], tjock = .035) {
-  const m = new THREE.Mesh(geo, mat(farg)); m.position.set(...pos); m.scale.set(...skala); m.castShadow = true; foralder.add(m);
+  tjock *= .45; const m = new THREE.Mesh(geo, mjuk(farg)); m.position.set(...pos); m.scale.set(...skala); m.castShadow = true; foralder.add(m);
   if (tjock) { const k = new THREE.Mesh(geo, kontur); const s = 1 + tjock / Math.max(.08, geo.boundingSphere ? geo.boundingSphere.radius : (geo.computeBoundingSphere(), geo.boundingSphere.radius)); k.scale.setScalar(s); m.add(k); }
   return m;
 }
@@ -67,7 +70,7 @@ export function byggTjej(i) {
   } else {
     paraply = new THREE.Group(); paraply.position.set(.05, 1.0, 0); k.add(paraply);
     del(new THREE.CylinderGeometry(.018, .018, 1.0, 6), '#4a3040', paraply, [0, .5, 0], [1, 1, 1], 0);
-    const skarm = del(new THREE.SphereGeometry(.75, 16, 8, 0, PI * 2, 0, PI / 2.3), T.signatur, paraply, [0, .95, 0], [1, .65, 1], .03); skarm.material = mat(T.signatur, { side: THREE.DoubleSide });
+    const skarm = del(new THREE.SphereGeometry(.75, 16, 8, 0, PI * 2, 0, PI / 2.3), T.signatur, paraply, [0, .95, 0], [1, .65, 1], .03); skarm.material = new THREE.MeshStandardMaterial({ color: T.signatur, roughness: .5, side: THREE.DoubleSide });
     for (let q = 0; q < 8; q++) { const r = new THREE.Mesh(klot(.045, 6, 4), mat('#ffffff')); r.position.set(cos(q * PI / 4) * .66, 1.0, sin(q * PI / 4) * .66); paraply.add(r); }
     paraply.visible = false;
   }
@@ -113,7 +116,7 @@ export function kattunge() {
 }
 
 export function fiende(varld, flyger) {
-  const fa = { godis: ['#ff5a7a', '#ffd0dc'], moln: ['#6a7aa8', '#c8d4f0'], natt: ['#5a2a8a', '#b48aff'], skola: ['#ff5a7a', '#ffd0dc'] }[varld];
+  const fa = { skog: ['#8a5ac8', '#e0c8ff'], godis: ['#ff5a7a', '#ffd0dc'], moln: ['#6a7aa8', '#c8d4f0'], natt: ['#5a2a8a', '#b48aff'], skola: ['#ff5a7a', '#ffd0dc'] }[varld];
   const g = new THREE.Group(), k = new THREE.Group(); g.add(k);
   del(klot(.42), fa[0], k, [0, .42, 0], [1, .95, .9]);
   del(klot(.24), fa[1], k, [0, .34, .2], [1, .8, .7], .015);
