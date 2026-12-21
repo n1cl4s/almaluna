@@ -30,7 +30,7 @@ export class Spelare {
       else { const br = (this.mark ? (abs(this.vx) > 3 ? 24 : 30) : 9) * dt; this.vx = abs(this.vx) <= br ? 0 : this.vx - sign(this.vx) * br; }
     }
     // ---- hopp ----
-    if (this.buf > 0 && this.kant > 0 && !this.kryp) { const pv = this.p && this.p.typ === 'gunga' ? this.p.vx / max(this.h.dt, .004) : 0; this.vx += clamp(pv * .7, -2.5, 2.5); this.vy = K.hopp + (this.rutsch ? 1.5 : 0); this.mark = false; if (this.p && this.p.dv !== undefined) this.p.dv += 1.6; this.p = null; this.kant = 0; this.buf = 0; this.hoppat = true; this.h.hopp(this); }
+    if (this.buf > 0 && this.kant > 0 && !this.kryp) { const pv = this.p && this.p.typ === 'gunga' ? this.p.vx / max(this.h.dt, .004) : 0; this.vx += clamp(pv * .7, -2.5, 2.5); this.vy = K.hopp + (this.rutsch ? 1.5 : 0) + (this.simma ? b.simHopp || 0 : 0); this.mark = false; if (this.p && this.p.dv !== undefined) this.p.dv += 1.6; this.p = null; this.kant = 0; this.buf = 0; this.hoppat = true; this.h.hopp(this); }
     // ---- i luften ----
     if (!this.mark) {
       const upp = this.vy > 0, g = upp ? (this.hoppat && !this.hall ? G * 2.15 : abs(this.vy) < 2.5 && this.hall ? G * .52 : G) : abs(this.vy) < 2.5 && this.hall ? G * .58 : G * 1.28; this.vy = max(this.vy - g * dt, -17.5);

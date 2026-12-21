@@ -1,12 +1,12 @@
 // Djungelruinerna: en lång åktur med gruvvagn i S, fem våningar upp genom djungeln och sedan rakt ner med stenklotet i hälarna.
-import * as T from 'three'; import { Bygg, laga, slump } from './bygge.js'; import { Varld } from './delar.js'; import { TEMAN } from './teman.js'; import { epik, bagge as nyBagge } from './epik.js'; import { ritning, fysik, FART, GOLV } from './gruvbana.js';
+import { hund } from './hund.js'; import * as T from 'three'; import { Bygg, laga, slump } from './bygge.js'; import { Varld } from './delar.js'; import { TEMAN } from './teman.js'; import { epik, bagge as nyBagge } from './epik.js'; import { ritning, fysik, FART, GOLV } from './gruvbana.js';
 const { sin, cos, PI, abs, max, min, sign, atan, hypot } = Math, clamp = (v, a = 0, b = 1) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 export function djungel(scen) {
   const R = ritning(), { SP, KL, BJ, BU, RAS } = R, UT = R.slut.x, r = slump(8);
-  const v = new Varld(scen, TEMAN.djungel, { seed: 21, malText: 'Djungeln är erövrad!', minX: -6, maxX: UT + 26, skog: false, ridå: 12, botten: -.62,
+  const v = new Varld(scen, TEMAN.djungel, { seed: 21, malText: 'Djungeln är erövrad!', minX: -6, maxX: UT + 60, skog: false, ridå: 12, botten: -.62,
     land: [[-40, 1.2], [-4, 0], [10, 0], [18, .3], [40, .4], [90, .2], [150, .5], [220, .3], [UT - 4, .5], [UT + 6, 1.2], [UT + 26, 1.2], [UT + 70, 1.2]],
-    vatten: [{ x0: 38, x1: 70, y: -.08 }, { x0: 104, x1: 140, y: -.08 }, { x0: 178, x1: 214, y: -.08 }, { x0: UT - 32, x1: UT + 2, y: -.08 }], asfalt: [[0, 24], [UT + 4, UT + 26]] });
+    vatten: [{ x0: 38, x1: 70, y: -.08 }, { x0: 104, x1: 140, y: -.08 }, { x0: 178, x1: 214, y: -.08 }, { x0: UT - 32, x1: UT + 2, y: -.08 }], asfalt: [[0, 24], [UT + 4, UT + 56]] });
   const E = { kanoner: [], blommor: [], löv: [], fi: [], mynt: [], luftK: 0, tid: 0, mynten: 0, utanLjus: 1 }, trä = { f: '#e0a44c', f2: '#8a5628' }, sten = { f: '#e6cf96', f2: '#a8844a', mt: 5 };
   v.ord = 'DJUNGEL'; v.strålar = [4, 20, 44, 80, 120, 160, 200]; const bagge = nyBagge(v, E, scen, r);
   // ---- räls ----
@@ -30,7 +30,7 @@ export function djungel(scen) {
 
   // ==== Ingången och målet ====
   v.plattform(6, 9.5, 1.3, sten); v.rad(6.4, 2.1, 9.2, 2.1, 4); v.plattform(10.8, 14.2, 2.5, sten); v.rad(11.2, 3.3, 13.9, 3.3, 3); v.plattform(15.4, 19.4, 1.75, trä);
-  for (let i = 1; i < 8; i++) v.stjarnor.push([UT + i, R.slut.y + 1 + i * 1.0 - i * i * .16]); v.bokstav('L', UT + 4.2, R.slut.y + 2.4); E.mynt.push({ x: UT + 11, y: 2.2, t: 0 }); v.port(UT + 16, v.mark(UT + 16), '#ffd23f', '#ff6a8a');
+  for (let i = 1; i < 8; i++) v.stjarnor.push([UT + i, R.slut.y + 1 + i * 1.0 - i * i * .16]); v.bokstav('L', UT + 4.2, R.slut.y + 2.4); E.mynt.push({ x: UT + 11, y: 2.2, t: 0 }); const MÅL = v.port(UT + 50, v.mark(UT + 50), '#ffd23f', '#ff6a8a');
 
   // ---- vagnen: en låg berg- och dalbanevagn med två säten, rundad nos och byglar ----
   const VG = (() => {
@@ -58,9 +58,9 @@ export function djungel(scen) {
     for (const q of [-1, 1]) { B.lada(2.2, 5, 2.2, '#d0b67a', 5, laga(130 + q * 4.4, 33.6, -23.5), .15).lada(3, .7, 3, '#efe0ae', 5, laga(130 + q * 4.4, 36.2, -23.5), .1); } B.lada(12.4, 1.2, 3.4, '#dcc58a', 5, laga(130, 37, -23.5), .15).klot(1.5, '#ffd24a', 4, laga(130, 39.4, -23.5), 3); v.glöd(130, 39.4, -21.6, 5, '#ffe08a'); }
   { const m = new T.ShaderMaterial({ transparent: true, uniforms: { t: { value: 0 } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 u; uniform float t; float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); } float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+1.), f.x), f.y); } void main(){ float a = n(vec2(u.x * 14., u.y * 5. + t * 1.9)), b = n(vec2(u.x * 30., u.y * 9. + t * 2.8)); vec3 c = mix(vec3(.16, .62, .78), vec3(.92, 1., 1.), smoothstep(.35, .85, a * .6 + b * .5)); float k = smoothstep(0., .12, u.x + a * .06) * smoothstep(0., .12, 1. - u.x + b * .06); gl_FragColor = vec4(c, k * .93);\n#include <colorspace_fragment>\n}' });
     for (const [x, w, h, z] of [[40, 7, 34, -16], [82, 5, 24, -18], [186, 8, 38, -17], [236, 6, 28, -16], [UT - 14, 9, 30, -18]]) { const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(x, h / 2 - .4, z); scen.add(o); const B = v.b(x); for (const q of [-1, 1]) for (let i = 0; i < 7; i++) B.lada(3.6 + r() * 2, h / 6.4, 5, i % 2 ? '#7a8a6a' : '#8c9a78', 5, laga(x + q * (w / 2 + 1.5 + r()), i * h / 7 + 1, z - 1.2 + r()), .5); B.lada(w + 8, 2, 6, '#6fa04a', 5, laga(x, h + .2, z - 2.6), .5); v.glöd(x, 1, z + 1.5, 5, '#d8fbff'); } v.rorliga.push(t => m.uniforms.t.value = t); }
-  for (let x = -8, i = 0; x < UT + 30; x += 13 + r() * 7, i++) { const h = [44, 26, 35, 22, 40][i % 5] * (x > UT ? .6 : 1), z = -6.6 - r() * 2.8, B = v.b(x); B.mellan([x, -.6, z], [x + 1, h, z - .6], 1.2, .55, '#7a5230', 1, 12); for (let k = 0; k < 4; k++) B.mellan([x, 1.6, z], [x + 2 * cos(k * 1.6), -.4, z + 2 * sin(k * 1.6)], .42, .2, '#6b4628', 1, 7); for (let k = 0; k < 4; k++) krona(x + (r() - .5) * 7, h - 1.5 + r() * 3, z - r() * 1.6, 1.6 + r() * .8, (i + k) % 5); for (const y of [7, 15.4, 23.8]) if (h > y + 6) { const q = r() > .5 ? 1 : -1; B.mellan([x, y - 1, z], [x + q * 3.6, y + .6, z + .8], .4, .16, '#6b4628', 1, 7); krona(x + q * 3.9, y + 1, z + .4, 1.0, (r() * 5) | 0); } }
-  for (let x = -10; x < UT + 26; x += 5 + v.r() * 3.6) if (v.djup(x) < .02) v.buske(x, -3.8 - v.r() * 1.4, .9 + v.r() * .7, (v.r() * 3) | 0);
-  for (const [x, z, s] of [[2, -3.6, 1.5], [22, -4.2, 1.4], [76, -4.4, 1.6], [98, -3.8, 1.4], [150, -4.2, 1.5], [168, -3.8, 1.4], [222, -4.4, 1.6], [UT + 7, -4.6, 1.5], [UT + 13, -3.6, 1.4]]) v.palm(x, z, s);
+  for (let x = -8, i = 0; x < UT + 62; x += 13 + r() * 7, i++) { const h = [44, 26, 35, 22, 40][i % 5] * (x > UT ? .6 : 1), z = -6.6 - r() * 2.8, B = v.b(x); B.mellan([x, -.6, z], [x + 1, h, z - .6], 1.2, .55, '#7a5230', 1, 12); for (let k = 0; k < 4; k++) B.mellan([x, 1.6, z], [x + 2 * cos(k * 1.6), -.4, z + 2 * sin(k * 1.6)], .42, .2, '#6b4628', 1, 7); for (let k = 0; k < 4; k++) krona(x + (r() - .5) * 7, h - 1.5 + r() * 3, z - r() * 1.6, 1.6 + r() * .8, (i + k) % 5); for (const y of [7, 15.4, 23.8]) if (h > y + 6) { const q = r() > .5 ? 1 : -1; B.mellan([x, y - 1, z], [x + q * 3.6, y + .6, z + .8], .4, .16, '#6b4628', 1, 7); krona(x + q * 3.9, y + 1, z + .4, 1.0, (r() * 5) | 0); } }
+  for (let x = -10; x < UT + 58; x += 5 + v.r() * 3.6) if (v.djup(x) < .02) v.buske(x, -3.8 - v.r() * 1.4, .9 + v.r() * .7, (v.r() * 3) | 0);
+  for (const [x, z, s] of [[2, -3.6, 1.5], [22, -4.2, 1.4], [76, -4.4, 1.6], [98, -3.8, 1.4], [150, -4.2, 1.5], [168, -3.8, 1.4], [222, -4.4, 1.6], [UT + 7, -4.6, 1.5], [UT + 13, -3.6, 1.4], [UT + 24, -4.4, 1.5], [UT + 33, -3.8, 1.3], [UT + 42, -4.6, 1.6], [UT + 53, -3.8, 1.4]]) v.palm(x, z, s);
   for (const x of [4.4, UT + 9.5]) { const B = v.b(x), y = v.mark(x); for (const q of [-1, 1]) B.ror(.32, .4, 3.8, '#d8c070', 5, laga(x + q * 1.5, y + 1.8, -1.9), 12).lada(1.1, .36, 1.1, '#efe0ae', 5, laga(x + q * 1.5, y + 3.8, -1.9), .06); B.lada(4.4, .5, 1.2, '#dcc58a', 5, laga(x, y + 4.2, -1.9), .1).klot(.4, '#ffd24a', 4, laga(x, y + 4.8, -1.9), 2); }
 
   // ---- körningen ----
@@ -102,5 +102,5 @@ export function djungel(scen) {
     const d = w.d, sp = S.mark && w.s, k = sp ? atan((sp.y(S.x + .5) - sp.y(S.x - .5)) / 1) : clamp(S.vy * .032 * d, -.42, .42); if (g.scale.x !== d) g.rv = -(g.rv || 0); g.rv = (g.rv ?? k) + (k - (g.rv ?? k)) * min(1, dt * 13); g.position.set(S.x, S.y, .09); g.rotation.z = g.rv; g.scale.x = d; for (const q of g.hj) q.rotation.z -= abs(S.vx) * dt / .13;
     const plats = a => ({ x: S.x + cos(g.rv) * a * d - sin(g.rv) * .1, y: S.y + sin(g.rv) * a * d + cos(g.rv) * .1 }); return { fram: plats(.26), bak: plats(-.54), lut: Math.tan(g.rv), z: .09, dir: d, vy: S.vy }; };
   X.kamera = (S, x) => { const w = S.vagn; if (!w) return klart ? { x, d: 3.4, upp: .6 } : { x, d: 1.2, upp: 0 }; return { x: S.x + w.d * (w.fly ? 1 : 4.6 + w.l * .25), d: w.fly ? 6.5 : 4.9 + w.l * .25 + (S.lyft < -.4 ? 1.5 : 0), upp: w.fly ? 1.5 : .7 + clamp(S.lyft || 0, -1, 0) * 4.6 }; };
-  L.epik = X; L.minK = -16; L.maxK = UT + 20; L.spår = { ...R, E, fysik }; return L;
+  L.boss = hund(v, UT + 20, UT + 44, MÅL); L.epik = X; L.minK = -16; L.maxK = UT + 42; L.spår = { ...R, E, fysik }; return L;
 }
