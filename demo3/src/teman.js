@@ -44,13 +44,13 @@ export const TEMAN = {
     gras: ['#1f7a1c', '#b4ec4c', .09], löv: ['#1fa63a', '#5bd83e', '#0f8a50', '#ffb02e', '#ff8a5a', '#167a40'], vatten: { w: ['#1a98e8', '#5cd6f6'], d: ['#1268c0', '#0b4a94'] },
     partikel: { f: ['#ffd23a', '#ff9a4a', '#a6e04a', '#fff0a0', '#ff8ac2'], pol: '#fff6d0' }, studs: ['#2c7ee0', '#233158'],
     fjärran: [[-190, 44, '#7fb4dc', '#f0d8b0', 1, 1], [-150, 30, '#6aa6cc', '#e2d0a8', 4, 1.4], [-112, 16, '#5fa882', '#c8d49c', 2, 2]] },
-  // EXTREME ZONE: trampolinpark inomhus – mörk lila hall, neongrönt, cyan och rosa ljus, skumgrop.
-  xzone: { fog: '#1c0c40', fogN: 30, fogF: 180, sol: '#ff9ae0', solI: 3.0, fyll: '#5fd8ff', fyllI: .55, exp: 1.0, env: .5,
-    sky: S('#ff7ad0', '#5a24a8', '#140a38', '#ff5fc0', '#ffd6f8', 1, 1, .3), shaft: '#8af4ff', huvud: [1., .8, .9], mys: .26, bark: '#3a1a6a',
-    mark: { g: ['#2a1458', '#5a2a9a', '#3a1a78'], s: ['#7dffb0', '#8af4ff', '#3a8a7a', '#5ad8ff'], a: ['#3a1a6e', '#5a2a9e'], j: ['#2e1658', '#180a34', '#4a2488'], st: ['#3a1a6e', '#8a7ae0'], r: '#b48cff' },
-    gras: ['#2a1458', '#7dffb0', .03], löv: ['#7dffb0', '#8af4ff', '#ff5fd0', '#ffd23f', '#b48cff', '#5ad8ff'], vatten: { w: ['#ffd6f8', '#fff0ff'], d: ['#e8a8f0', '#c080e0'] },
-    partikel: { f: ['#7dffb0', '#8af4ff', '#ff5fd0', '#ffd23a', '#b48cff'], pol: '#fff0ff' }, studs: ['#ff5fd0', '#3a1a6e'], moln: false,
-    fjärran: [[-190, 50, '#140a38', '#3a1a6e', 1, 1.2], [-150, 32, '#1a0c44', '#5a2a9a', 4, 1.4], [-108, 18, '#22104e', '#7a3ac0', 2, 2]] },
+  // EXTREME ZONE: ljus trampolinhall som i 2D-demon – gråblå vägg, vitt tak med lysrör, röd list, ljust golv.
+  xzone: { fog: '#c4c7ce', fogN: 34, fogF: 210, sol: '#fff6ee', solI: 3.7, fyll: '#cfd6e8', fyllI: .5, exp: .95, env: .72,
+    sky: S('#eceae8', '#d4d6da', '#a9acb4', '#c8cbd0', '#ffffff', .6), shaft: '#ffffff', huvud: [1., .96, .92], mys: .12, bark: '#3a3d45',
+    mark: { g: ['#c8c7cc', '#e2e1e4', '#d4d3d8'], s: ['#d8d6da', '#eceae8', '#b8b6bc', '#e0dee2'], a: ['#c9c8ce', '#dedde2'], j: ['#7a2a6a', '#35124c', '#c0448a'], st: ['#6a6870', '#c8c6cc'], r: '#e8484a' },
+    gras: ['#b4b4bc', '#d4d4da', 0], löv: ['#3a3d45', '#ff4a5a', '#5c616c', '#ffd0d4', '#241058', '#8a8e98'], vatten: { w: ['#fff0f4', '#ffd0d8'], d: ['#f0b0c0', '#d08098'] },
+    partikel: { f: ['#ffffff', '#ffd0d4', '#ff4a5a', '#e8e8ee', '#ff9af0'], pol: '#ffffff' }, studs: ['#ff4a5a', '#ffd0d4'], moln: false,
+    fjärran: [[-190, 54, '#5c616c', '#a9acb4', 1, 1.2], [-150, 36, '#6a6f7a', '#b8bcc4', 4, 1.4], [-108, 20, '#8a8e98', '#c8cbd0', 2, 2]] },
   // Drömmarnas dal: skymning, glödande svampar och svävande öar – Rayman/Yooka-fantasi.
   drom: { fog: '#3a3a8a', fogN: 32, fogF: 190, sol: '#ffd0a8', solI: 3.1, fyll: '#6a7cff', fyllI: .5, exp: .97, env: .60,
     sky: S('#ff9ab8', '#5a3ea8', '#0d1040', '#ffb07a', '#ffe6c8', 1, 1, .7), shaft: '#ffd0e0', huvud: [1., .86, .72], mys: .24, bark: '#4a3a6a',

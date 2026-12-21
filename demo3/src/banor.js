@@ -197,36 +197,49 @@ function klock(scen) {
   for (let x = 6; x < 136; x += 10) v.lykta(x, -2.0, 2.9, '#ffcf6a', '#3a2a1e');
   v.port(133, M(133), '#ffd23f', '#ff8ad0'); return v.slut();
 }
-// EXTREME ZONE – trampolinpark inomhus: neonljus, studsmattor i rad, svävande plattformar, skumgropar och neonskyltar.
+// EXTREME ZONE – trampolinpark inomhus efter 2D-demon: ljus hall med lysrör och stålbalkar, röd list, EXTREME ZONE-logga, röda bollar, dodgeballtavlor och studsmattor.
 function xzone(scen) {
   const TM = TEMAN.xzone, v = new Varld(scen, TM, { seed: 88, malText: 'EXTREME ZONE är klar!', minX: -6, maxX: 134, skog: false, ridå: 0, botten: -.5,
     land: [[-40, 1.0], [-4, 0], [12, 0], [20, 1.2], [34, .4], [48, 1.4], [62, .4], [74, 1.6], [88, .5], [100, 1.4], [112, .4], [124, 1.2], [134, .4], [180, .4]],
     vatten: [{ x0: 50, x1: 58, y: -.07 }, { x0: 92, x1: 100, y: -.07 }], asfalt: [[0, 134]] });
-  const M = x => v.mark(x), mint = { f: '#7dffb0', f2: '#2a8a6a' }, cyan = { f: '#8af4ff', f2: '#2a8a9a' }, rosa = { f: '#ff8ad8', f2: '#8a2a7a' };
+  const M = x => v.mark(x), matta = { f: '#4a4e58', f2: '#2a2c33' }, röd = { f: '#e0263a', f2: '#8a1220' }, grå = { f: '#d8d8de', f2: '#8a8e98' };
   v.ord = 'ZONE'; v.kattPos = [9, 22, 38, 54, 70, 88, 106, 122]; v.strålar = [6, 24, 44, 62, 84, 104, 120];
-  // bakvägg med neonrör och stor neonskylt
-  const W = v.b(66); W.lada(176, 18, 1, '#1a0c40', 0, laga(68, 8.6, -10), .3);
-  for (const [y, f] of [[1.4, '#7dffb0'], [4.6, '#8af4ff'], [7.8, '#ff5fd0'], [11, '#ffd23f']]) W.lada(176, .16, .16, f, 0, laga(68, y, -9.4), .04);
-  for (let x = -8; x < 144; x += 12) W.lada(.16, 11, .16, ['#7dffb0', '#8af4ff', '#ff5fd0'][Math.abs(x / 12) % 3 | 0], 0, laga(x, 6.2, -9.5), .04);
+  // ---- hallen: tak med lysrör och stålbalkar, gråblå vägg med nät och röd list ----
+  const W = v.b(66); W.lada(180, 16, 1, '#5c616c', 0, laga(68, 7.6, -10), .3);
+  for (let x = -8; x < 148; x += 9) W.lada(7.6, 3.2, .3, '#8a8e98', 0, laga(x + 4, 7.4, -9.3), .08);
+  W.lada(180, 3.4, .3, '#30343c', 0, laga(68, 3.3, -9.35), .06);
+  for (let x = -8; x < 148; x += 2.2) W.lada(.1, 3.4, .14, '#4a4e58', 0, laga(x, 3.3, -9.2), .02);
+  W.lada(180, .55, .5, '#d8202a', 0, laga(68, 1.75, -9.1), .08);
+  W.lada(186, .8, 26, '#d8d8dc', 0, laga(68, 13.2, -2), .2);
+  for (const [x, y] of [[8, 11.6], [44, 11.6], [80, 11.6], [116, 11.6]]) { W.lada(34, .5, .6, '#3a3d45', 0, laga(x, y, -6), .06); for (let q = -15; q <= 15; q += 5) W.mellan([x + q, y - 1.5, -6], [x + q + 2.5, y + 1.5, -6], .12, .12, '#3a3d45', 0, 6); }
+  for (const [x, y] of [[16, 12.6], [58, 12.6], [100, 12.6]]) W.lada(6, .24, .34, '#ffffff', 0, laga(x, y, -3.4), .06);
+  for (let x = 2; x < 136; x += 15) { const y = M(x); W.lada(.5, 9.5, .5, '#3a3d45', 0, laga(x, y + 4.7, -8.6), .08); }
   const neon = (text, x, y, z, w, färg, h = .26) => { const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const g = c.getContext('2d'); g.font = '900 150px "Arial Black",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = färg; g.shadowBlur = 36; g.fillStyle = färg; g.fillText(text, 512, 134); g.shadowBlur = 18; g.fillStyle = '#ffffff'; g.fillText(text, 512, 134); const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 4; const o = v.mesh(new T.PlaneGeometry(w, w * h), new T.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false }), false); o.position.set(x, y, z); o.renderOrder = 3; return o; };
-  neon('EXTREME ZONE', 30, 7.6, -9.3, 16); neon('EXTREME', 78, 7.2, -9.3, 11, '#8af4ff'); neon('EXTREME ZONE', 118, 7.8, -9.3, 15, '#ff8ad8');
-  // färgade skumkuber runt groparna och längs väggarna
-  for (const [x, z, s, f] of [[48.6, -2.4, .55, '#ff8ad8'], [59.2, -3, .7, '#7dffb0'], [46, -4.6, 1.0, '#8af4ff'], [62, -5.4, 1.3, '#ffd23f'], [90.4, -2.6, .6, '#8af4ff'], [101.6, -3.2, .7, '#ff8ad8'], [88, -5, 1.1, '#7dffb0'], [104, -5.6, 1.4, '#b48cff'], [14, -5, 1.1, '#7dffb0'], [36, -6, 1.3, '#ffd23f'], [72, -5.4, 1.2, '#ff8ad8'], [118, -5, 1.2, '#8af4ff']]) { const B = v.b(x), y = v.markYZ(x, Math.min(z, -2)); B.lada(s, s, s, f, 0, laga(x, y + s / 2, z, .2, x, .25), .06); }
-  // trampolinramar längs golvet (dekor)
-  for (const x of [15, 41, 66, 82, 108]) { const B = v.b(x), y = M(x); B.klot(.55, '#17122e', 0, laga(x, y + .1, -1.9, PI / 2), 1); B.lagg(new T.TorusGeometry(.55, .07, 8, 20).rotateX(PI / 2), ['#7dffb0', '#8af4ff', '#ff5fd0'][x % 3], 0, laga(x, y + .28, -1.9)); }
-  for (let x = 4; x < 132; x += 9) v.lykta(x, -2.4, 3.2, ['#7dffb0', '#ff5fd0', '#8af4ff'][Math.floor(x / 9) % 3], '#22103e');
-  // ---- banan: studsmattor, svävande plattformar och skumgropar ----
-  v.plattform(6, 10, 1.4, mint); v.plattform(11.5, 15.5, 2.9, cyan); v.rad(6.4, 2.1, 9.6, 2.1, 4); v.rad(12, 3.6, 15, 3.6, 3); v.äpple(14.2, 4.1); v.bokstav('Z', 8, 2.6);
-  v.studs(19, M(19), 17.4, 2.8, '#ff5fd0', '#5a1a4a'); v.plattform(21.5, 25.5, 5.0, rosa); v.rad(22, 5.7, 25, 5.7, 3); v.bokstav('O', 24, 6.3);
-  v.hinder(33, -2.6, 'hjul', { a: 26, b: 40, r: .5 }); v.rad(26, 1.8, 40, 1.8, 7);
-  v.mover(44, 48, 1.5, { dx: 2.0, T: 4.2, ...cyan, mt: 4 }); v.rad(44.5, 2.9, 48, 2.9, 4, .5);
-  v.mover(52, 56, 1.0, { dy: .45, T: 3.6, ...mint }); v.rad(52.5, 2.8, 56, 2.8, 3, .5);
-  v.plattform(60, 64, 1.8, cyan); v.rad(60.5, 2.5, 63.5, 2.5, 3);
-  v.studs(67, M(67), 18.2, 2.8, '#8af4ff', '#1a4a6a'); v.plattform(69.5, 73.5, 5.4, cyan); v.plattform(75, 79, 6.6, mint); v.rad(75.4, 7.3, 78.6, 7.3, 3); v.äpple(77, 8.0); v.bokstav('N', 71.5, 6.7);
-  v.hinder(86, 2.4, 'hjul', { a: 74, b: 92, r: .48 }); v.rad(80, 3.0, 92, 3.0, 5);
-  v.mover(94, 98, 1.4, { dx: 2.2, T: 4.0, ...rosa }); v.rad(94.5, 2.8, 98, 2.8, 4, .5); v.bokstav('E', 101.5, 3.0);
-  v.plattform(104, 108, 1.8, mint); v.plattform(109.5, 113.5, 3.3, rosa); v.plattform(115, 119, 4.8, cyan); v.rad(104.4, 2.5, 107.6, 2.5, 3); v.rad(115.4, 5.5, 118.6, 5.5, 3); v.äpple(117, 6.2);
-  v.port(128, M(128), '#ffd23f', '#7dffb0'); return v.slut();
+  // den riktiga EXTREME ZONE-loggan: svart kryss i sprejfärg, vit "EXTREME" och röd "ZONE"
+  const logga = () => { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'), rnd = s => { s = Math.sin(s * 127.1) * 43758.5; return s - Math.floor(s); }; g.save(); g.translate(512, 256); g.lineCap = 'butt'; for (const q of [-1, 1]) for (let k = 0; k < 9; k++) { g.strokeStyle = '#101114'; g.lineWidth = 14 + rnd(k + q) * 24; const o = (k - 4) * 18; g.beginPath(); g.moveTo(-208 * q + o + rnd(k) * 28, -244 + rnd(k + 5) * 44); g.lineTo(208 * q + o - rnd(k + 2) * 28, 244 - rnd(k + 7) * 44); g.stroke(); } g.transform(1, 0, -.08, 1, 0, 0); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = '#101114'; g.lineWidth = 40; g.font = '900 152px "Arial Black", Arial, sans-serif'; g.strokeText('EXTREME', 0, -68, 860); g.fillStyle = '#ffffff'; g.fillText('EXTREME', 0, -68, 860); g.font = '900 184px "Arial Black", Arial, sans-serif'; g.strokeText('ZONE', 0, 88, 660); g.fillStyle = '#e8242e'; g.fillText('ZONE', 0, 88, 660); g.restore(); const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 4; const o = v.mesh(new T.PlaneGeometry(10.5, 5.25), new T.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false }), false); o.position.set(22, 4.4, -9.05); o.renderOrder = 3; return o; };
+  logga(); neon('EXTREME ZONE', 74, 5.4, -9.05, 9, '#ff3fd0'); neon('EXTREME ZONE', 116, 5.2, -9.05, 8, '#35e8ff');
+  for (const x of [12, 54, 96]) { const o = v.glöd(x, 12.4, -3.2, 2.6, '#fffaf0'); o.material = o.material; }
+  // trampolinpallar och dodgeballtavla som dekor
+  for (const x of [15, 41, 66, 82, 108]) { const B = v.b(x), y = M(x); B.lada(1.5, .22, 1.0, '#17181c', 0, laga(x, y + .14, -2.1), .05).lada(1.25, .06, .78, '#d8202a', 0, laga(x, y + .27, -2.1), .02); }
+  { const B = v.b(30), y = M(30); B.lada(1.6, 2.6, .3, '#1b1c22', 0, laga(30, y + 1.5, -4.6), .06); for (let i = 0; i < 12; i++) B.klot(.07, '#d8202a', 0, laga(30 + Math.sin(i * 2.3) * .55, y + 2.3 - i * .15, -4.42), 1); }
+  // färgglada doftpåsar/boxar (precis som i demon): röda paket och vita muggar
+  for (const [x, z, f] of [[13.5, -2.6, '#d8202a'], [45, -2.8, '#e8242e'], [70, -2.5, '#d8202a'], [98.5, -2.8, '#e8242e'], [120, -2.6, '#d8202a']]) { const B = v.b(x), y = M(x); B.lada(.5, .62, .4, f, 0, laga(x, y + .34, z, 0, .3, 0), .06).lada(.54, .08, .44, '#ffd23d', 0, laga(x, y + .62, z, 0, .3, 0), .02); }
+  for (const x of [10, 37, 64, 90, 112]) { const B = v.b(x), y = M(x); B.ror(.16, .13, .42, '#f4f4f6', 0, laga(x, y + .21, -2.4), 10); v.glöd(x, y + .3, -2.2, .7, '#ffffff'); }
+  // röda bollar som rullar (hoppa över eller studsa på!)
+  const boll = (x, vx, a, b2, r = .42) => { const o = v.obj(B => { B.klot(r, '#d8202a', 0, laga(0, 0, 0), 2); B.lagg(new T.TorusGeometry(r * .99, .055, 8, 22), '#ffffff', 0, laga(0, 0, 0, PI / 2)); B.lagg(new T.TorusGeometry(r * .99, .055, 8, 22), '#ffffff', 0, laga(0, 0, 0, 0, 0, PI / 2)); }); v.hot.push({ x, y: v.mark(x) + r, r, vx, a, b: b2, o, typ: 'boll', borta: 0, z: .3 }); };
+  boll(33, -2.6, 26, 40, .5); boll(86, 2.4, 74, 92, .48);
+  // ---- banan: studsmattor, plattformar och skumgropar ----
+  v.plattform(6, 10, 1.4, röd); v.plattform(11.5, 15.5, 2.9, grå); v.rad(6.4, 2.1, 9.6, 2.1, 4); v.rad(12, 3.6, 15, 3.6, 3); v.äpple(14.2, 4.1); v.bokstav('Z', 8, 2.6);
+  v.studs(19, M(19), 17.4, 2.8, '#d8202a', '#2a2c33'); v.plattform(21.5, 25.5, 5.0, grå); v.rad(22, 5.7, 25, 5.7, 3); v.bokstav('O', 24, 6.3);
+  v.rad(26, 1.8, 40, 1.8, 7);
+  v.mover(44, 48, 1.5, { dx: 2.0, T: 4.2, ...röd, mt: 0 }); v.rad(44.5, 2.9, 48, 2.9, 4, .5);
+  v.mover(52, 56, 1.0, { dy: .45, T: 3.6, ...grå, mt: 0 }); v.rad(52.5, 2.8, 56, 2.8, 3, .5);
+  v.plattform(60, 64, 1.8, matta); v.rad(60.5, 2.5, 63.5, 2.5, 3);
+  v.studs(67, M(67), 18.2, 2.8, '#d8202a', '#2a2c33'); v.plattform(69.5, 73.5, 5.4, matta); v.plattform(75, 79, 6.6, grå); v.rad(75.4, 7.3, 78.6, 7.3, 3); v.äpple(77, 8.0); v.bokstav('N', 71.5, 6.7);
+  v.rad(80, 3.0, 92, 3.0, 5);
+  v.mover(94, 98, 1.4, { dx: 2.2, T: 4.0, ...röd, mt: 0 }); v.rad(94.5, 2.8, 98, 2.8, 4, .5); v.bokstav('E', 101.5, 3.0);
+  v.plattform(104, 108, 1.8, grå); v.plattform(109.5, 113.5, 3.3, röd); v.plattform(115, 119, 4.8, matta); v.rad(104.4, 2.5, 107.6, 2.5, 3); v.rad(115.4, 5.5, 118.6, 5.5, 3); v.äpple(117, 6.2);
+  v.port(128, M(128), '#ffd23f', '#e8242e'); return v.slut();
 }
 // 6. Drömmarnas dal – Rayman/Yooka-fantasi: glödsvampar som studsmattor, molnflak över lykt-sjöar, blomrankor och svävande öar i skymningen.
 function drom(scen) {
