@@ -2,7 +2,7 @@
 import path from 'path'; import { pathToFileURL } from 'url';
 export default async ({ p, snap, vila }) => {
   const url = pathToFileURL(path.resolve('index.html')).href;
-  for (const id of (process.env.IDS ? process.env.IDS.split(',') : ['djungel', 'pirat', 'sno', 'oken', 'klock', 'drom'])) {
+  for (const id of (process.env.IDS ? process.env.IDS.split(',') : ['djungel', 'pirat', 'sno', 'oken', 'klock', 'xzone', 'drom'])) {
     await p.goto(url + '#' + id); await p.reload();
     await p.waitForFunction('window.SPEL', null, { timeout: 60000 }); await vila(1200);
     await snap('b_' + id + '_start');
