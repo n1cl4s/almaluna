@@ -1,7 +1,17 @@
 // Det som rör sig på Jätteträdet: kanoner, kastblommor, fallande löv, skalbaggar, mynt och trygga platser.
-import * as T from 'three';
+import * as T from 'three'; import { Bygg, laga } from './bygge.js';
 const { sin, cos, PI, abs, max, min, hypot, sign } = Math, clamp = (v, a = 0, b = 1) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const MITT = 30;
+// skalbaggen: går på marken eller flyger, och bär den som landar på den
+export const bagge = (v, E, scen, r) => (x, y, o = {}) => {
+    const B = new Bygg(13), f = o.f || '#e8443a', flyg = !o.gar, sv = '#221a30';
+    B.lagg(new T.SphereGeometry(.5, 24, 14).scale(1.12, .8, .9), f, 4, laga(0, .06, 0)).lagg(new T.SphereGeometry(.42, 18, 10).scale(1.15, .5, .85), sv, 0, laga(0, -.2, 0)).klot(.27, sv, 0, laga(.52, -.04, 0), 2); B.lagg(new T.TorusGeometry(.5, .025, 6, 24, PI).rotateY(PI / 2).scale(1, .84, .94), sv, 0, laga(-.02, .06, 0));
+    for (const [a, b, c] of [[-.25, .3, .32], [.2, .32, .3], [-.02, .12, .44], [-.42, .06, .28], [.3, .04, .36]]) B.klot(.1, '#ffe9a0', 0, laga(a, b, c), 1);
+    for (const q of [.13, -.13]) { B.klot(.1, '#ffffff', 0, laga(.68, .06, q), 1).klot(.05, '#14101c', 0, laga(.765, .06, q), 1); B.mellan([.58, .18, q], [.8, .48, q * 1.8], .022, .016, sv, 0, 5).klot(.05, '#ffd84a', 0, laga(.8, .48, q * 1.8), 1); }
+    if (!flyg) for (const a of [-.3, 0, .3]) for (const q of [.3, -.3]) B.mellan([a, -.2, q], [a * 1.2, -.46, q * 1.3], .04, .03, sv, 0, 5);
+    const g = new T.Group(), k = new T.Mesh(B.geo(), v.sm), vi = []; k.castShadow = true; g.add(k); if (flyg) for (const q of [1, -1]) { const w = new T.Mesh(new T.SphereGeometry(.42, 14, 6).scale(.55, .06, 1).translate(0, 0, .42 * q), new T.MeshStandardMaterial({ color: '#dff6ff', transparent: true, opacity: .62, roughness: .2 })); w.position.set(-.1, .42, .12 * q); g.add(w); vi.push([w, q]); }
+    scen.add(g); E.fi.push({ x, y, y0: y, g, vi, fas: r() * 6, borta: 0, dir: -1, ...o });
+};
 export function epik(E, scen, v) {
   const guld = (c, e) => new T.MeshStandardMaterial({ color: c, metalness: .7, roughness: .22, emissive: e, emissiveIntensity: .4 }), mG = new T.CylinderGeometry(.42, .42, .1, 30).rotateX(PI / 2), rG = new T.TorusGeometry(.42, .055, 10, 30), hS = new T.Shape(); hS.moveTo(0, -.2); hS.bezierCurveTo(-.3, .02, -.2, .24, 0, .1); hS.bezierCurveTo(.2, .24, .3, .02, 0, -.2);
   const hG = new T.ExtrudeGeometry(hS, { depth: .16, bevelEnabled: false }).translate(0, 0, -.08), M = [guld('#ffd24a', '#c87a00'), guld('#fff0a8', '#c88a10'), new T.MeshStandardMaterial({ color: '#ff4f7d', roughness: .35, emissive: '#a01040', emissiveIntensity: .35 })];
@@ -55,7 +65,7 @@ export function epik(E, scen, v) {
       // faller man långt är man snabbt tillbaka på senaste hyllan
       if (spelar && S.dod <= 0 && !S.mark && !S.kanon && !(S.flyT > 0) && S.y < S.tryggY - 5.5) X.miss(S, .45);
       // ljuset följer med upp: svalt dunkel vid rötterna, guld ovanför molnen
-      const u = ss(6, 50, c.kam.y); c.scen.fog.color.copy(DIM[0]).lerp(DIM[1], ss(0, .55, u)).lerp(DIM[2], ss(.6, 1, u)); c.ljus.intensity = c.tema.solI * mix(.62, 1.12, u); c.R.toneMappingExposure = c.tema.exp * mix(.92, 1.02, u);
+      if (E.utanLjus) return; const u = ss(6, 50, c.kam.y); c.scen.fog.color.copy(DIM[0]).lerp(DIM[1], ss(0, .55, u)).lerp(DIM[2], ss(.6, 1, u)); c.ljus.intensity = c.tema.solI * mix(.62, 1.12, u); c.R.toneMappingExposure = c.tema.exp * mix(.92, 1.02, u);
     },
     miss(S, t) { S.dod = t; S.vx = S.vy = 0; S.kanon = null; S.flyT = S.las = 0; E.luftK = 0; c.H.slag(S); c.P.ring(S.x, S.y + .5, '#ffffff', .5, 6); c.skak(.35); },
     ater(S) { const p = S.tryggP; S.p = p; S.x = p ? clamp(S.trygg, p.x0 + .5, p.x1 - .5) : S.trygg; S.y = p ? p.yAt(S.x) : v.mark(S.x); S.vx = S.vy = 0; S.mark = true; S.dod = S.las = 0; },

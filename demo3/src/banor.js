@@ -1,5 +1,5 @@
 // Äventyrsbanorna: Skolgården + sex egna världar. Varje bana har sin egen form, sina hinder och sin dekor.
-import * as T from 'three'; import { Bygg, laga } from './bygge.js'; import { byggBana } from './bana.js'; const PI = Math.PI, { sin, cos, abs } = Math; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { trad } from './trad.js'; import { xzone } from './xzone.js';
+import * as T from 'three'; import { Bygg, laga } from './bygge.js'; import { byggBana } from './bana.js'; const PI = Math.PI, { sin, cos, abs } = Math; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { trad } from './trad.js'; import { xzone } from './xzone.js'; import { djungel } from './gruva.js';
 
 // ---- små dekorsnickerier som återanvänds ----
 function glödsvamp(v, x, z, s = 1, f1 = '#e8457a', lys = '#ff8ad8') { const y = v.markYZ(x, z), B = v.b(x); B.ror(.15 * s, .25 * s, 1.5 * s, '#ffe6d8', 0, laga(x, y + .75 * s, z, 0, 0, (v.r() - .5) * .18), 12); B.lagg(new T.SphereGeometry(1.05 * s, 20, 10, 0, PI * 2, 0, PI * .56).scale(1, .6, .85), f1, 0, laga(x, y + 1.35 * s, z)); for (let i = 0; i < 8; i++) { const az = i * 2.4, el = .35 + .45 * ((i * 3) % 4) / 3, cx = cos(az) * cos(el), cy = sin(el), cz = sin(az) * cos(el); B.klot(s * (.09 + .05 * (i % 3)), '#fff0fa', 0, laga(x + cx * 1.02 * s, y + 1.35 * s + cy * .6 * s, z + cz * .85 * s), 1); } v.glöd(x, y + 1.55 * s, z + .7, 2.0 * s, lys); }
@@ -32,47 +32,6 @@ function drömmätare(v, x, y, mål) {
 }
 function pyramid(v, x, z, half, h, f1 = '#c9823a', f2 = '#e0a452') { const B = v.b(x), y = v.markYZ(x, z) - .4, n = 4; for (let i = 0; i < n; i++) { const w = half * 2 * (1 - i / n); B.lada(w, h / n + .04, w, i % 2 ? f1 : f2, 5, laga(x, y + (h / n) * (i + .5), z), .08); } B.klot(.5, '#ffd23f', 4, laga(x, y + h + .35, z), 2); }
 
-// 1. Djungelruinerna – DK-känsla: jätteträd att klättra i, stockar som rullar, lianer över lagonen och ruintrappor.
-function djungel(scen) {
-  const TM = TEMAN.djungel, v = new Varld(scen, TM, { seed: 21, malText: 'Djungeln är erövrad!', minX: -6, maxX: 142, skog: false, botten: -.62,
-    land: [[-40, 1.2], [-4, 0], [10, 0], [16, .6], [26, 1.4], [40, 1.0], [52, .4], [62, .3], [70, 1.2], [82, 2.2], [94, 1.4], [104, 1.2], [114, 1.5], [126, 1.3], [140, .9], [180, .9]],
-    vatten: [{ x0: 52, x1: 63, y: -.08 }, { x0: 98, x1: 108, y: -.07 }], asfalt: [[0, 46], [70, 94], [114, 142]] });
-  const M = x => v.mark(x), trä = { f: '#e0a44c', f2: '#8a5628' }, sten = { f: '#e6cf96', f2: '#a8844a', mt: 5 };
-  v.ord = 'DJUNGEL'; v.kattPos = [10, 24, 40, 62, 82, 100, 120, 134]; v.strålar = [4, 20, 36, 58, 80, 100, 122];
-  // jätteträd i bakgrunden
-  for (const [x, z, s, f] of [[-3, -6.5, 2.0, 2], [13, -8, 2.3, 0], [30, -9, 2.5, 5], [44, -6.5, 2.1, 1], [72, -8, 2.4, 2], [88, -9.5, 2.6, 0], [111, -7, 2.2, 1], [128, -8.5, 2.5, 3]]) v.träd(x, z, f, s, f);
-  for (let x = -10; x < 142; x += 4.2 + v.r() * 3.5) if (v.djup(x) < .02) v.buske(x, -3.6 - v.r() * 1.4, .9 + v.r() * .7, Math.floor(v.r() * 3));
-  for (const [x, z, s] of [[2, -3.6, 1.5], [24, -4.4, 1.6], [38, -3.4, 1.3], [58, -4.8, 1.6], [76, -3.8, 1.4], [96, -4.6, 1.6], [122, -3.6, 1.4]]) v.palm(x, z, s);
-  for (let i = 0, x = -6; x < 140; x += 6.5 + v.r() * 3.5, i++) { const o = v.mesh(v.KR[i % 3], v.lm[i % 6]); o.position.set(x, 9.7 + v.r() * 1.3, -2.9); o.scale.setScalar(1.5 + v.r() * .6); o.rotation.y = v.r(); }
-  // start: upp i trädkronorna
-  v.plattform(6, 10, 1.5, trä); v.rad(6.4, 2.2, 9.6, 2.2, 4);
-  v.plattform(11.5, 15.5, 3.0, trä); v.rad(12, 3.7, 15, 3.7, 3);
-  v.plattform(17, 21.5, 4.4, trä); v.rad(17.4, 5.1, 21, 5.1, 4); v.äpple(19.2, 5.9);
-  v.bokstav('D', 8, 2.7);
-  // stocken rullar mot en på stigen
-  v.hinder(34, -2.5, 'tunna', { a: 23, b: 44, r: .5 }); v.rad(24, 1.6, 44, 1.6, 8);
-  v.studs(47, M(47), 17.2, 2.6, '#18a890', '#0d5a52'); v.plattform(49.5, 52.5, 5.0, trä); v.rad(50, 5.7, 52, 5.7, 3); v.bokstav('J', 51, 6.9);
-  // lianer över lagonen
-  v.gunga(55, 7.3, { lian: true, L: 5.0, amp: .58, freq: 1.05, färg: '#b0783a', rep: '#2f9a3e', w: 1.9 }); gren(v, 55, 7.3);
-  v.gunga(61, 7.3, { lian: true, L: 5.0, amp: .58, freq: 1.05, fas: PI, färg: '#b0783a', rep: '#2f9a3e', w: 1.9 }); gren(v, 61, 7.3);
-  v.rad(53, 4.4, 57, 4.4, 3, .5); v.rad(59, 4.4, 63, 4.4, 3, .5);
-  v.plattform(63.5, 67.5, 1.5, sten); v.bokstav('U', 65.5, 2.9);
-  // ruintrappor upp till klippan
-  v.plattform(69, 73, 2.4, sten); v.rad(69.5, 3.1, 72.5, 3.1, 3);
-  v.plattform(74.5, 78.5, 3.9, sten); v.rad(75, 4.6, 78, 4.6, 3);
-  v.plattform(80, 84.5, 5.3, sten); v.rad(80.4, 6.0, 84, 6.0, 4); v.äpple(82.2, 6.7); v.bokstav('N', 76.5, 5.3);
-  v.hinder(91, 2.5, 'tunna', { a: 86, b: 97, r: .52 }); v.rad(86, 3.4, 96, 3.5, 6);
-  v.plattform(96.5, 100.5, 2.2, sten); v.rad(97, 2.9, 100, 2.9, 3);
-  // lian över bäcken
-  v.gunga(103, 7.2, { lian: true, L: 5.3, amp: .6, freq: 1.05, färg: '#b0783a', rep: '#2f9a3e', w: 1.9 }); gren(v, 103, 7.2);
-  v.rad(100.5, 4.6, 106.5, 4.6, 4, .5); v.bokstav('G', 103, 4.5);
-  // sista ruinerna
-  v.plattform(110.5, 114.5, 1.8, sten); v.plattform(116, 120, 3.3, sten); v.plattform(121.5, 125.5, 4.8, sten);
-  v.rad(116.4, 4.0, 119.6, 4.0, 3); v.rad(121.9, 5.5, 125.1, 5.5, 3); v.äpple(123.5, 6.2); v.bokstav('E', 118, 5.6);
-  v.bokstav('L', 130, 2.6); v.rad(127, 2.6, 132, 2.6, 3, .6);
-  for (const x of [18, 42, 66, 88, 112, 128]) { const B = v.b(x), y = M(x); for (const q of [-1, 1]) B.ror(.26, .32, 3.4, '#d8c070', 5, laga(x + q * .9, y + 1.6, -1.3), 10).lada(.95, .32, .95, '#e6cf96', 5, laga(x + q * .9, y + 3.4, -1.3), .06); B.lada(2.7, .3, 1.1, '#d8b060', 5, laga(x, y + 3.7, -1.3), .06); }
-  v.port(134.5, M(134.5), '#ffd23f', '#ff6a8a'); return v.slut();
-}
 // 2. Pirathavet – bryggor över solnedgångens hav, flottar, repgungor från master, rullande tunnor och ett skepp i fjärran.
 function pirat(scen) {
   const TM = TEMAN.pirat, v = new Varld(scen, TM, { seed: 32, malText: 'Pirathavet är korsat!', minX: -6, maxX: 140, skog: false, ridå: 0, botten: -1.15,

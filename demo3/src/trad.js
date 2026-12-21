@@ -1,5 +1,5 @@
 // Jätteträdet: en bana som går uppåt i S-svängar. Varje varv lär ut en sak, nästa varv blandar den med något nytt.
-import * as T from 'three'; import { Bygg, laga, slump } from './bygge.js'; import { Varld } from './delar.js'; import { TEMAN } from './teman.js'; import { epik } from './epik.js';
+import * as T from 'three'; import { Bygg, laga, slump } from './bygge.js'; import { Varld } from './delar.js'; import { TEMAN } from './teman.js'; import { epik, bagge as nyBagge } from './epik.js';
 const { sin, cos, PI, abs, max, min, sqrt, hypot, atan2, sign } = Math, clamp = (v, a = 0, b = 1) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const MITT = 30, TOPP = 60, stam = y => MITT + 1.1 * sin(y * .085), radie = y => 5.4 - 2.2 * ss(0, TOPP, y) + 3.4 * Math.exp(-max(0, y) / 2.6);
 
@@ -36,15 +36,7 @@ export function trad(scen) {
     const B = new Bygg(3); B.lagg(new T.SphereGeometry(1, 26, 10).scale(w * 1.12, .12, .95), '#8ade3a', 0, laga(0, -.10, 0)).lagg(new T.SphereGeometry(1, 20, 8).scale(w, .1, .8), '#4fae2e', 0, laga(0, -.17, 0)).mellan([-w * 1.05, -.03, 0], [w * 1.1, -.02, 0], .04, .02, '#d8ff9a', 0, 6);
     const g = new T.Mesh(B.geo(), v.sm); g.castShadow = g.receiveShadow = true; scen.add(g); const p = v.platta({ x0: x - w, x1: x + w, y, typ: 'trä', stock: true }); E.löv.push({ p, g, x, y, w, t: 0 }); v.b(x).mellan([stam(y) + sign(x - MITT) * 1.4, y - 1.6, -5], [x, y - .2, -1.1], .16, .06, '#3f8a3a', 0, 7); return p;
   };
-  const bagge = (x, y, o = {}) => {
-    const B = new Bygg(13), f = o.f || '#e8443a', flyg = !o.gar, sv = '#221a30';
-    B.lagg(new T.SphereGeometry(.5, 24, 14).scale(1.12, .8, .9), f, 4, laga(0, .06, 0)).lagg(new T.SphereGeometry(.42, 18, 10).scale(1.15, .5, .85), sv, 0, laga(0, -.2, 0)).klot(.27, sv, 0, laga(.52, -.04, 0), 2); B.lagg(new T.TorusGeometry(.5, .025, 6, 24, PI).rotateY(PI / 2).scale(1, .84, .94), sv, 0, laga(-.02, .06, 0));
-    for (const [a, b, c] of [[-.25, .3, .32], [.2, .32, .3], [-.02, .12, .44], [-.42, .06, .28], [.3, .04, .36]]) B.klot(.1, '#ffe9a0', 0, laga(a, b, c), 1);
-    for (const q of [.13, -.13]) { B.klot(.1, '#ffffff', 0, laga(.68, .06, q), 1).klot(.05, '#14101c', 0, laga(.765, .06, q), 1); B.mellan([.58, .18, q], [.8, .48, q * 1.8], .022, .016, sv, 0, 5).klot(.05, '#ffd84a', 0, laga(.8, .48, q * 1.8), 1); }
-    if (!flyg) for (const a of [-.3, 0, .3]) for (const q of [.3, -.3]) B.mellan([a, -.2, q], [a * 1.2, -.46, q * 1.3], .04, .03, sv, 0, 5);
-    const g = new T.Group(), k = new T.Mesh(B.geo(), v.sm), vi = []; k.castShadow = true; g.add(k); if (flyg) for (const q of [1, -1]) { const w = new T.Mesh(new T.SphereGeometry(.42, 14, 6).scale(.55, .06, 1).translate(0, 0, .42 * q), new T.MeshStandardMaterial({ color: '#dff6ff', transparent: true, opacity: .62, roughness: .2 })); w.position.set(-.1, .42, .12 * q); g.add(w); vi.push([w, q]); }
-    scen.add(g); E.fi.push({ x, y, y0: y, g, vi, fas: r() * 6, borta: 0, dir: -1, ...o });
-  };
+  const bagge = nyBagge(v, E, scen, r);
   const mynt = (x, y) => E.mynt.push({ x, y, t: 0 }), båge = (a, b, n, h = 1.2) => v.rad(a[0], a[1] + .9, b[0], b[1] + .9, n, h);
 
   // ==== 1. Rötterna: spring, hoppa, studsa på en skalbagge ====
