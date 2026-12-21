@@ -38,11 +38,11 @@ export const TEMAN = {
     partikel: { f: ['#ffd060', '#ffb43a', '#ffe89a', '#8ad8e0', '#ff9a4a'], pol: '#fff0c0' }, studs: ['#f0a830', '#5c3610'], moln: ['#333c80', '#40428e', '#1e2460'],
     fjärran: [[-190, 44, '#0e1238', '#2a3170', 1, 1], [-145, 28, '#0c1030', '#202760', 4, 1.4], [-105, 14, '#0a0c28', '#181e4e', 2, 2]] },
   // EXTREME ZONE: ljus trampolinhall som i 2D-demon – gråblå vägg, vitt tak med lysrör, röd list, ljust golv.
-  xzone: { fog: '#c4c7ce', fogN: 34, fogF: 210, sol: '#fff6ee', solI: 3.7, fyll: '#cfd6e8', fyllI: .5, exp: .95, env: .72,
-    sky: S('#eceae8', '#d4d6da', '#a9acb4', '#c8cbd0', '#ffffff', .6), shaft: '#ffffff', huvud: [1., .96, .92], mys: .12, bark: '#3a3d45',
+  xzone: { fog: '#8f8c9a', fogN: 40, fogF: 220, sol: '#ffe6d2', solI: 2.5, fyll: '#ccc6f4', fyllI: .8, exp: .98, env: .8,
+    sky: S('#eceae8', '#d4d6da', '#a9acb4', '#c8cbd0', '#ffffff', .6), shaft: '#ffffff', huvud: [1., .96, .92], mys: .10, bark: '#3a3d45',
     mark: { g: ['#c8c7cc', '#e2e1e4', '#d4d3d8'], s: ['#d8d6da', '#eceae8', '#b8b6bc', '#e0dee2'], a: ['#c9c8ce', '#dedde2'], j: ['#7a2a6a', '#35124c', '#c0448a'], st: ['#6a6870', '#c8c6cc'], r: '#e8484a' },
     gras: ['#b4b4bc', '#d4d4da', 0], löv: ['#3a3d45', '#ff4a5a', '#5c616c', '#ffd0d4', '#241058', '#8a8e98'], vatten: { w: ['#fff0f4', '#ffd0d8'], d: ['#f0b0c0', '#d08098'] },
-    partikel: { f: ['#ffffff', '#ffd0d4', '#ff4a5a', '#e8e8ee', '#ff9af0'], pol: '#ffffff' }, studs: ['#ff4a5a', '#ffd0d4'], moln: false,
+    partikel: { f: ['#ffffff', '#f4f0ea', '#e8e8ee'], pol: '#ffffff' }, studs: ['#ff4a5a', '#ffd0d4'], moln: false,
     fjärran: [[-190, 54, '#5c616c', '#a9acb4', 1, 1.2], [-150, 36, '#6a6f7a', '#b8bcc4', 4, 1.4], [-108, 20, '#8a8e98', '#c8cbd0', 2, 2]] },
   // Jätteträdet: dunkel urskog vid rötterna, guldhimmel i kronan. Ljuset ändras med höjden (epik.js).
   trad: { fog: '#1d5a60', fogN: 26, fogF: 150, sol: '#ffd09a', solI: 3.9, fyll: '#7a9cff', fyllI: .5, exp: .97, env: .62,

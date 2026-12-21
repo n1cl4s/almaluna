@@ -25,6 +25,7 @@ export class Varld {
   platta(o) { const p = { vx: 0, vy: 0, dip: 0, dv: 0, last: 0, ...o }; if (typeof p.y === 'number') { const y = p.y; p.y0 = y; p.yAt = () => p.y0 - p.dip; } this.plattor.push(p); return p; }
   // ---- backen, vattnet, gräset, fjärran ----
   byggBacke() {
+    if (this.o.inne) return; // inomhus: banan bygger eget golv
     const { tema, r, mark, markYZ, land, djup, asf, sm } = this, tm = tema.mark, mm = markMaterial(tm), PZ = [[2.02, -7, 7], [1.98, -3.4, 3.4], [1.95, -1.6, 1.6], [1.93, -.9, .9], [1.92, -.5, .5], [1.91, -.28, .28], [1.88, -.10, .10], [1.78, -.02, 0], ...[1.5, 1.1, .5, -.2, -.9, -1.5, -2.2, -3.2, -4.4, -6, -8.5, -12, -17, -24, -34, -48, -66, -90].map(z => [z, 0, 0])];
     const k0 = floor((this.minX - 20) / 40), k1 = floor((this.maxX + 40) / 40);
     for (let k = k0; k <= k1; k++) { const x0 = -40 + k * 40, nx = 134, P = [], TY = [], K = [], I = [], np = PZ.length; for (let i = 0; i <= nx; i++) { const x = x0 + i / nx * 40; PZ.forEach(([z, dy, n]) => { const y = z > 0 ? mark(x) : markYZ(x, z); P.push(x, y + dy, z); TY.push(asf(x), n); const s = 1 - .25 * ss(.3, 2.2, land(x) - y); K.push(s, s, s); }); }
@@ -97,7 +98,7 @@ export class Varld {
   äpple(x, y) { this.applen.push([x, y]); }
   bokstav(c, x, y, f1 = '#2a1a5e', f2 = '#ffc21f') {
     const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d'); g.font = '900 190px ui-rounded,system-ui,"Segoe UI",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 30; g.strokeStyle = f1; g.strokeText(c, 128, 140); g.lineWidth = 12; g.strokeStyle = '#ffffff'; g.strokeText(c, 128, 140); g.fillStyle = f2; g.fillText(c, 128, 140); g.fillStyle = '#ffffff90'; g.fillText(c, 124, 134);
-    const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const m = new T.MeshStandardMaterial({ map: t, transparent: true, roughness: .35, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: .22, side: T.DoubleSide }), g2 = new T.Group(), mesh = new T.Mesh(new T.PlaneGeometry(1.2, 1.2), m); mesh.castShadow = true; g2.add(mesh); g2.position.set(x, y, .15); g2.scale.setScalar(1.15); this.scen.add(g2); const b = { c, x, y, g: g2, tagen: 0 }; this.bokst.push(b); return b;
+    const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const m = new T.MeshStandardMaterial({ map: t, transparent: true, alphaTest: .04, roughness: .35, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: .22, side: T.DoubleSide }), g2 = new T.Group(), mesh = new T.Mesh(new T.PlaneGeometry(1.2, 1.2), m); mesh.castShadow = true; g2.add(mesh); g2.position.set(x, y, .15); g2.scale.setScalar(1.15); this.scen.add(g2); const b = { c, x, y, g: g2, tagen: 0 }; this.bokst.push(b); return b;
   }
   // ---- rullande hinder: tunna, sten, snöboll, kula, hjul ----
   hinder(x, vx, typ = 'tunna', { a, b, r = .42, z = .3 } = {}) {
