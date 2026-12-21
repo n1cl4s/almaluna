@@ -2,39 +2,27 @@ import * as T from 'three';
 const C = h => { const c = new T.Color(h); return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; };
 const f4 = v => { const s = v.toFixed(4); return s; };
 const UTSEENDE = {
-  alma: { skin: '#f3bc9e', blush: '#e87c74', hair: '#12100f', hairHi: '#4e4842', iris: '#3d2417', lip: '#c96a6a', pants: '#a9b6a0', sock: '#f6f6f3', shoe: '#b4d0f2', sole: '#ffffff', lace: '#f4f4f2' },
-  luna: { skin: '#f0b596', blush: '#e67a74', hair: '#1e1613', hairHi: '#70584a', iris: '#4a2c1b', lip: '#c96a6a', pants: '#1b1b21', sock: '#f6f6f3', shoe: '#7e8a56', sole: '#fbfaf6', lace: '#e9e2c8' },
+  alma: { skin: '#f3bc9e', blush: '#e87c74', hair: '#12100f', hairHi: '#4e4842', iris: '#3d2417', lip: '#c96a6a', pants: '#17181d', sock: '#f6f6f3', shoe: '#1b1c22', sole: '#ffffff', lace: '#eef0f2' },
+  luna: { skin: '#f0b596', blush: '#e67a74', hair: '#1e1613', hairHi: '#70584a', iris: '#4a2c1b', lip: '#c96a6a', pants: '#f0eee9', sock: '#f6f6f3', shoe: '#1b1c22', sole: '#fbfaf6', lace: '#fbfbfb' },
 };
 export const sol = { uSol: { value: new T.Vector3(.5, .7, .5).normalize() } };
 
 // Mönster på kläderna, ritade i skarpa kanter direkt i materialet
 const topp = {
-  alma: D => `vec3 pk = ${C('#f4a6c2')}, pkD = ${C('#e58aad')}, vi = ${C('#fbf7f9')};
-    col = pk * (.94 + .10 * brus(vB.xy * 650.));
-    col = mix(col, pkD, (1. - smoothstep(.075, .135, length(vec3(vB.x * .9, vB.y - ${f4(D.neck - .01)}, vB.z * .8)))) * .55);
-    if (vB.z > -.02) {
-      vec2 pp = (vB.xy - vec2(0., ${f4(D.hipY + .045)})) * vec2(1., 1.35); float pkt = max(abs(pp.x) - .082, abs(pp.y) - .050);
-      col *= 1. - .09 * (1. - smoothstep(-.004, .004, pkt)); col = mix(col, pkD, (1. - smoothstep(.0, .006, abs(pkt + .004))) * .5 * step(vB.z, .085));
-      float ds = min(abs(vB.x - .021), abs(vB.x + .021)); col = mix(col, vi, (1. - smoothstep(.0045, .0065, ds)) * smoothstep(${f4(D.chest + .035)}, ${f4(D.chest + .05)}, vB.y) * smoothstep(${f4(D.neck + .01)}, ${f4(D.neck - .015)}, vB.y) * step(.02, vB.z));
-      vec2 lg = (vB.xy - vec2(-.040, ${f4(D.chest + .050)})); float tryck = 1. - smoothstep(-.001, .001, max(abs(lg.x) - .034, abs(lg.y) - .009)); col = mix(col, vi, tryck * .92 * step(.02, vB.z));
-    }
-    float ax = abs(vB.x); vec3 ad = vec3(sign(vB.x) * ${f4(Math.sin(D.A))}, ${f4(-Math.cos(D.A))}, 0.); float t = dot(vB - vec3(sign(vB.x) * ${f4(D.shX)}, ${f4(D.shY)}, 0.), ad);
-    if (t > .012 && ax > ${f4(D.shX)}) { float e = ${f4(D.up * .66)}; col = pk * (.94 + .10 * brus(vB.xy * 650.)); col = mix(col, pkD, kant(e - .045, e - .028, t) * .7); }
-    col = mix(col, pkD, 1. - smoothstep(.070, .078, length(vec3(vB.x, vB.y - ${f4(D.neck - .012)}, vB.z))));`,
-  luna: D => `vec3 gry = ${C('#8e98b2')}, gryD = ${C('#6f7a94')}; col = gry * (.90 + .16 * brus(vB.xy * 800.)); col *= .84 + .30 * smoothstep(${f4(D.chest - .08)}, ${f4(D.shY + .06)}, vB.y);
-    float rib = step(vB.y, ${f4(D.hipY + .004)}) * step(abs(vB.x), .2); col *= 1. - .30 * rib * step(.5, fract(atan(vB.x, vB.z) * 22.));
-    col = mix(col, gryD, (1. - smoothstep(.07, .14, length(vec3(vB.x * .9, vB.y - ${f4(D.neck - .01)}, vB.z * .8)))) * .5);
-    if (vB.z > .02) { float st = abs(vB.x * .82 + (vB.y - ${f4(D.chest)}) * .57 - .012); col = mix(col, ${C('#22242b')}, 1. - smoothstep(.016, .022, st)); }`
+  alma: D => `float ax = abs(vB.x), st = kant(-.0165, .0165, mod(vB.x + .0825, .066) - .033); vec3 bl = ${C('#2fb0e8')}, vi = ${C('#fcfcfa')}, sv = ${C('#17181d')}; col = mix(vi, bl, st);
+    vec3 ad = vec3(sign(vB.x) * ${f4(Math.sin(D.A))}, ${f4(-Math.cos(D.A))}, 0.); float t = dot(vB - vec3(sign(vB.x) * ${f4(D.shX)}, ${f4(D.shY)}, 0.), ad);
+    if (t > .012 && ax > ${f4(D.shX)}) { float e = ${f4(D.up * .66)}; col = bl; for (int i = -1; i < 2; i++) { float z = vB.z + float(i) * .0135; col = mix(col, sv, kant(-.0028, .0028, z) * step(t, e - .03) * step(${f4(D.shY - .07)}, vB.y)); } col = mix(col, vi, kant(e - .023, e - .016, t)); col = mix(col, sv, smoothstep(e - .0165, e - .0155, t)); }
+    float nk = length(vec3(vB.x, vB.y - ${f4(D.neck - .012)}, vB.z)); col = mix(col, sv, 1. - smoothstep(.0715, .0735, nk));
+    if (vB.z > 0.) { float em = length((vB.xy - vec2(.052, ${f4(D.chest + .055)})) * vec2(1., .85)); col = mix(col, ${C('#e8b94a')}, 1. - smoothstep(.0135, .0150, em)); col = mix(col, ${C('#4f9ad0')}, 1. - smoothstep(.0095, .0110, em)); }`,
+  luna: D => `col = ${C('#181820')}; col *= .92 + .16 * brus(vB.xy * 900.); col *= .88 + .26 * smoothstep(${f4(D.chest - .06)}, ${f4(D.shY + .04)}, vB.y); float rib = step(vB.y, ${f4(D.hipY + .004)}) * step(abs(vB.x), .2); col *= 1. - .35 * rib * step(.5, fract(atan(vB.x, vB.z) * 22.)); if (vB.z > .02) { vec2 hp = (vB.xy - vec2(0., ${f4(D.chest + .075)})) * vec2(1., 1.05); float he = abs(hp.x) + hp.y * .9 - .015; he = max(he, length(hp - vec2(0., .009)) - .018); col = mix(col, ${C('#ff5f8f')}, (1. - smoothstep(.0, .004, he)) * step(.02, vB.z)); }`,
 };
 const byx = {
-  alma: () => `float zz = vB.z; col = mix(col, vec3(.72, .78, .72), max(kant(-.0155, -.0085, zz), max(kant(-.0035, .0035, zz), kant(.0085, .0155, zz))) * step(.085, abs(vB.x)));`,
-  luna: D => `float sk = smoothstep(${f4(D.hipY - .15)}, ${f4(D.hipY - .135)}, vB.y); vec3 hud = ${C('#f0b596')} * (.86 + .14 * brus(vB.xy * vec2(260., 640.))); if (vB.z < -.02) hud *= .86;
-    float pl = .88 + .18 * step(.5, fract(atan(vB.x, vB.z) * 14.)); col = mix(hud, ${C('#1b1b21')} * pl, sk); col = mix(col, ${C('#f2f2f2')}, sk * smoothstep(.105, .118, abs(vB.x)) * step(0., vB.z) * .9);
-    glansF = mix(.46, .9, sk); tygF = mix(0., 1., sk); hudF = 1. - sk;`
+  alma: () => `float zz = vB.z; col = mix(col, vec3(.92), max(kant(-.0155, -.0085, zz), max(kant(-.0035, .0035, zz), kant(.0085, .0155, zz))) * step(.085, abs(vB.x)));`,
+  luna: D => `col *= .95 + .06 * brus(vB.xy * vec2(500., 900.)); col *= 1. - .2 * kant(-.0012, .0012, vB.z - .004) * step(.09, abs(vB.x)); col *= 1. - .3 * kant(-.001, .001, vB.x) * step(${f4(D.hipY - .075)}, vB.y) * step(0., vB.z);`,
 };
 const sko = {
-  alma: `float b = vB.z + vB.y * .55; col = mix(col, ${C('#8fb9dc')}, max(kant(.000, .0075, b), max(kant(.016, .0235, b), kant(.032, .0395, b))) * step(.035, vB.y) * step(vB.y, .085)); col = mix(col, ${C('#e3ebf3')}, smoothstep(.115, .118, vB.z));`,
-  luna: `col = mix(col, ${C('#ec8fa6')}, smoothstep(.118, .120, vB.z + vB.y * .25)); float s2 = kant(-.0011, .0011, abs(vB.y - .052 - vB.z * .12) - .004) * step(vB.z, .03); col = mix(col, vec3(.8), s2 * .8);`,
+  alma: `float b = vB.z + vB.y * .55; col = mix(col, ${C('#f2f2f4')}, max(kant(.000, .0075, b), max(kant(.016, .0235, b), kant(.032, .0395, b))) * step(.035, vB.y) * step(vB.y, .085)); col = mix(col, ${C('#f2f2f4')}, smoothstep(.115, .118, vB.z));`,
+  luna: `col = mix(col, ${C('#f4f3ee')}, smoothstep(.118, .120, vB.z + vB.y * .25)); float sw = abs(vB.y - (.050 + .014 * sin((vB.z + .01) * 34.))); col = mix(col, ${C('#f4f4f6')}, (1. - smoothstep(.0045, .007, sw)) * smoothstep(-.03, .0, vB.z) * (1. - smoothstep(.055, .075, vB.z))); float s2 = kant(-.0011, .0011, abs(vB.y - .052 - vB.z * .12) - .004) * step(vB.z, .03); col = mix(col, vec3(.8), s2 * .8);`,
 };
 
 const ansikte = (c, mark = 1) => `float ax = abs(q.x), fr = smoothstep(.03, .07, q.z);
@@ -76,12 +64,12 @@ export function figurMaterial(vem, data, ar, slinga = false) {
       .replace('#include <color_fragment>', `
       int k = int(vFx.y + .5); aoF = vFx.x; harF = 0.; hudF = 0.; tygF = 0.; glansF = .7; vec3 col = vec3(1.), gl = vec3(0.); vec3 q = vB - vec3(0., ${f4(data.hy)}, 0.);
       ${slinga ? `harF = 1.; glansF = .48; float gr = sin(vLo.x * 25.1 + 1.7 * sin(vLo.x * 6.28)) * .5 + .5; gr = mix(gr, .5, vLo.y * .5); col = mix(${C(c.hair)} * mix(.74, 1.30, gr), ${C(c.hairHi)}, pow(gr, 5.) * .42); ${vem === 'luna' ? 'col = mix(col, vec3(.88, .19, .23), 1. - smoothstep(.035, .07, vLo.y));' : ''}` : `
-      if (k <= 1) { hudF = 1.; glansF = .46; col = ${C(c.skin)}; if (k == 0) { ${ansikte(c, 1)} } ${vem === 'alma' ? `else { float slv = smoothstep(${f4(D.shX + .03)}, ${f4(D.shX + .07)}, abs(vB.x)) * smoothstep(${f4(D.shY - .16)}, ${f4(D.shY - .11)}, vB.y); col = mix(col, ${C('#f4a6c2')} * (.94 + .10 * brus(vB.xy * 650.)), slv); if (slv > .5) { hudF = 0.; tygF = 1.; glansF = .86; } }` : ''} }
+      if (k <= 1) { hudF = 1.; glansF = .46; col = ${C(c.skin)}; if (k == 0) { ${ansikte(c, 1)} } }
       else if (k == 2) { tygF = 1.; glansF = .86; ${topp[vem](D)} }
       else if (k == 3) { tygF = 1.; glansF = .9; col = ${C(c.pants)}; ${byx[vem](D)} }
       else if (k == 4) { tygF = 1.; glansF = .92; col = ${C(c.sock)} * (.93 + .07 * step(.5, fract(vB.y * 160.))); }
       else if (k == 5) { glansF = .55; col = ${C(c.shoe)}; ${sko[vem]} }
-      else if (k == 6) { glansF = .6; col = mix(${C(c.sole)}, ${C(vem === 'luna' ? '#1b1c22' : '#9cc7ea')}, kant(.0185, .0225, vB.y)) * mix(.75, 1., smoothstep(.0, .006, vB.y)); }
+      else if (k == 6) { glansF = .6; col = mix(${C(c.sole)}, ${C(vem === 'luna' ? '#1b1c22' : '#e9e9ee')}, kant(.0185, .0225, vB.y)) * mix(.75, 1., smoothstep(.0, .006, vB.y)); }
       else if (k == 7) { harF = 1.; glansF = .48; float gr = brus(vec2(atan(q.z + .02, .05 + abs(q.x - ${f4(data.partX)}) + max(0., .31 - q.y) * .75) * 34., 1.)); col = mix(${C(c.hair)} * mix(.74, 1.30, gr), ${C(c.hairHi)}, pow(gr, 5.) * .42); }
       else if (k == 8) { ${oga(c)} }
       else if (k == 9) { hudF = 1.; glansF = .5; float kz = (q.z - .0755) / .049; col = mix(${C(c.hair)} * .5, ${C(c.skin)} * vec3(.80, .66, .62), smoothstep(.10, .16, kz)); }
