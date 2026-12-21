@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#7cc4ee"><meta name="robots" content="noindex,nofollow">
-<title>Alma &amp; Luna – Skolgården</title>
+<title>Alma & Luna</title>
 <meta name="claude:search" content="A side-scrolling platform game in a sunny, film-like 3D schoolyard. Two animated sisters, Alma and Luna, run, jump, swing, slide and bounce past a brick school, collecting stars and apples until they ring the school bell. Alma crawls through a tunnel and Luna glides with an umbrella. Keyboard or touch buttons, in Swedish.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#8fcdf0;font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI Variable Display",system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -65,12 +65,18 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .pl{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));display:none;gap:14px;align-items:flex-end;opacity:0;transition:opacity .4s}.touch .pl{display:flex}.spelar .pl{opacity:1}
 #v{left:max(20px,env(safe-area-inset-left))}#h{right:max(20px,env(safe-area-inset-right))}
 .k{width:78px;height:78px;border-radius:50%;background:#ffffff38;box-shadow:inset 0 0 0 2.5px #ffffffa6,0 3px 10px #1b2f5033;display:grid;place-items:center}.k svg{width:34px;height:34px}.k.ner{background:#ffffff85;transform:scale(.94)}#hb{width:98px;height:98px}#hb svg{width:44px;height:44px}#bb{width:60px;height:60px;margin-bottom:6px}#bb svg{width:30px;height:30px}
-.karta #spar.pa{display:flex}</style>
+.karta #spar.pa{display:flex}
+#power{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 46px);left:max(18px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:6px;opacity:0;transition:opacity .5s;pointer-events:none;z-index:2}.spelar #power{opacity:1}.karta #power{display:none}
+.pb{--n:100%;display:flex;align-items:center;gap:8px;color:#fff;font-weight:900;font-size:15px;opacity:.72;transform-origin:0 50%;transform:scale(.84);transition:transform .25s,opacity .25s;text-shadow:0 2px 3px #0a1030aa}.pb.aktiv{opacity:1;transform:none}.pb b{width:46px}
+.pb i{position:relative;display:block;width:clamp(130px,17vw,210px);height:20px;border-radius:7px;background:#0e1434d9;box-shadow:0 0 0 2.5px #fff,0 3px 8px #0a103088;overflow:hidden}.pb i::before,.pb i::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--n)}.pb i::before{background:#ffd9d0;transition:width .7s .25s}.pb i::after{background:linear-gradient(#ffffff80,#fff0 45%,#0002),var(--f);transition:width .16s}
+.pb u{position:absolute;inset:0;z-index:1;background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 2px),#0e143499 calc(10% - 2px) 10%)}#pb-alma{--f:#38a8ff}#pb-luna{--f:#ff5fa8}.pb.lag{--f:#ff3b30!important}.pb.lag i::after{animation:pblag .5s infinite alternate}@keyframes pblag{to{filter:brightness(1.5)}}.pb.tom{filter:grayscale(1)}
+.pb.ont{animation:pbont .4s}@keyframes pbont{25%{translate:-7px 0}50%{translate:7px 0}75%{translate:-4px 0}}.pb.gott i{animation:pbgott .6s}@keyframes pbgott{40%{box-shadow:0 0 0 4px #fff,0 0 22px 6px #8dffb0}}</style>
 </head>
 <body>
 <div id="slojd"></div>
 <div id="kombo"></div>
 <div id="hud"><div class="bricka" id="stj"><svg viewBox="0 0 24 24"><path d="M12 1.8l3 6.6 7.200.8-5.400 4.800 1.500 7.100L12 17.500 5.700 21.100l1.500-7.100L1.800 9.200 9 8.400z" fill="#ffd23f" stroke="#e8930c" stroke-width="1.600" stroke-linejoin="round"/></svg><span id="ant">0</span><span id="myntb"><i class="slant"></i><span id="myn">0</span></span></div><div id="ord" aria-label="Bokstäver"></div><div class="bricka"><span id="app" style="display:flex;gap:4px"></span><button id="ljud" aria-label="Ljud av eller på"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path id="lj" d="M16.500 8.500a5 5 0 010 7M19 6a8.500 8.500 0 010 12"/></svg></button></div></div>
+<div id="power"><div class="pb" id="pb-alma" role="meter" aria-label="Almas energi" aria-valuemin="0" aria-valuemax="100"><b>Alma</b><i><u></u></i></div><div class="pb" id="pb-luna" role="meter" aria-label="Lunas energi" aria-valuemin="0" aria-valuemax="100"><b>Luna</b><i><u></u></i></div></div>
 <div class="pl" id="v"><div class="k" id="kv"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div><div class="k" id="kh"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></div></div>
 <div class="pl" id="h"><div class="k" id="bb"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg></div><div class="k" id="hb"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M5 11.500L12 4.500l7 7"/></svg></div></div>
 <div id="start"><svg id="logga" viewBox="20 0 1040 210" role="img" aria-label="Alma och Luna"></svg><div id="tryck">Tryck för att börja</div></div>

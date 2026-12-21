@@ -1,5 +1,5 @@
 // Äventyrsbanorna: Skolgården + sex egna världar. Varje bana har sin egen form, sina hinder och sin dekor.
-import * as T from 'three'; import { Bygg, laga } from './bygge.js'; import { byggBana } from './bana.js'; const PI = Math.PI, { sin, cos, abs } = Math; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { trad } from './trad.js'; import { xzone } from './xzone.js'; import { djungel } from './gruva.js';
+import * as T from 'three'; import { Bygg, laga } from './bygge.js'; import { byggBana } from './bana.js'; const PI = Math.PI, { sin, cos, abs } = Math; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { trad } from './trad.js'; import { pirat } from './pirat.js'; import { xzone } from './xzone.js'; import { djungel } from './gruva.js';
 
 // ---- små dekorsnickerier som återanvänds ----
 function glödsvamp(v, x, z, s = 1, f1 = '#e8457a', lys = '#ff8ad8') { const y = v.markYZ(x, z), B = v.b(x); B.ror(.15 * s, .25 * s, 1.5 * s, '#ffe6d8', 0, laga(x, y + .75 * s, z, 0, 0, (v.r() - .5) * .18), 12); B.lagg(new T.SphereGeometry(1.05 * s, 20, 10, 0, PI * 2, 0, PI * .56).scale(1, .6, .85), f1, 0, laga(x, y + 1.35 * s, z)); for (let i = 0; i < 8; i++) { const az = i * 2.4, el = .35 + .45 * ((i * 3) % 4) / 3, cx = cos(az) * cos(el), cy = sin(el), cz = sin(az) * cos(el); B.klot(s * (.09 + .05 * (i % 3)), '#fff0fa', 0, laga(x + cx * 1.02 * s, y + 1.35 * s + cy * .6 * s, z + cz * .85 * s), 1); } v.glöd(x, y + 1.55 * s, z + .7, 2.0 * s, lys); }
@@ -33,36 +33,6 @@ function drömmätare(v, x, y, mål) {
 function pyramid(v, x, z, half, h, f1 = '#c9823a', f2 = '#e0a452') { const B = v.b(x), y = v.markYZ(x, z) - .4, n = 4; for (let i = 0; i < n; i++) { const w = half * 2 * (1 - i / n); B.lada(w, h / n + .04, w, i % 2 ? f1 : f2, 5, laga(x, y + (h / n) * (i + .5), z), .08); } B.klot(.5, '#ffd23f', 4, laga(x, y + h + .35, z), 2); }
 
 // 2. Pirathavet – bryggor över solnedgångens hav, flottar, repgungor från master, rullande tunnor och ett skepp i fjärran.
-function pirat(scen) {
-  const TM = TEMAN.pirat, v = new Varld(scen, TM, { seed: 32, malText: 'Pirathavet är korsat!', minX: -6, maxX: 140, skog: false, ridå: 0, botten: -1.15,
-    land: [[-40, .9], [-4, 0], [2, .1], [20, .15], [36, .15], [52, .2], [66, .22], [86, .2], [100, .25], [120, .2], [140, .2], [180, .2]],
-    vatten: [{ x0: 22, x1: 35, y: -.08 }, { x0: 53, x1: 66, y: -.08 }, { x0: 87, x1: 100, y: -.08 }], asfalt: [[0, 140]] });
-  const M = x => v.mark(x), däck = { f: '#e0a45a', f2: '#9a5c2c' }, flotte = { f: '#d9a05a', f2: '#9a6230' };
-  v.ord = 'PIRAT'; v.kattPos = [10, 20, 40, 50, 72, 84, 108, 128]; v.strålar = [6, 22, 44, 62, 82, 104, 126];
-  for (const [x, z, s] of [[3, -3.6, 1.3], [15, -4.4, 1.5], [38, -3.4, 1.2], [49, -5.2, 1.5], [70, -3.8, 1.3], [84, -4.8, 1.4], [104, -3.6, 1.2], [118, -4.6, 1.5], [132, -3.6, 1.3]]) v.palm(x, z, s);
-  v.plattform(7, 11, 1.3, däck); v.plattform(12.5, 16, 2.6, däck); v.rad(7.4, 2.0, 10.6, 2.0, 4); v.äpple(14.2, 3.9); v.bokstav('P', 9, 2.5);
-  // första sundet: guppande flottar
-  v.mover(22.5, 27, .5, { dx: 3.4, T: 4.6, ...flotte }); v.mover(30.5, 35, .5, { dx: 3.4, T: 4.6, fas: PI, ...flotte });
-  v.rad(22, 2.6, 35, 2.6, 6, .7);
-  v.hinder(46, -2.6, 'tunna', { a: 38, b: 51, r: .5 }); v.rad(38, 1.4, 50, 1.4, 7); v.bokstav('I', 39.5, 2.7);
-  // andra sundet: repgungor i en ställning
-  v.ställning(51.5, 68.5, 5.6, '#9a6230', '#ffd23f'); for (const [i, x] of [55.2, 58.8, 62.4].entries()) v.gunga(x, 5.6, { färg: ['#e8b23a', '#d43c4a', '#2f8fae'][i], rep: '#e8dcc0', fas: i * 1.2, L: 4.2 });
-  v.rad(53.5, 3.0, 59, 3.3, 4, .4); v.rad(60.5, 3.3, 65.5, 2.6, 4, .3);
-  // andra bryggan: studsmatta upp på tunnorna
-  v.bokstav('R', 69, 3.0); v.studs(72, M(72), 16.6, 2.6, '#e8b23a', '#5a3a10');
-  v.plattform(74.5, 78.5, 4.2, däck); v.plattform(80, 84, 5.7, däck); v.rad(80.5, 6.4, 83.5, 6.4, 3); v.äpple(82, 7.3);
-  v.hinder(77, 2.5, 'tunna', { a: 67, b: 86, r: .48 });
-  // tredje sundet: två flottar
-  v.mover(87.5, 91.5, .5, { dx: 3, T: 4, fas: .6, ...flotte }); v.mover(93.5, 97, .55, { dx: 2.4, T: 4.8, fas: 1.4, ...flotte });
-  v.rad(88, 2.7, 97, 2.7, 5, .7);
-  // sista bryggan upp mot fyren
-  v.plattform(103, 107, 1.5, däck); v.plattform(108.5, 112.5, 3.0, däck); v.plattform(114, 118, 4.5, däck); v.rad(103.5, 2.2, 106.5, 2.2, 3); v.rad(114.4, 5.2, 117.6, 5.2, 3); v.äpple(116, 6.3); v.bokstav('A', 110.5, 4.8);
-  v.hinder(125, -2.5, 'tunna', { a: 120, b: 130, r: .5 }); v.bokstav('T', 128, 2.7); v.rad(119, 2.6, 130, 2.6, 5, .5);
-  for (const x of [12, 40, 48, 70, 84, 104, 116, 126]) v.lykta(x, -1.6, 3.0, '#ffcf6a', '#4a2e1a');
-  // ett piratskepp långt borta vid horisonten
-  { const x = 58, z = -72, s = 1.5, y = 8.2, B = v.b(x); B.lada(17 * s, 3.2 * s, 4 * s, '#4a2a3a', 1, laga(x, y + 1.7 * s, z), .14 * s).lada(19 * s, .5 * s, 4.6 * s, '#6a3444', 1, laga(x, y + 3.5 * s, z), .1 * s); for (const [qx, h] of [[-4.6, 6.2], [1.2, 8], [6.6, 5.6]]) { B.ror(.26 * s, .18 * s, h * s, '#5a3040', 1, laga(x + qx * s, y + 3.4 * s + h * s / 2, z), 8); for (const [hy, hw, hh] of [[.45, 5.4, 3.0], [.76, 4.0, 2.2]]) B.lada(hw * s, hh * s, .2 * s, '#f2e2c8', 0, laga(x + qx * s, y + 3.4 * s + h * s * hy, z + .5 * s), .05); B.lada(1.6 * s, .85 * s, .14 * s, '#c03a4a', 0, laga(x + qx * s + .85 * s, y + 3.4 * s + h * s + .7 * s, z + .5 * s), .05); } }
-  v.port(134, M(134), '#ffd23f', '#ff7a4a'); return v.slut();
-}
 // 3. Snötopparna – norrsken över fjället. Man klättrar hela vägen upp till toppen: gungor över isvaken, snöbollar, glidande isblock och istrappor.
 function sno(scen) {
   const TM = TEMAN.sno, v = new Varld(scen, TM, { seed: 43, malText: 'Snötopparna är bestigna!', minX: -6, maxX: 146, skog: false, ridå: 0, botten: -.5,
