@@ -12,7 +12,7 @@ export default async ({ p, snap, vila }) => {
     const ritt = await p.evaluate(() => { const G = SPEL, S = G.S; G.hand = true; G.borja(); let maxX = 0, hopp = 0; G.kor(14, (t) => { G.ned.h = 1; if (Math.floor(t * 60) % 38 === 0 && S.kant > 0 && S.buf <= 0) S.tryck(); if (t % 0.5 < 1 / 60 && S.hall) S.slapp(); maxX = Math.max(maxX, S.x); }); G.ned.h = 0; return { maxX: +maxX.toFixed(1), antal: G.antal, dod: S.dod > 0, y: +S.y.toFixed(2) }; });
     console.log(' ritt', JSON.stringify(ritt));
     // målet: ställ spelaren strax före porten och gå in
-    const klar = await p.evaluate(() => { const G = SPEL, S = G.S; S.dod = 0; G.ned.h = 0; G.flytta(G.bana.mål.x - 1.6, G.bana.mål.y - .55); G.kor(.6, () => { G.ned.h = 1; }); G.ned.h = 0; G.kor(.05); return { lage: G.lage, rubrik: document.querySelector('#slut h1').textContent }; });
+    const klar = await p.evaluate(() => { const G = SPEL, S = G.S; S.dod = 0; G.ned.h = 0; if (G.bana.boss) { const B = G.bana.boss; for (let k = 0; k < 3 && !B.klar; k++) { B.obero = 0; S.x = B.g.position.x; S.y = B.g.position.y + 1.1; S.vx = 0; S.vy = -6; S.mark = false; S.p = null; S.dod = 0; G.kor(.15); } } G.flytta(G.bana.mål.x - 1.6, G.bana.mål.y - .55); G.kor(.6, () => { G.ned.h = 1; }); G.ned.h = 0; G.kor(.05); return { lage: G.lage, rubrik: document.querySelector('#slut h1').textContent }; });
     console.log(' mål', JSON.stringify(klar));
     await vila(600); await snap('b_' + id + '_mål');
     for (const [n, x] of [['mitt', 0.34], ['två', 0.62], ['slut', 0.86]]) {

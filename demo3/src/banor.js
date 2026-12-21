@@ -1,11 +1,35 @@
 // Äventyrsbanorna: Skolgården + sex egna världar. Varje bana har sin egen form, sina hinder och sin dekor.
-import * as T from 'three'; import { laga } from './bygge.js'; import { byggBana } from './bana.js'; const PI = Math.PI, { sin, cos, abs } = Math; import { TEMAN } from './teman.js'; import { Varld } from './delar.js';
+import * as T from 'three'; import { Bygg, laga } from './bygge.js'; import { byggBana } from './bana.js'; const PI = Math.PI, { sin, cos, abs } = Math; import { TEMAN } from './teman.js'; import { Varld } from './delar.js';
 
 // ---- små dekorsnickerier som återanvänds ----
 function glödsvamp(v, x, z, s = 1, f1 = '#e8457a', lys = '#ff8ad8') { const y = v.markYZ(x, z), B = v.b(x); B.ror(.15 * s, .25 * s, 1.5 * s, '#ffe6d8', 0, laga(x, y + .75 * s, z, 0, 0, (v.r() - .5) * .18), 12); B.lagg(new T.SphereGeometry(1.05 * s, 20, 10, 0, PI * 2, 0, PI * .56).scale(1, .6, .85), f1, 0, laga(x, y + 1.35 * s, z)); for (let i = 0; i < 8; i++) { const az = i * 2.4, el = .35 + .45 * ((i * 3) % 4) / 3, cx = cos(az) * cos(el), cy = sin(el), cz = sin(az) * cos(el); B.klot(s * (.09 + .05 * (i % 3)), '#fff0fa', 0, laga(x + cx * 1.02 * s, y + 1.35 * s + cy * .6 * s, z + cz * .85 * s), 1); } v.glöd(x, y + 1.55 * s, z + .7, 2.0 * s, lys); }
 function svavandeÖ(v, x, y, z, s = 1, löv = 0) { const B = v.b(x); B.lagg(new T.ConeGeometry(2.6 * s, 3.6 * s, 7).rotateX(PI).rotateY(.4), '#5a3a9a', 5, laga(x, y - 2.0 * s, z)); B.lagg(new T.CylinderGeometry(2.5 * s, 2.3 * s, .55 * s, 9), '#3fc98a', 0, laga(x, y + .1 * s, z)); B.lagg(new T.CylinderGeometry(2.55 * s, 2.7 * s, .28 * s, 9), '#8af0c0', 0, laga(x, y - .22 * s, z)); for (const q of [-1.1, .9]) B.lagg(new T.SphereGeometry(.9 * s, 12, 8).scale(1, .75, 1), v.tema.löv[(löv + (q > 0 ? 1 : 0)) % v.tema.löv.length], 0, laga(x + q * s, y + 1.25 * s, z)); B.ror(.1 * s, .07 * s, 1.0 * s, '#4a3a6a', 1, laga(x + .1 * s, y + .55 * s, z), 6); }
 function kaktus(v, x, z, s = 1) { const y = v.markYZ(x, z), B = v.b(x), g = '#2f9a5a'; B.ror(.24 * s, .2 * s, 2.4 * s, g, 0, laga(x, y + 1.2 * s, z, 0, 0, .04), 10).klot(.2 * s, g, 0, laga(x, y + 2.4 * s, z), 1); for (const [q, hh] of [[-1, 1.1], [1, 1.4]]) { B.mellan([x, y + hh * s, z], [x + q * .72 * s, y + hh * s, z], .13 * s, .13 * s, g, 0, 8).mellan([x + q * .72 * s, y + hh * s, z], [x + q * .72 * s, y + (hh + .8) * s, z], .13 * s, .11 * s, g, 0, 8); } }
 function gren(v, x, yTopp, färg = '#6b4a2a', blad = '#2f9a3e') { const B = v.b(x), bx = x - 5.2, by = yTopp + .5; B.mellan([bx, v.land(bx) - .5, -3.7], [bx, by + 2.6, -3.7], .6, .44, färg, 1, 10); B.mellan([bx, by, -3.7], [x, yTopp + .04, -.14], .44, .17, färg, 1, 9); B.mellan([x - .1, yTopp + .03, -.14], [x + 1.25, yTopp + .26, -.14], .17, .09, färg, 1, 8); for (const q of [-3.4, -2.2, -1.0, .55]) B.klot(.64, blad, 4, laga(x + q, yTopp + .2 - abs(q) * .16, -2.6 + abs(q) * .44), 1); }
+// bossen Drömmätaren: en svävande skuggvarelse med ett stort lysande öga – hoppa tre gånger på huvudet
+function drömmätare(v, x, y, mål) {
+  const B = new Bygg(88), hus = '#2a1a52', lila = '#6a3ab0', rosa = '#ff7ad9';
+  B.klot(1.45, hus, 0, laga(0, 0, 0), 2);
+  for (const q of [-1, 1]) { B.klot(.92, '#3a2470', 0, laga(q * 1.25, -.5, .05), 1); B.klot(.66, hus, 0, laga(q * 1.95, -1.0, 0), 1); B.lagg(new T.ConeGeometry(.26, .95, 8), lila, 4, laga(q * .7, 1.45, 0, 0, 0, -q * .45)); }
+  B.lagg(new T.SphereGeometry(.62, 22, 14).scale(1, 1, .55), '#fbf6ff', 0, laga(0, .22, 1.02));
+  B.klot(.34, rosa, 0, laga(0, .22, 1.38), 1); B.klot(.17, '#140a20', 0, laga(0, .22, 1.7), 1); B.klot(.07, '#ffffff', 0, laga(.1, .32, 1.82), 1);
+  B.lagg(new T.SphereGeometry(.62, 18, 10).scale(1.15, .42, .3), '#120818', 0, laga(0, -.55, 1.15));
+  for (const q of [-1, 1]) B.klot(.11, '#fbf6ff', 0, laga(q * .22, -.45, 1.34), 1); for (const q of [-.34, -.12, .12, .34]) B.lagg(new T.ConeGeometry(.08, .2, 5), '#fbf6ff', 0, laga(q, -.6, 1.36, PI, 0, 0));
+  const g = new T.Group(), m = new T.Mesh(B.geo(), v.sm); m.castShadow = true; m.receiveShadow = true; g.add(m);
+  const gl = v.glöd(0, 0, 0, 2.4, '#ff8ae0'); gl.position.set(0, .25, 1.6); g.add(gl);
+  g.position.set(x, y, .1); v.scen.add(g);
+  const r0 = mål.ring.material, in0 = mål.g.children[1]; r0.emissiveIntensity = .04; r0.color.set('#6a6470'); in0.visible = false;
+  const bos = { x0: x, g, hp: 3, klar: false, vaken: 0, obero: 0, skada: 0 };
+  bos.traff = () => { if (bos.klar || bos.obero > 0) return; bos.hp--; bos.obero = .8; bos.skada = 1; if (bos.hp <= 0) { bos.klar = true; r0.emissiveIntensity = .45; r0.color.set('#ffd23f'); in0.visible = true; v.glöd(x, y, 1.6, 4.2, '#ffe27a'); } };
+  bos.ater = () => { g.visible = true; g.scale.setScalar(1); gl.scale.setScalar(1); g.position.set(x, v.mark(x) + 2.8, .1); r0.emissiveIntensity = .04; r0.color.set('#6a6470'); in0.visible = false; };
+  v.rorliga.push((t, dt) => {
+    if (bos.obero > 0) bos.obero -= dt; bos.skada = Math.max(0, bos.skada - dt * 3);
+    if (bos.klar) { const s = Math.max(.001, g.scale.x - dt * 2.2); g.scale.setScalar(s); gl.scale.setScalar(s); g.position.y += dt * 2.4; if (s < .02) g.visible = false; return; }
+    const mx = Math.min(Math.max((v.KX ?? x) - .6, x - 3.2), x + 3.2), gx = g.position.x + Math.min(Math.max(mx - g.position.x, -1.15 * dt), 1.15 * dt), gy = v.mark(gx) + 2.8 + Math.sin(t * 1.7) * .9;
+    g.position.set(gx, gy, .1); g.rotation.z = Math.sin(t * 1.2) * .12; g.scale.setScalar(1 + bos.skada * .22 + .03 * Math.sin(t * 5));
+  });
+  return bos;
+}
 function pyramid(v, x, z, half, h, f1 = '#c9823a', f2 = '#e0a452') { const B = v.b(x), y = v.markYZ(x, z) - .4, n = 4; for (let i = 0; i < n; i++) { const w = half * 2 * (1 - i / n); B.lada(w, h / n + .04, w, i % 2 ? f1 : f2, 5, laga(x, y + (h / n) * (i + .5), z), .08); } B.klot(.5, '#ffd23f', 4, laga(x, y + h + .35, z), 2); }
 
 // 1. Djungelruinerna – DK-känsla: jätteträd att klättra i, stockar som rullar, lianer över lagonen och ruintrappor.
@@ -186,7 +210,7 @@ function drom(scen) {
   // sista sjön: två molnflak
   v.mover(124.4, 127, 1.3, { dx: .7, dy: .4, T: 4.4, ...moln, form: 'moln' }); v.mover(128.8, 131.2, 1.6, { dx: .5, dy: .4, T: 4.0, fas: PI, ...moln, form: 'moln' });
   v.rad(125, 3.2, 131, 3.2, 4, .5);
-  v.port(138, M(138), '#ffd23f', '#ff7ad9'); return v.slut();
+  const mål = v.port(143.5, M(143.5), '#ffd23f', '#ff7ad9'); v.svamp(135.2, M(135.2), 19.2, { r: 1.15, f1: '#ff5fa8', lys: '#ffb0e8' }); const L = v.slut(); L.boss = drömmätare(v, 138.5, M(138.5) + 2.8, mål); return L;
 }
 
 export const BANOR = [
