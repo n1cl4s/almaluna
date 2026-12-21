@@ -76,7 +76,7 @@ export function hinder(scen, v, R, hj) {
     return true;
   };
   X.steg = (dt, t, spelar) => {
-    const S = c.S; tNu = t; bas.steg(dt, t, spelar && !S.hang); if (spelar && S.hang) { E.tid += dt; S.tryggY = max(S.tryggY, S.y - 3); for (const m of E.mynt) if (!m.t && abs(S.x - m.x) < .8 && m.y > S.y - .5 && m.y < S.y + 2.2) { m.t = 1; m.g.visible = false; X.taMynt(m.x, m.y); } }
+    const S = c.S; tNu = t; S.tryggY = -1e9; bas.steg(dt, t, spelar && !S.hang); if (spelar && S.hang) { E.tid += dt; S.tryggY = max(S.tryggY, S.y - 3); for (const m of E.mynt) if (!m.t && abs(S.x - m.x) < .8 && m.y > S.y - .5 && m.y < S.y + 2.2) { m.t = 1; m.g.visible = false; X.taMynt(m.x, m.y); } }
     for (const r of ringar) r.rita(t, dt); for (const f of fara) if (abs(f.x - S.x) < 26) f.rita(t); const kan = spelar && S.dod <= 0 && !c.skyddad();
     if (kan) for (const f of fara) if (abs(f.x - S.x) < 3.2 && f.träff(S.x, S.y, t)) { c.skada(sign(f.x - S.x) || S.dir); vila = .4; break; }
     for (const b of bollar) { const q = b.läge(t); if (q.varv !== b.varv) { b.varv = q.varv; b.borta = false; if (abs(b.x1 - S.x) < 12 && spelar) c.ljud.kluck(); } const inne = q.x > b.x0 - .3 && !b.borta; b.o.visible = inne; b.x = q.x; if (!inne) continue; b.o.position.set(q.x, b.y + .05 * abs(sin(q.x * 2.2)), 0); b.o.rotation.z = -q.x / b.r;
