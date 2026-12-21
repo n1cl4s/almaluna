@@ -2,8 +2,8 @@ import * as T from 'three';
 const C = h => { const c = new T.Color(h); return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; };
 const f4 = v => { const s = v.toFixed(4); return s; };
 const UTSEENDE = {
-  alma: { skin: '#f4b790', blush: '#ec7668', hair: '#1a100c', hairHi: '#7a4f36', iris: '#4a2715', lip: '#cf6a66', pants: '#17181d', sock: '#f6f6f3', shoe: '#f7f8fa', sole: '#ffffff', lace: '#dfe6ee' },
-  luna: { skin: '#f0b08a', blush: '#e6736a', hair: '#3d2415', hairHi: '#a86e48', iris: '#5c341c', lip: '#c96a6c', pants: '#f0eee9', sock: '#f6f6f3', shoe: '#1b1c22', sole: '#fbfaf6', lace: '#fbfbfb' },
+  alma: { skin: '#f3bc9e', blush: '#e87c74', hair: '#12100f', hairHi: '#4e4842', iris: '#3d2417', lip: '#c96a6a', pants: '#17181d', sock: '#f6f6f3', shoe: '#f7f8fa', sole: '#ffffff', lace: '#dfe6ee' },
+  luna: { skin: '#f0b596', blush: '#e67a74', hair: '#1e1613', hairHi: '#70584a', iris: '#4a2c1b', lip: '#c96a6a', pants: '#f0eee9', sock: '#f6f6f3', shoe: '#1b1c22', sole: '#fbfaf6', lace: '#fbfbfb' },
 };
 export const sol = { uSol: { value: new T.Vector3(.5, .7, .5).normalize() } };
 
@@ -25,8 +25,8 @@ const sko = {
   luna: `col = mix(col, ${C('#f4f3ee')}, smoothstep(.118, .120, vB.z + vB.y * .25)); float s2 = kant(-.0011, .0011, abs(vB.y - .052 - vB.z * .12) - .004) * step(vB.z, .03); col = mix(col, vec3(.8), s2 * .8);`,
 };
 
-const ansikte = (c, freck = 0) => `float ax = abs(q.x), fr = smoothstep(.03, .07, q.z);
-  ${freck ? `col = mix(col, ${C(c.skin)} * vec3(.70, .52, .44), .42 * fr * step(.74, brus(q.xy * 620.)) * exp(-(pow((ax - .058) / .045, 2.) + pow((q.y - .112) / .026, 2.))));` : ''}
+const ansikte = (c, mark = 1) => `float ax = abs(q.x), fr = smoothstep(.03, .07, q.z);
+  ${mark ? `float mk = abs((q.y - .096) - (ax - .092) * .55); col = mix(col, vec3(.86, .16, .18), .85 * fr * (1. - smoothstep(.0028, .0046, mk)) * smoothstep(.080, .084, ax) * (1. - smoothstep(.112, .118, ax)));` : ''}
   col = mix(col, ${C(c.blush)}, .50 * fr * exp(-(pow((ax - .078) / .036, 2.) + pow((q.y - .100) / .025, 2.))));
   col = mix(col, ${C(c.blush)}, .25 * fr * exp(-(pow(q.x / .016, 2.) + pow((q.y - .113) / .012, 2.))));
   // nästippen får en liten ljus fläck och skugga under
@@ -63,8 +63,8 @@ export function figurMaterial(vem, data, ar, slinga = false) {
       float kant(float a, float b, float x){ float w = fwidth(x) * .8 + .0004; return smoothstep(a - w, a + w, x) * (1. - smoothstep(b - w, b + w, x)); }`)
       .replace('#include <color_fragment>', `
       int k = int(vFx.y + .5); aoF = vFx.x; harF = 0.; hudF = 0.; tygF = 0.; glansF = .7; vec3 col = vec3(1.), gl = vec3(0.); vec3 q = vB - vec3(0., ${f4(data.hy)}, 0.);
-      ${slinga ? `harF = 1.; glansF = .48; float gr = sin(vLo.x * 25.1 + 1.7 * sin(vLo.x * 6.28)) * .5 + .5; gr = mix(gr, .5, vLo.y * .5); col = mix(${C(c.hair)} * mix(.74, 1.30, gr), ${C(c.hairHi)}, pow(gr, 5.) * .42); ${vem === 'alma' ? 'col = mix(col, vec3(.95, .28, .48), 1. - smoothstep(.04, .085, vLo.y));' : ''}` : `
-      if (k <= 1) { hudF = 1.; glansF = .46; col = ${C(c.skin)}; if (k == 0) { ${ansikte(c, vem === 'alma' ? 1 : 0)} } }
+      ${slinga ? `harF = 1.; glansF = .48; float gr = sin(vLo.x * 25.1 + 1.7 * sin(vLo.x * 6.28)) * .5 + .5; gr = mix(gr, .5, vLo.y * .5); col = mix(${C(c.hair)} * mix(.74, 1.30, gr), ${C(c.hairHi)}, pow(gr, 5.) * .42); ${vem === 'luna' ? 'col = mix(col, vec3(.88, .19, .23), 1. - smoothstep(.035, .07, vLo.y));' : ''}` : `
+      if (k <= 1) { hudF = 1.; glansF = .46; col = ${C(c.skin)}; if (k == 0) { ${ansikte(c, 1)} } }
       else if (k == 2) { tygF = 1.; glansF = .86; ${topp[vem](D)} }
       else if (k == 3) { tygF = 1.; glansF = .9; col = ${C(c.pants)}; ${byx[vem](D)} }
       else if (k == 4) { tygF = 1.; glansF = .92; col = ${C(c.sock)} * (.93 + .07 * step(.5, fract(vB.y * 160.))); }

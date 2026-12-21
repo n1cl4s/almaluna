@@ -99,7 +99,7 @@ function sno(scen) {
   v.studs(58, M(58), 17, 2.6, '#4aa8f0', '#173a6a'); v.plattform(60.5, 64.5, 4.4, is); v.plattform(66, 70, 5.8, is); v.rad(66.4, 6.5, 69.6, 6.5, 3); v.äpple(68, 7.2); v.bokstav('Ä', 62.5, 5.6);
   v.hinder(82, 2.4, 'snö', { a: 72, b: 90, r: .48 }); v.bokstav('L', 74.5, 3.8); v.rad(73, 3.4, 88, 3.4, 5);
   // sprickan: glidande isblock
-  v.mover(93, 97, 3.1, { dx: 2.6, T: 4.2, f: '#cfe6ff', f2: '#6fa4dc', mt: 4 }); v.mover(98, 102, 3.5, { dx: 2.4, T: 4.2, fas: PI, f: '#cfe6ff', f2: '#6fa4dc', mt: 4 });
+  v.mover(92, 96, 3.1, { dx: 1.2, T: 4.2, f: '#cfe6ff', f2: '#6fa4dc', mt: 4 }); v.mover(99.6, 102.8, 3.5, { dx: 1.0, T: 4.2, fas: PI, f: '#cfe6ff', f2: '#6fa4dc', mt: 4 });
   v.rad(94, 5.2, 101, 5.2, 4, .6);
   v.bokstav('L', 112, 5.9);
   // istrappor mot toppen
@@ -173,7 +173,7 @@ function drom(scen) {
   // studsande glödsvamp upp till sockermolnen
   v.svamp(19, M(19), 18, { r: 1.1, f1: '#e8457a', lys: '#ff9ae0' }); v.plattform(21.5, 25.5, 5.2, socker); v.rad(22, 5.9, 25, 5.9, 3); v.bokstav('R', 23.5, 6.5);
   // molnflak över den första lykt-sjön
-  v.mover(39.5, 43.5, 1.4, { dx: 2.2, dy: .5, T: 5, ...moln, form: 'moln' }); v.mover(44.5, 48.5, 1.8, { dx: 2.2, dy: .5, T: 5, fas: PI, ...moln, form: 'moln' });
+  v.mover(39, 42.6, 1.4, { dx: 1.0, dy: .45, T: 5, ...moln, form: 'moln' }); v.mover(44.4, 48, 1.8, { dx: 1.0, dy: .45, T: 5, fas: PI, ...moln, form: 'moln' });
   v.rad(39, 3.4, 48, 3.4, 5, .6); v.äpple(44.5, 4.6);
   // andra svampen
   v.svamp(54, M(54), 17.5, { r: 1.0, f1: '#2fb8c8', lys: '#7af0ff' }); v.plattform(56.5, 60.5, 5.0, socker); v.rad(57, 5.7, 60, 5.7, 3); v.bokstav('Ö', 58.5, 6.3);
@@ -184,7 +184,7 @@ function drom(scen) {
   v.svamp(104, M(104), 17.5, { r: 1.0, f1: '#8a5cf0', lys: '#c8a0ff' }); v.plattform(106.5, 110.5, 5.2, socker); v.mover(112, 116, 5.8, { dx: 2.0, T: 4.6, ...moln, form: 'moln' });
   v.rad(107, 5.9, 110, 5.9, 3); v.äpple(108.5, 6.6);
   // sista sjön: två molnflak
-  v.mover(124.5, 128, 1.3, { dx: 2.0, dy: .45, T: 4.4, ...moln, form: 'moln' }); v.mover(128.5, 131.5, 1.6, { dx: 1.6, dy: .5, T: 4.0, fas: PI, ...moln, form: 'moln' });
+  v.mover(124.4, 127, 1.3, { dx: .7, dy: .4, T: 4.4, ...moln, form: 'moln' }); v.mover(128.8, 131.2, 1.6, { dx: .5, dy: .4, T: 4.0, fas: PI, ...moln, form: 'moln' });
   v.rad(125, 3.2, 131, 3.2, 4, .5);
   v.port(138, M(138), '#ffd23f', '#ff7ad9'); return v.slut();
 }

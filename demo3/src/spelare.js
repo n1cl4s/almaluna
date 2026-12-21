@@ -43,7 +43,7 @@ export class Spelare {
     const my = b.mark(this.x);
     // ---- landa och följa marken ----
     if (this.mark) {
-      if (simma) { const ys = vatten.y - .55; this.y += (ys - this.y) * min(1, dt * 10); this.vy = 0; this.p = null; this.hoppat = false; this.voltT = 0; this.glid = false; }
+      if (simma) { const ys = vatten.y - .80; this.y += (ys - this.y) * min(1, dt * 10); this.vy = 0; this.p = null; this.hoppat = false; this.voltT = 0; this.glid = false; }
       else {
       const p = this.p; let y = p && this.x >= p.x0 - .12 && this.x <= p.x1 + .12 ? p.yAt(clamp(this.x, p.x0, p.x1)) : null, ny = p;
       if (p && y === null) { for (const q of b.plattor) if (q !== p && !q.studs && this.x >= q.x0 - .05 && this.x <= q.x1 + .05 && abs(q.yAt(this.x) - this.y) < NIVA) { y = q.yAt(this.x); ny = q; break; } if (y === null && abs(my - this.y) < NIVA) { y = my; ny = null; } if (y === null) { this.mark = false; this.kant = KANTTID; if (p.rutsch && this.vx > 4) { this.vy = clamp(this.vx * .55, 0, 6.4); this.h.flyg(this); } this.p = null; } }
@@ -51,7 +51,7 @@ export class Spelare {
       if (this.mark) { this.y = y; this.p = ny; if (ny) { ny.last = 1; if (ny.bro) ny.lx = this.x; } }
       }
     } else if (this.vy <= 0) {
-      const ys = simma ? vatten.y - .55 : 1e9;
+      const ys = simma ? vatten.y - .80 : 1e9;
       if (simma && this.y <= ys) { this.y = ys; this.vy = 0; this.mark = true; this.p = null; this.glid = false; this.hoppat = false; this.voltT = 0; this.kryp = false; this.h.dopp(this, vatten.y); }
       else {
       let bast = null, by = -99; for (const p of b.plattor) { if (this.x < p.x0 - .14 || this.x > p.x1 + .14) continue; const y = p.yAt(clamp(this.x, p.x0, p.x1)), ny = (x0 < p.x0 - .14 || x0 > p.x1 + .14) && !p.studs ? .30 : .03; if (yf >= y - ny - max(0, p.vy || 0) && this.y <= y && y > by) { bast = p; by = y; } }

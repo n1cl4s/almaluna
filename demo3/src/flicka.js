@@ -19,14 +19,14 @@ export class Flicka {
   // ---------- långt hår: kedjor som svänger fritt och släpar efter ----------
   byggHar() {
     const L = this.locks = [], hy = this.d.hy, A = this.A, n = 11, S = this.SEG = 7, R = this.RAD = 8;
-    if (A) { // Alma: mörkbrunt hår uppsatt i en svängig tofs med rosa hårband
-      for (let i = 0; i < 16; i++) { const u = i / 15 * 2 - 1, a = u * 2.05; L.push({ r: V(sin(a) * .125, hy + .168 - .018 * abs(u), -.024 - cos(a) * .100), out: V(sin(a) * .85, 0, -cos(a) * .85), len: .27 * (1 - .22 * abs(u)) + .02 * sin(i * 2.4), w: .058, d: .022 }); }
-      for (let i = 0; i < 11; i++) { const u = i / 10 * 2 - 1; L.push({ r: V(u * .032, hy + .208 - abs(u) * .014, -.114), out: V(u * .5, -.22, -.95).normalize(), len: .55 * (1 - .16 * abs(u)) * (1 + .05 * sin(i * 3.1)), w: .056, d: .030 }); }
-      for (const q of [1, -1]) L.push({ r: V(q * .127, hy + .10, .034), out: V(q * .55, 0, .55), len: .16, w: .032, d: .016, fram: 1 });
-    } else { // Luna: långt, fylligt, vågigt hår
-      for (let i = 0; i < n; i++) { const u = i / (n - 1) * 2 - 1, a = u * 1.82; L.push({ r: V(sin(a) * .124, hy + .166 - .02 * abs(u), -.026 - cos(a) * .100), out: V(sin(a), 0, -cos(a)), len: .56 * (1 - .08 * abs(u) + .06 * sin(i * 2.4)), w: .070, d: .026 }); }
-      for (let i = 0; i < 9; i++) { const u = i / 8 * 2 - 1, a = u * 1.3; L.push({ r: V(sin(a) * .108, hy + .20, -.035 - cos(a) * .110), out: V(sin(a) * .9, 0, -cos(a)), len: .52 * (1 + .07 * sin(i * 3.1)), w: .072, d: .026 }); }
-      for (const q of [1, -1]) L.push({ r: V(q * .127, hy + .10, .034), out: V(q * .55, 0, .55), len: .30, w: .032, d: .016, fram: 1 });
+    if (A) { // Alma: sleek, asymmetrisk page – lite längre på ena sidan
+      for (let i = 0; i < 17; i++) { const u = i / 16 * 2 - 1, a = u * 1.9; L.push({ r: V(sin(a) * .126, hy + .168 - .016 * abs(u), -.024 - cos(a) * .100), out: V(sin(a), 0, -cos(a)), len: .36 * (u > .15 ? 1.16 : u < -.15 ? .84 : 1) * (1 + .04 * sin(i * 2.4)), w: .064, d: .024 }); }
+      for (let i = 0; i < 9; i++) { const u = i / 8 * 2 - 1, a = u * 1.35; L.push({ r: V(sin(a) * .108, hy + .20, -.035 - cos(a) * .110), out: V(sin(a) * .9, 0, -cos(a)), len: .30 + .05 * sin(i * 3.1), w: .066, d: .024 }); }
+      for (const q of [1, -1]) L.push({ r: V(q * .127, hy + .10, .034), out: V(q * .55, 0, .55), len: q > 0 ? .30 : .20, w: .034, d: .017, fram: 1 });
+    } else { // Luna: lång, slät hästsvans med rött hårband
+      for (let i = 0; i < 16; i++) { const u = i / 15 * 2 - 1, a = u * 2.0; L.push({ r: V(sin(a) * .124, hy + .168 - .016 * abs(u), -.024 - cos(a) * .100), out: V(sin(a) * .8, 0, -cos(a) * .8), len: .20 * (1 - .2 * abs(u)), w: .056, d: .022 }); }
+      for (let i = 0; i < 11; i++) { const u = i / 10 * 2 - 1; L.push({ r: V(u * .028, hy + .212 - abs(u) * .012, -.112), out: V(u * .42, -.16, -.97).normalize(), len: .66 * (1 - .14 * abs(u)) * (1 + .04 * sin(i * 3.1)), w: .052, d: .028 }); }
+      for (const q of [1, -1]) L.push({ r: V(q * .127, hy + .10, .034), out: V(q * .55, 0, .55), len: .14, w: .030, d: .015, fram: 1 });
     }
     for (const l of L) { l.p = []; l.o = []; for (let k = 0; k <= S; k++) { l.p.push(V()); l.o.push(V()); } l.seg = l.len / S; l.s = Math.random() * 9; }
     const rows = this.rows = S * 2 + 1, cnt = L.length * rows * R, g = this.hg = new T.BufferGeometry(), lo = new Float32Array(cnt * 2), idx = []; this.hp = new Float32Array(cnt * 3); this.hn = new Float32Array(cnt * 3);
