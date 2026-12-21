@@ -1,5 +1,5 @@
 // Äventyrsbanorna: Skolgården + sex egna världar. Varje bana har sin egen form, sina hinder och sin dekor.
-import * as T from 'three'; import { Bygg, laga } from './bygge.js'; import { byggBana } from './bana.js'; const PI = Math.PI, { sin, cos, abs } = Math; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { trad } from './trad.js';
+import * as T from 'three'; import { Bygg, laga } from './bygge.js'; import { byggBana } from './bana.js'; const PI = Math.PI, { sin, cos, abs } = Math; import { TEMAN } from './teman.js'; import { Varld } from './delar.js';
 
 // ---- små dekorsnickerier som återanvänds ----
 function glödsvamp(v, x, z, s = 1, f1 = '#e8457a', lys = '#ff8ad8') { const y = v.markYZ(x, z), B = v.b(x); B.ror(.15 * s, .25 * s, 1.5 * s, '#ffe6d8', 0, laga(x, y + .75 * s, z, 0, 0, (v.r() - .5) * .18), 12); B.lagg(new T.SphereGeometry(1.05 * s, 20, 10, 0, PI * 2, 0, PI * .56).scale(1, .6, .85), f1, 0, laga(x, y + 1.35 * s, z)); for (let i = 0; i < 8; i++) { const az = i * 2.4, el = .35 + .45 * ((i * 3) % 4) / 3, cx = cos(az) * cos(el), cy = sin(el), cz = sin(az) * cos(el); B.klot(s * (.09 + .05 * (i % 3)), '#fff0fa', 0, laga(x + cx * 1.02 * s, y + 1.35 * s + cy * .6 * s, z + cz * .85 * s), 1); } v.glöd(x, y + 1.55 * s, z + .7, 2.0 * s, lys); }
@@ -32,6 +32,20 @@ function drömmätare(v, x, y, mål) {
 }
 function pyramid(v, x, z, half, h, f1 = '#c9823a', f2 = '#e0a452') { const B = v.b(x), y = v.markYZ(x, z) - .4, n = 4; for (let i = 0; i < n; i++) { const w = half * 2 * (1 - i / n); B.lada(w, h / n + .04, w, i % 2 ? f1 : f2, 5, laga(x, y + (h / n) * (i + .5), z), .08); } B.klot(.5, '#ffd23f', 4, laga(x, y + h + .35, z), 2); }
 
+// 0. Världskartan – en Donkey Kong-ö man går runt på: sju nivåstenar längs stigen leder till banorna.
+function karta(scen) {
+  const TM = TEMAN.karta, v = new Varld(scen, TM, { seed: 99, minX: -8, maxX: 172, skog: false, ridå: 26,
+    land: [[-40, .8], [-6, .6], [6, .4], [18, 1.2], [30, .6], [44, 1.6], [58, .7], [72, 1.9], [86, .8], [100, 2.0], [114, .9], [128, 2.0], [142, .9], [156, 1.8], [168, .9], [190, .9]],
+    vatten: [], asfalt: [[-8, 172]] });
+  const M = x => v.mark(x);
+  v.ord = ''; v.kattPos = [5, 22, 46, 70, 94, 118, 142, 165]; v.strålar = [8, 34, 62, 90, 118, 146];
+  for (const [x, z, s] of [[-3, -4.2, 1.4], [4, -6.5, 1.7], [22, -4.2, 1.3], [40, -6, 1.6], [50, -4, 1.3], [66, -5.5, 1.6], [76, -4.2, 1.3], [92, -5.8, 1.6], [118, -4.2, 1.3], [134, -5.6, 1.6], [148, -4, 1.3], [164, -5.8, 1.6]]) v.palm(x, z, s);
+  for (const [x, z] of [[16, -2.7], [46, -2.9], [70, -2.6], [94, -2.9], [122, -2.6], [150, -2.9], [162, -2.6]]) { const B = v.b(x), y = v.markYZ(x, z); B.ror(.36, .36, .9, '#b86a2a', 1, laga(x, y + .45, z), 14); for (const q of [-.32, 0, .32]) B.lagg(new T.TorusGeometry(.37, .035, 8, 20), '#3a4152', 4, laga(x, y + .45 + q, z)); }
+  for (const [x, z] of [[28, -4.6], [88, -4.8], [138, -4.6]]) { const B = v.b(x), y = v.markYZ(x, z); B.lada(1.1, 1.0, 1.1, '#c98d4a', 1, laga(x, y + .5, z, 0, .3, 0), .05).lada(1.16, .16, 1.16, '#8a5a30', 1, laga(x, y + .98, z, 0, .3, 0), .03); }
+  for (const [x, z, s] of [[-6, -5, .9], [14, -6, 1.0], [34, -7, 1.1], [60, -6, .9], [82, -7, 1.1], [106, -6, .9], [128, -7, 1.1], [152, -6, 1.0], [170, -5, .9]]) v.buske(x, z, s, Math.floor(v.r() * 3));
+  for (let i = 0; i < 12; i++) v.träd(-8 + i * 16 + v.r() * 6, -12 - v.r() * 10, Math.floor(v.r() * 3), 1.5 + v.r() * .8, Math.floor(v.r() * 6));
+  const L = v.slut(); L.mål = { x: -999, y: -999 }; L.minK = 2; L.maxK = 168; return L;
+}
 // 1. Djungelruinerna – DK-känsla: jätteträd att klättra i, stockar som rullar, lianer över lagonen och ruintrappor.
 function djungel(scen) {
   const TM = TEMAN.djungel, v = new Varld(scen, TM, { seed: 21, malText: 'Djungeln är erövrad!', minX: -6, maxX: 142, skog: false, botten: -.62,
@@ -214,6 +228,7 @@ function drom(scen) {
 }
 
 export const BANOR = [
+  { id: 'karta', namn: 'Världskartan', färg: '#ffb23a', bygg: scen => karta(scen), tema: TEMAN.karta },
   { id: 'skolgard', namn: 'Skolgården', färg: '#62c845', bygg: scen => byggBana(scen), tema: TEMAN.skolgard },
   { id: 'djungel', namn: 'Djungelruinerna', färg: '#27b9ee', bygg: scen => djungel(scen), tema: TEMAN.djungel },
   { id: 'pirat', namn: 'Pirathavet', färg: '#ff9a5a', bygg: scen => pirat(scen), tema: TEMAN.pirat },
@@ -221,5 +236,4 @@ export const BANOR = [
   { id: 'oken', namn: 'Öknens pyramider', färg: '#f0b436', bygg: scen => oken(scen), tema: TEMAN.oken },
   { id: 'klock', namn: 'Klocktornet', färg: '#b48cff', bygg: scen => klock(scen), tema: TEMAN.klock },
   { id: 'drom', namn: 'Drömmarnas dal', färg: '#ff7ad0', bygg: scen => drom(scen), tema: TEMAN.drom },
-  { id: 'trad', namn: 'Jätteträdet', färg: '#ff8a2a', bygg: scen => trad(scen), tema: TEMAN.trad },
 ];
