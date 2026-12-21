@@ -43,7 +43,7 @@ const H = { dt: 1 / 60,
   land(s, v, p) { FL[s.vem].landa(v); ljud.land(clamp(v / 15, .15, 1), tra(s)); P.damm(s.x, s.y, round(4 + v * .7), clamp(v / 13, .4, 1.15), p ? '#efe2c8' : '#d9c79c'); if (v > 3.2) { skak = max(skak, min(.5, v * .032)); kam.dipV -= min(.95, v * .068); } },
   studs(s, p, f) { FL[s.vem].studs(); ljud.studs(p.studs / 19); P.gnistor(s.x, s.y + .2, 8, '#bfeaff', 4); P.ring(s.x, s.y + .1, '#dff6ff', .8, 6); skak = max(skak, .32); kam.dipV += .5; },
   broms(s) { ljud.broms(); for (let i = 0; i < 6; i++) P.puff(s.x + sign(s.vx) * .3, s.y, s.vx * .35, dammF(s)); },
-  steg(s) { if (s.vatten) { P.ring(s.x, s.y + .05, '#d8fbff', .24, 3.6); if (Math.random() < .35) ljud.kluck(); } ljud.steg(tra(s), clamp(abs(s.vx) / 7, .4, 1)); if (abs(s.vx) > 4) P.puff(s.x - s.dir * .2, s.y, -s.dir * 1.2, dammF(s)); if (abs(s.vx) > 6.1) P.ny({ x: s.x - s.dir * .55, y: s.y + .25 + Math.random() * 1.05, z: .4, vx: -s.vx * .3, vy: .15, dr: 3, s: .16 + Math.random() * .1, vs: .75, a: .26, T: .2, f: '#fff6e0' }); },
+  steg(s) { if (s.vatten) { P.ring(s.x, s.y + .05, '#d8fbff', .24, 3.6); if (Math.random() < .35) ljud.kluck(); } ljud.steg(tra(s), clamp(abs(s.vx) / 7, .4, 1)); if (abs(s.vx) > 4) P.puff(s.x - s.dir * .2, s.y, -s.dir * 1.2, dammF(s)); if (abs(s.vx) > 6.1) P.ny({ x: s.x - s.dir * .55, y: s.y + .25 + Math.random() * 1.05, z: .4, vx: -s.vx * .3, vy: .15, dr: 3, s: .16 + Math.random() * .1, vs: .75, a: .34, T: .24, k: 1, f: '#6fdcff' }); },
   flyg(s) { ljud.hopp(true); P.gnistor(s.x, s.y + .4, 8, '#fff2b0', 3); }, plask(s, y) { ljud.plask(); P.plask(s.x, y); FL[s.vem].syns(false); }, slag(s) { ljud.pang(); P.gnistor(s.x, s.y + .4, 14, '#ffd27a', 4.8); P.damm(s.x, s.y, 8, .8); FL[s.vem].syns(false); },
 }, S = new Spelare(bana, H);
 
