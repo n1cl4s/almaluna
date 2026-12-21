@@ -37,6 +37,13 @@ export const TEMAN = {
     gras: ['#0e444a', '#58b494', .03], löv: ['#166a62', '#dc9e40', '#0e4650', '#f2c050', '#b86c30', '#12605a'], vatten: { w: ['#146494', '#44b4d0'], d: ['#0c4670', '#062a4c'] },
     partikel: { f: ['#ffd060', '#ffb43a', '#ffe89a', '#8ad8e0', '#ff9a4a'], pol: '#fff0c0' }, studs: ['#f0a830', '#5c3610'], moln: ['#333c80', '#40428e', '#1e2460'],
     fjärran: [[-190, 44, '#0e1238', '#2a3170', 1, 1], [-145, 28, '#0c1030', '#202760', 4, 1.4], [-105, 14, '#0a0c28', '#181e4e', 2, 2]] },
+  // Jätteträdet: dunkel urskog vid rötterna, guldhimmel i kronan. Ljuset ändras med höjden (epik.js).
+  trad: { fog: '#1d5a60', fogN: 26, fogF: 150, sol: '#ffd09a', solI: 3.9, fyll: '#7a9cff', fyllI: .5, exp: .97, env: .62,
+    sky: S('#ffb088', '#5a6ad0', '#1a2a80', '#ff8a7a', '#ffe6b0', 1.1, .7), shaft: '#ffe0a0', huvud: [1., .86, .62], mys: .2, bark: '#5a3a30',
+    mark: { g: ['#0a4a3a', '#2a9a5a', '#12705a'], s: ['#a87a4a', '#c89a62', '#8a5a34', '#b88a54'], a: ['#5a6a6a', '#7a8a86'], j: ['#6a3e2a', '#33201c', '#8a5434'], st: ['#5a3a2a', '#a88058'], r: '#b8905a' },
+    gras: ['#0a4a3e', '#3fc88a', .10], löv: ['#0f6a52', '#1f8a5a', '#3fae3a', '#f0a02a', '#ff7a8a', '#ffc840'], vatten: { w: ['#1a8ad0', '#7af0ff'], d: ['#1250a0', '#0a2a70'] },
+    partikel: { f: ['#ffd23a', '#ff9a4a', '#8ae04a', '#ffb0c0', '#fff0a0'], pol: '#fff4c0' }, studs: ['#e8457a', '#5a1a4a'], moln: false,
+    fjärran: [[-200, 46, '#2a4a7a', '#c88a9a', 1, 1.2], [-150, 28, '#1a4a62', '#6a8a9a', 4, 1.5], [-110, 14, '#0e3a44', '#2a6a6a', 2, 2]] },
   // Drömmarnas dal: skymning, glödande svampar och svävande öar – Rayman/Yooka-fantasi.
   drom: { fog: '#3a3a8a', fogN: 32, fogF: 190, sol: '#ffd0a8', solI: 3.1, fyll: '#6a7cff', fyllI: .5, exp: .97, env: .60,
     sky: S('#ff9ab8', '#5a3ea8', '#0d1040', '#ffb07a', '#ffe6c8', 1, 1, .7), shaft: '#ffd0e0', huvud: [1., .86, .72], mys: .24, bark: '#4a3a6a',
