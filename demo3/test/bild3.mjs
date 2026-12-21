@@ -1,0 +1,5 @@
+export default async ({ p, snap, vila }) => { await p.waitForFunction('window.SPEL', null, { timeout: 60000 }); await vila(6000); await snap('m0'); await p.evaluate(() => SPEL.borja()); await vila(1500);
+  for (const x of [5, 48, 110, 180]) { const f = await p.evaluate(async x => { SPEL.flytta(x); const t0 = performance.now(); let n = 0; await new Promise(r => { const g = () => { n++; performance.now() - t0 > 2500 ? r() : requestAnimationFrame(g); }; g(); }); const i = SPEL.R.info.render; return [x, Math.round(n / 2.5) + ' fps', SPEL.R.getPixelRatio().toFixed(2), i.calls, i.triangles]; }, x); console.log(f.join(' · ')); }
+  await p.evaluate(() => { SPEL.hand = true; if (SPEL.S.vem === 'luna') SPEL.byt(); SPEL.flytta(77.5); SPEL.ned.h = 1; SPEL.kor(1.1); SPEL.bild(); }); await snap('m1');
+  await p.evaluate(() => { SPEL.flytta(95); SPEL.ned.h = 0; SPEL.kor(1.2); SPEL.bild(); }); await snap('m2');
+  await p.evaluate(() => { SPEL.flytta(207); SPEL.ned.h = 1; let q = 0; SPEL.kor(5, t => { if (t > .33 && !q) { q = 1; SPEL.S.tryck(); } }); SPEL.bild(); }); await vila(1200); await snap('m3'); };

@@ -1,0 +1,7 @@
+{
+  "name": "alma-luna-skolgarden-legends",
+  "private": true,
+  "type": "module",
+  "scripts": { "form": "node verktyg/forma.js", "build": "node verktyg/bygg.js" },
+  "devDependencies": { "esbuild": "0.28.2", "three": "0.187.0" }
+}
