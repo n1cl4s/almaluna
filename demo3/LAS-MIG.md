@@ -20,3 +20,12 @@ node test/foto.mjs index.html test/robot.mjs   # går alla vägar att klara?
 node test/foto.mjs index.html test/rok.mjs     # spelar på riktigt med tangenterna
 ```
 Testerna behöver Windows, Edge och playwright. Ändra aldrig `index.html` för hand.
+
+## Byggvarianter och startoptimering
+
+- `npm run build` skapar `index.html`: hela spelet i en enda fil, inklusive komprimerad figurdata och startbild. Fungerar offline och via `file://`.
+- `npm run build:web` skapar `web/index.html` + `web/assets/`: samma spel, men JavaScript, figurdata och startbild är separata filer. Figurdata och startbild har innehållshash i namnet så att de kan cachas länge och återanvändas mellan versioner. HTML:en är liten och innehåller bara skal, stil och laddindikator.
+- `npm run build:all` bygger båda varianterna. `npm run test:build` kontrollerar filerna och storlekarna utan webbläsare.
+- Den gamla oanvända `src/start.png` är borttagen. Bygget har länge använt `src/start.webp`.
+
+Webbversionen ska serveras över HTTP(S), till exempel GitHub Pages eller `python -m http.server` i `demo3/web`. Den kan inte öppnas direkt via `file://` eftersom webbläsaren då blockerar moduler och `fetch`.

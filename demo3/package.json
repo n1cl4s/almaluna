@@ -2,6 +2,6 @@
   "name": "alma-luna-skolgarden-legends",
   "private": true,
   "type": "module",
-  "scripts": { "form": "node verktyg/forma.js", "build": "node verktyg/bygg.js" },
+  "scripts": { "form": "node verktyg/forma.js", "build": "node verktyg/bygg.js", "build:web": "node verktyg/bygg.js web", "build:all": "npm run build && npm run build:web", "test:build": "node test/bygg.mjs" },
   "devDependencies": { "esbuild": "0.28.2", "three": "0.187.0" }
 }
