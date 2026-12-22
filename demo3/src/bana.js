@@ -129,6 +129,43 @@ export function byggBana(scen) {
   const hot = [];
   const hinder = (x, vx, typ, a, b2, r = .5) => { const o = typ === 'hjul' ? obj(B => { B.ror(r, r, .22, '#f0a830', 4, laga(0, 0, 0, PI / 2), 26); for (let i = 0; i < 10; i++) { const a2 = i / 10 * PI * 2; B.lada(.14, .14, .22, '#e0901e', 4, laga(cos(a2) * r * 1.05, sin(a2) * r * 1.05, 0, 0, 0, a2), .03); } for (let i = 0; i < 3; i++) B.lada(r * 1.7, .08, .2, '#8a5a16', 4, laga(0, 0, .1, 0, 0, i * PI / 3), .03); B.lagg(new T.TorusGeometry(r * .42, .08, 8, 20), '#8a5a16', 4, laga(0, 0, .12)); }) : obj(B => { B.ror(r * .93, r * .93, .9, '#b86a2a', 1, laga(0, 0, 0, PI / 2), 18); for (const q of [-.36, 0, .36]) B.lagg(new T.TorusGeometry(r * .975, .04, 8, 24), '#3a4152', 4, laga(0, 0, q)); B.ror(r * .78, r * .78, .94, '#8a4c20', 1, laga(0, 0, 0, PI / 2), 16); }); hot.push({ x, y: mark(x) + r, r, vx, a, b: b2, o, typ, borta: 0, z: .3 }); };
   hinder(23.5, 2.4, 'hjul', 20.5, 26.5, .46); hinder(122, -2.6, 'tunna', 103, 130, .5); hinder(166, 2.4, 'tunna', 158.5, 174.5, .48);
+  // ---- KLÄTTEREKEN: en stor, klättringsbar ek med murgröna, blommor och en grenkrona man kan hoppa ner från ----
+  const klattra = [];
+  { const x = 40.2, z = -.82, bas = mark(x), topp = bas + 6.25, B = b(x), bark = '#805438', barkLjus = '#9a6845';
+    // rötter som breder ut sig i gräset
+    for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2 + .22, l = .72 + .22 * r(); B.mellan([x + cos(a) * .16, bas + .55, z + sin(a) * .12], [x + cos(a) * l, bas - .1, z + sin(a) * (.34 + .15 * r())], .19, .07, i % 2 ? bark : '#744a31', 1, 9); }
+    // stammen är byggd i tre mjuka sektioner så att den böjer sig lite levande
+    B.mellan([x, bas - .28, z], [x + .07, bas + 2.16, z + .03], .63, .50, bark, 1, 16);
+    B.mellan([x + .07, bas + 2.12, z + .03], [x - .045, bas + 4.22, z], .50, .39, barkLjus, 1, 14);
+    B.mellan([x - .045, bas + 4.18, z], [x + .015, topp - .02, z], .39, .30, bark, 1, 14);
+    // barkknölar och en liten ihålig fågelholk ger trädet karaktär
+    for (const [dx, dy, dz, rr, f] of [[.26, 1.32, .46, .105, '#6f472e'], [-.29, 2.82, .39, .085, '#8e5f3f'], [.24, 3.82, .32, .075, '#6f472e'], [-.16, 5.18, .29, .065, '#8e5f3f']]) B.klot(rr, f, 1, laga(x + dx, bas + dy, z + dz), 1);
+    // murgröna som slingrar sig upp: gröna bladpärlor och gula småblommor visar vägen
+    for (let i = 0; i < 34; i++) { const t = i / 33, a = t * PI * 7.2 + .45, rad = mix(.64, .32, t) + .035, px = x + cos(a) * rad, pz = z + sin(a) * rad + .02, py = bas + .28 + (topp - bas - .46) * t; B.klot(.048 + .022 * (i % 3 === 0 ? 1 : 0), i % 5 === 0 ? '#f7d44c' : i % 2 ? '#4eb849' : '#78d341', 0, laga(px, py, pz), 1); }
+    // stora bärande grenar: de två översta bär spelaren och bildar en bred sittplats
+    B.mellan([x, topp - .3, z], [x + 1.38, topp - .04, z + .34], .26, .12, bark, 1, 12);
+    B.mellan([x, topp - .27, z], [x - 1.06, topp - .065, z + .2], .24, .115, barkLjus, 1, 11);
+    B.mellan([x + .62, topp - .17, z + .18], [x + 1.12, topp + .38, z + .1], .12, .07, bark, 1, 8);
+    B.mellan([x - .54, topp - .14, z + .12], [x - 1.02, topp + .34, z + .08], .115, .065, barkLjus, 1, 8);
+    // sidogrenar in i kronan
+    B.mellan([x + .02, bas + 4.38, z], [x + 1.02, bas + 5.16, z + .1], .155, .075, bark, 1, 9);
+    B.mellan([x - .02, bas + 3.38, z], [x - 1.12, bas + 4.08, z + .08], .15, .072, barkLjus, 1, 9);
+    // foder till fågelholken och en liten varm glödljusfläck
+    B.lada(.26, .32, .24, '#d94c42', 0, laga(x + .02, bas + 3.06, z + .44), .07).lada(.2, .055, .07, '#5a3425', 1, laga(x + .02, bas + 3.0, z + .58), .03).klot(.2, '#a44a32', 4, laga(x + .02, bas + 3.27, z + .43, 0, 0, PI / 4), 1);
+    // frodig krona i flera lager: mörk bas, solbelyst topp och rosa blommor
+    const kronaStor = krona([[0, 0, 0, 1.9], [-1.55, -.25, .05, 1.25], [1.6, -.18, .05, 1.4], [.35, 1.15, -.15, 1.35], [-.8, .85, .02, 1.1], [1.05, .72, 0, 1.1]], 580, 97, .25);
+    const kronaSol = krona([[0, 0, 0, 1.25], [-.75, .1, .08, .95], [.85, .18, 0, 1.05], [.15, .9, -.05, .9]], 350, 98, .23);
+    const kronaBlom = krona([[0, 0, 0, .78], [.48, .2, .05, .56], [-.4, .15, 0, .52]], 150, 99, .22);
+    const gl = mesh(kronaStor, lm.gron); gl.position.set(x, topp + 1.1, z - .95); gl.scale.setScalar(1.03);
+    const gs = mesh(kronaSol, lm.ljus); gs.position.set(x + 1.02, topp + 2.02, z - 1.08); gs.scale.setScalar(.9);
+    const gb = mesh(kronaBlom, lm.rosa); gb.position.set(x - 1.48, topp + 1.5, z - 1.12); gb.scale.setScalar(.95);
+    const gb2 = mesh(kronaBlom, lm.gul); gb2.position.set(x + .78, topp + 2.55, z - 1.22); gb2.scale.setScalar(.62); gb2.rotation.y = 1.4;
+    const pl = platta({ x0: x - .95, x1: x + 1.32, y: topp, typ: 'gren', gren: 1 });
+    klattra.push({ x, z, bas, topp, platta: pl });
+    // belöningar: två savstjärnor längs stammen, ett äpple i toppen och en båge av hoppstjärnor över dammen.
+    stjarnor.push([x, bas + 2.34], [x, bas + 4.38], [x + 3.77, topp + 2.52], [x + 5.7, topp + 3.13], [x + 7.97, topp + 2.82], [x + 10.25, topp + .9], [x + 12.17, topp - 2.47]);
+    applen.push([x + .58, topp + 1.38]);
+  }
   const D = franDemo({ b, obj, mesh, scen, sm, mark, markYZ, platta, rorliga, langt, stjarnor });
   for (const B of BB.values()) mesh(B.geo(), sm);
   // ---- gunga och gungbräda i bakgrunden ----
@@ -147,7 +184,7 @@ export function byggBana(scen) {
   for (let i = 0; i < 20; i++) { const o = new T.Mesh(MG[i % 3], mmoln), s = 1 + r() * 1.6, z = -105 - r() * 70, x0 = -110 + i * 24 + r() * 12; o.scale.setScalar(s); o.position.set(x0, 30 + r() * 34, z); scen.add(o); rorliga.push(t => { o.position.x = x0 + t * (.25 + .12 * (i % 3)); }); }
   { const g = new T.SphereGeometry(3.2, 32, 20), p = g.attributes.position, c = [], A = [new T.Color('#ff5a4d'), new T.Color('#ffd23f'), new T.Color('#ffffff'), new T.Color('#4aa8ff')]; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < 0) { const k = 1 + y / 3.2 * .55; p.setXYZ(i, p.getX(i) * k / (sqrt(1 - (y / 3.3) ** 2) || 1) * sqrt(max(.08, 1 - (y / 3.6) ** 2)), y * 1.25, p.getZ(i) * k / (sqrt(1 - (y / 3.3) ** 2) || 1) * sqrt(max(.08, 1 - (y / 3.6) ** 2))); } const q = A[floor((i % 33) / 2) % 4]; c.push(q.r, q.g, q.b); } g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); const o = new T.Group(), m = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: .7 })); o.add(m); const k = new Bygg(2); k.lada(1.1, .9, 1.1, '#a8713c', 1, laga(0, -6, 0), .1); for (const a of [1, -1]) for (const e of [1, -1]) k.mellan([a * .5, -5.6, e * .5], [a * 1, -3.6, e * 1], .03, .03, '#7a5a3a', 0, 5); o.add(new T.Mesh(k.geo(), sm)); scen.add(o); rorliga.push(t => { o.position.set(62 + t * .35, 23 + sin(t * .3) * 1.2, -62); o.rotation.y = t * .05; }); }
 
-  return { ...D, mark, vatten: DAMMAR, plattor, stjarnor, applen, tunnel, hage, hot, klocka: K, slut: 208, minX: -7, maxX: 216, minK: 3.5, maxK: 213, uppdatera(t, dt, kx = 0) { KX = kx; for (const f of rorliga) f(t, dt); } };
+  return { ...D, mark, vatten: DAMMAR, plattor, stjarnor, applen, tunnel, hage, hot, klocka: K, klattra, slut: 208, minX: -7, maxX: 216, minK: 3.5, maxK: 213, uppdatera(t, dt, kx = 0) { KX = kx; for (const f of rorliga) f(t, dt); } };
 }
 // Oskarpa blad i förgrunden (ritade med skuggoskärpa, som även Safari klarar)
 function fgBlad() { return [0, 1].map(k => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d'), r = slump(k + 70); for (let l = 0; l < 2; l++) { x.shadowBlur = l ? 9 : 16; x.shadowOffsetX = 2000; x.shadowColor = l ? '#2f6b3a' : '#1f4a30'; x.lineWidth = 7; for (let g = 0; g < 4; g++) { const sx = 60 + r() * 390, L = 70 + r() * 110, w = (r() - .5) * 120; x.beginPath(); x.moveTo(sx - 2000, -20); x.quadraticCurveTo(sx - 2000, L * .5, sx + w - 2000, L); x.strokeStyle = '#000'; x.stroke(); for (let i = 0; i < 11; i++) { const t = i / 10, px = sx + w * t * t, py = -20 + (L + 20) * t, a = (i % 2 ? 1 : -1) * .9 + PI / 2 + (r() - .5) * .5; x.save(); x.translate(px - 2000 + cos(a) * 26, py + sin(a) * 18); x.rotate(a); x.beginPath(); x.ellipse(0, 0, 30, 13, 0, 0, PI * 2); x.fill(); x.restore(); } } } const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }); }

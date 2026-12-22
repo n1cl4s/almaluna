@@ -65,7 +65,7 @@ export function epik(E, scen, v) {
       // faller man långt är man snabbt tillbaka på senaste hyllan
       if (spelar && S.dod <= 0 && !S.mark && !S.kanon && !(S.flyT > 0) && S.y < S.tryggY - 5.5) X.miss(S, .45);
       // ljuset följer med upp: svalt dunkel vid rötterna, guld ovanför molnen
-      if (E.utanLjus) return; const u = ss(6, 50, c.kam.y); c.scen.fog.color.copy(DIM[0]).lerp(DIM[1], ss(0, .55, u)).lerp(DIM[2], ss(.6, 1, u)); c.ljus.intensity = c.tema.solI * mix(.62, 1.12, u); c.R.toneMappingExposure = c.tema.exp * mix(.92, 1.02, u);
+      if (E.utanLjus) return; const u = ss(6, 50, c.kam.y); c.scen.fog.color.copy(DIM[0]).lerp(DIM[1], ss(0, .55, u)).lerp(DIM[2], ss(.6, 1, u)); c.ljus.intensity = c.tema.solI * mix(.62, 1.12, u); c.R.toneMappingExposure = c.tema.exp * mix(.92, 1.02, u) * (c.grade?.exp || 1);
     },
     miss(S, t) { S.dod = t; S.vx = S.vy = 0; S.kanon = null; S.flyT = S.las = 0; E.luftK = 0; c.H.slag(S); c.P.ring(S.x, S.y + .5, '#ffffff', .5, 6); c.skak(.35); },
     ater(S) { const p = S.tryggP; S.p = p; S.x = p ? clamp(S.trygg, p.x0 + .5, p.x1 - .5) : S.trygg; S.y = p ? p.yAt(S.x) : v.mark(S.x); S.vx = S.vy = 0; S.mark = true; S.dod = S.las = 0; },

@@ -36,5 +36,19 @@ export const jubel = (A, t) => { const w = abs(sin(t * 6)), v = sin(t * 12); ret
 export const BROMSA = pose({ hy: -.13, hz: -.08, hp: -.32, sp: -.06, cp: .12, hdp: .18, fLx: .03, fLy: .02, fLz: .52, fLp: -.32, fRz: .10, kL: .25, kR: -.5, aLx: .72, aLy: -.10, aLz: .42, eLx: .6, eLy: -.8, aRx: -.80, aRy: .05, aRz: -.25, eRx: -.4, eRy: -.8, cuL: .1, cuR: .1 });
 export const HUKAD = pose({ hy: -.30, hz: -.07, hp: .50, sp: .22, cp: .08, hdp: -.28, fLx: .05, fRx: -.05, fLz: .12, fRz: -.10, kL: .4, kR: -.4, aLx: .58, aLy: -.50, aLz: -.48, eLx: .8, eLy: .6, aRx: -.58, aRy: -.50, aRz: -.40, eRx: -.8, eRy: .6, cuL: .2, cuR: .2 });
 
+// klättra: kroppen tätt mot stammen, armarna växlar grepp med benen och rörelsen stannar mjukt när man håller still.
+export const klattra = (A, ph, fart = 0) => {
+  const tempo = clamp(abs(fart) / 2.75), v = ph * TAU, a = pose({ hy: -.055 + .018 * sin(v * 2), hz: .02, hp: -.10 + .035 * sin(v * 2), hw: .045 * sin(v), hr: .035 * cos(v), sp: .23, sw: .09 * sin(v), cp: .08, cw: -.11 * sin(v), cr: -.035 * cos(v), hdp: -.21, hdw: .09 * sin(v), hdr: .055 * sin(v + .6), nk: .03 });
+  for (const q of ['L', 'R']) {
+    const g = q === 'L' ? 1 : -1, p = ((ph + (g > 0 ? 0 : .5)) % 1 + 1) % 1, s = sin(p * TAU), c = cos(p * TAU), ga = -s;
+    set(a, {
+      ['f' + q + 'x']: -g * .08, ['f' + q + 'y']: .18 + max(0, s) * .31 * tempo + .045, ['f' + q + 'z']: .20 + c * .13, ['f' + q + 'p']: .80 - s * .32, ['f' + q + 't']: -.22 - s * .18, ['k' + q]: g * (.34 + .19 * s),
+      ['a' + q + 'x']: g * (.36 + .10 * c), ['a' + q + 'y']: .34 + .44 * max(0, ga) * tempo + .10 * max(0, -ga) * tempo, ['a' + q + 'z']: .18 + .16 * c,
+      ['e' + q + 'x']: g * .55, ['e' + q + 'y']: -.46 - .34 * max(0, ga) * tempo, ['e' + q + 'z']: -.44 + .18 * ga, ['cu' + q]: 1.0, ['w' + q]: .62,
+    });
+  }
+  return a;
+};
+
 // simning: kroppen nästan vågrät, lugna paddeltag och fladdrande ben
 export const simma = (A, ph, t) => { const a = pose({ hy: -.06, hz: -.04, hp: 1.04 + .04 * sin(t * 2.4), hw: .05 * sin(ph * TAU), sp: .10, sw: .08 * sin(ph * TAU), cp: -.24, cw: .10 * sin(ph * TAU), cr: .06 * cos(ph * TAU), nk: -.16, hdp: -.52, hdw: .08 * sin(ph * TAU), hdr: .06 }); for (const q of ['L', 'R']) { const g = q === 'L' ? 1 : -1, p = ((ph + (g > 0 ? 0 : .5)) % 1 + 1) % 1, v = p * TAU, s = sin(v), c = cos(v); set(a, { ['f' + q + 'x']: -g * .04, ['f' + q + 'y']: .04 + .10 * max(0, s), ['f' + q + 'z']: -.80 + .09 * s, ['f' + q + 'p']: 1.15 + .24 * s, ['f' + q + 't']: -.35, ['k' + q]: g * .10, ['a' + q + 'x']: g * (.18 + .12 * c), ['a' + q + 'y']: .10 + .46 * c, ['a' + q + 'z']: .60 + .30 * s, ['e' + q + 'x']: g * (.50 - .24 * c), ['e' + q + 'y']: -.30 * s, ['e' + q + 'z']: -.50, ['cu' + q]: .15, ['w' + q]: .3 }); } return a; };
