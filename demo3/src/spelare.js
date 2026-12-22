@@ -1,5 +1,5 @@
 // Styrningen. Förlåtande som i Rayman: hoppbuffert, hopp strax efter kanten, hjälp upp på kanter, häng i toppen av hoppet.
-import { mark } from './bana.js'; import { ljud } from './ljud.js'; import { sikte, tidKvar } from './studsvag.js';
+import { ljud } from './ljud.js'; import { sikte, tidKvar } from './studsvag.js';
 const { abs, max, min, sign, atan, hypot } = Math, clamp = (v, a = 0, b = 1) => max(a, min(b, v));
 export const KAN = {
   alma: { max: 7.7, acc: 53, hopp: 12.45, luft: 35, namn: 'Alma' },          // snabbast, kryper genom tunneln
@@ -29,7 +29,7 @@ export class Spelare {
   tryck() { this.spam = this.sedanTryck < .25; this.sedanTryck = 0; this.buf = BUFFERT; this.hall = true; } slapp() { this.hall = false; }
   // körs en gång per bild, efter att banan har flyttat sina plattformar
   folj() { const p = this.p; if (this.mark && p) { if (p.typ === 'gunga') this.x += p.vx; this.y = p.yAt(this.x); } }
-  lut() { const e = .12, f = this.p ? this.p.yAt : mark; if (this.p && this.p.typ === 'gunga') return 0; return this.mark ? clamp((f(this.x + e) - f(this.x - e)) / (2 * e), -1.2, 1.2) : 0; }
+  lut() { const e = .12, f = this.p ? this.p.yAt : this.b.mark; if (this.p && this.p.typ === 'gunga') return 0; return this.mark ? clamp((f(this.x + e) - f(this.x - e)) / (2 * e), -1.2, 1.2) : 0; }
   landa(p, y) {
     const v = -this.vy; this.y = y;
     if (p && p.studs) { const f = this.hall ? 1 : .86; this.studsa(p.studs * f); this.mark = false; this.p = null; p.dv += 6 + v * .3; this.kant = 0; this.hoppat = !!this.sikte?.perfekt; this.voltT = this.vy > 13.5 ? .78 : 0; if (p.kast) { this.vy = p.studs; this.vx = p.kast; this.dir = sign(p.kast); this.las = 1.3; } this.h.studs(this, p, f); return true; }
@@ -57,6 +57,8 @@ export class Spelare {
       if (this.voltT > 0) { this.voltT -= dt; }
     } else this.vy = 0;
     this.x = clamp(this.x + this.vx * dt, b.minX, b.maxX); this.y += this.vy * dt;
+    // stängsel och lanterniner går inte att springa igenom
+    if (b.vaggar) for (const w of b.vaggar) if (this.x > w.x0 - .24 && this.x < w.x1 + .24 && this.y < w.y - .30 && this.y > (w.y0 ?? -9) && !(x0 > w.x0 - .23 && x0 < w.x1 + .23)) { this.x = x0 < w.x0 ? w.x0 - .24 : w.x1 + .24; this.vx = 0; }
     // tunnelns väggar
     if (this.y < this.b.mark(this.x) + tn.h - .06) { const inne = this.x > tn.x0 - .25 && this.x < tn.x1 + .25; if (inne && (this.vem === 'luna' || (!this.mark && this.y > this.b.mark(this.x) + .35)) && !(x0 > tn.x0 - .24 && x0 < tn.x1 + .24)) { this.x = x0 < tn.x0 ? tn.x0 - .25 : tn.x1 + .25; this.vx = 0; } }
     const my = b.mark(this.x);
