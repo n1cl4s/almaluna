@@ -10,7 +10,9 @@ export const vila = (A, t) => { const w = sin(t * (A ? 3.4 : 1.9)), b = sin(t * 
   return A ? pose({ hx: .006 * lk, hy: -.030 + .014 * w, hp: .03, hw: .05, hr: .02 * lk, sp: .02, sw: .03, cp: -.04 + .02 * b, cw: -.04, hdp: .02 * w, hdw: .12 * lk, hdr: -.07 + .05 * lk, fLx: .035, fLz: .05, kL: .25, fRx: -.035, fRz: -.05, kR: -.25, aLx: .30, aLy: -.84 + .02 * b, aLz: .16, eLx: .8, eLz: -.8, cuL: .55, aRx: -.30, aRy: -.84 + .02 * b, aRz: .16, eRx: -.9, eRz: -.7, cuR: .55 })
     : pose({ hx: .035, hy: -.012 + .004 * w, hw: -.08, hr: -.07, sr: .05, sp: -.02, cp: -.02 + .018 * b, cr: .05, cw: .06, hdp: .03, hdw: -.06 + .14 * lk, hdr: .08, fLx: .02, fLz: -.02, fRx: -.06, fRz: .10, kL: .1, kR: -.45, aLx: .24, aLy: -.93, aLz: .08 + .01 * w, aRx: -.16, aRy: -.50, aRz: .34, eRx: -1, eRy: -.2, eRz: -.5, cuR: .5, cuL: .3 }); };
 
-export const spring = (A, ph, s) => { const o = {}, st = .34, bob = cos((ph - .13) * 2 * TAU);
+// yvigare löpsteg: mer lutning, längre kliv och större armar i full fart
+export const spring = (A, ph, s) => { const o = steget(A, ph, s), k = s * s; o[ix.hp] += .09 * k; o[ix.sp] += .04 * k; o[ix.hdp] -= .05 * k; o[ix.hy] -= .02 * k * (1 + cos((ph - .13) * 2 * TAU)); for (const q of ['L', 'R']) { o[ix['f' + q + 'z']] *= 1 + .10 * k; o[ix['a' + q + 'x']] *= 1 + .3 * k; o[ix['a' + q + 'z']] *= 1 + .12 * k; } return o; };
+const steget = (A, ph, s) => { const o = {}, st = .34, bob = cos((ph - .13) * 2 * TAU);
   for (const q of ['L', 'R']) { const g = q === 'L' ? 1 : -1, p = ((ph + (g > 0 ? 0 : .5)) % 1 + 1) % 1, fr = mix(.26, A ? .50 : .56, s), ba = mix(.24, .62, s); let z, y, pi, toe = 0;
     if (p < st) { const u = p / st, v = clamp((u - .55) / .45); z = mix(fr, -ba, u); pi = u < .2 ? mix(-.28 * s, 0, u / .2) : .85 * v; y = .10 * v * v * s + .03 * v * .45; toe = -.7 * v; } // i marken: häl, sula, frånskjut
     else { const u = (p - st) / (1 - st); z = mix(-ba, fr, u * u * (3 - 2 * u)) + .05 * sin(u * PI); y = (.13 * s + .02) * (1 - u) ** 2 + mix(.16, A ? .62 : .54, s) * sin(PI * u ** .82) ** 1.25 * (1 - .32 * u); pi = u < .35 ? mix(.85, 1.25 * s + .2, u / .35) : mix(1.25 * s + .2, -.28 * s, ss(.35, 1, u)); } // i luften

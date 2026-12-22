@@ -59,7 +59,7 @@ export class Spelare {
       }
     } else if (this.y < my - .6) { this.x = x0; this.vx = 0; }
     this.simma = simma && this.mark;
-    this.hojd = this.y - max(my, -.15);
+    this.hojd = this.y > 30 ? 0 : this.y - max(my, -.15);
 
     if (this.mark && !this.p && !vatten) this.trygg = this.x; else if (this.mark && this.p && !this.p.stock && this.p.typ !== 'gunga' && !vatten) this.trygg = this.x;
     if (this.mark && !this.rutsch && !(simma && this.simma)) { this.steg += abs(this.vx) * dt; if (this.steg > (this.kryp ? .6 : 1.42)) { this.steg = 0; if (abs(this.vx) > 1) this.h.steg(this); } }

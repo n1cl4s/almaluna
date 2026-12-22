@@ -72,12 +72,13 @@ export const lovMaterial = (o = {}) => { const m = new T.MeshStandardMaterial({ 
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 uSol; ${MUSTIG}`).replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mustig(diffuseColor.rgb);').replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       { vec3 Lv = normalize((viewMatrix * vec4(uSol, 0.)).xyz), Vv = normalize(vViewPosition); float gen = pow(max(0., dot(Vv, -Lv) * .5 + .5), 2.) + .25; reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.1, 1.0, .35) * gen * .34; }`); }; return m; };
 // Trädkrona/buske: mörk kärna + hundratals böjda löv med normaler från bollen, så att den ser fluffig ut.
-export function krona(bollar, per, seed, lov = .30) {
+const TAT = new URLSearchParams(location.search).has('film');
+export function krona(bollar, per, seed, lov = .30) { if (TAT) per *= 2.3;
   const r = slump(seed), P = [], N = [], K = [], G = [], I = [], bot = min(...bollar.map(b => b[1] - b[3])), top = max(...bollar.map(b => b[1] + b[3]));
   const inne = (x, y, z, j) => bollar.some((b, k) => k !== j && Math.hypot(x - b[0], y - b[1], z - b[2]) < b[3] * .86);
   const farg = (y, ny, v) => { const t = (y - bot) / (top - bot); return .52 + .40 * t + .24 * max(0, ny) + v; };
   bollar.forEach((b, j) => {
-    const g = mjukt(b[3] * .90, 2), p = g.attributes.position, o = P.length / 3; for (let i = 0; i < p.count; i++) { const l = b[3] * .9, x = p.getX(i), y = p.getY(i), z = p.getZ(i); P.push(b[0] + x, b[1] + y, b[2] + z); N.push(x / l, y / l, z / l); const s = farg(b[1] + y, y / l, 0) * .62; K.push(s, s, s); G.push(.6); I.push(o + i); }
+    const g = mjukt(b[3] * .90, 2), p = g.attributes.position, o = P.length / 3; for (let i = 0; i < p.count; i++) { const l = b[3] * .9, x = p.getX(i), y = p.getY(i), z = p.getZ(i); P.push(b[0] + x, b[1] + y, b[2] + z); N.push(x / l, y / l, z / l); const s = farg(b[1] + y, y / l, 0) * (TAT ? .40 : .62); K.push(s, s, s); G.push(.6); I.push(o + i); }
     const n = Math.round(per * b[3] * b[3]);
     for (let i = 0; i < n; i++) {
       const u = r() * 2 - 1, a = r() * PI * 2, q = Math.sqrt(1 - u * u), nx = q * cos(a), ny = u, nz = q * sin(a), R = b[3] * (.90 + r() * .16), x = b[0] + nx * R, y = b[1] + ny * R, z = b[2] + nz * R; if (nz < -.55 || inne(x, y, z, j)) continue;
@@ -98,14 +99,14 @@ export function gras(pkt, seed, basC = '#3f7d26', tpC = '#b6dc58') {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T.Float32BufferAttribute(K, 3)); g.setAttribute('gung', new T.Float32BufferAttribute(G, 1)); g.setIndex(I); g.computeBoundingSphere(); return g; }
 
 // ---- mark: stig, gräs och jordkant målas efter läget ----
-export const markMaterial = (P = {}) => { const g = P.g || ['#4f9a2c', '#9ccb47', '#7cbf5a'], s = P.s || ['#c9b08a', '#e2cba2', '#bda98b', '#d9cbb0'], a = P.a || ['#77797f', '#93959a'], j = P.j || ['#8b5a34', '#523220', '#a06a3a'], st = P.st || ['#7a4f2e', '#bfa07c'], rt = P.r || '#c8a674'; const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .95 });
+export const markMaterial = (P = {}) => { const g = P.g || ['#4f9a2c', '#9ccb47', '#7cbf5a'], sa = P.s || ['#c9b08a', '#e2cba2', '#bda98b', '#d9cbb0'], a = P.a || ['#77797f', '#93959a'], j = P.j || ['#8b5a34', '#523220', '#a06a3a'], st = P.st || ['#7a4f2e', '#bfa07c'], rt = P.r || '#c8a674'; const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .95 });
   m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 typ; varying vec2 vT; varying vec3 vW, vNw;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvT = typ; vW = position; vNw = normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vT; varying vec3 vW, vNw; ${MUSTIG} ${GLSL}
       vec3 sten(vec2 p){ vec2 i = floor(p), f = fract(p); float d1 = 9., d2 = 9., id = 0.; for (int a = -1; a < 2; a++) for (int b = -1; b < 2; b++) { vec2 g = vec2(a, b), o = vec2(h21(i + g), h21(i + g + 17.)) * .7 + .15; float d = length(g + o - f); if (d < d1) { d2 = d1; d1 = d; id = h21(i + g + 5.); } else if (d < d2) d2 = d; } return vec3(d1, d2 - d1, id); }`)
       .replace('#include <color_fragment>', `float n1 = fbm(vW.xz * .45), n2 = fbm(vW.xz * 2.3 + 11.), n3 = brus(vW.xz * 13.);
       vec3 gr = mix(${c3(g[0])}, ${c3(g[1])}, smoothstep(.25, .75, n1 * .6 + n2 * .4)); gr *= .84 + .30 * n3; gr = mix(gr, ${c3(g[2])}, smoothstep(6., 40., -vW.z) * .5);
       float kant = (n2 - .5) * .9 + (n3 - .5) * .25, stig = smoothstep(.20, .0, abs(vW.z + .15) - 1.12 - kant) ;
-      vec3 c = gr; if (stig > 0.) { vec3 gs = sten(vW.xz * vec2(1.7, 2.1)), sg = mix(${c3(s[0])}, ${c3(s[1])}, n2) * (.86 + .22 * n3); sg = mix(sg, mix(${c3(s[2])}, ${c3(s[3])}, gs.z) * (.9 + .15 * n3), smoothstep(.06, .13, gs.y) * .65);
+      vec3 c = gr; if (stig > 0.) { vec3 gs = sten(vW.xz * vec2(1.7, 2.1)), sg = mix(${c3(sa[0])}, ${c3(sa[1])}, n2) * (.86 + .22 * n3); sg = mix(sg, mix(${c3(sa[2])}, ${c3(sa[3])}, gs.z) * (.9 + .15 * n3), smoothstep(.06, .13, gs.y) * .65);
       vec3 as = mix(${c3(a[0])}, ${c3(a[1])}, n2) * (.88 + .22 * n3); c = mix(gr, mix(sg, as, vT.x), stig); }
       // jorden i genomskärning
       float ner = vT.y; if (ner > 0.) {

@@ -83,15 +83,15 @@ export class Flicka {
     const c = this.cur, e = 1 - exp(-dt * snabb); for (let i = 0; i < N; i++) c[i] += (m[i] - c[i]) * e;
     this.yaw += ((s.vandMot ?? s.dir * yaw) - this.yaw) * (1 - exp(-dt * 13));
     // töj och tryck ihop, med bevarad volym
-    this.sqv += (-this.sq * 520 - this.sqv * 24) * dt; this.sq += this.sqv * dt; const sy = 1 + (s.mark ? 0 : clamp(abs(s.vy) / 16 * .07, 0, .08)) + this.sq, sx = 1 / sqrt(sy);
+    this.sqv += (-this.sq * 520 - this.sqv * 24) * dt; this.sq += this.sqv * dt; const sy = 1 + (s.mark ? 0 : clamp(abs(s.vy) / 16 * .13, 0, .125)) + this.sq, sx = 1 / sqrt(sy);
     // luta in i farten, luta bak när hon bromsar
-    const acc = clamp((s.vx - this.fvx) / max(dt, .004) / 60, -1, 1), mal = s.mark && !s.kryp && !s.rutsch ? acc * .16 - (s.lut || 0) * .35 : 0; this.fvx = s.vx; this.lutv += ((mal - this.lut) * 160 - this.lutv * 20) * dt; this.lut += this.lutv * dt;
+    const acc = clamp((s.vx - this.fvx) / max(dt, .004) / 60, -1, 1), mal = s.mark && !s.kryp && !s.rutsch ? acc * .22 - (s.lut || 0) * .35 : 0; this.fvx = s.vx; this.lutv += ((mal - this.lut) * 160 - this.lutv * 20) * dt; this.lut += this.lutv * dt;
     const R = this.root.makeRotationY(this.yaw), hh = this.D.hipY; R.multiply(m1.makeRotationX(this.lut)); if (s.volt) R.multiply(m1.makeTranslation(0, hh, 0)).multiply(m2.makeRotationX(s.volt)).multiply(m1.makeTranslation(0, -hh, 0));
     R.scale(t1.set(sx, sy, sx).multiplyScalar(this.storlek)); m1.makeTranslation(this.pos.x, this.pos.y, this.pos.z); R.premultiply(m1);
     this.vel.subVectors(this.pos, this.last).divideScalar(max(dt, .004)); if (this.vel.length() > 40) this.vel.setScalar(0); this.last.copy(this.pos);
     this.stall(c, dt, s); this.ansikte(dt, s); this.bones.forEach((b, i) => b.matrixWorld.compose(this.P[i], this.Q[i], ETT).premultiply(R)); this.harSteg(min(dt, .04), s.vind ?? 1.4);
   }
-  hopp() { this.tidHopp = 0; this.sq = -.10; this.sqv = 5.2; }
+  hopp() { this.tidHopp = 0; this.sq = -.16; this.sqv = 6.8; }
   landa(v) { this.tidLand = 0; this.landK = clamp(v / 15, .25, 1); this.sq = 0; this.sqv = -3.4 * this.landK - .6; }
   studs() { this.tidHopp = 0; this.sq = -.2; this.sqv = 9; }
   stall(c, dt, s) {

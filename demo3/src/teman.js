@@ -59,3 +59,5 @@ export const TEMAN = {
     partikel: { f: ['#ffe27a', '#7ad8ff', '#ff9ae0', '#b48cff', '#9fffe0'], pol: '#fff6d8' }, studs: ['#e8457a', '#5a1a4a'], moln: ['#5a4aa0', '#6a58b0', '#3a2e78'],
     fjärran: [[-200, 54, '#2a2a72', '#7a5ab0', 1, 1.2], [-150, 34, '#232266', '#5a4a9a', 4, 1.5], [-110, 18, '#1a1a58', '#3f3a86', 2, 2]] },
 };
+
+if (new URLSearchParams(location.search).has('film')) { const t = TEMAN.skolgard; t.mark = { ...t.mark, g: ['#2f5f1c', '#86a83a', '#58903c'], s: ['#9c7446', '#b9925c', '#84623c', '#c2a070'] }; t.gras = ['#24500f', '#b4c84a', .08]; t.sol = '#ffc27a'; t.solI = 4.3; t.env = .52; }
