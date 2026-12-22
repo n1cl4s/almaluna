@@ -1,5 +1,6 @@
 // Enhetstester för mätverktyget och filmkvaliteterna. node test/prestanda.mjs
 import assert from 'node:assert/strict'; import { Prestanda } from '../src/prestanda.js'; import { FILM_KVALITETER, FILMORDNING, filmprofil, filmlage, lagreNiva, autoNedgradera } from '../src/filminstallning.js';
+import { kanBrotli, väljFigurdata } from '../src/brotlistod.js';
 
 let nu = 100; const p = new Prestanda(() => nu, 8);
 assert.equal(p.mark('modul'), 0); nu = 137.25; assert.equal(p.mark('renderer'), 37.25);
@@ -23,4 +24,14 @@ assert.equal(autoNedgradera('hog', 11), 'hog'); assert.equal(autoNedgradera('hog
 assert.deepEqual(FILMORDNING, ['hog', 'balanserad', 'prestanda']); assert.ok(FILM_KVALITETER.hog.ao > FILM_KVALITETER.balanserad.ao && FILM_KVALITETER.balanserad.ao > FILM_KVALITETER.prestanda.ao);
 assert.ok(FILM_KVALITETER.hog.dof === 28 && FILM_KVALITETER.balanserad.dof === 0 && FILM_KVALITETER.prestanda.stralar === 0); assert.equal(filmprofil('hog').bloom, true); assert.equal(filmprofil('prestanda').bloom, false); assert.equal(filmprofil('okand').namn, 'Hög');
 
-console.log('OK: prestandamätning och filmkvaliteter');
+// Brotli: stödet måste provas innan någon Brotli-fil hämtas, annars laddas figuren både som Brotli och deflate.
+assert.equal(kanBrotli(null), false); let avbruten = false; class StöderInte { constructor() { throw new TypeError('unsupported'); } } class Stöder { constructor(f) { if (f !== 'brotli') throw new TypeError(); } abort() { avbruten = true; } }
+assert.equal(kanBrotli(StöderInte), false); assert.equal(kanBrotli(Stöder), true); assert.equal(avbruten, true);
+const deflateBytes = new Uint8Array([1, 2, 3, 4]), deflateSvar = { ok: true, arrayBuffer: async () => deflateBytes.buffer.slice(0) };
+let anrop = []; const falskHamta = async url => { anrop.push(url); if (url === 'assets/figurer.br') return { ok: true, body: {}, arrayBuffer: async () => new ArrayBuffer(0) }; return deflateSvar; };
+anrop = []; let val = await väljFigurdata({ br: 'assets/figurer.br', bin: 'assets/figurer.bin', hamta: falskHamta, brotliStöds: false }); assert.deepEqual(anrop, ['assets/figurer.bin'], 'utan Brotli-stöd ska bara deflate hämtas'); assert.equal(val.metod, 'deflate'); assert.deepEqual([...val.u8], [1, 2, 3, 4]);
+anrop = []; val = await väljFigurdata({ br: 'assets/figurer.br', bin: 'assets/figurer.bin', hamta: falskHamta, brotliStöds: true, dekomprimera: async () => new Uint8Array([9, 8, 7]) }); assert.deepEqual(anrop, ['assets/figurer.br']); assert.equal(val.metod, 'brotli'); assert.deepEqual([...val.u8], [9, 8, 7]);
+anrop = []; val = await väljFigurdata({ br: 'assets/figurer.br', bin: 'assets/figurer.bin', hamta: falskHamta, brotliStöds: true, dekomprimera: async () => { throw new Error('trasig'); } }); assert.deepEqual(anrop, ['assets/figurer.br', 'assets/figurer.bin'], 'först om själva hämtningen eller avkodningen misslyckas får deflate ta över'); assert.equal(val.metod, 'deflate');
+anrop = []; val = await väljFigurdata({ br: 'assets/figurer.br', bin: 'assets/figurer.bin', hamta: async url => { anrop.push(url); if (url.endsWith('.br')) return { ok: false, status: 404 }; return deflateSvar; }, brotliStöds: true }); assert.deepEqual(anrop, ['assets/figurer.br', 'assets/figurer.bin']); assert.equal(val.metod, 'deflate');
+
+console.log('OK: prestandamätning, filmkvaliteter och Brotli-fallback');

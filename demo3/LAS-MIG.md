@@ -43,7 +43,7 @@ Märken i `uppstart` är relativa till modulstart. `bilder` visar medel, median,
 
 ### Brotli för figurdata (B)
 
-`figurer.bin` är redan deflate-komprimerad och kan därför inte bli mycket mindre av ännu en gzip-omgång. Webbbygget skapar därför även `assets/figurer-<hash>.br` med Brotli kvalitet 11: cirka 865 kB i stället för 1 266 kB. Webbläsaren använder Brotli endast om `DecompressionStream('brotli')` finns och filen kan hämtas; annars används den hashade deflate-filen automatiskt. Inline- och offlinebygget är oförändrat med sin inbäddade deflate-data.
+`figurer.bin` är redan deflate-komprimerad och kan därför inte bli mycket mindre av ännu en gzip-omgång. Webbbygget skapar därför även `assets/figurer-<hash>.br` med Brotli kvalitet 11: cirka 865 kB i stället för 1 266 kB. Webbläsaren provar först att `new DecompressionStream('brotli')` accepteras och hämtar därefter Brotli-filen. Saknas stödet hämtas aldrig Brotli-filen, utan bara den hashade deflate-filen. Endast om en webbläsare accepterar formatet men själva avkodningen ändå misslyckas kan deflate-filen behöva hämtas som reserv. Inline- och offlinebygget är oförändrat med sin inbäddade deflate-data.
 
 ### Filmkvalitet (C)
 
