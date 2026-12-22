@@ -1,8 +1,15 @@
-// Studsvägen: räknar ut bågen från en punkt till nästa studshinder. Används av styrningen och när stjärnorna läggs ut.
-export const BG = 27; // tyngdkraften i bågen
-export function bage(x, y, n) {
-  let T = Math.min(1.2, Math.max(.60, (n.x - x) / 8.7)), m = [n.x, n.y];
-  for (let i = 0; i < 12; i++) { if (n.sikt) m = n.sikt(T); const dy = m[1] - y, v = dy / T + BG * T / 2; if (v > 0 && v * v / (2 * BG) >= Math.max(dy, 0) + (n.typ === 'kana' ? .55 : .9)) break; T += .05; }
-  if (n.sikt) m = n.sikt(T);
-  return { n, t: 0, T, x, y, mx: m[0], my: m[1], vx: (m[0] - x) / T, vy: (m[1] - y) / T + BG * T / 2 };
+// Studsvägen: räknar ut hur hårt en perfekt studs ska skjuta iväg för att nästa studshinder ska gå att nå.
+// Den styr aldrig åt spelaren: farten i sidled och hur länge man håller in hopp avgör var man landar.
+export const G = 29.5;
+export const tyngd = (vy, hall) => vy > 0 ? (vy < 2.5 && hall ? G * .52 : G) : vy > -2.5 && hall ? G * .58 : G * 1.28;
+const DT = 1 / 120;
+// höjden efter T sekunder om man hoppar med farten v och håller in hopp
+const hojd = (v, T, spar) => { let y = 0; for (let t = 0; t < T; t += DT) { v = Math.max(v - tyngd(v, true) * DT, -17.5); y += v * DT; spar?.(t / T, y); } return y; };
+export function sikte(x, y, n) {
+  let T = Math.min(1.25, Math.max(.60, (n.x - x) / 8.7)), m, v = 0;
+  for (let i = 0; i < 14; i++, T += .05) { m = n.sikt ? n.sikt(T) : [n.x, n.y]; const dy = m[1] - y; let a = 0, b = 34; for (let k = 0; k < 18; k++) { v = (a + b) / 2; if (hojd(v, T) < dy) a = v; else b = v; } if (v * v / (2 * G) >= Math.max(dy, 0) + (n.typ === 'kana' ? .5 : .8)) break; }
+  return { n, t: 0, T, x, y, mx: m[0], my: m[1], vy: v, fart: (m[0] - x + 1.3) / T, kvar: T };
 }
+// tid kvar tills man är nere på höjden dy (relativt fötterna) med nuvarande fart, eller -1 om man inte når dit
+export function tidKvar(vy, dy, hall) { let y = 0; for (let t = 0; t < 2.4; t += DT) { vy = Math.max(vy - tyngd(vy, hall) * DT, -17.5); y += vy * DT; if (vy < 0 && y <= dy) return y - vy * DT < dy ? -1 : t; } return -1; }
+export const bana = (x, y, n, us) => { const s = sikte(x, y, n), ut = []; let i = 0; hojd(s.vy, s.T, (u, h) => { if (i < us.length && u >= us[i]) { ut.push([x + (s.mx - x) * u, y + h]); i++; } }); return ut; };

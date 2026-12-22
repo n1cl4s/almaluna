@@ -1,6 +1,6 @@
 // Skolgården: marken, hindren och alla lager från förgrund till himmel.
 // Mått utgår från Alma (1,5 m): dörr 2,2 · bänk 0,68 · fönster 1,5 · plattformar minst 1,5 breda.
-import * as T from 'three'; import { Bygg, sakMaterial, lovMaterial, markMaterial, vattenMaterial, krona, gras, laga, slump, tid } from './bygge.js'; import { TEMAN } from './teman.js'; import { franDemo, nat, storBoll } from './fran_demo.js'; import { rast } from './rast.js'; import { bage, BG } from './studsvag.js';
+import * as T from 'three'; import { Bygg, sakMaterial, lovMaterial, markMaterial, vattenMaterial, krona, gras, laga, slump, tid } from './bygge.js'; import { TEMAN } from './teman.js'; import { franDemo, nat, storBoll } from './fran_demo.js'; import { rast } from './rast.js'; import { bana as flykt } from './studsvag.js';
 const { sin, cos, PI, max, min, abs, floor, sqrt, hypot } = Math, clamp = (v, a = 0, b = 1) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const TRA = '#b9803f', TRA2 = '#9a6230', ROD = '#d5402f', GUL = '#f0b32a', BLA = '#2d7cc0', GRON = '#23914a', STEN = '#d9c3a2', TEGEL = '#b85a3e', TAK = '#5b5f72', VIT = '#f4f1ea';
 // ---- markens form: [x, y] med mjuka kurvor emellan ----
@@ -145,7 +145,7 @@ export function byggBana(scen) {
     { typ: 'kana', x: 77.1, p: plattor.find(p => p.rutsch) }, { typ: 'mal', x: 211.2, y: mark(211) + 1.75 }];
   for (const n of studsvag) if (n.y === undefined) n.y = n.sikt ? n.sikt(0)[1] : n.p.yAt(n.x); studsvag.sort((a, b2) => a.x - b2.x);
   // stjärnorna följer bågarna: gamla som låg mitt i vägen flyttas dit
-  { const ny = []; studsvag.forEach((n, i) => { const m = studsvag[i + 1]; if (!m) return; const [x, y] = n.typ === 'kana' ? [89.2, n.p.yAt(89.2)] : [n.x, n.y], g = bage(x, y, m.sikt ? { x: m.x, y: m.y } : m); for (const u of [.26, .42, .58, .74]) { const t = u * g.T; ny.push([g.x + g.vx * t, g.y + g.vy * t - BG * t * t / 2 + .85]); } });
+  { const ny = []; studsvag.forEach((n, i) => { const m = studsvag[i + 1]; if (!m) return; const [x, y] = n.typ === 'kana' ? [89.2, n.p.yAt(89.2)] : [n.x, n.y], F = flykt(x, y, { x: m.x, y: m.y, typ: m.typ }, [.26, .42, .58, .74]); for (const [a, c] of F) ny.push([a, c + .85]); });
     const kvar = stjarnor.filter(([x, y]) => (x > 76 && x < 88.5) || y < mark(x) + 1.35 || !ny.some(([a, c]) => abs(a - x) < 2.2 && abs(c - y) < 2.4)); stjarnor.length = 0; stjarnor.push(...kvar, ...ny); }
   for (const B of BB.values()) mesh(B.geo(), sm);
   // ---- gunga och gungbräda i bakgrunden ----
