@@ -4,7 +4,7 @@ const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 const s = new T.Scene(); s.background = new T.Color('#9fc6d8'); s.environment = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; s.environmentIntensity = .45;
 const l = new T.DirectionalLight('#fff0d8', 3.2); l.position.set(3, 5, 4); sol.uSol.value.copy(l.position).normalize(); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); Object.assign(l.shadow.camera, { left: -4, right: 4, top: 3, bottom: -2 }); l.shadow.normalBias = .02; l.shadow.bias = -.0005; s.add(l);
 const g = new T.Mesh(new T.PlaneGeometry(30, 30).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#86a86a' })); g.receiveShadow = true; s.add(g);
-const cam = new T.PerspectiveCamera(28, innerWidth / innerHeight, .1, 50), d = laddaFigurer(), fl = [], S0 = { mark: true, vx: 0, vy: 0, max: 7, dir: 1 };
+const cam = new T.PerspectiveCamera(28, innerWidth / innerHeight, .1, 50), d = await laddaFigurer(), fl = [], S0 = { mark: true, vx: 0, vy: 0, max: 7, dir: 1 };
 // lista: [vem, x, läge, höjd, sekunder att simulera]
 window.STUDIO = (lista, kam) => {
   for (const f of fl) f.syns(false);

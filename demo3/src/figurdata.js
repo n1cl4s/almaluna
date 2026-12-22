@@ -1,7 +1,13 @@
 import * as T from 'three'; import { inflateSync } from 'three/examples/jsm/libs/fflate.module.js'; import bin from './figurer.bin';
 // Packar upp figurerna som verktyg/forma.js har skulpterat.
-export function laddaFigurer() {
-  const u8 = inflateSync(bin), buf = u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength);
+// I den fristående filen är bin redan inbäddad. I webbversionen är bin en URL till en separat, cachevänlig fil.
+export async function laddaFigurer() {
+  let komprimerad = bin;
+  if (__FIGURER_EXTERN__) {
+    const svar = await fetch(bin); if (!svar.ok) throw new Error('Kunde inte hämta figurdata (' + svar.status + ')');
+    komprimerad = new Uint8Array(await svar.arrayBuffer());
+  }
+  const u8 = inflateSync(komprimerad), buf = u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength);
   const l = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, l))), o = 4 + l, ut = {};
   for (const k of ['alma', 'luna']) {
     const h = head[k], a = (C, [p, n]) => new C(buf, o + p, n), g = new T.BufferGeometry(), src = a(Int16Array, h.pos), pos = new Float32Array(src.length); for (let i = 0; i < src.length; i++) pos[i] = src[i] / 16000;
