@@ -29,3 +29,27 @@ Testerna behöver Windows, Edge och playwright. Ändra aldrig `index.html` för 
 - Den gamla oanvända `src/start.png` är borttagen. Bygget har länge använt `src/start.webp`.
 
 Webbversionen ska serveras över HTTP(S), till exempel GitHub Pages eller `python -m http.server` i `demo3/web`. Den kan inte öppnas direkt via `file://` eftersom webbläsaren då blockerar moduler och `fetch`.
+
+### Prestandamätning (A)
+
+Öppna spelet med `?prestanda` i adressen för att automatiskt logga en mätrapport i konsolen vid start och därefter var tionde sekund. Mätningen kan också göras manuellt:
+
+```js
+SPEL.prestanda.rapport()     // starttider, bildrutor, draw calls, geometrier, texturer, ljudnoder och minne
+SPEL.prestanda.nollstallBilder()
+```
+
+Märken i `uppstart` är relativa till modulstart. `bilder` visar medel, median, p95, p99, max och antal bildrutor över 20/33 ms. `senasteRender` samlar siffror från alla renderpasser, även filmens. `ljud` räknar skapade toner, brus och bufferter så att man kan jämföra före/efter en ljudoptimering.
+
+### Brotli för figurdata (B)
+
+`figurer.bin` är redan deflate-komprimerad och kan därför inte bli mycket mindre av ännu en gzip-omgång. Webbbygget skapar därför även `assets/figurer-<hash>.br` med Brotli kvalitet 11: cirka 865 kB i stället för 1 266 kB. Webbläsaren använder Brotli endast om `DecompressionStream('brotli')` finns och filen kan hämtas; annars används den hashade deflate-filen automatiskt. Inline- och offlinebygget är oförändrat med sin inbäddade deflate-data.
+
+### Filmkvalitet (C)
+
+- `?film` eller `?film=auto` – hög kvalitet, nedgraderas automatiskt vid ihållande bildtider över 20,5 ms.
+- `?film=balanserad` – låst nivå med 8 AO-samplingar, 16 solstrålar, ingen djuposkärpa.
+- `?film=prestanda` – låst nivå med 4 AO-samplingar, ingen djuposkärpa, inga solstrålar och ingen blomning.
+- utan `film` eller `?film=av` – vanlig snabb rendering utan filmkedjan.
+
+Kör `SPEL.film?.status()` i konsolen för aktuell nivå. `SPEL.film.satt('balanserad', false)` byter manuellt och `SPEL.film.anpassa(ms)` är den automatiska nedgraderingen. `npm test` kör bygg- och prestandatesterna.
