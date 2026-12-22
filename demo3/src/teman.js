@@ -1,12 +1,13 @@
 // Färger, ljus och himmel för varje bana. Mörkare, mustigare Rayman/Yooka-färger: djup skugga, mättad sol och färgstark horisont.
 const S = (låg, mitt, topp, horisont, sol, solstyrka = 1, stjärnor = 0, norrsken = 0) => ({ låg, mitt, topp, horisont, sol, solstyrka, stjärnor, norrsken });
 export const TEMAN = {
-  skolgard: { fog: '#f2d3a0', fogN: 28, fogF: 190, sol: '#ffcf85', solI: 3.9, fyll: '#9cc4ff', fyllI: .44, exp: .95, env: .68,
-    sky: S('#ffd08a', '#2f98ee', '#0b3ea6', '#ffa655', '#ffd27a'), shaft: '#ffd88a', huvud: [1., .85, .54], mys: .17, bark: '#6f4a30',
-    mark: { g: ['#2f8a1c', '#8ad42e', '#4fba3a'], s: ['#d4a356', '#efc978', '#bf8a44', '#e8c482'], a: ['#5a6270', '#808898'], j: ['#8f5028', '#4e2714', '#b8662c'], st: ['#8a4f2b', '#d0a67a'], r: '#dcb47c' },
-    gras: ['#1d6c12', '#a8e23c', .08], löv: ['#2fae26', '#7adc30', '#128c44', '#ffae2a', '#ff7ea6', '#1b7640'], vatten: { w: ['#158ae4', '#54ccf0'], d: ['#0f58b0', '#083c84'] },
-    partikel: { f: ['#ffc23a', '#ff8a3a', '#a6dc3c', '#ffe04a', '#ff8ac2'], pol: '#fff6d0' }, studs: ['#2c7ee0', '#233158'],
-    fjärran: [[-190, 46, '#8fb0d8', '#e6d0b4', 1, 1], [-150, 30, '#7ea6c4', '#d6cbb4', 4, 1.4], [-112, 17, '#6fae86', '#c4cf9e', 2, 2]] },
+  // färgerna följer skolan på riktigt: mulen vårhimmel, vita paneler, tegel, grus och dämpat grönt
+  skolgard: { fog: '#cdd3d6', fogN: 34, fogF: 210, sol: '#fff0d8', solI: 3.0, fyll: '#c4d4e6', fyllI: .62, exp: .98, env: .82,
+    sky: S('#ece4d6', '#b4c0cc', '#7f93ab', '#f2e6d2', '#fff0d0', .55), shaft: '#fff0d0', huvud: [1., .95, .86], mys: .08, bark: '#5d4a3a',
+    mark: { g: ['#42682c', '#7c9a48', '#5d8040'], s: ['#9a8a7c', '#b3a496', '#87786c', '#a89a8c'], a: ['#6e7376', '#8b9092'], gr: ['#86736c', '#a5938a'], j: ['#6b5140', '#35281f', '#85664e'], st: ['#5f5044', '#a89a8c'], r: '#a89a8c' },
+    gras: ['#3c6326', '#93ad57', .08], löv: ['#4f8a34', '#7fa848', '#33663a', '#c98a3a', '#c98a98', '#2f5a38'], vatten: { w: ['#5b7c92', '#a9bcc6'], d: ['#3f5a6c', '#2c4252'] },
+    partikel: { f: ['#8fa84c', '#b9a04a', '#7c9a48', '#d8cfae', '#a8b86a'], pol: '#fffaf0' }, studs: ['#3a6f96', '#2b3440'],
+    fjärran: [[-190, 46, '#a9b7bd', '#c0c9cc', 1, 1]] },
   djungel: { fog: '#8fd8bc', fogN: 34, fogF: 200, sol: '#ffe2a0', solI: 3.4, fyll: '#6fc8e0', fyllI: .42, exp: .89, env: .58,
     sky: S('#a8e8d0', '#1290d8', '#073c94', '#ffd868', '#fff2b0'), shaft: '#fff0a0', huvud: [1., .9, .56], mys: .2, bark: '#6b4a2a',
     mark: { g: ['#075426', '#229234', '#0c7640'], s: ['#d9a94e', '#f0cc7a', '#b8803a', '#e6c078'], a: ['#8e9a80', '#b8c2a0'], j: ['#9c4c22', '#55240f', '#c06e30'], st: ['#84542e', '#cfa274'], r: '#dcb882' },
