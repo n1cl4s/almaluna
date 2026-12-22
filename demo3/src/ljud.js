@@ -1,5 +1,5 @@
 // Allt ljud räknas fram i webbläsaren: knäppta strängar, visselmelodi och mjuka effekter.
-let A, ut, mus, brusB, pa = true; const plock = new Map(), f = n => 440 * 2 ** ((n - 69) / 12), { sin, PI, random, exp, floor, max, min } = Math;
+let tystad = false; let A, ut, mus, brusB, pa = true; const plock = new Map(), f = n => 440 * 2 ** ((n - 69) / 12), { sin, PI, random, exp, floor, max, min } = Math;
 const strang = n => { if (plock.has(n)) return plock.get(n); const sr = A.sampleRate, L = floor(sr * 1.3), b = A.createBuffer(1, L, sr), d = b.getChannelData(0), N = floor(sr / f(n)), r = new Float32Array(N); let q = 0; for (let i = 0; i < N; i++) { q += (random() * 2 - 1 - q) * .55; r[i] = q; } for (let i = 0, k = 0; i < L; i++) { const j = (k + 1) % N, v = r[k]; d[i] = v * min(1, (L - i) / 2000); r[k] = (v + r[j]) * .4975; k = j; } plock.set(n, b); return b; };
 const spela = (b, t, v, till, rate = 1) => { const s = A.createBufferSource(), g = A.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = v; s.connect(g).connect(till); s.start(t); };
 const ton = (fr, t, l, v, typ = 'sine', till = ut, fr2) => { const o = A.createOscillator(), g = A.createGain(); o.type = typ; o.frequency.setValueAtTime(fr, t); if (fr2) o.frequency.exponentialRampToValueAtTime(fr2, t + l); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + l); o.connect(g).connect(till); o.start(t); o.stop(t + l + .05); return o; };
@@ -35,7 +35,7 @@ export const ljud = {
   // räknar fram musiken utan högtalare, för provet
   async rendera(fran, n) { const C = new OfflineAudioContext(1, Math.round(44100 * TAKT * n), 44100); this.start(C); tk = fran; for (let i = 0; i < n; i++) takt(i * TAKT); return (await C.startRendering()).getChannelData(0); },
   tick() { if (!A) return; if (nasta < A.currentTime - 1) nasta = A.currentTime + .1; while (nasta < A.currentTime + .35) { takt(nasta); nasta += TAKT; } },
-  vaxla() { pa = !pa; if (A) ut.gain.setTargetAtTime(pa ? .9 : 0, A.currentTime, .05); return pa; }, tyst(v) { if (A) v ? A.suspend() : A.resume(); },
+  vaxla() { pa = !pa; if (A) ut.gain.setTargetAtTime(pa ? .9 : 0, A.currentTime, .05); return pa; }, tyst(v) { tystad = v; if (A) v ? A.suspend() : A.resume(); },
   sp(fn) { if (A && pa && A.state === 'running') fn(A.currentTime + .001); },
   hopp(luna) { this.sp(t => { sus(t, .20, .10, 500, 1900, 1.4); ton(luna ? 300 : 380, t, .16, .06, 'triangle', ut, luna ? 560 : 720); }); },
   land(k, tra) { this.sp(t => { ton(tra ? 210 : 130, t, .12, .16 * k + .03, 'sine', ut, tra ? 110 : 60); sus(t, .10, .10 * k, tra ? 900 : 420, 240, .8); }); },
@@ -56,3 +56,5 @@ export const ljud = {
   pang() { this.sp(t => { ton(120, t, .22, .22, 'sine', ut, 46); sus(t, .16, .15, 1400, 280, .8); ton(280, t, .12, .07, 'triangle', ut, 90); }); }, kluck() { this.sp(t => { sus(t, .07, .06, 1200, 500, 1.2); ton(420 + random() * 200, t, .06, .03, 'sine', ut, 780); }); },
   glid(v) { if (!A) return; if (!this.g) { const s = A.createBufferSource(), b = A.createBiquadFilter(); this.g = A.createGain(); s.buffer = brusB; s.loop = true; b.type = 'bandpass'; b.frequency.value = 700; b.Q.value = .8; this.g.gain.value = 0; s.connect(b).connect(this.g).connect(ut); s.start(); } this.g.gain.setTargetAtTime(v * .07, A.currentTime, .08); },
 };
+// webbläsaren släpper bara fram ljud efter ett tryck: väck det vid första trycket, men inte under paus
+if (typeof addEventListener === 'function') for (const n of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(n, () => { if (A && !tystad && A.state !== 'running') A.resume?.(); }, true);
