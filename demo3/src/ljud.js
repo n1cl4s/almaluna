@@ -33,11 +33,11 @@ const takt = t => { const k = tk % 12, D = DELAR[floor(tk / 12) % DELAR.length],
   tk++; };
 export const ljud = {
   // varje bana får sin egen tonhöjd
-  tonart(n) { fas = [0, 2, -2, 3, -3, 1, 4, -1, 0][n % 9] || 0; },
+  tonart(n) { fas = [0, 2, -2, 3, -3, 1, 4, -1, 0][n % 9] || 0; tk = 0; if (A) nasta = A.currentTime + .15; },
   start(prov) { if (A) { A.resume(); return; } A = prov || new (window.AudioContext || window.webkitAudioContext)(); const k = A.createDynamicsCompressor(); ut = A.createGain(); ut.gain.value = .9; ut.connect(k).connect(A.destination); mus = A.createGain(); mus.gain.value = .5; mus.connect(ut); dist = forst(); const r = A.createDelay(.5), rg = A.createGain(), rf = A.createBiquadFilter(); r.delayTime.value = S8 * 2; rg.gain.value = .13; rf.frequency.value = 2600; mus.connect(r).connect(rf).connect(rg).connect(ut); rg.connect(r); brusB = A.createBuffer(1, A.sampleRate, A.sampleRate); const d = brusB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = random() * 2 - 1; nasta = start = A.currentTime + .15; },
   // räknar fram musiken utan högtalare, för provet
   async rendera(fran, n) { const C = new OfflineAudioContext(1, Math.round(44100 * TAKT * n), 44100); this.start(C); tk = fran; for (let i = 0; i < n; i++) takt(i * TAKT); return (await C.startRendering()).getChannelData(0); },
-  tick() { if (!A) return; if (nasta < A.currentTime - 1) nasta = A.currentTime + .1; while (nasta < A.currentTime + .35) { takt(nasta); nasta += TAKT; } },
+  tick() { if (!A) return; if (nasta < A.currentTime - .05) nasta = A.currentTime + .1; while (nasta < A.currentTime + .35) { takt(nasta); nasta += TAKT; } },
   vaxla() { pa = !pa; if (A) ut.gain.setTargetAtTime(pa ? .9 : 0, A.currentTime, .05); return pa; }, tyst(v) { tystad = v; if (A) v ? A.suspend() : A.resume(); },
   sp(fn) { if (A && pa && A.state === 'running') fn(A.currentTime + .001); },
   hopp(luna) { this.sp(t => { sus(t, .20, .10, 500, 1900, 1.4); ton(luna ? 300 : 380, t, .16, .06, 'triangle', ut, luna ? 560 : 720); }); },
