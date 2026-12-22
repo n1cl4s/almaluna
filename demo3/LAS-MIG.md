@@ -12,6 +12,8 @@ En fristående bana. `index.html` är hela spelet i en fil och fungerar utan nä
 | `src/fran_demo.js` | Skolhus, klätternät, lådor, däckgunga, flagga, boll och bokstäver från `demo/` |
 | `src/resa.js` | Emporiabanan: ut från skolan, stationen, tåget, torget och köpcentret i en och samma värld |
 | `src/taget.js` | Stationerna, landskapet, tåget och själva åkturen (`resan`) |
+| `src/arena.js` | Malmö Arena, foajén, shoppen och Hyllie Boulevard |
+| `src/troja.js` | Matchtröjan: motivet och vilka som äger den (`alma3d-troja`) |
 | `src/emporia.js` | Torget, fasaden, våningarna, Stadium, Normal, hindren och takterrassen |
 | `src/emporiabilder.js` | Butiksfronter, golv och hyllor som målas i koden, hämtade från `demo/emporia` |
 | `src/main.js` | Ljus, kamera, startbild, systern som följer efter, Lo |
@@ -26,3 +28,5 @@ node test/foto.mjs index.html test/rok.mjs     # spelar på riktigt med tangente
 Testerna behöver Windows, Edge och playwright. Ändra aldrig `index.html` för hand.
 
 Efter Skolgården går spelet vidare till Emporia utan omladdning: `vidare` i `src/banor.js` säger vilken bana som följer, `forbered()` bygger den under resultatrutan i klassrummet och `kapitel()` i `src/main.js` byter in den.
+
+Pengar: banor med `pengar: true` har mynt i stället för stjärnor. De går till plånboken (`alma3d-kassa`) och räcker till tågbiljetten (20 kr, `src/taget.js`) och matchtröjorna (100 kr styck, `PRIS` i `src/main.js`).

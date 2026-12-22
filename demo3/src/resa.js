@@ -1,8 +1,8 @@
 // Resan till Emporia: ut från skolan, till stationen, med tåget till Hyllie, över torget och in i köpcentret.
 // Allt ligger i en och samma värld (x i meter), så att ingenting behöver laddas om på vägen.
-import * as T from 'three'; import { Bygg, laga, sakMaterial, slump, gras } from './bygge.js'; import { Varld } from './delar.js'; import { TEMAN } from './teman.js'; import { skolhus } from './skolhus.js'; import { storBoll } from './fran_demo.js'; import { bana as flykt } from './studsvag.js'; import { tagset, X1, X2, resan } from './taget.js'; import { emporia as inredning } from './emporia.js';
+import * as T from 'three'; import { Bygg, laga, sakMaterial, slump, gras } from './bygge.js'; import { Varld } from './delar.js'; import { TEMAN } from './teman.js'; import { skolhus } from './skolhus.js'; import { storBoll } from './fran_demo.js'; import { bana as flykt } from './studsvag.js'; import { tagset, X1, X2, resan } from './taget.js'; import { arena, ARENA } from './arena.js'; import { emporia as inredning } from './emporia.js';
 const { sin, cos, PI, max, min, abs, floor, round, hypot, sqrt } = Math, clamp = (v, a = 0, b = 1) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-export const TUNNEL = [250, 336], TORG = 5, V = { trapp: [336, 349], dorr: 408, e1: [498, 510], e2: [598, 610], e3: [694, 706], slut: 752 }, Y1 = 5, Y2 = 10.5, Y3 = 16, Y4 = 21.5;
+export const TUNNEL = [250, 336], TORG = 5, V = { trapp: [336, 349], dorr: 500, e1: [590, 602], e2: [690, 702], e3: [786, 798], slut: 844 }, Y1 = 5, Y2 = 10.5, Y3 = 16, Y4 = 21.5;
 // höjden man går på: rulltrapporna är raka backar
 const M = [[-60, 0], [V.trapp[0], 0], [V.trapp[1], Y1], [V.e1[0], Y1], [V.e1[1], Y2], [V.e2[0], Y2], [V.e2[1], Y3], [V.e3[0], Y3], [V.e3[1], Y4], [900, Y4]];
 export const mark = x => { let i = 1; while (i < M.length - 1 && M[i][0] < x) i++; const a = M[i - 1], b = M[i]; return mix(a[1], b[1], clamp((x - a[0]) / (b[0] - a[0]))); };
@@ -38,19 +38,20 @@ export function emporia(scen) {
   const tag = tagset(S, { TUNNEL, bank, lykta, racke });
 
   // ================= 5. torget och Emporia =================
+  S.lyktan = lykta; S.banken = x => bank(x, 11, '#a9b2b5'); arena(S, TORG);
   const inr = inredning(S, { TUNNEL, TORG, bank, lykta, racke });
 
   // ---- mål, stjärnor och bokstäver följer hoppen ----
   studsvag.sort((a, c) => a.x - c.x); for (const n of studsvag) if (n.y === undefined) n.y = n.sikt ? n.sikt(0)[1] : n.p.yAt(n.x);
-  const ORD = [...'EMPORIA'], BX = [30, 372, 424, 478, 545, 640, 718]; let bi = 0;
+  const ORD = [...'EMPORIA'], BX = [30, 398, 516, 570, 637, 732, 810]; let bi = 0;
   studsvag.forEach((n, i) => { const m = studsvag[i + 1]; if (!m || m.x - n.x > 13.8) return; const [x, y] = n.ut || [n.x, n.y], F = flykt(x, y, { x: m.x, y: m.y, typ: m.typ }, [.27, .5, .73]); if (bi < 7 && m.x > BX[bi]) { v.bokstav(ORD[bi++], F[1][0], F[1][1] + .9, '#4a2a08', '#ffc83a'); F.splice(1, 1); } for (const [a, c] of F) v.stjarnor.push([a, c + .85]); });
-  for (const x of [12, 33, 47, 66, 74, 312, 330, 355, 392, 400, 419, 447, 475, 517.6, 531, 571.6, 591, 617.4, 638, 651, 678, 716, 738]) for (const q of [-.8, 0, .8]) v.stjarnor.push([x + q, mark(x + q) + 1]);
+  for (const x of [12, 33, 47, 66, 74, 312, 330, 355, 385.2, 391.8, 405, 418.6, 432.6, 439, 446, 452.6, 462.4, 484, 492, 511, 539, 567, 609.6, 623, 663.6, 683, 709.4, 730, 743, 770, 808, 830]) for (const q of [-.8, 0, .8]) v.stjarnor.push([x + q, mark(x + q) + 1]);
   for (const [a, c] of [V.trapp, V.e1, V.e2, V.e3]) for (let i = 1; i < 6; i++) { const x = mix(a, c, i / 6); v.stjarnor.push([x, mark(x) + 1.05]); }
-  v.applen.push([33.5, 3.4], [326, 2.4], [388, Y1 + 3.4], [457.2, Y1 + 3.6], [566.7, Y2 + .62], [634.6, Y3 + 3.2], [724, Y4 + 3.2]);
+  v.applen.push([33.5, 3.4], [326, 2.4], [411.8, Y1 + 3.6], [480, Y1 + 3.4], [549.2, Y1 + 3.6], [658.7, Y2 + .62], [726.6, Y3 + 3.2], [816, Y4 + 3.2]);
   v.port(V.slut - 8, Y4, '#ffd23f', '#ff9a3a');
   const L = v.slut(), kl = v => ({ sol: v[0], fyll: v[1], env: v[2] }), UTE = [1, 1, 1], UNDER = [.62, 1.7, .80], INNE = [.74, 1.25, 1.06], ljusNu = [1, 1, 1], varm = { v: 0 };
-  const zon = x => x > TUNNEL[0] + 1 && x < TUNNEL[1] + 3 ? UNDER : x > V.dorr && x < V.e3[1] - 4 ? INNE : UTE;
-  return { ...L, mark, studsvag, vaggar, rytm: true, golvF: '#a8a296', slut: V.slut, minK: 2.6, maxK: V.slut - 5, tunnel: inr.tunnel, mål: v.mål,
+  const FOAJE = [.42, 1.25, .95], zon = x => x > ARENA.in + .5 && x < ARENA.ut - .5 ? FOAJE : x > TUNNEL[0] + 1 && x < TUNNEL[1] + 3 ? UNDER : x > V.dorr && x < V.e3[1] - 4 ? INNE : UTE;
+  return { ...L, mark, studsvag, vaggar, rytm: true, pengar: true, vy: x => { const u = ss(374, 384, x) * (1 - ss(424, 432, x)); return { d: 7.6 * u, upp: 2.1 * u }; }, shop: ARENA.shop, saljare: S.saljare, golvF: '#a8a296', slut: V.slut, minK: 2.6, maxK: V.slut - 5, tunnel: inr.tunnel, mål: v.mål,
     ljus(x, dt, direkt) { const z = zon(x), k = direkt ? 1 : 1 - Math.exp(-3.2 * dt); for (let i = 0; i < 3; i++) ljusNu[i] += (z[i] - ljusNu[i]) * k; varm.v += ((z === INNE ? 1 : 0) - varm.v) * k; return { ...kl(ljusNu), varm: varm.v }; }, inne: x => zon(x) !== UTE,
     ...resan(tag, S) };
 }

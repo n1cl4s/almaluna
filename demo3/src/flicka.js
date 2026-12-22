@@ -8,7 +8,7 @@ const CS = [...Array(8)].map((_, j) => cos(j / 8 * TAU)), SN = [...Array(8)].map
 
 export class Flicka {
   constructor(vem, data, scen) {
-    this.vem = vem; this.A = vem === 'alma'; this.d = data; const D = this.D = data.D, B = this.B = data.B; this.uMun = { value: new T.Vector4(1, 0, 1, 0) }; this.scen = scen;
+    this.vem = vem; this.A = vem === 'alma'; this.d = data; const D = this.D = data.D, B = this.B = data.B; this.uMun = { value: new T.Vector4(1, 0, 1, 0) }; this.uTroja = { value: 0 }; this.scen = scen;
     const names = Object.keys(B), bones = this.bones = names.map(() => { const b = new T.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; return b; });
     this.J = Object.fromEntries(names.map(n => [n, V(...data.J[n])])); this.P = names.map(() => V()); this.Q = names.map(() => new T.Quaternion());
     this.mesh = new T.SkinnedMesh(data.g, figurMaterial(vem, data, this)); this.mesh.bind(new T.Skeleton(bones, names.map(n => new T.Matrix4().makeTranslation(...data.J[n].map(v => -v)))), new T.Matrix4());

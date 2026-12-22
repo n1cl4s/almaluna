@@ -31,7 +31,11 @@ export function tagset(S, { TUNNEL, bank, lykta, racke }) {
   // ljussignalen och den blå sandlådan på perrongen
   { const B = b(97); B.ror(.05, .05, 3.0, MORK, 4, laga(97.4, 1.5, -2.45), 8).lada(.34, .95, .2, '#16191b', 4, laga(97.4, 3.0, -2.4), .08).klot(.09, '#ff4a3a', 8, laga(97.4, 3.22, -2.28), 2).klot(.09, '#2a3a30', 0, laga(97.4, 2.82, -2.28), 2); }
   const lada = (x, f = '#2f7fd0') => { b(x).lada(1.2, .62, .8, f, 4, laga(x, S.mark(x) + .33, -.3), .10); studs(x, .95, 1.5, 11.4, B => B.lada(1.42, .26, 1.0, f, 4, laga(0, -.13, 0), .10).lada(1.2, .05, .8, '#5aa4ea', 4, laga(0, -.01, 0), .02), { z: -.3 }); };
-  bank(63.2, 11); lada(69.8); bank(76.2, 11, '#a9b2b5'); v.rad(79, 1, 86, 1, 6);
+  bank(63.2, 11); lada(69.8); bank(76.2, 11, '#a9b2b5');
+  // biljettautomaten och spärrarna av glas: biljetten betalas med pengarna från skolgården
+  { const x = 73.2, B = b(x); B.lada(.95, 1.75, .55, '#5f5cb8', 4, laga(x, .88, -2.2), .06).lada(.72, .5, .05, '#141b22', 4, laga(x, 1.32, -1.92), .02).lada(.4, .07, .06, '#1b1d20', 0, laga(x, .72, -1.92), .01).lada(.2, .2, .05, '#ffd23d', 12, laga(x + .24, .92, -1.92), .03); skylt('Biljetter', x, 1.95, -2.1, .95, .26, '#ffffff', '#3d3a8a', 150); skylt('20 kr', x, 1.32, -1.885, .62, .36, '#17324a', '#7dfff0', 130); }
+  const G = 79.4, sparr = [-1, 1].map(q => { const o = v.obj(B => B.lada(.06, 1.05, .82, '#bfe6f4', 6, laga(0, .75, 0), .02).lada(.08, .06, .84, '#8886dc', 4, laga(0, 1.3, 0), .02)); o.position.set(G, 0, q * .46 - .1); o.userData.q = q; return o; }), spv = { x0: G - .1, x1: G + .1, y: 40, y0: -9 }; S.vaggar.push(spv);
+  { const B = b(G); for (const z of [.98, -1.18]) B.lada(1.1, 1.0, .22, '#5a6166', 4, laga(G, .5, z), .05).lada(1.12, .06, .26, '#dfe4e6', 4, laga(G, 1.03, z), .02).lada(.16, .05, .16, '#6cff9a', 12, laga(G - .35, 1.07, z), .02); } v.rad(81, 1, 87, 1, 6);
   S.vaggar.push({ x0: E1 - .5, x1: E1 + 12, y: 40, y0: -9 }); // efter perrongen kommer man bara med tåget
   { const B = b(99.5); for (const z of [-2.2, -1.2, -.2, .8, 1.7]) B.ror(.04, .04, 1.2, GUL, 4, laga(E1 - .55, .6, z), 8); for (const y of [.55, 1.15]) B.mellan([E1 - .55, y, -2.2], [E1 - .55, y, 1.7], .04, .04, GUL, 4, 8); }
 
@@ -74,17 +78,18 @@ export function tagset(S, { TUNNEL, bank, lykta, racke }) {
   const kropp = new T.Mesh(B.geo(), sm); kropp.castShadow = kropp.receiveShadow = true; g.add(kropp);
   const gm = new T.MeshStandardMaterial({ color: '#bfe0f0', transparent: true, opacity: .16, roughness: .05, metalness: .2, depthWrite: false }); for (const z of [Z0 + .02, Z1]) { const o = new T.Mesh(new T.PlaneGeometry(L1 - L0, 1.42), gm); o.position.set((L0 + L1) / 2, 1.57, z); o.renderOrder = 4; g.add(o); }
   const blad = [-1, 1].map(q => { const k = new Bygg(3); k.lada(.70, 2.36, .07, DJUP, 4, laga(0, 1.14, 0), .03).lada(.42, 1.15, .08, GLAS, 6, laga(0, 1.62, 0), .02); const o = new T.Mesh(k.geo(), sm); o.position.set(q * .36, 0, Z0 + .03); o.castShadow = true; o.userData.q = q; g.add(o); return o; });
-  return { g, blad };
+  return { g, blad, sparr, spv, G };
 }
 
 // ---- resan: tåget kommer, dörrarna öppnas, tjejerna åker med och hoppar av i Hyllie ----
 export function resan(tag, S) {
   const { v } = S, BORT = X1 - 125, FART = 27, A = 9, D = 8.4, s0 = FART * FART / 2 / A, s1 = FART * FART / 2 / D, VAG = X2 - X1, tA = FART / A, tD = FART / D, tK = (VAG - s0 - s1) / FART, TT = tA + tK + tD;
   const plats = t => t < tA ? A * t * t / 2 : t < tA + tK ? s0 + FART * (t - tA) : VAG - D * max(0, TT - t) ** 2 / 2, dampa = p => 1 - (1 - p) ** 3;
-  const R = { lage: 'vantar', t: 0, x: BORT, dorr: 0, z: 0, fart: 0 }; let c = null, dunk = 0;
-  const nollst = () => { Object.assign(R, { lage: 'vantar', t: 0, x: BORT, dorr: 0, z: 0, fart: 0 }); if (c) { c.S.z = 0; c.S.fast = 0; } }, ny = l => { R.lage = l; R.t = 0; };
+  const R = { lage: 'vantar', t: 0, x: BORT, dorr: 0, z: 0, fart: 0, biljett: 0 }; let c = null, dunk = 0;
+  const nollst = () => { Object.assign(R, { lage: 'vantar', t: 0, x: BORT, dorr: 0, z: 0, fart: 0, biljett: 0 }); if (c) { c.S.z = 0; c.S.fast = 0; } }, ny = l => { R.lage = l; R.t = 0; };
   const steg = (dt, t, spelar) => {
     if (!c) return; const S0 = c.S, fx = R.x, snabbt = R.lage === 'aker' && S0.hall ? 2.4 : 1; R.t += dt * snabbt;
+    if (spelar && !R.biljett && S0.x > tag.G - 5.2 && S0.x < 200) { R.biljett = .001; c.betala(20); } if (R.biljett) R.biljett = min(1, R.biljett + dt * 3); tag.spv.y = R.biljett > .25 ? -99 : 40; for (const o of tag.sparr) o.rotation.y = -o.userData.q * 0 + ss(0, 1, R.biljett) * 1.45 * o.userData.q, o.position.x = tag.G + .4 * ss(0, 1, R.biljett), o.position.z = o.userData.q * (.46 + .42 * ss(0, 1, R.biljett)) - .1;
     if (!spelar) { /* står stilla */ } else if (S0.x > 200 && ['vantar', 'kommer', 'oppnar'].includes(R.lage)) { ny('borta'); R.x = 460; }
     else if (R.lage === 'vantar') { if (S0.x > 58) { ny('kommer'); c.ljud.tagsignal(); } }
     else if (R.lage === 'kommer') { R.x = mix(BORT, X1, dampa(clamp(R.t / 3.6))); if (R.t >= 3.6) { ny('oppnar'); c.ljud.dorrar(); } }

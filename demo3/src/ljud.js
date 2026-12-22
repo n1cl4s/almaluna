@@ -70,6 +70,7 @@ export const ljud = {
   tagsignal() { this.sp(t => { for (const [i, a, b2] of [[0, 370, 466], [.34, 311, 392]]) for (const q of [a, b2]) { ton(q, t + i, .42, .07, 'triangle'); ton(q * 2, t + i, .36, .02, 'sine'); } }); },
   dorrar() { this.sp(t => { [88, 84, 81].forEach((n, i) => marimba(n, t + i * .11, .13)); sus(t + .3, .5, .13, 5200, 1600, .7); }); },
   skarv(v) { this.sp(t => { for (const d of [0, .10]) { bongo(t + d, 92, .20 * v); sus(t + d, .05, .10 * v, 900, 300, .8); } sus(t, .5, .035 * v, 420, 300, .6); }); },
+  kassa() { this.sp(t => { [88, 93, 88, 96].forEach((n, i) => marimba(n, t + i * .06, .16)); for (let i = 0; i < 5; i++) ton(2400 + i * 260, t + .24 + i * .035, .16, .035, 'triangle'); bongo(t, 260, .2); }); },
   spola(v) { this.sp(t => { marimba(84 + v % 3 * 2, t, .07, .06); bongo(t, 520, .05); }); },
   ringer(l) { this.sp(t => { for (let i = 0; i < l * 14; i++) { ton(i % 2 ? 1560 : 1320, t + i / 14, .12, .045, 'triangle'); ton(3400, t + i / 14, .05, .012); } }); },
   fladder() { this.sp(t => { for (let i = 0; i < 9; i++) sus(t + i * .055, .05, .05, 1500 + random() * 900, 700, 1); }); },
