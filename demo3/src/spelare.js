@@ -22,6 +22,8 @@ export class Spelare {
     const g = this.sikte, n = g.n; g.t += dt; if (n.sikt) { const m = n.sikt(max(0, g.kvar)); g.mx = m[0]; g.my = m[1]; } else if (n.h) g.mx = n.h.x;
     g.kvar = tidKvar(this.vy, g.my - this.y, this.hall); if (this.mark && this.sedanLand > PERFEKT || this.x > g.mx + 3 || n.h && n.h.borta || g.t > 3) this.sikte = null;
   }
+  // ett missat tryck sänker kombon ett steg
+  miss() { this.kedja = max(0, this.kedja - 1); }
   bonus() { return 1 + min(this.kedja, 5) * .03; }
   // studsa på något som inte är en platta, till exempel en rullande boll
   studsa(vy) { this.studsV = vy; this.sedanStuds = 0; if (this.itid()) { this.buf = 0; this.sedanStuds = 9; this.perfekt(); vy = this.sikte ? this.sikte.vy : vy * 1.08 * this.bonus(); } else this.sikta(false); this.vy = vy; }
@@ -48,9 +50,9 @@ export class Spelare {
       else { const br = (this.mark ? (abs(this.vx) > 3 ? 24 : 30) : 9) * dt; this.vx = abs(this.vx) <= br ? 0 : this.vx - sign(this.vx) * br; }
     }
     // ---- hopp ----
-    this.sedanLand += dt; if (this.sedanStuds <= PERFEKT && this.sedanStuds + dt > PERFEKT) this.kedja = 0; /* studsade utan att trycka i tid */ this.sedanStuds += dt; if (this.mark && this.sedanLand > .3 && !this.rutsch) this.kedja = 0;
+    this.sedanLand += dt; if (this.sedanStuds <= PERFEKT && this.sedanStuds + dt > PERFEKT) this.miss(); /* studsade utan att trycka i tid */ this.sedanStuds += dt; this.vilat = this.mark && !this.rutsch ? (this.vilat || 0) + dt : 0; if (this.vilat > .3) { this.miss(); this.vilat = -.7; } /* står man kvar sjunker den ett steg i sekunden */
     if (!this.mark && this.sedanStuds < PERFEKT && this.buf > BUFFERT - PERFEKT && this.b.rytm && !this.spam && this.vy > 0) { this.sedanStuds = 9; this.buf = 0; this.sistNod = this.nodInnan; this.perfekt(); if (this.sikte) { this.vy = this.sikte.vy; this.hoppat = true; } else this.vy += this.studsV * (1.08 * this.bonus() - 1); }
-    if (this.buf > 0 && this.kant > 0 && !this.kryp && !(this.rutsch && this.kedja > 0 && this.p.rutsch)) { const pv = this.p && this.p.typ === 'gunga' ? this.p.vx / max(this.h.dt, .004) : 0; this.vx += clamp(pv * .7, -2.5, 2.5); if (this.sedanLand <= PERFEKT && this.itid()) this.perfekt(); else { this.kedja = 0; this.sikte = null; } this.sedanLand = 9; this.vy = this.sikte?.perfekt && this.kedja ? this.sikte.vy : K.hopp * this.bonus() + (this.rutsch ? 1.5 : 0) + (this.simma ? b.simHopp || 0 : 0); this.mark = false; if (this.p && this.p.dv !== undefined) this.p.dv += 1.6; this.p = null; this.kant = 0; this.buf = 0; this.hoppat = true; this.h.hopp(this); }
+    if (this.buf > 0 && this.kant > 0 && !this.kryp && !(this.rutsch && this.kedja > 0 && this.p.rutsch)) { const pv = this.p && this.p.typ === 'gunga' ? this.p.vx / max(this.h.dt, .004) : 0; this.vx += clamp(pv * .7, -2.5, 2.5); if (this.sedanLand <= PERFEKT && this.itid()) this.perfekt(); else { this.miss(); this.vilat = -.7; this.sikte = null; } this.sedanLand = 9; this.vy = this.sikte?.perfekt && this.kedja ? this.sikte.vy : K.hopp * this.bonus() + (this.rutsch ? 1.5 : 0) + (this.simma ? b.simHopp || 0 : 0); this.mark = false; if (this.p && this.p.dv !== undefined) this.p.dv += 1.6; this.p = null; this.kant = 0; this.buf = 0; this.hoppat = true; this.h.hopp(this); }
     // ---- i luften ----
     if (!this.mark) {
       const upp = this.vy > 0, g = upp ? (this.hoppat && !this.hall ? G * 2.15 : abs(this.vy) < 2.5 && this.hall ? G * .52 : G) : abs(this.vy) < 2.5 && this.hall ? G * .58 : G * 1.28; this.vy = max(this.vy - g * dt, -17.5);
