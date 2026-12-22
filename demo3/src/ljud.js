@@ -4,6 +4,9 @@ const strang = n => { if (plock.has(n)) return plock.get(n); const sr = A.sample
 const spela = (b, t, v, till, rate = 1) => { const s = A.createBufferSource(), g = A.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = v; s.connect(g).connect(till); s.start(t); };
 const ton = (fr, t, l, v, typ = 'sine', till = ut, fr2) => { const o = A.createOscillator(), g = A.createGain(); o.type = typ; o.frequency.setValueAtTime(fr, t); if (fr2) o.frequency.exponentialRampToValueAtTime(fr2, t + l); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + l); o.connect(g).connect(till); o.start(t); o.stop(t + l + .05); return o; };
 const sus = (t, l, v, f1, f2, q = 1, typ = 'bandpass', till = ut) => { const s = A.createBufferSource(), b = A.createBiquadFilter(), g = A.createGain(); s.buffer = brusB; s.loop = true; b.type = typ; b.Q.value = q; b.frequency.setValueAtTime(f1, t); b.frequency.exponentialRampToValueAtTime(f2, t + l); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + l * .15); g.gain.exponentialRampToValueAtTime(.0001, t + l); s.connect(b).connect(g).connect(till); s.start(t, random()); s.stop(t + l + .05); };
+// djungelslagverk för plock och studs: träspel (kort klang med klubbslag) och bongo (ton som faller snabbt)
+const marimba = (n, t, v, l = .28) => { const F = f(n); ton(F, t, l, v, 'sine'); ton(F * 3.93, t, l * .32, v * .34, 'sine'); ton(F * 9.4, t, .035, v * .12, 'sine'); sus(t, .018, v * .35, 2600, 1400, .9); };
+const bongo = (t, fr, v) => { const o = ton(fr * 1.55, t, .17, v, 'sine', ut, fr); o.frequency.exponentialRampToValueAtTime(fr, t + .045); sus(t, .022, v * .45, 1800, 700, 1); };
 // ---- musiken: egen, mörk och drivande mollblues på tolv takter, med distad bas, synthgitarr, orgel och tunga trummor ----
 const BPM = 152, TAKT = 60 / BPM * 4, S8 = TAKT / 8, SVING = .16; // åttondelar som svänger
 const BLUES = [0, 0, 0, 0, 5, 5, 0, 0, 8, 7, 0, 7]; // grundton över e, takt för takt
@@ -41,19 +44,27 @@ export const ljud = {
   land(k, tra) { this.sp(t => { ton(tra ? 210 : 130, t, .12, .16 * k + .03, 'sine', ut, tra ? 110 : 60); sus(t, .10, .10 * k, tra ? 900 : 420, 240, .8); }); },
   steg(tra, v = 1) { this.sp(t => { sus(t, .05, (tra ? .05 : .042) * v, tra ? 820 + random() * 300 : 1700 + random() * 700, tra ? 420 : 900, 1.6); if (tra) ton(190 + random() * 30, t, .05, .035 * v, 'sine', ut, 130); }); },
   broms() { this.sp(t => sus(t, .20, .07, 1500, 700, 1.5)); },
-  stjarna(n) { this.sp(t => { const s = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96], m = s[min(n, s.length - 1)]; ton(f(m), t, .35, .085, 'sine'); ton(f(m) * 2, t + .01, .25, .035, 'triangle'); ton(f(m) * 3.01, t, .10, .014); }); },
-  apple() { this.sp(t => [72, 76, 79, 84, 88].forEach((n, i) => { ton(f(n), t + i * .07, .5, .085, 'triangle'); spela(strang(n), t + i * .07, .25, ut); })); },
-  hage(i) { this.sp(t => { const n = [60, 62, 64, 65, 67, 69, 71, 72, 74][i]; spela(strang(n), t, .45, ut); ton(f(n + 12), t, .6, .06, 'sine'); }); },
-  studs(k) { this.sp(t => { ton(150, t, .34, .20, 'sine', ut, 420 + 160 * k); ton(300, t, .22, .05, 'triangle', ut, 860); sus(t, .25, .06, 600, 2200, 1); }); },
+  // stjärnor: träspel med en liten bongo under, högre och högre i pentatonik. Var femte i rad ger en hel löpning
+  stjarna(n) { this.sp(t => { const s = [67, 69, 72, 74, 76, 79, 81, 84, 86, 88, 91], m = s[min(n, s.length - 1)]; marimba(m, t, .20); marimba(m + (n % 2 ? 5 : 7), t + .055, .17); bongo(t, n % 2 ? 330 : 250, .13); if (n % 5 === 4) { [0, 4, 7, 12, 16].forEach((q, i) => marimba(m + q, t + .12 + i * .045, .13)); bongo(t + .12, 400, .12); bongo(t + .2, 300, .14); } }); },
+  // choklad och mjölk: trumvirvel, löpning uppåt och ett glatt slutackord
+  apple() { this.sp(t => { [260, 320, 260, 390].forEach((q, i) => bongo(t + i * .06, q, .20)); [60, 64, 67, 72, 76, 79].forEach((n, i) => marimba(n, t + .05 + i * .055, .20)); for (const n of [72, 76, 79, 84]) marimba(n, t + .44, .13, .5); bongo(t + .44, 170, .30); }); },
+  hage(i) { this.sp(t => { const n = [60, 62, 64, 65, 67, 69, 71, 72, 74][i]; marimba(n + 12, t, .22, .4); marimba(n, t, .16, .4); bongo(t, 240 + i * 22, .14); }); },
+  // studs: djup trumma och en visselpipa som glider uppåt
+  studs(k) { this.sp(t => { bongo(t, 130, .34); ton(260, t + .02, .30, .085, 'triangle', ut, 620 + 420 * k); ton(520, t + .02, .26, .03, 'sine', ut, 1240 + 840 * k); marimba(79, t + .26, .10); }); },
   plask() { this.sp(t => { sus(t, .5, .28, 1600, 350, .7); [0, .07, .16, .24].forEach(d => ton(500 + random() * 500, t + d, .09, .05, 'sine', ut, 1300)); }); },
-  byt() { this.sp(t => { ton(523, t, .09, .06, 'triangle'); ton(784, t + .07, .14, .06, 'triangle'); }); },
+  byt() { this.sp(t => { bongo(t, 280, .18); bongo(t + .08, 380, .18); marimba(74, t, .12); marimba(81, t + .08, .13); }); },
+  // perfekt studs: ett steg högre för varje i rad
+  perfekt(n) { this.sp(t => { const b = 67 + [0, 2, 4, 7, 9, 12, 14, 16][min(n - 1, 7)]; bongo(t, 200 + n * 25, .28); [0, 4, 7, 12].forEach((q, i) => marimba(b + q, t + i * .04, .19)); ton(f(b), t, .22, .05, 'triangle', ut, f(b + 12)); }); },
+  tickar(brattom) { this.sp(t => { bongo(t, brattom ? 620 : 480, .13); marimba(brattom ? 91 : 86, t, .05, .1); }); },
+  // fröken pratar: mjuka stavelser utan ord
+  prat(n, arg) { this.sp(t => { for (let i = 0; i < n; i++) { const h = (arg ? 215 : 290) * (1 + .28 * sin(i * 2.3) + (i === n - 1 ? (arg ? -.2 : .3) : 0)); ton(h, t + i * .115, .10, .075, 'triangle', ut, h * (i % 2 ? 1.18 : .86)); ton(h * 2.6, t + i * .115, .06, .02, 'sine'); } }); },
   klocka() { this.sp(t => { for (let i = 0; i < 5; i++) for (const [m, v, l] of [[1, .16, 1.9], [2.02, .09, 1.2], [2.76, .07, .9], [5.4, .04, .4]]) ton(620 * m, t + i * .42, l, v * (1 - i * .1)); [72, 76, 79, 84].forEach((n, i) => spela(strang(n), t + .5 + i * .12, .4, ut)); }); },
   ringer(l) { this.sp(t => { for (let i = 0; i < l * 14; i++) { ton(i % 2 ? 1560 : 1320, t + i / 14, .12, .045, 'triangle'); ton(3400, t + i / 14, .05, .012); } }); },
   fladder() { this.sp(t => { for (let i = 0; i < 9; i++) sus(t + i * .055, .05, .05, 1500 + random() * 900, 700, 1); }); },
   motor(v) { this.sp(t => { ton(62 + random() * 9, t, .13, .10 * v, 'sawtooth', ut, 48); sus(t, .1, .05 * v, 900, 500, .8); }); },
   krasch() { this.sp(t => { sus(t, .7, .3, 1800, 180, .5, 'lowpass'); ton(90, t, .5, .2, 'sawtooth', ut, 30); }); },
   jama() { this.sp(t => { const o = ton(620, t, .34, .07, 'sawtooth', ut, 480); o.frequency.cancelScheduledValues(t); o.frequency.setValueAtTime(520, t); o.frequency.linearRampToValueAtTime(860, t + .12); o.frequency.linearRampToValueAtTime(560, t + .34); }); },
-  pang() { this.sp(t => { ton(120, t, .22, .22, 'sine', ut, 46); sus(t, .16, .15, 1400, 280, .8); ton(280, t, .12, .07, 'triangle', ut, 90); }); }, kluck() { this.sp(t => { sus(t, .07, .06, 1200, 500, 1.2); ton(420 + random() * 200, t, .06, .03, 'sine', ut, 780); }); },
+  pang() { this.sp(t => { bongo(t, 150, .42); bongo(t + .05, 105, .30); sus(t, .09, .13, 1500, 420, .8); ton(520, t + .03, .20, .07, 'triangle', ut, 150); marimba(60, t, .16); }); }, kluck() { this.sp(t => { sus(t, .07, .06, 1200, 500, 1.2); ton(420 + random() * 200, t, .06, .03, 'sine', ut, 780); }); },
   glid(v) { if (!A) return; if (!this.g) { const s = A.createBufferSource(), b = A.createBiquadFilter(); this.g = A.createGain(); s.buffer = brusB; s.loop = true; b.type = 'bandpass'; b.frequency.value = 700; b.Q.value = .8; this.g.gain.value = 0; s.connect(b).connect(this.g).connect(ut); s.start(); } this.g.gain.setTargetAtTime(v * .07, A.currentTime, .08); },
 };
 // webbläsaren släpper bara fram ljud efter ett tryck: väck det vid första trycket, men inte under paus

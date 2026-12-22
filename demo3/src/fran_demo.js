@@ -1,6 +1,20 @@
 // Saker från 2D-spelets Skolgård (mappen demo), ombyggda i banans egen stil: skolhus, klätternät, lådor, däckgunga, lektorn, mål, bokstäver och boll.
 import * as T from 'three'; import { Bygg, laga } from './bygge.js';
 const { sin, cos, PI, floor, min } = Math, MORK = '#2b3a42', PLAT = '#d9d4c6', TAKP = '#46574f', TEGEL = '#a8452f', TRA = '#b9803f', TRA2 = '#9a6230';
+// bollarna: samma mönster på den lilla fotbollen och de stora som rullar
+const klotG = (r, d, farg) => { const g = new T.IcosahedronGeometry(r, d), q = g.attributes.position, K = [], N = [], v = new T.Vector3(); for (let i = 0; i < q.count; i++) { v.fromBufferAttribute(q, i).normalize(); N.push(v.x, v.y, v.z); K.push(...farg(v)); } g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T.Float32BufferAttribute(K, 3)); return g; };
+const linj = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, bl = (a, b, k) => a.map((q, i) => q + (b[i] - q) * k), fg = h => { const c = new T.Color(h); return [c.r, c.g, c.b]; };
+const HORN = (() => { const g = (1 + Math.sqrt(5)) / 2, H = []; for (const a of [1, -1]) for (const b of [g, -g]) H.push([0, a, b], [a, b, 0], [b, 0, a]); return H.map(h => new T.Vector3(...h).normalize()); })();
+const BOLLF = {
+  // fotboll: svarta femhörningar och tunna grå sömmar mellan de vita fälten
+  boll: v => { const d = HORN.map(h => h.dot(v)).sort((a, b) => b - a), svart = linj(.936, .943, d[0]), som = (1 - linj(.004, .016, d[0] - d[1])) * (1 - svart); return bl(bl([.96, .96, .98], [.42, .44, .5], som * .8), [.05, .05, .07], svart); },
+  // basketboll: orange med svarta sömmar
+  basket: v => { const s = Math.min(Math.abs(v.x), Math.abs(v.y), Math.abs(Math.abs(v.x) - .66 - .12 * v.y * v.y)); return bl(fg('#1d1410'), bl(fg('#e8702a'), fg('#f08a3c'), .5 + .5 * v.y), linj(.018, .034, s)); },
+  // badboll: sex färgglada fält och vita knoppar
+  bad: v => { const a = (Math.atan2(v.y, v.x) / (Math.PI * 2) + 1) % 1 * 6, i = Math.floor(a), F = ['#ff4d5e', '#ffffff', '#2f9df0', '#ffd23f', '#ffffff', '#3cc46a'].map(fg), k = linj(.93, 1, a - i); return bl(bl(F[i], F[(i + 1) % 6], k), [1, 1, 1], linj(.955, .963, Math.abs(v.z))); },
+};
+const bollM = new T.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: 0 });
+export const storBoll = (typ, r, scen) => { const o = new T.Mesh(klotG(r, 34, BOLLF[typ]), bollM); o.castShadow = o.receiveShadow = true; scen.add(o); return o; };
 export function franDemo({ b, obj, mesh, scen, sm, mark, markYZ, platta, rorliga, langt, stjarnor }) {
   // ---- skolhus: tegel nertill, fönsterband med tänt ljus, korrugerad plåt och platt tak ----
   const skylt = (txt, x, y, z) => { const c = document.createElement('canvas'); c.width = 1024; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#22303a'; g.font = '800 96px "Segoe UI","Helvetica Neue",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; try { g.letterSpacing = '8px'; } catch {} g.fillText(txt, 512, 70); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; const o = mesh(new T.PlaneGeometry(6.4, .8), new T.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: .9 }), false); o.position.set(x, y, z); };
