@@ -7,6 +7,11 @@ const sus = (t, l, v, f1, f2, q = 1, typ = 'bandpass', till = ut) => { const s =
 // djungelslagverk för plock och studs: träspel (kort klang med klubbslag) och bongo (ton som faller snabbt)
 const marimba = (n, t, v, l = .28) => { const F = f(n); ton(F, t, l, v, 'sine'); ton(F * 3.93, t, l * .32, v * .34, 'sine'); ton(F * 9.4, t, .035, v * .12, 'sine'); sus(t, .018, v * .35, 2600, 1400, .9); };
 const bongo = (t, fr, v) => { const o = ton(fr * 1.55, t, .17, v, 'sine', ut, fr); o.frequency.exponentialRampToValueAtTime(fr, t + .045); sus(t, .022, v * .45, 1800, 700, 1); };
+// brädan i marken: hårt träklick, kort kropp
+const smack = (t, v) => { sus(t, .016, v * 1.5, 4200, 1900, .8); sus(t + .004, .05, v * .8, 1250, 620, 2.2); ton(235, t, .075, v * .8, 'triangle', ut, 95); };
+const scratch = t => { for (const [d, l, a, b, v] of [[0, .055, 500, 2900, .26], [.06, .05, 2600, 600, .22], [.115, .045, 700, 3600, .26]]) { sus(t + d, l, v, a, b, 3.2); ton(a * .32, t + d, l, v * .28, 'sawtooth', ut, b * .32); } };
+// publik: brus i två rösthöjder och några glada rop
+const publik = (t, l, v) => { sus(t, l, v, 900, 1250, .9); sus(t + .03, l * .9, v * .7, 2100, 2500, 1.1); for (let i = 0; i < 7; i++) { const F = 480 + random() * 420; ton(F, t + random() * .3, .3 + random() * .35, v * .13, 'triangle', ut, F * (1.25 + random() * .35)); } };
 // ---- musiken: egen, mörk och drivande mollblues på tolv takter, med distad bas, synthgitarr, orgel och tunga trummor ----
 const BPM = 152, TAKT = 60 / BPM * 4, S8 = TAKT / 8, SVING = .16; // åttondelar som svänger
 const BLUES = [0, 0, 0, 0, 5, 5, 0, 0, 8, 7, 0, 7]; // grundton över e, takt för takt
@@ -60,8 +65,15 @@ export const ljud = {
   studs(k) { this.sp(t => { bongo(t, 130, .34); ton(260, t + .02, .30, .085, 'triangle', ut, 620 + 420 * k); ton(520, t + .02, .26, .03, 'sine', ut, 1240 + 840 * k); marimba(79, t + .26, .10); }); },
   plask() { this.sp(t => { sus(t, .5, .28, 1600, 350, .7); [0, .07, .16, .24].forEach(d => ton(500 + random() * 500, t + d, .09, .05, 'sine', ut, 1300)); }); },
   byt() { this.sp(t => { bongo(t, 280, .18); bongo(t + .08, 380, .18); marimba(74, t, .12); marimba(81, t + .08, .13); }); },
-  // perfekt studs: ett steg högre för varje i rad
-  perfekt(n) { this.sp(t => { const b = 67 + [0, 2, 4, 7, 9, 12, 14, 16][min(n - 1, 7)]; bongo(t, 200 + n * 25, .28); [0, 4, 7, 12].forEach((q, i) => marimba(b + q, t + i * .04, .19)); ton(f(b), t, .22, .05, 'triangle', ut, f(b + 12)); }); },
+  // perfekt studs: smällen när en bräda slår i marken, ett kort metallskrap och ett steg högre ackord för varje i rad
+  perfekt(n) { this.sp(t => { smack(t, .30); sus(t + .035, .13 + min(n, 10) * .008, .055, 3600, 5200, 7); const b = 67 + [0, 2, 4, 7, 9, 12, 14, 16][min(n - 1, 7)]; bongo(t, 200 + n * 25, .28); [0, 4, 7, 12].forEach((q, i) => marimba(b + q, t + i * .04, .19)); ton(f(b), t, .22, .05, 'triangle', ut, f(b + 12)); }); },
+  // kombonivåer: skivscratch och kraftackord i musikens tonart. Högre nivå ger längre riff, cymbal och publik
+  kombo(k) { this.sp(t => { scratch(t); const r = 40 + fas, R = [[[.16, 0, .5]], [[.16, 0, .13], [.32, 3, .13], [.48, 5, .7]], [[.16, 0, .11], [.29, 0, .11], [.42, 3, .13], [.58, 5, .13], [.74, 7, .8]], [[.16, 12, .11], [.29, 10, .11], [.42, 7, .13], [.58, 5, .13], [.74, 12, 1.0]]][min(k, 3)];
+    for (const [d, n, l] of R) { strat(r + n, t + d, l, .62, { kvint: 1 }); strat(r + n + 12, t + d, l, .34, { kvint: 1 }); kick(t + d, .7); } const s = t + R[R.length - 1][0]; sus(s, .9 + k * .15, .15, 7200, 4300, .5, 'highpass'); if (k > 0) { ton(110, s, .55, .30, 'sine', ut, 38); publik(t + .2, 1.1 + min(k, 4) * .3, .11 + min(k, 4) * .02); } }); },
+  // kombon räknas in: poängen tickar upp och kassan plingar
+  inkassera(n) { this.sp(t => { const m = min(n, 16), d = .036; smack(t, .22); for (let i = 0; i < m; i++) ton(700 * 2 ** (i / 12), t + .06 + i * d, .035, .055, 'square', ut); const e = t + .1 + m * d; [88, 93, 100].forEach((q, i) => marimba(q, e + i * .05, .17, .5)); ton(2637, e, .7, .05, 'triangle'); ton(3951, e + .05, .7, .035, 'sine'); bongo(e, 220, .24); if (n >= 10) publik(e, 1.1, .10); }); },
+  // kombon tappad: skivan stannar
+  tappad() { this.sp(t => { ton(330, t, .45, .10, 'sawtooth', ut, 42); sus(t, .4, .10, 2400, 180, 1.4); bongo(t + .1, 95, .3); }); },
   tickar(brattom) { this.sp(t => { bongo(t, brattom ? 620 : 480, .13); marimba(brattom ? 91 : 86, t, .05, .1); }); },
   // fröken pratar: mjuka stavelser utan ord
   prat(n, arg) { this.sp(t => { for (let i = 0; i < n; i++) { const h = (arg ? 215 : 290) * (1 + .28 * sin(i * 2.3) + (i === n - 1 ? (arg ? -.2 : .3) : 0)); ton(h, t + i * .115, .10, .075, 'triangle', ut, h * (i % 2 ? 1.18 : .86)); ton(h * 2.6, t + i * .115, .06, .02, 'sine'); } }); },

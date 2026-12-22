@@ -30,3 +30,5 @@ Testerna behöver Windows, Edge och playwright. Ändra aldrig `index.html` för 
 Efter Skolgården går spelet vidare till Emporia utan omladdning: `vidare` i `src/banor.js` säger vilken bana som följer, `forbered()` bygger den under resultatrutan i klassrummet och `kapitel()` i `src/main.js` byter in den.
 
 Pengar: banor med `pengar: true` har mynt i stället för stjärnor. De går till plånboken (`alma3d-kassa`) och räcker till tågbiljetten (20 kr, `src/taget.js`) och matchtröjorna (100 kr styck, `PRIS` i `src/main.js`).
+
+Hopp och kombo: på banor med `rytm: true` är hoppen svävande (`G` och `tyngd` i `src/studsvag.js`), och `PERFEKT`, `MAGNET` och `VILA` överst i `src/spelare.js` bestämmer hur lätt det är att binda ihop dem. Nivåerna står i `KOMBON` i `src/main.js` och låter via `kombo`, `inkassera` och `tappad` i `src/ljud.js`.

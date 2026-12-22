@@ -1,12 +1,13 @@
 // Studsvägen: räknar ut hur hårt en perfekt studs ska skjuta iväg för att nästa studshinder ska gå att nå.
-// Den styr aldrig åt spelaren: farten i sidled och hur länge man håller in hopp avgör var man landar.
-export const G = 29.5;
-export const tyngd = (vy, hall) => vy > 0 ? (vy < 2.5 && hall ? G * .52 : G) : vy > -2.5 && hall ? G * .58 : G * 1.28;
+// Håller man åt rätt håll drar den lite åt målet (se MAGNET i spelare.js), men man måste fortfarande trycka i tid.
+// På banor med rytm är hoppen svävande: lägre tyngdkraft, långt häng i toppen och ett fall som är lika mjukt som uppfarten.
+export const G = 24.5;
+export const tyngd = (vy, hall) => Math.abs(vy) < 3 && hall ? G * .56 : vy > 0 ? G : G * 1.04;
 const DT = 1 / 120;
 // höjden efter T sekunder om man hoppar med farten v och håller in hopp
 const hojd = (v, T, spar) => { let y = 0; for (let t = 0; t < T; t += DT) { v = Math.max(v - tyngd(v, true) * DT, -17.5); y += v * DT; spar?.(t / T, y); } return y; };
 export function sikte(x, y, n) {
-  let T = Math.min(1.25, Math.max(.60, (n.x - x) / 8.7)), m, v = 0;
+  let T = Math.min(1.40, Math.max(.70, (n.x - x) / 8.0)), m, v = 0;
   for (let i = 0; i < 14; i++, T += .05) { m = n.sikt ? n.sikt(T) : [n.x, n.y]; const dy = m[1] - y; let a = 0, b = 34; for (let k = 0; k < 18; k++) { v = (a + b) / 2; if (hojd(v, T) < dy) a = v; else b = v; } if (v * v / (2 * G) >= Math.max(dy, 0) + (n.typ === 'kana' ? .5 : .8)) break; }
   return { n, t: 0, T, x, y, mx: m[0], my: m[1], vy: v, fart: (m[0] - x + 1.3) / T, kvar: T };
 }
