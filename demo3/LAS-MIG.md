@@ -10,6 +10,9 @@ En fristående bana. `index.html` är hela spelet i en fil och fungerar utan nä
 | `src/spelare.js` | Styrning: fart, hopp, hoppbuffert (`BUFFERT`), hopp efter kanten (`KANTTID`) |
 | `src/bana.js` | Mark, hinder, stjärnor och alla lager |
 | `src/fran_demo.js` | Skolhus, klätternät, lådor, däckgunga, flagga, boll och bokstäver från `demo/` |
+| `src/resa.js` | Emporiabanan: ut från skolan, stationen, tåget, torget och köpcentret i en och samma värld |
+| `src/taget.js` | Stationerna, landskapet, tåget och själva åkturen (`resan`) |
+| `src/emporia.js` | Torget, fasaden, butikerna, sakerna att studsa på och takterrassen |
 | `src/main.js` | Ljus, kamera, startbild, systern som följer efter, Lo |
 
 ```
@@ -20,3 +23,5 @@ node test/foto.mjs index.html test/robot.mjs   # går alla vägar att klara?
 node test/foto.mjs index.html test/rok.mjs     # spelar på riktigt med tangenterna
 ```
 Testerna behöver Windows, Edge och playwright. Ändra aldrig `index.html` för hand.
+
+Efter Skolgården går spelet vidare till Emporia utan omladdning: `vidare` i `src/banor.js` säger vilken bana som följer, `forbered()` bygger den under resultatrutan i klassrummet och `kapitel()` i `src/main.js` byter in den.

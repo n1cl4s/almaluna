@@ -40,7 +40,7 @@ export const ljud = {
   start(prov) { if (A) { A.resume(); return; } A = prov || new (window.AudioContext || window.webkitAudioContext)(); const k = A.createDynamicsCompressor(); ut = A.createGain(); ut.gain.value = .9; ut.connect(k).connect(A.destination); mus = A.createGain(); mus.gain.value = .42; mus.connect(ut); dist = forst(); lager = [0, 1].map(() => { const g = A.createGain(); g.gain.value = 0; g.connect(ut); return g; }); niva = 0; const r = A.createDelay(.5), rg = A.createGain(), rf = A.createBiquadFilter(); r.delayTime.value = S8 * 2; rg.gain.value = .13; rf.frequency.value = 2600; mus.connect(r).connect(rf).connect(rg).connect(ut); rg.connect(r); brusB = A.createBuffer(1, A.sampleRate, A.sampleRate); const d = brusB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = random() * 2 - 1; nasta = start = A.currentTime + .15; },
   // räknar fram musiken utan högtalare, för provet
   async rendera(fran, n) { const C = new OfflineAudioContext(1, Math.round(44100 * TAKT * n), 44100); this.start(C); mus.gain.value = .5; tk = fran; for (let i = 0; i < n; i++) takt(i * TAKT); return (await C.startRendering()).getChannelData(0); },
-  tick() { if (!A) return; if (nasta < A.currentTime - .05) nasta = A.currentTime + .1; while (nasta < A.currentTime + .35) { takt(nasta); nasta += TAKT; } },
+  tick(fram = .35) { if (!A) return; if (nasta < A.currentTime - .05) nasta = A.currentTime + .1; while (nasta < A.currentTime + fram) { takt(nasta); nasta += TAKT; } },
   // sekvenserna byter tonhöjd en stund
   zon(n) { fas = grund + n; },
   niva(n) { if (!A || n === niva) return; lager.forEach((g, i) => g.gain.setTargetAtTime(n > i ? [1.7, 2.2][i] : 0, A.currentTime, n > niva ? .08 : .3)); mus.gain.setTargetAtTime([.42, .5, .52][n], A.currentTime, .15); niva = n; },
@@ -66,6 +66,11 @@ export const ljud = {
   // fröken pratar: mjuka stavelser utan ord
   prat(n, arg) { this.sp(t => { for (let i = 0; i < n; i++) { const h = (arg ? 215 : 290) * (1 + .28 * sin(i * 2.3) + (i === n - 1 ? (arg ? -.2 : .3) : 0)); ton(h, t + i * .115, .10, .075, 'triangle', ut, h * (i % 2 ? 1.18 : .86)); ton(h * 2.6, t + i * .115, .06, .02, 'sine'); } }); },
   klocka() { this.sp(t => { for (let i = 0; i < 5; i++) for (const [m, v, l] of [[1, .16, 1.9], [2.02, .09, 1.2], [2.76, .07, .9], [5.4, .04, .4]]) ton(620 * m, t + i * .42, l, v * (1 - i * .1)); [72, 76, 79, 84].forEach((n, i) => spela(strang(n), t + .5 + i * .12, .4, ut)); }); },
+  // tåget: tvåtonssignal, dörrar som pyser och skarvarna i rälsen
+  tagsignal() { this.sp(t => { for (const [i, a, b2] of [[0, 370, 466], [.34, 311, 392]]) for (const q of [a, b2]) { ton(q, t + i, .42, .07, 'triangle'); ton(q * 2, t + i, .36, .02, 'sine'); } }); },
+  dorrar() { this.sp(t => { [88, 84, 81].forEach((n, i) => marimba(n, t + i * .11, .13)); sus(t + .3, .5, .13, 5200, 1600, .7); }); },
+  skarv(v) { this.sp(t => { for (const d of [0, .10]) { bongo(t + d, 92, .20 * v); sus(t + d, .05, .10 * v, 900, 300, .8); } sus(t, .5, .035 * v, 420, 300, .6); }); },
+  spola(v) { this.sp(t => { marimba(84 + v % 3 * 2, t, .07, .06); bongo(t, 520, .05); }); },
   ringer(l) { this.sp(t => { for (let i = 0; i < l * 14; i++) { ton(i % 2 ? 1560 : 1320, t + i / 14, .12, .045, 'triangle'); ton(3400, t + i / 14, .05, .012); } }); },
   fladder() { this.sp(t => { for (let i = 0; i < 9; i++) sus(t + i * .055, .05, .05, 1500 + random() * 900, 700, 1); }); },
   motor(v) { this.sp(t => { ton(62 + random() * 9, t, .13, .10 * v, 'sawtooth', ut, 48); sus(t, .1, .05 * v, 900, 500, .8); }); },
