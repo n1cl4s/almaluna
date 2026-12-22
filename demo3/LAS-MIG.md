@@ -20,3 +20,10 @@ node test/foto.mjs index.html test/robot.mjs   # går alla vägar att klara?
 node test/foto.mjs index.html test/rok.mjs     # spelar på riktigt med tangenterna
 ```
 Testerna behöver Windows, Edge och playwright. Ändra aldrig `index.html` för hand.
+
+## Upplevelsepass: systrarnas röster och hopphagen
+
+- **Almas ledmotiv** är kort, studsigt och marimbalett med uppåtgående intervaller. **Lunas** är långsammare, svävande och ligger en oktav högre. Ledmotivet spelas när man byter syster med `C`, `Shift`, touchknappen eller handkontrollen.
+- **Hopphagen blir en melodi:** varje ruta spelar sin marimba- och bongoton. Klarar man hela följden i ordning tänds alla rutor, konfetti och en nio toners glockenskalande slutfanfar spelas, med bonuspoäng och vibration.
+- **Skolklockans slutfanfar:** den sista studsrusningen har en stigande solfanfar som ljuder tillsammans med klockringningen.
+- Befintliga ljud för läraren, fågelflocken, gräsklipparen, den perfekta studsen och skolklockan är kvar och bygger vidare på skolgårdens ljudvärld.

@@ -52,7 +52,10 @@ export const ljud = {
   // studs: djup trumma och en visselpipa som glider uppåt
   studs(k) { this.sp(t => { bongo(t, 130, .34); ton(260, t + .02, .30, .085, 'triangle', ut, 620 + 420 * k); ton(520, t + .02, .26, .03, 'sine', ut, 1240 + 840 * k); marimba(79, t + .26, .10); }); },
   plask() { this.sp(t => { sus(t, .5, .28, 1600, 350, .7); [0, .07, .16, .24].forEach(d => ton(500 + random() * 500, t + d, .09, .05, 'sine', ut, 1300)); }); },
-  byt() { this.sp(t => { bongo(t, 280, .18); bongo(t + .08, 380, .18); marimba(74, t, .12); marimba(81, t + .08, .13); }); },
+  byt(vem) { this.sp(t => { bongo(t, 280, .18); bongo(t + .08, 380, .18); if (vem === 'alma') { [72, 76, 79, 84, 79].forEach((n, i) => { marimba(n, t + i * .065, .19); if (i % 2 === 0) bongo(t + i * .065, 230 + i * 18, .11); }); ton(523.25, t + .02, .2, .04, 'triangle', ut, 783.99); } else if (vem === 'luna') { [79, 76, 74, 71, 74, 79].forEach((n, i) => { marimba(n, t + i * .085, .17); ton(f(n + 12), t + i * .085, .34, .032, 'sine', ut); }); sus(t, .55, .05, 700, 3400, .8, 'bandpass', ut); } else { marimba(74, t, .12); marimba(81, t + .08, .13); } }); },
+  // Skolgårdens belöningar: en liten glockenskalande orkester för full hopphage och en stigande solfanfar för sista spurten.
+  hopphageFinal() { this.sp(t => { [60, 64, 67, 72, 67, 72, 76, 79, 84].forEach((n, i) => { marimba(n + 12, t + i * .07, .24, .45); marimba(n, t + i * .07, .17, .4); if (i % 3 === 0) bongo(t + i * .07, 180 + i * 12, .19); }); [72, 76, 79, 84].forEach(n => ton(f(n), t + .64, .7, .045, 'triangle', mus)); sus(t + .58, .6, .05, 5000, 9000, 1.1, 'highpass', ut); }); },
+  solfanfar() { this.sp(t => { [60, 64, 67, 72, 76, 79, 84, 88].forEach((n, i) => { ton(f(n), t + i * .055, .36, .065, i % 2 ? 'triangle' : 'sine', ut); marimba(n, t + i * .055, .18); }); [72, 76, 79, 84].forEach(n => ton(f(n), t + .46, .85, .035, 'triangle', mus)); sus(t, .55, .05, 800, 5000, 1.1, 'bandpass', ut); }); },
   // perfekt studs: ett steg högre för varje i rad
   perfekt(n) { this.sp(t => { const b = 67 + [0, 2, 4, 7, 9, 12, 14, 16][min(n - 1, 7)]; bongo(t, 200 + n * 25, .28); [0, 4, 7, 12].forEach((q, i) => marimba(b + q, t + i * .04, .19)); ton(f(b), t, .22, .05, 'triangle', ut, f(b + 12)); }); },
   tickar(brattom) { this.sp(t => { bongo(t, brattom ? 620 : 480, .13); marimba(brattom ? 91 : 86, t, .05, .1); }); },
