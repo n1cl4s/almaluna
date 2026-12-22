@@ -28,6 +28,7 @@ export const sakMaterial = () => { const m = new T.MeshStandardMaterial({ vertex
       else if (k == 8) { float g = brus(u * vec2(2.2, 1.3) + sd * 40.); c = mix(vec3(.93, .50, .16), vec3(1., .80, .42), clamp(u.y * .5 + .55 + .25 * (g - .5), 0., 1.)); c *= 1. - .30 * smoothstep(.52, .60, g) * step(u.y, .05); c += .16 * smoothstep(.0, .02, sin((u.x + u.y) * 2.6 + sd * 6.) - .72); ljus = c * .34; ru = .25; }
       else if (k == 10) { vec2 b = vec2(u.x / 1.15, u.y / 2.3); vec2 f = fract(b), w = fwidth(b) + .008; float sk = min(smoothstep(0., .012 + w.x, f.x) * (1. - smoothstep(.988 - w.x, 1., f.x)), smoothstep(0., .008 + w.y, f.y)); c *= mix(.80, 1., sk) * (.93 + .10 * fbm(u * vec2(1.4, .5))); c *= 1. - .16 * smoothstep(.55, .9, brus(vec2(u.x * 5., sd * 9. + u.y * .25))); ru = .85; }
       else if (k == 11) { float g = brus(u * vec2(.7, .35) + sd * 20.); c = mix(vec3(.050, .085, .088), vec3(.30, .38, .41), smoothstep(.25, .95, g * .7 + u.y * .16 + .2)); c += .07 * smoothstep(.0, .03, sin((u.x + u.y) * 1.9 + sd * 6.) - .6); ru = .16; }
+      else if (k == 12) { float g = brus(u * vec2(1.6, .7) + sd * 30.); c *= .82 + .34 * g; c += c * .20 * smoothstep(.0, .03, sin((u.x + u.y) * 2.2 + sd * 6.) - .6); ljus = c * .30; ru = .14; }
       else if (k == 9) { float v = sin(u.x * 30.), q = clamp(1. - fwidth(u.x) * 12., 0., 1.); c *= .95 + .13 * v * q; c *= .95 + .09 * fbm(u * vec2(.8, .3) + sd * 9.); ru = .55; }
       else { c *= .94 + .12 * fbm(u * 2.4 + sd * 9.); }
       diffuseColor.rgb = mustig(c);`)

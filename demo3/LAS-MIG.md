@@ -12,7 +12,8 @@ En fristående bana. `index.html` är hela spelet i en fil och fungerar utan nä
 | `src/fran_demo.js` | Skolhus, klätternät, lådor, däckgunga, flagga, boll och bokstäver från `demo/` |
 | `src/resa.js` | Emporiabanan: ut från skolan, stationen, tåget, torget och köpcentret i en och samma värld |
 | `src/taget.js` | Stationerna, landskapet, tåget och själva åkturen (`resan`) |
-| `src/emporia.js` | Torget, fasaden, butikerna, sakerna att studsa på och takterrassen |
+| `src/emporia.js` | Torget, fasaden, våningarna, Stadium, Normal, hindren och takterrassen |
+| `src/emporiabilder.js` | Butiksfronter, golv och hyllor som målas i koden, hämtade från `demo/emporia` |
 | `src/main.js` | Ljus, kamera, startbild, systern som följer efter, Lo |
 
 ```
