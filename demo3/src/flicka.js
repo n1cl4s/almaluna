@@ -1,5 +1,5 @@
 import * as T from 'three'; import { figurMaterial } from './figurmaterial.js'; import { N, ix, clamp, mix, ss, pose, vila, spring, luft, sitta, krypa, glida, jubel, BROMSA, HUKAD, simma, aka, hanga } from './poser.js';
-const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), { sin, cos, PI, max, min, abs, exp, sqrt, hypot } = Math, TAU = PI * 2;
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), { sin, cos, PI, max, min, abs, exp, sqrt } = Math, TAU = PI * 2;
 const t1 = V(), t2 = V(), t3 = V(), m1 = new T.Matrix4(), m2 = new T.Matrix4(), q1 = new T.Quaternion(), eu = new T.Euler(0, 0, 0, 'YXZ'), ETT = V(1, 1, 1);
 const bas = (m, d, p) => { t1.copy(d).normalize(); t2.copy(p).addScaledVector(t1, -p.dot(t1)).normalize(); t3.crossVectors(t1, t2); return m.makeBasis(t1, t2, t3); };
 const rikta = (q, d0, p0, d, p) => { bas(m1, d, p); bas(m2, d0, p0).transpose(); return q.setFromRotationMatrix(m1.multiply(m2)); };
@@ -8,7 +8,7 @@ const CS = [...Array(8)].map((_, j) => cos(j / 8 * TAU)), SN = [...Array(8)].map
 
 export class Flicka {
   constructor(vem, data, scen) {
-    this.vem = vem; this.A = vem === 'alma'; this.d = data; const D = this.D = data.D, B = this.B = data.B; this.uMun = { value: new T.Vector4(1, 0, 1, 0) }; this.uTroja = { value: 0 }; this.uSl = { value: new T.Vector4() }; this.uLar = { value: [V(), V(), V(), V()] }; this.sl = V(); this.slV = V(); this.scen = scen;
+    this.vem = vem; this.A = vem === 'alma'; this.d = data; const D = this.D = data.D, B = this.B = data.B; this.uMun = { value: new T.Vector4(1, 0, 1, 0) }; this.uTroja = { value: 0 }; this.scen = scen;
     const names = Object.keys(B), bones = this.bones = names.map(() => { const b = new T.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; return b; });
     this.J = Object.fromEntries(names.map(n => [n, V(...data.J[n])])); this.P = names.map(() => V()); this.Q = names.map(() => new T.Quaternion());
     this.mesh = new T.SkinnedMesh(data.g, figurMaterial(vem, data, this)); this.mesh.bind(new T.Skeleton(bones, names.map(n => new T.Matrix4().makeTranslation(...data.J[n].map(v => -v)))), new T.Matrix4());
@@ -89,13 +89,7 @@ export class Flicka {
     const R = this.root.makeRotationY(this.yaw), hh = this.D.hipY; R.multiply(m1.makeRotationX(this.lut)); if (s.volt) R.multiply(m1.makeTranslation(0, hh, 0)).multiply(m2.makeRotationX(s.volt)).multiply(m1.makeTranslation(0, -hh, 0));
     R.scale(t1.set(sx, sy, sx).multiplyScalar(this.storlek)); m1.makeTranslation(this.pos.x, this.pos.y, this.pos.z); R.premultiply(m1);
     this.vel.subVectors(this.pos, this.last).divideScalar(max(dt, .004)); if (this.vel.length() > 40) this.vel.setScalar(0); this.last.copy(this.pos);
-    this.stall(c, dt, s); this.ansikte(dt, s); this.bones.forEach((b, i) => b.matrixWorld.compose(this.P[i], this.Q[i], ETT).premultiply(R)); this.harSteg(min(dt, .04), s.vind ?? 1.4); if (this.uTroja.value) this.trojSteg(min(dt, .04), s);
-  }
-  // den stora matchtröjan: fållen hänger i en mjuk fjäder och släpar efter när hon springer, hoppar och vänder
-  trojSteg(dt, s) {
-    const v = this.vel, m = t1.set(-clamp(v.x * .026, -.19, .19), clamp(-v.y * .017, -.05, .17), 0), sl = this.sl, sv = this.slV; if (s.mark && abs(v.x) > 2) m.y += .035 + .03 * sin(this.t * 13);
-    for (const a of ['x', 'y', 'z']) { sv[a] += ((m[a] - sl[a]) * 120 - sv[a] * 6.5) * dt; sl[a] = clamp(sl[a] + sv[a] * dt, a === 'y' ? -.07 : -.26, a === 'y' ? .24 : .26); }
-    this.slF = ((this.slF || 0) + dt * (2.2 + min(9, hypot(v.x, v.y)) * 1.5)) % 628; this.uSl.value.set(sl.x, sl.y, sl.z, this.slF); ['thighL', 'shinL', 'thighR', 'shinR'].forEach((n, i) => this.uLar.value[i].setFromMatrixPosition(this.bones[this.B[n]].matrixWorld));
+    this.stall(c, dt, s); this.ansikte(dt, s); this.bones.forEach((b, i) => b.matrixWorld.compose(this.P[i], this.Q[i], ETT).premultiply(R)); this.harSteg(min(dt, .04), s.vind ?? 1.4);
   }
   hopp() { this.tidHopp = 0; this.sq = -.16; this.sqv = 6.8; }
   landa(v) { this.tidLand = 0; this.landK = clamp(v / 15, .25, 1); this.sq = 0; this.sqv = -3.4 * this.landK - .6; }

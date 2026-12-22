@@ -23,15 +23,7 @@ const matchtroja = (vem, D) => { const L = D.up + D.fo * .62, k = L / .32; retur
       else { float by = vB.y - ${f4(D.chest - .052)} + tx * .16; col = mix(col, tro, max(max(kant(.052, .059, by), kant(.036, .045, by)), kant(-.040, .027, by))); col *= 1. - .10 * step(.5, fract(by * 130.)) * kant(-.040, .027, by); col = mix(col, tro, kant(${f4(D.hipY + .022)}, ${f4(D.hipY + .044)}, vB.y));
         vec2 tuv = vec2(vB.x * (vB.z > 0. ? 1. : -1.) / .255 + .5, (vB.y - ${f4(D.chest - .105)}) / .255); if (tuv.x > .01 && tuv.x < .99 && tuv.y > .01 && tuv.y < .99) { vec4 tm = textureLod(uTrojT, vec2(tuv.x * .5 + (vB.z > 0. ? 0. : .5), tuv.y), 0.); col = mix(col, tm.rgb, tm.a); }
         if (vB.z > 0.) { vec2 fl = (vec2(vB.x, vB.y) - vec2(.052, ${f4(D.hipY + .052)})) / vec2(.024, .016); if (fl.x > 0. && fl.x < 1. && fl.y > 0. && fl.y < 1.) col = mix(${C('#d8202a')}, ${C('#ffd21f')}, max(kant(.30, .44, fl.x), kant(.40, .60, fl.y))); } }
-      float tn = length(vec3(vB.x, vB.y - ${f4(D.neck - .012)}, vB.z)); if (k == 2) col = mix(col, tro, 1. - smoothstep(.0735, .0755, tn)); }
-    if (tarm && tt >= ${f4(L)} && vMu > .06 && k == 1) { hudF = 0.; tygF = 1.; glansF = .95; col = tsv * .35; }`; };
-// tröjan är stor och lös: ärmarna blir vida rör, kroppen vidgas nedåt och räcker till mitten av låren
-const storTroja = D => { const L = D.up + D.fo * .62, k = D.up / .205; return `vTu = 0.; vTa = 0.; vMu = 0.; if (uTroja > .5) { float sx = position.x < 0. ? -1. : 1., fk = floor(fx.y + .5); vec3 sh = vec3(sx * ${f4(D.shX)}, ${f4(D.shY)}, 0.), ad = vec3(sx * ${f4(Math.sin(D.A))}, ${f4(-Math.cos(D.A))}, 0.), d = position - sh; float tt = dot(d, ad); bool arm = tt > .02 && abs(position.x) > ${f4(D.shX * 1.02)} + max(0., tt - .05) * ${f4(Math.sin(D.A) * .62)};
-      if (arm && (fk == 1. || fk == 2.)) { float hel = fk == 2. && tt > ${f4(L)} ? 1. - smoothstep(${f4(L)}, ${f4(L + .03)}, tt) : tt < ${f4(L + .014)} ? 1. : 0.; vMu = hel; vec3 pe = d - ad * tt; float r = length(pe), m = mix(.058, .082, smoothstep(.03, ${f4(L)}, tt)) * ${f4(k)}; vTa = hel * smoothstep(.03, .10, tt); if (r > .001) transformed += pe / r * max(0., m + (r - m) * .3 - r) * vTa; }
-      else if (fk == 2.) { float u = clamp((${f4(D.shY - .03)} - position.y) / ${f4(D.shY - .03 - D.hipY - .02)}, 0., 1.); vTu = u; transformed.x *= 1. + .10 * smoothstep(0., .25, u) + .26 * u; transformed.z *= 1. + .12 * smoothstep(0., .25, u) + .42 * u; transformed.y -= ${f4(.125 * k)} * u * u; } }`; };
-// svänget räknas i världen, efter skelettet: tyget släpar efter farten, vajar, och läggs utanför låren
-const slang = `if (uTroja > .5) { float w = vTu * vTu; float vag = sin(uSl.w * 1. + position.x * 16. + position.z * 11.) * .5 + sin(uSl.w * 1.7 + position.z * 19.) * .5; float fl = length(uSl.xyz); transformed += uSl.xyz * w + vec3(0., 1., 0.) * vag * fl * .16 * w; transformed.x += vag * (.006 + fl * .13) * w; transformed.z += cos(uSl.w * 1.3 + position.x * 13.) * (.006 + fl * .16) * w; transformed += uSl.xyz * vTa * .22 * vec3(1., .6, 1.);
-      if (vTu > .35) for (int i = 0; i < 2; i++) { vec3 a = uLar[i * 2], b = uLar[i * 2 + 1] - a, p = transformed - a; float h = clamp(dot(p, b) / dot(b, b), 0., 1.); vec3 o = p - b * h; float l = length(o), R = .112; if (l < R && l > .001) transformed += o / l * (R - l) * smoothstep(.35, .6, vTu); } }`;
+      float tn = length(vec3(vB.x, vB.y - ${f4(D.neck - .012)}, vB.z)); if (k == 2) col = mix(col, tro, 1. - smoothstep(.0735, .0755, tn)); }`; };
 const byx = {
   alma: () => `float zz = vB.z; col = mix(col, vec3(.92), max(kant(-.0155, -.0085, zz), max(kant(-.0035, .0035, zz), kant(.0085, .0155, zz))) * step(.085, abs(vB.x)));`,
   luna: D => `col *= .95 + .06 * brus(vB.xy * vec2(500., 900.)); col *= 1. - .2 * kant(-.0012, .0012, vB.z - .004) * step(.09, abs(vB.x)); col *= 1. - .3 * kant(-.001, .001, vB.x) * step(${f4(D.hipY - .075)}, vB.y) * step(0., vB.z);`,
@@ -67,15 +59,13 @@ const oga = c => `glansF = .12; vec3 e = vec3(abs(q.x) - .060, q.y - .147, q.z -
 
 // Ett enda material per flicka: hud, tyg, hår, skor, ögon och mun ritas i samma ljus som banan.
 export function figurMaterial(vem, data, ar, slinga = false) {
-  const c = UTSEENDE[vem], D = data.D, m = new T.MeshStandardMaterial({ roughness: .7, metalness: 0 }), u = { ...sol, uMun: ar.uMun, uTroja: ar.uTroja, uSl: ar.uSl, uLar: ar.uLar, uTrojT: { value: trojtext(vem === 'alma' ? 'ALMA' : 'LUNA', vem === 'alma' ? '9' : '10') } };
+  const c = UTSEENDE[vem], D = data.D, m = new T.MeshStandardMaterial({ roughness: .7, metalness: 0 }), u = { ...sol, uMun: ar.uMun, uTroja: ar.uTroja, uTrojT: { value: trojtext(vem === 'alma' ? 'ALMA' : 'LUNA', vem === 'alma' ? '9' : '10') } };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${slinga ? 'attribute vec2 lo; varying vec2 vLo;' : 'attribute vec4 fx; uniform float uTroja; uniform vec4 uSl; uniform vec3 uLar[4]; float vTu, vTa; varying float vMu;'} varying vec3 vB; varying vec2 vFx;`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvB = position; ${slinga ? 'vLo = lo; vFx = vec2(mix(.62, 1., lo.y), 7.);' : 'vFx = vec2(fx.x / 255., fx.y);'}
-      ${slinga ? '' : storTroja(data.D)}`).replace('#include <project_vertex>', `${slinga ? '' : slang}
-#include <project_vertex>`);
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${slinga ? 'attribute vec2 lo; varying vec2 vLo;' : 'attribute vec4 fx;'} varying vec3 vB; varying vec2 vFx;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvB = position; ${slinga ? 'vLo = lo; vFx = vec2(mix(.62, 1., lo.y), 7.);' : 'vFx = vec2(fx.x / 255., fx.y);'}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vB; varying vec2 vFx; ${slinga ? 'varying vec2 vLo;' : ''} uniform vec3 uSol; uniform vec4 uMun; uniform float uTroja; uniform sampler2D uTrojT; ${slinga ? '' : 'varying float vMu;'} float aoF, harF, hudF, tygF, glansF;
+      varying vec3 vB; varying vec2 vFx; ${slinga ? 'varying vec2 vLo;' : ''} uniform vec3 uSol; uniform vec4 uMun; uniform float uTroja; uniform sampler2D uTrojT; float aoF, harF, hudF, tygF, glansF;
       float h21(vec2 p){ uvec2 q = uvec2(ivec2(p + 4096.5)); uint n = q.x * 1597334673u ^ q.y * 3812015801u; n = (n ^ (n >> 15u)) * 2246822519u; n ^= n >> 13u; return float(n & 0xffffffu) / 16777216.; }
       float brus(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
       float kant(float a, float b, float x){ float w = fwidth(x) * .8 + .0004; return smoothstep(a - w, a + w, x) * (1. - smoothstep(b - w, b + w, x)); }`)
