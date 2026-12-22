@@ -26,10 +26,10 @@ export class Spelare {
   miss() { this.kedja = max(0, this.kedja - 1); }
   bonus() { return 1 + min(this.kedja, 5) * .03; }
   // studsa på något som inte är en platta, till exempel en rullande boll
-  studsa(vy) { this.studsV = vy; this.sedanStuds = 0; if (this.itid()) { this.buf = 0; this.sedanStuds = 9; this.perfekt(); vy = this.sikte ? this.sikte.vy : vy * 1.08 * this.bonus(); } else this.sikta(false); this.vy = vy; }
+  studsa(vy) { this.studsV = vy; this.sedanStuds = 0; if (this.itid()) { this.buf = 0; this.sedanStuds = 9; this.perfekt(); vy = this.sikte ? this.sikte.vy : vy * 1.08 * this.bonus(); } else { if (this.b.rytm && this.sedanTryck > PERFEKT && this.sedanTryck < .45) this.h.miss?.('För tidigt!'); this.sikta(false); } this.vy = vy; }
   yta(x) { return this.b.mark(x); }
   // hamrar man på knappen räknas det inte som perfekt
-  tryck() { this.spam = this.sedanTryck < .25; this.sedanTryck = 0; this.buf = BUFFERT; this.hall = true; } slapp() { this.hall = false; }
+  tryck() { if (!this.mark && this.sedanStuds > PERFEKT && this.sedanStuds < .4) { this.sedanStuds = 9; this.h.miss?.('För sent!'); } this.spam = this.sedanTryck < .15; this.sedanTryck = 0; this.buf = BUFFERT; this.hall = true; } slapp() { this.hall = false; }
   // körs en gång per bild, efter att banan har flyttat sina plattformar
   folj() { const p = this.p; if (this.mark && p) { if (p.typ === 'gunga') this.x += p.vx; this.y = p.yAt(this.x); } }
   lut() { const e = .12, f = this.p ? this.p.yAt : this.b.mark; if (this.p && this.p.typ === 'gunga') return 0; return this.mark ? clamp((f(this.x + e) - f(this.x - e)) / (2 * e), -1.2, 1.2) : 0; }
@@ -78,7 +78,7 @@ export class Spelare {
       const ys = simma ? vatten.y - .80 : 1e9;
       if (simma && this.y <= ys) { this.y = ys; this.vy = 0; this.mark = true; this.p = null; this.glid = false; this.hoppat = false; this.voltT = 0; this.kryp = false; this.h.dopp(this, vatten.y); }
       else {
-      let bast = null, by = -99; for (const p of b.plattor) { if (this.x < p.x0 - .14 || this.x > p.x1 + .14) continue; const y = p.yAt(clamp(this.x, p.x0, p.x1)), ny = (x0 < p.x0 - .14 || x0 > p.x1 + .14) && !p.studs ? .30 : .03; if (yf >= y - ny - max(0, p.vy || 0) && this.y <= y && y > by) { bast = p; by = y; } }
+      let bast = null, by = -99; for (const p of b.plattor) { const extra = p.studs ? .32 : .14; if (this.x < p.x0 - extra || this.x > p.x1 + extra) continue; const y = p.yAt(clamp(this.x, p.x0, p.x1)), ny = (x0 < p.x0 - .14 || x0 > p.x1 + .14) && !p.studs ? .30 : .03; if (yf >= y - ny - max(0, p.vy || 0) && this.y <= y && y > by) { bast = p; by = y; } }
       if (bast && by > my) this.landa(bast, by); else if (this.y <= my) this.landa(null, my);
       }
     } else if (this.y < my - .6) { this.x = x0; this.vx = 0; }

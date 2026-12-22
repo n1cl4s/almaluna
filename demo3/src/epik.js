@@ -67,7 +67,7 @@ export function epik(E, scen, v) {
       // ljuset följer med upp: svalt dunkel vid rötterna, guld ovanför molnen
       if (E.utanLjus) return; const u = ss(6, 50, c.kam.y); c.scen.fog.color.copy(DIM[0]).lerp(DIM[1], ss(0, .55, u)).lerp(DIM[2], ss(.6, 1, u)); c.ljus.intensity = c.tema.solI * mix(.62, 1.12, u); c.R.toneMappingExposure = c.tema.exp * mix(.92, 1.02, u);
     },
-    miss(S, t, fall) { S.dod = t; S.vx = S.vy = 0; S.kanon = null; S.flyT = S.las = 0; E.luftK = 0; c.H.slag(S, fall); c.P.ring(S.x, S.y + .5, '#ffffff', .5, 6); c.skak(.35); },
+    miss(S, t, fall) { S.dod = t * .55; S.vx = S.vy = 0; S.kanon = null; S.flyT = S.las = 0; E.luftK = 0; c.H.slag(S, fall); c.P.ring(S.x, S.y + .5, '#ffffff', .5, 6); c.skak(.35); },
     ater(S) { const p = S.tryggP; S.p = p; S.x = p ? p.x1 - p.x0 > 1 ? clamp(S.trygg, p.x0 + .5, p.x1 - .5) : (p.x0 + p.x1) / 2 : S.trygg; S.y = p ? p.yAt(S.x) : v.mark(S.x); S.vx = S.vy = 0; S.mark = true; S.dod = S.las = 0; },
     // i trädet står kameran nästan still i sidled, så att hela S-svängen syns
     kamera(S, x) { const ut = ss(40, 47, S.x), k = ss(18, 24, S.x) * ss(1, 5, S.y) * (1 - ut); return { x: mix(x, mix(MITT, S.x, .30), k), d: k * 3.6 + ut * ss(20, 40, S.y) * (S.flyT > 0 ? 6 : 1.5), upp: k * 1.1 }; },
