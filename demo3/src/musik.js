@@ -1,5 +1,6 @@
 // Ett eget tema per bana och för kartan. Allt är egna melodier; inspirationen gäller stil och driv.
 // Ackord: halvtoner över grundtonen, m = moll, 7 = septima, s = sus4. Melodi: "steg:ton:längd" per takt, takterna skilda med |.
+// Varje del ska ha exakt åtta takter, både ackord och melodi.
 // Trummor: x = slag, o = svagt slag. Ett steg är en sextondel (steg: 16) eller en triol (steg: 12).
 const ack = s => s.split(' ').map(a => { const [, r, typ, sj] = a.match(/^(-?\d+)(m|s)?(7)?$/); const t = typ === 'm' ? [0, 3, 7] : typ === 's' ? [0, 5, 7] : [0, 4, 7]; if (sj) t.push(10); return { r: +r, t }; });
 const mel = s => s.split('|').map(t => t.trim() ? t.trim().split(/\s+/).map(n => n.split(':').map(Number)) : []);
@@ -13,8 +14,8 @@ export const MUSIK = {
     a: ['0m 0m 8 3 0m 10 8 0m', '|||||||12:19:4'], b: ['8 3 0m 10 8 3 10 0m', '|||||||12:24:4'] }),
   // Skateparken: snabb och studsig punkfunk med gitarr
   skatepark: tema({ bpm: 148, rot: 40, lead: ['git', 'git'], pad: 'orgel', bas: 'x-xx--5-x-xo--5-', k: 'x--x--x-x--x----', s: '----x-------x--o', h: 'x-x-x-x-x-x-x-x-', p: '------o-------o-', arp: 0, rum: .16,
-    a: ['0m7 8 3 10', '0:19:2 2:22:2 4:24:3 8:22:2 10:19:4|0:20:3 4:24:3 8:27:6|0:22:2 2:24:2 4:27:3 8:24:2 10:22:4|0:22:3 4:26:3 8:29:6'],
-    b: ['5m 0m7 8 7', '0:29:3 4:27:2 6:24:6|0:22:2 2:24:2 4:19:6|0:24:3 4:27:3 8:32:6|0:31:4 4:26:4 8:23:6'] }),
+    a: ['0m7 8 3 10 0m7 8 3 10', '0:19:2 2:22:2 4:24:3 8:22:2 10:19:4|0:20:3 4:24:3 8:27:6|0:22:2 2:24:2 4:27:3 8:24:2 10:22:4|0:22:3 4:26:3 8:29:6|0:19:2 2:22:2 4:24:3 8:27:2 10:24:4|0:27:3 4:24:3 8:20:6|0:27:2 2:24:2 4:22:3 8:19:2 10:22:4|0:29:3 4:26:3 8:22:6'],
+    b: ['5m 0m7 8 7 5m 0m7 8 7', '0:29:3 4:27:2 6:24:6|0:22:2 2:24:2 4:19:6|0:24:3 4:27:3 8:32:6|0:31:4 4:26:4 8:23:6|0:32:3 4:29:2 6:24:6|0:27:2 2:24:2 4:22:6|0:32:3 4:27:3 8:24:6|0:23:4 4:26:4 8:31:6'] }),
   // Svamptrippen: sävligt och gungande, marimba och flöjt som slingrar sig
   svamptrippen: tema({ bpm: 92, rot: 40, sving: .16, lead: ['marimba', 'flojt'], pad: 'orgel', ostinat: [0, -1, -1, 2, -1, 3, -1, 1, 0, -1, 2, -1, 4, -1, 3, -1], bas: 'x---o-x---5-x-o-', k: 'x-------x--o----', s: '----------------', h: '--x---x---x--ox-', p: 'x-----o---x-----', arp: 0, rum: .5,
     a: ['0m7 1 0m7 10 0m7 1 8 7', '0:19:3 3:22:3 6:24:4 12:22:2|0:25:6 6:20:4 12:17:4|2:19:2 4:22:2 8:27:6|0:26:4 6:22:4 12:17:2|0:19:3 3:24:3 6:27:4 12:24:2|0:25:8 10:29:4|0:27:4 4:24:4 8:20:8|0:23:12'],
