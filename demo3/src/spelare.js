@@ -21,7 +21,7 @@ export class Spelare {
   sikta(perfekt) {
     this.sikte = null; const V = this.b.studsvag; if (!V || this.y > 30 || this.vx < -1) return;
     const i0 = V.indexOf(this.sistNod), nyss = i0 >= 0 && abs(V[i0].x - this.x) < 2.6, n = V.find((q, i) => (nyss ? i > i0 : q.x > this.x + 2) && !(q.h && q.h.borta)); if (!n || n.x - this.x > 13.8) return;
-    this.nodInnan = this.sistNod; this.sistNod = n; this.sikte = sikte(this.x, this.y, n); this.sikte.perfekt = perfekt;
+    this.nodInnan = this.sistNod; this.sistNod = n; this.sikte = sikte(this.x, this.y, n, this.b.takt); this.sikte.perfekt = perfekt;
   }
   foljSikte(dt) {
     const g = this.sikte, n = g.n; g.t += dt; if (n.sikt) { const m = n.sikt(max(0, g.kvar)); g.mx = m[0]; g.my = m[1]; } else if (n.h) g.mx = n.h.x;

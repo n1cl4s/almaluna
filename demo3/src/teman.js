@@ -98,3 +98,6 @@ export const TEMAN = {
 
 { const t = TEMAN.skolgard; // morgonljus
   t.mark = { ...t.mark, g: ['#2f5f1c', '#86a83a', '#58903c'], s: ['#9c7446', '#b9925c', '#84623c', '#c2a070'] }; t.gras = ['#24500f', '#b4c84a', .08]; t.sol = '#ffc27a'; t.solI = 4.3; t.env = .52; t.sky = { ...t.sky, horisont: '#f6dcc0' }; }
+
+// Konserten: mörk arena där scenljuset gör jobbet. Solen är strålkastaren framifrån
+TEMAN.konsert = { ...TEMAN.xzone, fog: '#0a0618', fogN: 60, fogF: 260, sol: '#ffe6da', solI: 2.7, fyll: '#b8a8ff', fyllI: .85, exp: 1.0, env: .55, sky: S('#2a1450', '#140a30', '#08051a', '#3a1a5a', '#ffd0f0', .3), shaft: '#c8a0ff', mys: .05, partikel: { f: ['#ff7ab8', '#7ae0ff', '#ffe27a'], pol: '#ffffff' }, moln: false };

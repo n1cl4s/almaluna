@@ -5,7 +5,7 @@ export const NY = FILM;
 export const filmFarg = { uLov: { value: 1 }, uDis: { value: .72 }, uGlod: { value: .055 }, uGron: { value: 1 }, uDis1: { value: new T.Vector3(.42, .60, .78) }, uDis2: { value: new T.Vector3(1.25, .86, .46) } };
 // skolgården har sin egen gradering; andra teman får disets färger ur temat och behåller grönt
 // lövskuggor hör bara hemma under träd, och drömbanorna målar sitt eget dis: [lövskugga, dis]
-const LAGE = { emporia: [0, .22], xzone: [0, .12], lysskog: [0, 0], mansjo: [0, 0], klockgrotta: [0, 0], molnriket: [0, 0], svamptrippen: [0, 0], skatepark: [0, .12] };
+const LAGE = { emporia: [0, .22], xzone: [0, .12], lysskog: [0, 0], mansjo: [0, 0], klockgrotta: [0, 0], molnriket: [0, 0], svamptrippen: [0, 0], skatepark: [0, .12], konsert: [0, 0] };
 export const filmTema = (tema, skolgard, id) => { const [l, d] = LAGE[id] || [1, .72]; filmFarg.uLov.value = l; filmFarg.uDis.value = d; filmFarg.uGlod.value = d ? .055 : .024; /* drömbanorna glöder redan själva */ if (skolgard) { filmFarg.uGron.value = 1; filmFarg.uDis1.value.set(.42, .60, .78); filmFarg.uDis2.value.set(1.25, .86, .46); return; } const a = new T.Color(tema.fog), b = new T.Color(tema.shaft); filmFarg.uGron.value = 0; filmFarg.uDis1.value.set(a.r, a.g, a.b); filmFarg.uDis2.value.set(b.r, b.g, b.b); };
 const V = 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 const DJUP = `uniform sampler2D tD; uniform vec2 nf; uniform mat4 iP, iV; float zz(vec2 q){ float d = texture2D(tD, q).x; return nf.x * nf.y / (nf.y - d * (nf.y - nf.x)); }

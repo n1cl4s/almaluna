@@ -49,7 +49,7 @@ const sjoTakt = t => { const TAKT = 240 / 152, S8 = TAKT / 8; const rot = 41 + f
   for (let q = 0; q < 16; q++) { const T0 = t + q * S8 / 2; sus(T0, .035, q % 4 === 2 ? .10 : .05, 7200, 6000, 1, 'highpass', lager[0]); if (q % 4 === 0) ton(120, T0, .12, .22, 'sine', lager[0], 50); const n = rot + 36 + C[q % 4]; ton(f(n), T0, .13, .05, 'triangle', lager[1]); ton(f(n + 12), T0, .06, .015, 'sine', lager[1]); } tk++; };
 // belöningsljuden följer musiken: varje takt antecknar sitt ackord (grundton r, toner T) så att mynt och kombor spelar rätt toner i takt
 let ackord_ = [];
-const minns = (t, r, T, s) => { ackord_.push({ t, r, T, s }); if (ackord_.length > 80) ackord_.shift(); };
+const minns = (t, r, T, s) => { ackord_.push({ t, r, T, s, n: tk }); if (ackord_.length > 80) ackord_.shift(); };
 const nu = t => { for (let i = ackord_.length - 1; i >= 0; i--) if (ackord_[i].t <= t + .001) return ackord_[i]; return { t, r: (M.rot || 41) + fas, T: [0, 4, 7], s: S16 }; };
 // närmaste sextondel framåt, men aldrig så sent att det känns segt
 const rytm = t => { const a = nu(t), q = a.t + Math.ceil((t - a.t) / a.s - .001) * a.s; return q - t > .09 ? t : q; };
@@ -82,6 +82,8 @@ export const ljud = {
   tick(fram = .35) { if (!A) return; if (nasta < A.currentTime - .05) nasta = A.currentTime + .1; while (nasta < A.currentTime + fram) { /* ett fel i musiken får aldrig stoppa bilden */ try { takt(nasta); } catch (e) { tk++; console.warn('musik', e); } nasta += TAKT; } },
   // sekvenserna byter tonhöjd en stund
   zon(n) { fas = n; },
+  // var i musiken man hör just nu, räknat i taktslag. Musikbanan styr studsar, ljus och publik efter den
+  takten() { if (!A || A.state !== 'running' || !ackord_.length) return null; const t = A.currentTime - min(.2, A.outputLatency || 0), a = nu(t); return a.n === undefined ? null : { pos: a.n * 4 + (t - a.t) / (TAKT / 4), bpm: M.bpm }; },
   toner(t) { const a = nu(t); return { r: a.r, T: a.T, stege: stege(t, 67), rytm: rytm(t) }; },
   niva(n) { if (!A || n === niva) return; lager.forEach((g, i) => g.gain.setTargetAtTime(n > i ? [1.7, 2.2][i] : 0, A.currentTime, n > niva ? .08 : .3)); mus.gain.setTargetAtTime([.42, .5, .52][n], A.currentTime, .15); niva = n; },
   // Luna sjunger: en mjuk röst med vibrato och två vokalfilter, i samma tonart som banans musik
