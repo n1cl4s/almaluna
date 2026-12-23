@@ -149,3 +149,7 @@ Värld 1, bana 4 (`src/cykel.js`), från Hyllie till Värnhem: först till fots 
 ## Konserten
 
 Värld 2, bana 6 (`src/konsert.js`). Varje studs landar på ett taktslag i låten `konsert`. `takt()` på banan ger spelaren musikens klocka, så att hoppen håller takten även om bilden hackar.
+
+## Drömlandets karta
+
+Kartan finns i två delar i `src/karta.js`: Malmö och drömlandet (`src/kartdrom.js`, sex svävande öar). `alma3d-varld` i webbläsarens lagring säger vilken som visas, och `#dromkarta` öppnar drömlandet direkt. Hålet i Extreme Zone leder dit. En ö låses upp när banan före är klar, och då växer bron dit fram.
