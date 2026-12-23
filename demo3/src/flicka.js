@@ -89,7 +89,7 @@ export class Flicka {
     else if (s.broms) { m = BROMSA; yaw = 1.15; snabb = 24; this.ph = .1; }
     else if (n > .04) { const g = ss(.1, .95, n); this.ph += dt * fart / mix(1.5, A ? 2.75 : 3.15, g); m = spring(A, this.ph, g); if (n < .22) { const v = vila(A, this.t), u = ss(.04, .22, n); for (let i = 0; i < N; i++) m[i] = mix(v[i], m[i], u); } yaw = mix(.85, 1.16, g); snabb = 30; }
     else m = vila(A, this.t);
-    if (s.mark && this.tidLand < .28 && !s.rutsch && !s.kryp && !s.simma) { const vikt = sin(clamp(this.tidLand / .28) ** .6 * PI) * this.landK * (1 - .62 * n); m = m.map((v, i) => mix(v, HUKAD[i], vikt)); snabb = 34; }
+    if (s.mark && this.tidLand < .34 && !s.rutsch && !s.kryp && !s.simma) { /* ner fort, hålls kvar 0,08–0,16 s efter hur hårt det var, och upp igen */ const kvar = .04 + .08 + .08 * this.landK, vikt = ss(0, .04, this.tidLand) * (1 - ss(kvar, kvar + .12, this.tidLand)) * this.landK * (1 - .62 * n); m = m.map((v, i) => mix(v, HUKAD[i], vikt)); snabb = 34; }
     const c = this.cur, e = 1 - exp(-dt * snabb); for (let i = 0; i < N; i++) c[i] += (m[i] - c[i]) * e;
     this.yaw += ((s.vandMot ?? s.dir * yaw) - this.yaw) * (1 - exp(-dt * 13));
     // töj och tryck ihop, med bevarad volym
@@ -103,7 +103,7 @@ export class Flicka {
     this.stall(c, dt, s); this.ansikte(dt, s); this.bones.forEach((b, i) => b.matrixWorld.compose(this.P[i], this.Q[i], ETT).premultiply(R)); this.harSteg(min(dt, .04), s.vind ?? 1.4);
   }
   hopp() { this.tidHopp = 0; this.sq = -.16; this.sqv = 6.8; }
-  landa(v) { this.tidLand = 0; this.landK = clamp(v / 15, .25, 1); this.sq = 0; this.sqv = -3.4 * this.landK - .6; }
+  landa(v) { this.tidLand = 0; this.landK = clamp((v - 4.5) / 9.5, .04, 1); this.sq = 0; this.sqv = -3.4 * clamp(v / 15, .25, 1) - .6; }
   studs() { this.tidHopp = 0; this.sq = -.2; this.sqv = 9; }
   stall(c, dt, s) {
     const { P, Q, B, J, D } = this, g = k => c[ix[k]], Lg = this.leg, rel = (b, p) => P[B[b]].subVectors(J[b], J[p]).applyQuaternion(Q[B[p]]).add(P[B[p]]), rot = (b, p, x, y, z) => Q[B[b]].copy(Q[B[p]]).multiply(q1.setFromEuler(eu.set(x, y, z)));

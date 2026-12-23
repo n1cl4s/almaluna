@@ -64,3 +64,10 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 ## Figurernas utseende och rörelser
 
 `verktyg/forma.js` skulpterar kropp, ansikte, hår och kläder (`npm run form`). Färgerna står i `UTSEENDE` i `src/figurmaterial.js` och de lösa hårslingorna byggs i `byggHar` i `src/flicka.js`. Danserna är nyckelposer (`DANSA`, `DANSL`) och gesterna när de står stilla ligger i `GEST`, allt i `src/poser.js`. Alla fotbollar kommer ur `src/fotboll.js`.
+
+## Rörelsekänsla och prov
+
+- Fart: efter en rutschkana, studs eller gunga behålls extra fart i `FART` sekunder (`src/spelare.js`), och ett hopp i hög fart går lite högre.
+- Ny kombonivå: `milstolpe()` i `src/main.js` saktar tiden 0,35 s, knuffar kameran och tänder kanten. Den gör inget under en vaken boss eller ett fall.
+- Farofärg: allt som gör ont är lila och magenta i Den lysande skogen, och rött och orange i Månsjön. Inget ofarligt ska ha de färgerna.
+- Proven körs med `node test/kor.mjs robot` och `node test/kor.mjs rok` (kräver playwright).
