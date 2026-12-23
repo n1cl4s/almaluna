@@ -144,7 +144,7 @@ Från Emporias tak hoppar systrarna med paraplyet. `hoppar` på banan säger var
 
 ## Cykelturen
 
-Värld 1, bana 4 (`src/cykel.js`), från Hyllie till Värnhem: först till fots över bilar, bänkar och träd, sedan på cykel förbi stadion och genom parken till köpcentret. Hoppknappen hoppar och gör en volt i luften, bakåt bromsar.
+Värld 1, bana 4 (`src/cykel.js`), från Hyllie till Värnhem: först till fots över bilar, bänkar och träd, sedan på cykel förbi stadion och genom parken till köpcentret. Där går man in i entréhallen (`entrehall` i `src/gang.js`) och åker rulltrappan till andra våningen, där Extreme Zone ligger. Hoppknappen hoppar och gör en volt i luften, bakåt bromsar.
 
 ## Konserten
 
