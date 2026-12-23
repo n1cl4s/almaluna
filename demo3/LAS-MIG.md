@@ -35,4 +35,6 @@ Hopp och kombo: på banor med `rytm: true` är hoppen svävande (`G` och `tyngd`
 
 Kartan: `src/karta.js` ritar marken och styrningen, `src/kartstad.js` husen i de tre områdena (skolan, Hyllie, Värnhem). `NASTA` och `TAND` i `karta.js` avgör vilken bana som går att starta och vilka områden som är upplysta.
 
-Drömvärlden: `src/skog.js` är första banan (`#lysskog`), än så länge ett utkast av utseendet.
+Drömvärlden: `src/skog.js` är första banan (`#lysskog`) med sju delar: gläntan, lila träsket, inne i jätteträdet, rotrutschen, mossjätten, skuggvågen och Nattmalen. `src/skogsliv.js` har fienderna, taggportarna, ljusknopparna, jätten, vågen, slemmet och malen. `DEL` i `skog.js` ger varje del sin färgton. Allt lila slem är farligt; man kommer tillbaka dit man senast stod stadigt.
+
+Extreme Zone slutar med att golvet öppnar sig (`halSteg` i `src/main.js`) och `kapitel()` byter in drömvärlden utan omladdning, med ny himmel och nytt ljus (`bytTema`). Drömmens musik är `dromTakt` i `src/ljud.js`.

@@ -7,9 +7,9 @@ const FRAM = las('alma3d-framsteg', {}), KASSA = las('alma3d-kassa', { mynt: 0, 
 
 // ---- öns form: meter, x åt höger, z mot kameran ----
 // Bara de platser som hör till berättelsen just nu är upplysta, resten ligger i mörker. Först skolan, och när Emporia är klart även Hyllie och Värnhem med Extreme Zone.
-const NASTA = FRAM.emporia ? 'xzone' : 'skolgard', TAND = { aker: true, varn: !!FRAM.emporia, hyllie: !!FRAM.emporia };
+const NASTA = !FRAM.emporia ? 'skolgard' : FRAM.xzone && !FRAM.lysskog ? 'lysskog' : 'xzone', /* har de redan trillat genom hålet börjar de i drömvärlden */ TAND = { aker: true, varn: !!FRAM.emporia, hyllie: !!FRAM.emporia };
 const BLOB = [[36, -7, 17, 13], [35, 1, 14, 7], [20, 0, 12, 10], [2, -5, 17, 12], [3, 5, 13, 8], [-16, 3, 13, 10], [-34, 3, 17, 14], [-46, 3, 11, 13], [-36, -9, 13, 7], [4, -23, 26, 7], [-22, -21, 12, 7], [27, -23, 13, 7], [18, 12, 7, 4], [-8, 14, 8, 4]];
-const PORT = { skolgard: [34, -2.6], xzone: [-1.9, 1], emporia: [-32.5, 6.2] };
+const PORT = { skolgard: [34, -2.6], xzone: [-1.9, 1], lysskog: [-1.9, 1], emporia: [-32.5, 6.2] };
 const STIGAR = [[[34, -6], [34, -2.6]], [[34, -2.6], [26, -1], [17, .4], [8, 1.6], [-1.9, 1], [-11, 2.4], [-20, 3], [-26, 4.6], [-32.5, 6.2]], [[-1.9, 1], [-1.9, -4.2]], [[-32.5, 6.2], [-32.5, 2.6]], [[-32.5, 6.2], [-39, 6.8], [-47.4, 6]], [[34, -2.6], [33, 1.5]], [[34, -2.6], [41, -3], [45, -3.4]], [[4, 1.8], [8, 3.4], [12, 3.2]]].map(p => new T.CatmullRomCurve3(p.map(q => new T.Vector3(q[0], 0, q[1]))).getPoints(p.length * 8));
 const BRO = [], TASS = [[42, -3.6], [25.5, -3.6], [38.2, .6], [17, 3], [12.4, -2.4], [-7.6, -2.4], [-13.4, 5.4], [-21, .9], [-40.6, 4.6], [-29, 9.2]];
 const LJUSA = Object.entries(PLATS).filter(([k]) => TAND[k]).map(q => q[1]), lju = (x, z) => { let m = 0; for (const [a, b, c] of LJUSA) m = max(m, 1 - ss(c * .68, c * 1.12, hypot(x - a, (z - b) * 1.12))); if (TAND.varn) m = max(m, (1 - ss(5, 9.5, abs(z - 3.4))) * (1 - ss(46, 54, abs(x)))); return m; };
@@ -84,7 +84,7 @@ const FG = new T.InstancedMesh(new T.BufferGeometry().setAttribute('position', n
 
 // ---- figurer ----
 const data = laddaFigurer(), FL = { alma: new Flicka('alma', data.alma, scen), luna: new Flicka('luna', data.luna, scen) }, P = new Partiklar(scen); klaTroja(FL);
-const senast = localStorage.getItem('alma3d-bana'), hem = PORT[senast] && sessionStorage.getItem('alma3d-direkt') ? PORT[senast] : null, K = { x: hem ? hem[0] : PORT[NASTA][0] + (NASTA === 'xzone' ? 5 : -4), z: hem ? hem[1] + 1.2 : PORT[NASTA][1] + 1.4, vx: 0, vz: 0, yaw: .3, vem: KS.vem === 'luna' ? 'luna' : 'alma', mal: null, kort: null, steg: 0 }, spar = [], f2 = { x: K.x - 1, z: K.z - .3, yaw: .3, v: 0 }, f3 = { x: K.x + 1.1, z: K.z + .2, yaw: -.3, v: 0 }, kam = { x: K.x, z: K.z }; let lage = 'start', ut = false;
+const senast = localStorage.getItem('alma3d-bana'), hem = PORT[senast] && sessionStorage.getItem('alma3d-direkt') ? PORT[senast] : null, K = { x: hem ? hem[0] : PORT[NASTA][0] + (NASTA === 'skolgard' ? -4 : 5), z: hem ? hem[1] + 1.2 : PORT[NASTA][1] + 1.4, vx: 0, vz: 0, yaw: .3, vem: KS.vem === 'luna' ? 'luna' : 'alma', mal: null, kort: null, steg: 0 }, spar = [], f2 = { x: K.x - 1, z: K.z - .3, yaw: .3, v: 0 }, f3 = { x: K.x + 1.1, z: K.z + .2, yaw: -.3, v: 0 }, kam = { x: K.x, z: K.z }; let lage = 'start', ut = false;
 const gnist = (x, y, z, n, F = ['#ffe27a', '#ff8ac2', '#7ad8ff', '#a6f07a']) => { for (let i = 0; i < n; i++) { const a = Math.random() * PI * 2, u = 1.2 + Math.random() * 2.6; P.ny({ x, y, z, vx: cos(a) * u, vz: sin(a) * u, vy: 2 + Math.random() * 3.4, g: 7, dr: 1, s: .22 + Math.random() * .2, vs: -.1, k: 1, T: .7 + Math.random() * .5, f: F[i % F.length] }); } };
 // hitta vägen runt vatten och hus: bredden först på ett rutnät, sedan rätas vägen ut
 const GX = 124, GZ = 54, cx = x => Math.round(x + 62), cz = z => Math.round(z + 33), celler = new Uint8Array(GX * GZ); for (let j = 0; j < GZ; j++) for (let i = 0; i < GX; i++) celler[j * GX + i] = +[[0, 0], [.5, 0], [-.5, 0], [0, .5], [0, -.5], [.5, .5], [-.5, .5], [.5, -.5], [-.5, -.5]].every(q => gar(i - 62 + q[0], j - 33 + q[1]));
