@@ -1,5 +1,39 @@
-// Slumpspelare som visar att varje del av banan går att klara, och som letar fel.
-export default async ({ p }) => { await p.waitForFunction('window.SPEL', null, { timeout: 60000 }); await p.evaluate(() => { const G = SPEL, S = G.S; G.hand = true; G.borja(); let t = 50; const dt = 1 / 60; let sd = 1; const r = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
-  const forsok = (vem, x, y, mal, n, sek) => { let ok = 0, bast = 1e9, vat = 0; for (let k = 0; k < n; k++) { S.vem = vem; G.flytta(x, y); t = 50 + k * 1.37; let h = 0, pa = 0; const pj = .03 + r() * .10; for (let i = 0; i < sek * 60; i++) { t += dt; S.h.dt = dt; G.bana.uppdatera(t, dt, 9999); S.folj(); if (h > 0) { if (--h === 0) S.slapp(); } else if (r() < pj) { S.tryck(); h = 4 + (r() * (vem === 'luna' && r() < .4 ? 70 : 24) | 0); } if (r() < .03) pa = r() < .25 ? 12 : 0; if (pa) pa--; S.steg1(dt / 2, pa ? 0 : 1); S.steg1(dt / 2, pa ? 0 : 1); if (S.dod > 0) { vat++; break; } if (!isFinite(S.x + S.y)) return 'NaN'; if (mal(S)) { ok++; bast = Math.min(bast, i / 60); break; } } S.slapp(); S.dod = 0; } return `${ok}/${n} bäst ${bast.toFixed(1)}s vatten ${vat}`; };
-  window.FF = forsok; const pl = window.PL = (a, b, y) => s => s.mark && s.x > a && s.x < b && s.y > y, H = S.h; for (const k of ['hopp', 'land', 'studs', 'broms', 'steg', 'flyg', 'plask']) H[k] = () => {}; G.lista = { 'däck 1-2': [10, undefined, pl(20, 23, 2.4), 30, 6], gungorna: [40, undefined, pl(61.6, 66, .5), 60, 14], tornet: [62, undefined, pl(73, 76.4, 5.5), 300, 10], kanan: [74, 5.8, s => s.x > 95, 10, 10], 'marken förbi tunneln': [73, undefined, s => s.x > 90 && s.y < 2, 20, 12], trädkojan: [99, undefined, pl(111.6, 116.6, 6.4), 60, 14], taken: [117, 7.2, pl(134.4, 141.6, 5.4), 30, 10], 'sväv till däcket': [137, 5.7, pl(155.6, 159, 3.4), 60, 9], stockarna: [140, undefined, pl(157.6, 162, .3), 60, 14], däcken: [159.8, undefined, s => s.x > 176, 20, 12], 'däckgungan': [195, undefined, s => s.mark && s.p && s.p.typ === 'gunga', 40, 12], klockan: [174, undefined, s => Math.abs(s.x - 211.5) < .7 && s.y + 1.75 > G.bana.klocka.y - .1, 30, 12] }; });
-  for (const v of ['alma', 'luna']) for (const n of await p.evaluate(() => Object.keys(SPEL.lista))) console.log(v, n, await p.evaluate(([v, n]) => { const [x, y, m, a, s] = SPEL.lista[n]; return FF(v, x, y, m, a, s); }, [v, n])); };
+// Slumpspelare som går igenom alla banor och letar krascher, trasiga shaders och spelare som hamnar i ingenting.
+// TID=600000 node test/foto.mjs index.html test/robot.mjs        (BANA=skolgard,lysskog för bara några)
+// Den bevisar inte att varje del går att klara. "kom inte framåt" är en ledtråd att titta på, inte ett fel.
+import fs from 'fs';
+// samma banor som spelet visar, lästa ur källan
+const KALLA = fs.readFileSync(new URL('../src/banor.js', import.meta.url), 'utf8'), GOMDA = KALLA.match(/const GOMDA = \[(.*?)\]/)[1], ALLA = [...KALLA.matchAll(/\{ id: '([a-z]+)'/g)].map(m => m[1]).filter(id => !GOMDA.includes(`'${id}'`));
+
+export default async ({ p }) => {
+  const fel = [], toner = new Set(); let var_ = '';
+  p.on('pageerror', e => fel.push(`${var_}: ${e.message.slice(0, 300)}`));
+  p.on('console', m => { const t = m.text(); if (/outside nominal range/.test(t)) toner.add(var_.split(' ')[0]); else if (m.type() === 'error' && !/12af|X3595/.test(t)) fel.push(`${var_}: ${t.slice(0, 300)}`); });
+  const url = p.url().split('#')[0];
+  const ladda = async id => { var_ = id; await p.goto('about:blank'); await p.goto(url + '#' + id, { timeout: 90000 }); await p.waitForFunction('window.SPEL && window.SPEL.S', null, { timeout: 90000 }); await p.evaluate(() => SPEL.borja()); await p.waitForTimeout(500); };
+  await ladda('skolgard');
+  const banor = process.env.BANA?.split(',') || ALLA;
+  for (const id of banor) {
+    await ladda(id);
+    const [start, mal] = await p.evaluate(() => { const b = SPEL.bana; return [SPEL.S.x, [(b.klocka || b.mål)?.x, b.slut, b.maxK, b.maxX].find(v => v < 5000) ?? 600]; }); // en bana utan mållinje har ett jättelångt värde
+    const stopp = [];
+    for (let i = 0; i < 8; i++) {
+      const x = start + (mal - start) * i / 8; var_ = `${id} vid x ${x.toFixed(0)}`;
+      // spelar 8 sekunder spelad tid: springer åt höger och hoppar slumpmässigt
+      const r = await p.evaluate(([x, fro]) => {
+        const G = SPEL, tangent = (typ, key) => dispatchEvent(new KeyboardEvent(typ, { key, bubbles: true })); let sd = fro, hall = 0, langst = x, nan = false;
+        const slump = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+        G.hand = true; G.flytta(x); tangent('keydown', 'ArrowRight');
+        G.kor(8, () => { if (hall > 0) { if (--hall === 0) tangent('keyup', ' '); } else if (slump() < .06) { tangent('keydown', ' '); hall = 4 + (slump() * 30 | 0); } if (!Number.isFinite(G.S.x + G.S.y)) { nan = true; return false; } langst = Math.max(langst, G.S.x); });
+        tangent('keyup', ' '); tangent('keyup', 'ArrowRight'); G.hand = false; return { nan, fram: langst - x };
+      }, [x, 7 + i]);
+      await p.waitForTimeout(700); // riktig tid, så att figurer, bild och ljud också körs
+      if (r.nan) fel.push(`${var_}: spelarens läge blev NaN`);
+      if (r.fram < 3) stopp.push(x.toFixed(0));
+    }
+    console.log(id.padEnd(14), stopp.length ? `kom inte framåt vid x ${stopp.join(', ')}` : 'ok');
+  }
+  if (toner.size) console.log('VARNING toner utanför hörbart område på:', [...toner].join(', '));
+  if (fel.length) throw new Error(`${fel.length} fel:\n${[...new Set(fel)].slice(0, 12).join('\n')}`);
+  console.log('inga krascher');
+};
