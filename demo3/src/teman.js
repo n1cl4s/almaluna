@@ -8,6 +8,13 @@ export const TEMAN = {
     gras: ['#3c6326', '#93ad57', .08], löv: ['#4f8a34', '#7fa848', '#33663a', '#c98a3a', '#c98a98', '#2f5a38'], vatten: { w: ['#5b7c92', '#a9bcc6'], d: ['#3f5a6c', '#2c4252'] },
     partikel: { f: ['#8fa84c', '#b9a04a', '#7c9a48', '#d8cfae', '#a8b86a'], pol: '#fffaf0' }, studs: ['#3a6f96', '#2b3440'],
     fjärran: [[-120, 4, '#8fa38f', '#a9b6a6', 2, 2.2], [-160, 6, '#a9b7bd', '#c0c9cc', 4, 1.3]] },
+  // skateparken: samma trakt som skolan, en klar tidig vårdag
+  skatepark: { fog: '#d5dfe6', fogN: 40, fogF: 230, sol: '#fff2da', solI: 3.3, fyll: '#bcd4ee', fyllI: .66, exp: .98, env: .86,
+    sky: S('#e6eef4', '#a9c8e4', '#6f9ccc', '#fbf0dc', '#fff4da', .7), shaft: '#fff0d0', huvud: [1., .97, .90], mys: .06, bark: '#5d4a3a',
+    mark: { g: ['#55702e', '#8f9c4c', '#6f8240'], s: ['#9a8a7c', '#b3a496', '#87786c', '#a89a8c'], a: ['#7d8386', '#9aa0a2'], gr: ['#86736c', '#a5938a'], j: ['#6b5140', '#35281f', '#85664e'], st: ['#5f5044', '#a89a8c'], r: '#a89a8c' },
+    gras: ['#4a6428', '#a0a856', .05], löv: ['#4f8a34', '#7fa848', '#33663a', '#c98a3a', '#c98a98', '#2f5a38'], vatten: { w: ['#5b7c92', '#a9bcc6'], d: ['#3f5a6c', '#2c4252'] },
+    partikel: { f: ['#d8cfae', '#b9a04a', '#ffffff'], pol: '#fffaf0' }, studs: ['#3a6f96', '#2b3440'],
+    fjärran: [[-120, 4, '#93a596', '#b0bcae', 2, 2.2], [-160, 6, '#aebcc4', '#c6d0d4', 4, 1.3]] },
   djungel: { fog: '#8fd8bc', fogN: 34, fogF: 200, sol: '#ffe2a0', solI: 3.4, fyll: '#6fc8e0', fyllI: .42, exp: .89, env: .58,
     sky: S('#a8e8d0', '#1290d8', '#073c94', '#ffd868', '#fff2b0'), shaft: '#fff0a0', huvud: [1., .9, .56], mys: .2, bark: '#6b4a2a',
     mark: { g: ['#075426', '#229234', '#0c7640'], s: ['#d9a94e', '#f0cc7a', '#b8803a', '#e6c078'], a: ['#8e9a80', '#b8c2a0'], j: ['#9c4c22', '#55240f', '#c06e30'], st: ['#84542e', '#cfa274'], r: '#dcb882' },

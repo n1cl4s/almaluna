@@ -144,6 +144,8 @@ export const ljud = {
   krasch() { this.sp(t => { sus(t, .7, .3, 1800, 180, .5, 'lowpass'); ton(90, t, .5, .2, 'sawtooth', ut, 30); }); },
   jama() { this.sp(t => { const o = ton(620, t, .34, .07, 'sawtooth', ut, 480); o.frequency.cancelScheduledValues(t); o.frequency.setValueAtTime(520, t); o.frequency.linearRampToValueAtTime(860, t + .12); o.frequency.linearRampToValueAtTime(560, t + .34); }); },
   pang() { this.sp(t => { bongo(t, 150, .42); bongo(t + .05, 105, .30); sus(t, .09, .13, 1500, 420, .8); ton(520, t + .03, .20, .07, 'triangle', ut, 150); marimba(60, t, .16); }); }, kluck() { this.sp(t => { sus(t, .07, .06, 1200, 500, 1.2); ton(420 + random() * 200, t, .06, .03, 'sine', ut, 780); }); },
+  // hjulen mot betongen, och metallen när man glider på räcket
+  hjul(v, rail) { if (!A) return; if (!this.hj) { const s = A.createBufferSource(), b = this.hjb = A.createBiquadFilter(); this.hj = A.createGain(); s.buffer = brusB; s.loop = true; b.type = 'bandpass'; b.Q.value = 1.1; this.hj.gain.value = 0; s.connect(b).connect(this.hj).connect(ut); s.start(); } this.hj.gain.setTargetAtTime(rail ? .10 : v * .085, A.currentTime, .04); this.hjb.frequency.setTargetAtTime(rail ? 3400 : 260 + v * 620, A.currentTime, .05); this.hjb.Q.setTargetAtTime(rail ? 5 : 1.1, A.currentTime, .05); },
   glid(v) { if (!A) return; if (!this.g) { const s = A.createBufferSource(), b = A.createBiquadFilter(); this.g = A.createGain(); s.buffer = brusB; s.loop = true; b.type = 'bandpass'; b.frequency.value = 700; b.Q.value = .8; this.g.gain.value = 0; s.connect(b).connect(this.g).connect(ut); s.start(); } this.g.gain.setTargetAtTime(v * .07, A.currentTime, .08); },
 };
 // webbläsaren släpper bara fram ljud efter ett tryck: väck det vid första trycket, men inte under paus
