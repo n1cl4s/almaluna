@@ -74,6 +74,17 @@ export const ljud = {
   // sekvenserna byter tonhöjd en stund
   zon(n) { fas = n; },
   niva(n) { if (!A || n === niva) return; lager.forEach((g, i) => g.gain.setTargetAtTime(n > i ? [1.7, 2.2][i] : 0, A.currentTime, n > niva ? .08 : .3)); mus.gain.setTargetAtTime([.42, .5, .52][n], A.currentTime, .15); niva = n; },
+  // Luna sjunger: en mjuk röst med vibrato och två vokalfilter, i samma tonart som banans musik
+  attondel() { const s = 30 / M.bpm; return s < .30 ? s * 2 : s; },
+  sjung(i, sek) { this.sp(t => { const moll = M.a ? M.a.ch[0].t[1] === 3 : false, S = moll ? [0, 3, 5, 7, 10, 12, 15] : [0, 2, 4, 7, 9, 12, 14]; let n = (M.rot || 41) + fas + S[i]; while (n < 67) n += 12; const F = f(n), l = min(sek * .96, 2.4), g = A.createGain(), vib = A.createOscillator(), vg = A.createGain(); vib.frequency.value = 5.4; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(F * .011, t + min(.4, l * .7)); vib.connect(vg); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.17, t + .07); g.gain.setValueAtTime(.17, t + max(.08, l - .12)); g.gain.linearRampToValueAtTime(0, t + l); const o1 = filt('bandpass', 820, 1.6), o2 = filt('bandpass', 1350, 2.4), rak = A.createGain(); rak.gain.value = .42; o1.connect(g); o2.connect(g); rak.connect(g); for (const [typ, d, v] of [['triangle', 0, 1], ['sawtooth', 5, .30], ['sine', -4, .7]]) { const o = A.createOscillator(), q = A.createGain(); o.type = typ; o.frequency.setValueAtTime(F * .965, t); o.frequency.exponentialRampToValueAtTime(F, t + .06); o.detune.value = d; vg.connect(o.frequency); q.gain.value = v; o.connect(q); q.connect(o1); q.connect(o2); q.connect(rak); o.start(t); o.stop(t + l + .05); } vib.start(t); vib.stop(t + l + .05); g.connect(ut); if (klangTill) { const s2 = A.createGain(); s2.gain.value = .6; g.connect(s2).connect(klangTill); } }); },
+  // bollen: fot, knä, huvud, spark iväg och studs i marken
+  boll(k) { this.sp(t => { const h = k === 3 ? 260 : k === 2 ? 175 : 205; ton(h, t, .09, k === 9 ? .22 : k === 8 ? .07 : .12, 'sine', ut, h * .55); sus(t, .03, k === 9 ? .16 : .06, 1500, 700, 1); }); },
+  // systerkastet: ett "hepp" och ett svisch uppåt
+  kast(luna) { this.sp(t => { sus(t, .28, .16, 500, 3400, 1.3); ton(luna ? 360 : 440, t, .10, .11, 'triangle', ut, luna ? 560 : 680); ton(luna ? 560 : 680, t + .10, .16, .10, 'triangle', ut, luna ? 900 : 1080); bongo(t, 190, .22); marimba(76, t + .06, .12); marimba(83, t + .13, .14); }); },
+  // studs på en fara: en klar smäll som sjunger uppåt
+  parad() { this.sp(t => { smack(t, .26); bongo(t, 150, .30); [79, 86, 91, 98].forEach((n, i) => marimba(n, t + .02 + i * .04, .20)); sus(t, .34, .12, 900, 5200, 1.6); }); },
+  oj() { this.sp(t => { ton(430, t, .13, .08, 'triangle', ut, 640); ton(640, t + .13, .20, .08, 'triangle', ut, 520); marimba(90, t + .30, .06); marimba(94, t + .38, .06); }); },
+  glim() { this.sp(t => { [72, 76, 79, 83, 86, 91, 95].forEach((n, i) => marimba(n, t + i * .07, .16, .6)); [0, .12, .22].forEach((d, i) => ton(900 + i * 220, t + .55 + d, .10, .06, 'triangle', ut, 1300 + i * 260)); }); },
   heja() { this.sp(t => { [0, 1].forEach(i => ton(520 + i * 130, t + i * .13, .14, .10, 'triangle', ut, 760 + i * 220)); [79, 84, 88].forEach((n, i) => marimba(n, t + .26 + i * .05, .14)); }); },
   vaxla() { pa = !pa; if (A) ut.gain.setTargetAtTime(pa ? .9 : 0, A.currentTime, .05); return pa; }, tyst(v) { tystad = v; if (A) v ? A.suspend() : A.resume(); },
   sp(fn) { if (A && pa && A.state === 'running') fn(A.currentTime + .001); },

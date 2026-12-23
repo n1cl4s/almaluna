@@ -1,4 +1,4 @@
-import * as T from 'three'; import { figurMaterial } from './figurmaterial.js'; import { N, ix, clamp, mix, ss, pose, vila, spring, luft, sitta, krypa, glida, jubel, BROMSA, HUKAD, simma, dyk, aka, hanga, ihop, rygg } from './poser.js';
+import * as T from 'three'; import { figurMaterial } from './figurmaterial.js'; import { N, ix, clamp, mix, ss, pose, vila, spring, luft, sitta, krypa, glida, jubel, BROMSA, HUKAD, simma, dyk, kicka, sjung, vingla, kasta, dans, aka, hanga, ihop, rygg } from './poser.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), { sin, cos, PI, max, min, abs, exp, sqrt } = Math, TAU = PI * 2;
 const t1 = V(), t2 = V(), t3 = V(), m1 = new T.Matrix4(), m2 = new T.Matrix4(), q1 = new T.Quaternion(), eu = new T.Euler(0, 0, 0, 'YXZ'), ETT = V(1, 1, 1);
 const bas = (m, d, p) => { t1.copy(d).normalize(); t2.copy(p).addScaledVector(t1, -p.dot(t1)).normalize(); t3.crossVectors(t1, t2); return m.makeBasis(t1, t2, t3); };
@@ -74,6 +74,8 @@ export class Flicka {
     else if (s.ihop) { m = ihop(this.leg, this.t); yaw = 1.05; snabb = 40; }
     else if (dy) { const f = Math.hypot(s.vx, s.vy); this.dn = (this.dn ?? .3) + (ss(.6, 3.2, f) - (this.dn ?? .3)) * (1 - exp(-dt * 6)); this.ds = (this.ds || 0) + ((dy.vrid > 0 ? 1 : 0) - (this.ds || 0)) * (1 - exp(-dt * 18)); this.ph += dt * mix(.45, 1.15, clamp(f / 6)); m = dyk(A, this.ph, this.t, this.dn, this.ds); yaw = mix(.75, 1.32, this.dn); snabb = 18; }
     else if (s.simma) { this.ph += dt * (1.7 + fart * .22); m = simma(A, this.ph, this.t); yaw = 1.05; snabb = 14; }
+    else if (s.akt === 'kast') { m = kasta(); yaw = 1; snabb = 30; }
+    else if (s.akt && s.mark) { if (s.akt === 'boll') { m = kicka(s.bk, s.typ, this.t); snabb = 34; } else if (s.akt === 'sang') { m = sjung(this.t, s.munK); snabb = 9; } else if (s.akt === 'vingla') { m = vingla(this.t, s.kant); yaw = 1.05; snabb = 20; } else { m = dans(A, s.dT, s.sn); snabb = 16; } }
     else if (s.kryp) { this.ph += dt * fart / 1.15; m = krypa(this.leg, this.ph); yaw = 1.25; }
     else if (s.jubel) { m = jubel(A, this.t); yaw = .25; }
     else if (s.hang) { m = hanga(this.A, s.arm || 0, s.hang === 'ring', this.t); yaw = 1.05; snabb = 20; }
@@ -111,7 +113,7 @@ export class Flicka {
       const h = rel('thigh' + E, 'hips'), fp = g(f + 'p'), fy = g(f + 'y'), mal = V(J['foot' + E].x + g(f + 'x'), D.footY + fy * Lg + (fp > 0 && fy < .12 ? sin(min(fp, 1.3)) * .07 : 0), J['foot' + E].z + g(f + 'z') * Lg);
       this.ik(h, mal, D.thigh, D.shin, V(g('k' + E), .15, 1).applyQuaternion(q1.setFromEuler(eu.set(g('hp') * .5, g('hw'), 0))), n('thigh'), n('shin'), n('foot'), V(0, -1, 0), V(0, 0, 1)); Q[n('foot')].setFromEuler(eu.set(fp, q * .10 + g('k' + E) * .4, 0)); rel('toe' + E, 'foot' + E); rot('toe' + E, 'foot' + E, g(f + 't'), 0, 0);
       // armar
-      const ax = rel('arm' + E, 'chest'), hd = V(g(a + 'x'), g(a + 'y'), g(a + 'z')).multiplyScalar(this.arm).applyQuaternion(Q[B.chest]).add(ax), ep = V(g(el + 'x'), g(el + 'y'), g(el + 'z')).applyQuaternion(Q[B.chest]), vz = r => q1.setFromAxisAngle(t3.set(0, 0, 1), r);
+      const ax = rel('arm' + E, 'chest'), hd = V(g(a + 'x'), g(a + 'y'), g(a + 'z')).multiplyScalar(this.arm).applyQuaternion(Q[B.chest]).add(ax); if (s.hand && s.hand.sida === E && s.hand.k > .01) { const h = s.hand, p = h.p.clone().applyMatrix4(m1.copy(this.root).invert()); if (h.peka) p.sub(ax).normalize().multiplyScalar(this.arm * .97).add(ax); hd.lerp(p, h.k); } const ep = V(g(el + 'x'), g(el + 'y'), g(el + 'z')).applyQuaternion(Q[B.chest]), vz = r => q1.setFromAxisAngle(t3.set(0, 0, 1), r);
       this.ik(ax, hd, D.up, D.fo, ep, n('arm'), n('fore'), n('hand'), V(q * sin(D.A), -cos(D.A), 0), V(0, 0, -1)); Q[n('hand')].copy(Q[n('fore')]).multiply(vz(-q * (.12 + g('w' + E)))); rel('fing' + E, 'hand' + E); Q[n('fing')].copy(Q[n('hand')]).multiply(vz(-q * g('cu' + E)));
       // ögon, ögonlock och bryn
       rel('eye' + E, 'head'); rot('eye' + E, 'head', this.look[1] * .35, clamp(this.look[0] * .5 - this.yaw * (1 - cam) * .28, -.42, .42), 0); rel('lid' + E, 'head'); rot('lid' + E, 'head', -mix(this.lid, .62, this.bl), 0, 0); rel('brow' + E, 'head').add(t1.set(0, this.brow * .008, 0).applyQuaternion(Q[B.head])); rot('brow' + E, 'head', 0, 0, -q * (.20 + this.brow * .08));
@@ -131,7 +133,8 @@ export class Flicka {
     this.blink -= dt; if (this.blink < 0) this.blink = 1.6 + Math.random() * 3.4; this.bl = this.blink < .16 ? sin(this.blink / .16 * PI) : 0; const A = this.A;
     let m = s.dyk ? [1, .04, .9] : s.mark ? [1, abs(s.vx) > 2 ? (A ? .42 : .12) : (A ? .10 : 0), 1] : s.vy > 1 ? [1, A ? .75 : .45, 1] : [.5, .62, .78], br = s.mark ? (A ? .35 : .1) : s.vy > 0 ? 1 : 1.3, lid = s.mark ? (A ? 2.10 : 1.98) : 2.24;
     if (s.jubel || s.glad) { m = [1.15, A ? .9 : .65, 1.1]; br = .9; lid = 2; } if (s.broms) { m = [-.3, .35, .7]; br = 1.1; }
-    const e = 1 - exp(-dt * 14), lo = s.blick || [0, 0]; if (s.ihop) { m = [.6, -.2, .9]; br = 1.2; lid = .7; } for (let i = 0; i < 3; i++) this.mun[i] += (m[i] - this.mun[i]) * e; this.brow += (br - this.brow) * e; this.lid += (lid - this.lid) * e; this.uMun.value.set(...this.mun, 0); this.look[0] += (lo[0] - this.look[0]) * e * .6; this.look[1] += (lo[1] - this.look[1]) * e * .6;
+    const e = 1 - exp(-dt * 14), lo = s.blick || [0, 0]; if (s.min && !s.dyk) { const M = { radd: [[-.35, .30, .82], 1.35, 2.35], glad: [[1.2, A ? .85 : .6, 1.12], .9, 1.95], forundran: [[.75, .16, .88], .85, 2.32], oj: [[.35, .85, .62], 1.3, 2.42], fokus: [[.7, .10, .9], -.2, 2.0] }[s.min]; if (M) [m, br, lid] = M; else if (s.min === 'sjung') { m = [.45, s.munK * .95, .74]; br = .7 + s.munK * .5; lid = 1.05; } }
+    if (s.ihop) { m = [.6, -.2, .9]; br = 1.2; lid = .7; } for (let i = 0; i < 3; i++) this.mun[i] += (m[i] - this.mun[i]) * e; this.brow += (br - this.brow) * e; this.lid += (lid - this.lid) * e; this.uMun.value.set(...this.mun, 0); this.look[0] += (lo[0] - this.look[0]) * e * .6; this.look[1] += (lo[1] - this.look[1]) * e * .6;
   }
   syns(v) { this.mesh.visible = this.hm.visible = v; }
 }

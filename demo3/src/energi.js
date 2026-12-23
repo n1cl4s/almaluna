@@ -4,6 +4,8 @@ export const energi = { alma: 100, luna: 100, TRAFF, FALL, MAT, HARDFALL,
   rita(vem) { for (const q of ['alma', 'luna']) { const e = $('pb-' + q), v = this[q]; e.style.setProperty('--n', v + '%'); e.classList.toggle('aktiv', q === vem); e.classList.toggle('lag', v > 0 && v <= 30); e.classList.toggle('tom', v <= 0); e.setAttribute('aria-valuenow', v); } },
   blink(q, k) { const e = $('pb-' + q); e.classList.remove('ont', 'gott'); void e.offsetWidth; e.classList.add(k); },
   skada(vem, n) { this[vem] = Math.max(0, this[vem] - n); this.blink(vem, 'ont'); this.rita(vem); return this[vem] > 0; },
+  // giftigt vatten drar jämnt så länge man är i det
+  dra(vem, n) { this[vem] = Math.max(0, this[vem] - n); this.rita(vem); return this[vem] > 0; }, GIFT: 10,
   // bara den vars mat det är kan ta den
   mat(vem) { this[vem] = Math.min(100, this[vem] + MAT); this.blink(vem, 'gott'); this.rita(vem); },
   // glaslådan hämtar tillbaka systern med full kraft
