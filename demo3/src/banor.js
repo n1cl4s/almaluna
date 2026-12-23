@@ -142,7 +142,7 @@ function drom(scen) {
   const mål = v.port(143.5, M(143.5), '#ffd23f', '#ff7ad9'); v.svamp(135.2, M(135.2), 19.2, { r: 1.15, f1: '#ff5fa8', lys: '#ffb0e8' }); const L = v.slut(); L.boss = drömmätare(v, 138.5, M(138.5) + 2.8, mål); return L;
 }
 
-export const BANOR = [
+const ALLA = [
   { id: 'skolgard', namn: 'Skolgården', färg: '#62c845', bygg: scen => byggBana(scen), tema: TEMAN.skolgard, vidare: 'emporia' },
   { id: 'djungel', namn: 'Djungelruinerna', färg: '#27b9ee', bygg: scen => djungel(scen), tema: TEMAN.djungel },
   { id: 'pirat', namn: 'Pirathavet', färg: '#ff9a5a', bygg: scen => pirat(scen), tema: TEMAN.pirat },
@@ -156,3 +156,6 @@ export const BANOR = [
   { id: 'trad', namn: 'Jätteträdet', färg: '#ff8a2a', bygg: scen => trad(scen), tema: TEMAN.trad },
   { id: 'emporia', namn: 'Emporia', färg: '#e2a83e', bygg: scen => emporia(scen), tema: TEMAN.skolgard },
 ];
+// Gömda banor: koden ligger kvar, men de går inte att nå. Ta bort ett namn här för att få tillbaka banan.
+const GOMDA = ['djungel', 'pirat', 'sno', 'oken', 'klock', 'drom', 'trad'];
+export const BANOR = ALLA.filter(b => !GOMDA.includes(b.id));
