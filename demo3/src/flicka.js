@@ -20,11 +20,11 @@ export class Flicka {
   byggHar() {
     const L = this.locks = [], hy = this.d.hy, A = this.A, n = 11, S = this.SEG = 7, R = this.RAD = 8;
     if (!A) { // Luna: mycket långt, utsläppt och nästan rakt
-      const L0 = .66, iN = 19; for (let i = 0; i < iN; i++) { const u = i / (iN - 1) * 2 - 1, a = u * 1.50; L.push({ r: V(sin(a) * .116, hy + .172 - .016 * abs(u), -.022 - cos(a) * .096), out: V(sin(a), 0, -cos(a)), len: L0 * (1 - .08 * abs(u) + .06 * sin(i * 2.4)), w: .070, d: .025 }); }
+      const L0 = .66, iN = 19; for (let i = 0; i < iN; i++) { const u = i / (iN - 1) * 2 - 1, a = u * 1.86; L.push({ r: V(sin(a) * .116, hy + .172 - .016 * abs(u), -.022 - cos(a) * .096), out: V(sin(a), 0, -cos(a)), len: L0 * (1 - .08 * abs(u) + .06 * sin(i * 2.4)), w: .070, d: .025 }); }
       for (let i = 0; i < 11; i++) { const u = i / 10 * 2 - 1, a = u * 1.36; L.push({ r: V(sin(a) * .108, hy + .20, -.035 - cos(a) * .110), out: V(sin(a) * .9, 0, -cos(a)), len: (L0 - .03) * (1 + .06 * sin(i * 3.1)), w: .072, d: .025 }); }
     } else { // Alma: långt, vågigt, utsläppt hår
       const L0 = A ? .46 : .56, iN = A ? 17 : 19;
-      for (let i = 0; i < iN; i++) { const u = i / (iN - 1) * 2 - 1, a = u * 1.46; L.push({ r: V(sin(a) * .116, hy + .172 - .016 * abs(u), -.022 - cos(a) * .096), out: V(sin(a), 0, -cos(a)), len: L0 * (1 - .06 * abs(u) + .09 * sin(i * 2.4)), w: A ? .068 : .072, d: .026 }); }
+      for (let i = 0; i < iN; i++) { const u = i / (iN - 1) * 2 - 1, a = u * 1.82; L.push({ r: V(sin(a) * .116, hy + .172 - .016 * abs(u), -.022 - cos(a) * .096), out: V(sin(a), 0, -cos(a)), len: L0 * (1 - .06 * abs(u) + .09 * sin(i * 2.4)), w: A ? .068 : .072, d: .026 }); }
       for (let i = 0; i < (A ? 9 : 11); i++) { const u = i / (A ? 8 : 10) * 2 - 1, a = u * 1.36; L.push({ r: V(sin(a) * .108, hy + .20, -.035 - cos(a) * .110), out: V(sin(a) * .9, 0, -cos(a)), len: (L0 - .03) * (1 + .08 * sin(i * 3.1)), w: A ? .070 : .074, d: .026 }); }
     }
     for (const l of L) { l.p = []; l.o = []; for (let k = 0; k <= S; k++) { l.p.push(V()); l.o.push(V()); } l.seg = l.len / S; l.s = Math.random() * 9; }
