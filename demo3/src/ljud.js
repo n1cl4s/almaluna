@@ -93,6 +93,7 @@ export const ljud = {
   kassa() { this.sp(t => { [88, 93, 88, 96].forEach((n, i) => marimba(n, t + i * .06, .16)); for (let i = 0; i < 5; i++) ton(2400 + i * 260, t + .24 + i * .035, .16, .035, 'triangle'); bongo(t, 260, .2); }); },
   spola(v) { this.sp(t => { marimba(84 + v % 3 * 2, t, .07, .06); bongo(t, 520, .05); }); },
   ringer(l) { this.sp(t => { for (let i = 0; i < l * 14; i++) { ton(i % 2 ? 1560 : 1320, t + i / 14, .12, .045, 'triangle'); ton(3400, t + i / 14, .05, .012); } }); },
+  kross() { this.sp(t => { sus(t, .45, .30, 7000, 2600, .9); sus(t + .02, .9, .10, 5200, 1400, 3); for (let i = 0; i < 22; i++) ton(1900 + random() * 4200, t + random() * .55, .06 + random() * .12, .028, 'triangle'); ton(120, t, .18, .18, 'sine', ut, 50); }); },
   fladder() { this.sp(t => { for (let i = 0; i < 9; i++) sus(t + i * .055, .05, .05, 1500 + random() * 900, 700, 1); }); },
   motor(v) { this.sp(t => { ton(62 + random() * 9, t, .13, .10 * v, 'sawtooth', ut, 48); sus(t, .1, .05 * v, 900, 500, .8); }); },
   krasch() { this.sp(t => { sus(t, .7, .3, 1800, 180, .5, 'lowpass'); ton(90, t, .5, .2, 'sawtooth', ut, 30); }); },
