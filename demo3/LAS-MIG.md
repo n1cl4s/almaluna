@@ -38,3 +38,17 @@ Kartan: `src/karta.js` ritar marken och styrningen, `src/kartstad.js` husen i de
 Drömvärlden: `src/skog.js` är första banan (`#lysskog`) med sju delar: gläntan, lila träsket, inne i jätteträdet, rotrutschen, mossjätten, skuggvågen och Nattmalen. `src/skogsliv.js` har fienderna, taggportarna, ljusknopparna, jätten, vågen, slemmet och malen. `DEL` i `skog.js` ger varje del sin färgton. Allt lila slem är farligt; man kommer tillbaka dit man senast stod stadigt.
 
 Extreme Zone slutar med att golvet öppnar sig (`halSteg` i `src/main.js`) och `kapitel()` byter in drömvärlden utan omladdning, med ny himmel och nytt ljus (`bytTema`). Drömmens musik är `dromTakt` i `src/ljud.js`.
+
+## Drömvärlden, bana 2: Månsjön
+
+`src/mansjo.js` är banan, `src/mansjoliv.js` är det som lever i den. Den kommer direkt efter Den lysande skogen (`vidare: 'mansjo'`) eller från kartan.
+
+1. Näckrosorna: bladen sjunker om man står still
+2. Första dyket
+3. Sjunkna staden: murar med öppningar, strömmar och en luftficka
+4. Manetlyftet: från manet till manet och ett högt dyk
+5. Djupet: Lykta lyser upp vägen
+6. Ålens jakt
+7. Lillmånen: lossa tre skuggknutar
+
+Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll (på dator piltangenterna eller WASD). Hopp är ett snabbt simtag med snurr. Nära ytan blir det ett språng ur vattnet, och en hopkrupen blåsfisk pyser i väg. Kroppen ritas av `dyk` i `src/poser.js`.
