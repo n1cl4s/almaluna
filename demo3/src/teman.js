@@ -58,6 +58,12 @@ export const TEMAN = {
     mark: { g: ['#123a5a', '#2a7a86', '#1a4a78'], s: ['#4a5a8a', '#7a8ab0', '#3a4a78', '#8a9ac0'], a: ['#3a5a78', '#4a6a88'], j: ['#1a2a50', '#0a1430', '#2a3a66'], st: ['#2a4a70', '#5a8aa8'], r: '#8ac8e0' },
     gras: ['#0c3a50', '#4ac8b8', .10], löv: ['#1f7a6a', '#2fa89a', '#3a5a9a', '#6fd8c8', '#8a6ae0', '#2a8aaa'], vatten: { w: ['#1a4a8a', '#8ad8ff'], d: ['#0a2a5a', '#041030'] },
     partikel: { f: ['#c8e8ff', '#fff2c0', '#8df6ff', '#ffc8e8', '#c8b8ff'], pol: '#e8f8ff' }, studs: ['#e86a9a', '#2a1a4a'], moln: false },
+  // Svamptrippen: färgerna kommer ur tripp.js, här står bara ljuset
+  svamptrippen: { fog: '#0b4a78', fogN: 30, fogF: 160, sol: '#c8fff0', solI: 2.2, fyll: '#5ad8ff', fyllI: .9, exp: 1.0, env: .5,
+    sky: S('#2ac8c8', '#1a4a9a', '#0a0a3a', '#8affd8', '#ffffff', 1), shaft: '#c8fff0', huvud: [1., 1., 1.], mys: .15, bark: '#2a1a4a',
+    mark: { g: ['#0a3f86', '#0fb0b4', '#123a6a'], s: ['#0a3f86', '#0fb0b4', '#123a6a', '#0fb0b4'], a: ['#0a3f86', '#0fb0b4'], j: ['#0a1a4a', '#050a2c', '#123a6a'], st: ['#123a6a', '#0fb0b4'], r: '#5affc8' },
+    gras: ['#0a3f86', '#5affc8', .10], löv: ['#0fb0b4', '#5affc8', '#e02a98', '#ff8a5a', '#6c1290', '#f2ffb0'], vatten: { w: ['#0fb0b4', '#5affc8'], d: ['#0a3f86', '#050a2c'] },
+    partikel: { f: ['#5affc8', '#ff8ad0', '#f2ffb0', '#b88aff', '#ffc24a'], pol: '#ffffff' }, studs: ['#ff5ab8', '#2a0a4a'], moln: false },
   // Molnriket: soluppgång ovanför molnen
   molnriket: { fog: '#ffc8c0', fogN: 40, fogF: 220, sol: '#fff0dc', solI: 2.7, fyll: '#a890ff', fyllI: .85, exp: .80, env: .50,
     sky: S('#ffb08a', '#ff9ab8', '#6a7ae0', '#ffd0a0', '#fff6e0', 1.2), shaft: '#ffe8c8', huvud: [1., .95, .92], mys: .08, bark: '#c98a5a',

@@ -11,6 +11,10 @@ export const MUSIK = {
   // Klockgrottan: nästan tyst. Djupa stråkar och enstaka plock, för melodin spelar flickorna själva på klockorna
   klockgrotta: tema({ bpm: 76, rot: 45, lead: ['plock', 'klocka'], pad: 'cello', plockar: [0, 8, 14], bas: 'x---------------', k: '----------------', s: '----------------', h: '----------------', p: 'x---------------', arp: 0, rum: .6, tunn: true,
     a: ['0m 0m 8 3 0m 10 8 0m', '|||||||12:19:4'], b: ['8 3 0m 10 8 3 10 0m', '|||||||12:24:4'] }),
+  // Svamptrippen: sävligt och gungande, marimba och flöjt som slingrar sig
+  svamptrippen: tema({ bpm: 92, rot: 40, sving: .16, lead: ['marimba', 'flojt'], pad: 'orgel', ostinat: [0, -1, -1, 2, -1, 3, -1, 1, 0, -1, 2, -1, 4, -1, 3, -1], bas: 'x---o-x---5-x-o-', k: 'x-------x--o----', s: '----------------', h: '--x---x---x--ox-', p: 'x-----o---x-----', arp: 0, rum: .5,
+    a: ['0m7 1 0m7 10 0m7 1 8 7', '0:19:3 3:22:3 6:24:4 12:22:2|0:25:6 6:20:4 12:17:4|2:19:2 4:22:2 8:27:6|0:26:4 6:22:4 12:17:2|0:19:3 3:24:3 6:27:4 12:24:2|0:25:8 10:29:4|0:27:4 4:24:4 8:20:8|0:23:12'],
+    b: ['5m 0m7 1 0m7 5m 10 1 7', '0:24:6 6:29:6|0:27:4 6:22:6|0:25:4 4:29:4 8:32:8|0:31:12|0:29:4 4:24:4 8:20:8|0:26:6 8:22:8|0:25:4 4:20:4 8:17:8|0:19:4 4:23:4 8:26:8'] }),
   // Molnriket: ljus och luftig, flöjt och vissling över rullande plock
   molnriket: tema({ bpm: 104, rot: 43, lead: ['flojt', 'vissla'], pad: 'strak', ostinat: [0, -1, 2, 1, 3, -1, 2, 1, 0, -1, 2, 1, 3, 2, 1, -1], bas: 'x-----x-----5---', k: 'x-------x-------', s: '----------------', h: '--o---o---o---o-', p: '----------------', arp: 0, rum: .42,
     a: ['0 5 0 7 9m 5 7s 7', '0:16:4 4:19:4 8:24:8|0:21:6 6:17:2 8:21:8|0:16:4 4:19:4 8:28:6 14:26:2|0:26:8 8:23:8|0:24:4 4:28:4 8:24:4 12:21:4|0:21:4 4:24:4 8:29:8|0:26:6 6:24:2 8:19:8|0:23:12'],
