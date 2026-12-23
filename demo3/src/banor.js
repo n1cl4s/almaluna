@@ -143,7 +143,7 @@ function drom(scen) {
 }
 
 const ALLA = [
-  { id: 'skolgard', namn: 'Skolgården', färg: '#62c845', bygg: scen => byggBana(scen), tema: TEMAN.skolgard, vidare: 'emporia' },
+  { id: 'skolgard', namn: 'Skolgården', färg: '#62c845', bygg: scen => byggBana(scen), tema: TEMAN.skolgard, vidare: 'skatepark' },
   { id: 'djungel', namn: 'Djungelruinerna', färg: '#27b9ee', bygg: scen => djungel(scen), tema: TEMAN.djungel },
   { id: 'pirat', namn: 'Pirathavet', färg: '#ff9a5a', bygg: scen => pirat(scen), tema: TEMAN.pirat },
   { id: 'sno', namn: 'Snötopparna', färg: '#7ab4ff', bygg: scen => sno(scen), tema: TEMAN.sno },
@@ -157,7 +157,7 @@ const ALLA = [
   { id: 'molnriket', namn: 'Molnriket', färg: '#ffb0d0', bygg: scen => molnriket(scen), tema: TEMAN.molnriket, vidare: 'svamptrippen' },
   { id: 'svamptrippen', namn: 'Svamptrippen', färg: '#ff5ab8', bygg: scen => svamptrippen(scen), tema: TEMAN.svamptrippen },
   { id: 'trad', namn: 'Jätteträdet', färg: '#ff8a2a', bygg: scen => trad(scen), tema: TEMAN.trad },
-  { id: 'skatepark', namn: 'Skateparken', färg: '#25d0e0', bygg: scen => skateparken(scen), tema: TEMAN.skatepark }, // smakprov
+  { id: 'skatepark', namn: 'Skateparken', färg: '#25d0e0', bygg: scen => skateparken(scen), tema: TEMAN.skatepark, vidare: 'emporia' },
   { id: 'emporia', namn: 'Emporia', färg: '#e2a83e', bygg: scen => emporia(scen), tema: TEMAN.skolgard },
 ];
 // Gömda banor: koden ligger kvar, men de går inte att nå. Ta bort ett namn här för att få tillbaka banan.

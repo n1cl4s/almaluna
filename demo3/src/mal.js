@@ -4,6 +4,7 @@ const { min } = Math, NYCKEL = 'alma3d-mal';
 // kombo: antal hopp i takt (i Extreme Zone: studsar i rad utan att röra golvet)
 export const MAL = {
   skolgard: { kombo: 25, poang: 50000, luckor: [[153.8, 169.4, 'Taksprånget'], [322.6, 337, 'Tunnelflyget'], [780.8, 801, 'Gungflygaren']] },
+  skatepark: { kombo: 15, poang: 50000, luckor: [[319, 326, 'Takhoppet'], [354.6, 359.2, 'Taksprånget'], [465.2, 473, 'Ormens hopp']] },
   emporia: { kombo: 15, poang: 35000, luckor: [[15.8, 29.8, 'Busskursflyget'], [535.9, 549, 'Soffsurfaren'], [606.4, 619.6, 'Fontänhoppet']] },
   xzone: { kombo: 5, poang: 10000, luckor: [[46, 57, 'Gropflyget'], [119, 128, 'Skumskuttet'], [360, 373, 'Monstergropen']] },
   lysskog: { kombo: 20, poang: 60000, luckor: [[203, 217, 'Lianhoppet'], [224.7, 243.4, 'Träskflygaren'], [663.2, 686, 'Vågbrytaren']] },

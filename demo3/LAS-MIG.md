@@ -92,6 +92,15 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 - **Farofärgen** är giftgrön.
 - **Ståposen** heter `HJALTE` i `src/poser.js`, och vinden i håret (`vi`) sitter i `src/flicka.js`. Efter `VANTA` sekunder (`src/systrar.js`) börjar de med boll och sång.
 
+## Skateparken
+
+`src/skatepark.js`. Den kommer mellan Skolgården och Emporia.
+
+- **Marken** är listan `BIT`: `[x0, y0, x1, y1, form]`. `s` är en mjuk kulle, `u` en ramp som blir brantare, `n` en nerfart och `l` rakt. Slutar en bit högre än nästa börjar blir det en kant att flyga från.
+- **`LADOR`, `RACKEN` och `TAK`**: lådor, räcken att glida på och tak som bara bär den som kommer uppifrån.
+- **`akning`** är åkningen: fart ur backarna, luft över kanter, trick, räcken och finalbowlen (`FI`), där man far rakt upp och ner igen.
+- **Poserna** `skata` och `sparka` finns i `poser.js`. `S.skate` säger hur brädan lutar och snurrar.
+
 ## Molnriket
 
 `src/moln.js` är banan, `src/molnliv.js` det som blåser och lever i den. Den kommer efter Klockgrottan eller från kartan. Det finns ingen mark: allt står på moln, och faller man kommer man tillbaka till det senaste fasta molnet.
