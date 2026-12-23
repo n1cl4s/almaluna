@@ -1,4 +1,4 @@
-import * as T from 'three'; import { figurMaterial } from './figurmaterial.js'; import { N, ix, clamp, mix, ss, pose, vila, spring, luft, sitta, krypa, glida, jubel, BROMSA, HUKAD, simma, dyk, kicka, sjung, vingla, kasta, dans, aka, hanga, ihop, rygg } from './poser.js';
+import * as T from 'three'; import { figurMaterial } from './figurmaterial.js'; import { N, ix, clamp, mix, ss, pose, vila, spegla, spring, luft, sitta, krypa, glida, jubel, BROMSA, HUKAD, simma, dyk, kicka, sjung, vingla, kasta, dans, aka, hanga, ihop, rygg } from './poser.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), { sin, cos, PI, max, min, abs, exp, sqrt } = Math, TAU = PI * 2;
 const t1 = V(), t2 = V(), t3 = V(), m1 = new T.Matrix4(), m2 = new T.Matrix4(), q1 = new T.Quaternion(), eu = new T.Euler(0, 0, 0, 'YXZ'), ETT = V(1, 1, 1);
 const bas = (m, d, p) => { t1.copy(d).normalize(); t2.copy(p).addScaledVector(t1, -p.dot(t1)).normalize(); t3.crossVectors(t1, t2); return m.makeBasis(t1, t2, t3); };
@@ -89,7 +89,7 @@ export class Flicka {
     else if (!s.mark) { m = luft(A, s.vy, n, this.tidLuft); yaw = 1; snabb = this.tidHopp < .16 ? 26 : 11; }
     else if (s.broms) { m = BROMSA; yaw = 1.15; snabb = 24; this.ph = .1; }
     else if (n > .04) { const g = ss(.1, .95, n); this.ph += dt * fart / mix(1.5, A ? 2.75 : 3.15, g); m = spring(A, this.ph, g); if (n < .22) { const v = vila(A, this.t), u = ss(.04, .22, n); for (let i = 0; i < N; i++) m[i] = mix(v[i], m[i], u); } yaw = mix(.85, 1.16, g); snabb = 30; }
-    else { this.tv = (this.tv || 0) + dt; m = vila(A, this.t, this.tv); yaw = .62; hjalte = 1; }
+    else { this.tv = (this.tv || 0) + dt; m = vila(A, this.t, this.tv); if (s.dir < 0) m = spegla(m); yaw = .62; hjalte = 1; }
     if (s.mark && this.tidLand < .34 && !s.rutsch && !s.kryp && !s.simma) { /* ner fort, hålls kvar 0,08–0,16 s efter hur hårt det var, och upp igen */ const kvar = .04 + .08 + .08 * this.landK, vikt = ss(0, .04, this.tidLand) * (1 - ss(kvar, kvar + .12, this.tidLand)) * this.landK * (1 - .62 * n); m = m.map((v, i) => mix(v, HUKAD[i], vikt)); snabb = 34; }
     const c = this.cur, e = 1 - exp(-dt * snabb); for (let i = 0; i < N; i++) c[i] += (m[i] - c[i]) * e;
     this.yaw += ((s.vandMot ?? s.dir * yaw) - this.yaw) * (1 - exp(-dt * 13));

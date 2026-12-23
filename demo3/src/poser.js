@@ -14,6 +14,9 @@ const hoft = q => ({ ['a' + q + 'x']: (q === 'L' ? 1 : -1) * .30, ['a' + q + 'y'
 // armarna hänger starka en bit ut från kroppen, med knuten näve. s = hur långt fram eller bak näven är
 const ARM = (q, s) => { const g = q === 'L' ? 1 : -1; return { ['a' + q + 'x']: g * .40, ['a' + q + 'y']: -.86, ['a' + q + 'z']: s, ['e' + q + 'x']: g * .9, ['e' + q + 'y']: -.1, ['e' + q + 'z']: -.9, ['cu' + q]: 1 }; };
 const HJALTE = A => A ? { hx: -.012, hy: -.012, hr: .03, sr: -.02, sp: -.05, cp: -.15, cw: .06, hdp: -.10, hdw: .34, fLx: .105, fLz: .17, kL: .16, fRx: -.125, fRz: -.15, kR: -.42, ...ARM('L', .10), ...ARM('R', -.04) } : { hx: -.015, hy: -.012, hr: .04, sr: -.03, sp: -.05, cp: -.14, cw: .06, hdp: -.09, hdw: .36, fLx: .09, fLz: .20, kL: .12, fRx: -.125, fRz: -.17, kR: -.46, ...ARM('L', .10), ...ARM('R', -.06) };
+// samma pose åt andra hållet: höger och vänster byter plats och allt i sidled vänds
+const SPEG = F.map(f => { const m = f.match(/^(a|e|f|k|w|cu)([LR])(.?)$/); return [ix[m ? m[1] + (m[2] === 'L' ? 'R' : 'L') + m[3] : f], (m ? m[3] === 'x' || m[1] === 'k' : /^(hx|hw|hr|sw|sr|cw|cr|hdw|hdr)$/.test(f)) ? -1 : 1]; });
+export const spegla = a => a.map((_, i) => a[SPEG[i][0]] * SPEG[i][1]);
 // då och då bryter de av och lägger armarna i kors
 const KORS = { ...arm('L', -.26, -.30, .40, 1, -.6, -.1, .8), ...arm('R', -.26, -.18, .46, 1, -.6, -.1, .8) };
 const GEST = { L: [[12.0, 15.6, { ...KORS, hr: -.06, hdr: .07, hdw: .16 }]], A: [[10.0, 13.2, { ...KORS, hr: .05, hdr: -.07, hdw: -.14 }]] };
