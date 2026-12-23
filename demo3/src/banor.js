@@ -154,8 +154,8 @@ const ALLA = [
   { id: 'lysskog', namn: 'Den lysande skogen', färg: '#6ff0ff', bygg: scen => skog(scen), tema: TEMAN.lysskog, vidare: 'mansjo' },
   { id: 'mansjo', namn: 'Månsjön', färg: '#ffe6b0', bygg: scen => mansjo(scen), tema: TEMAN.mansjo, vidare: 'klockgrotta' },
   { id: 'klockgrotta', namn: 'Klockgrottan', färg: '#ffd27a', bygg: scen => klockgrotta(scen), tema: TEMAN.klockgrotta, vidare: 'molnriket' },
-  { id: 'molnriket', namn: 'Molnriket', färg: '#ffb0d0', bygg: scen => molnriket(scen), tema: TEMAN.molnriket },
-  { id: 'svamptrippen', namn: 'Svamptrippen', färg: '#ff5ab8', bygg: scen => svamptrippen(scen), tema: TEMAN.svamptrippen }, // smakprov: nås bara med adressen
+  { id: 'molnriket', namn: 'Molnriket', färg: '#ffb0d0', bygg: scen => molnriket(scen), tema: TEMAN.molnriket, vidare: 'svamptrippen' },
+  { id: 'svamptrippen', namn: 'Svamptrippen', färg: '#ff5ab8', bygg: scen => svamptrippen(scen), tema: TEMAN.svamptrippen },
   { id: 'trad', namn: 'Jätteträdet', färg: '#ff8a2a', bygg: scen => trad(scen), tema: TEMAN.trad },
   { id: 'emporia', namn: 'Emporia', färg: '#e2a83e', bygg: scen => emporia(scen), tema: TEMAN.skolgard },
 ];

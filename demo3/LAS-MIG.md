@@ -104,3 +104,15 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 - **Stormkungen** (`G.kung`): står man bakom en hel vindsnurra när han blåser vänds vinden mot honom.
 - **Farofärgen** är mörkgrått med gult.
 
+## Svamptrippen
+
+`src/svamp.js` är banan, `src/svampliv.js` det som lever i den och `src/tripp.js` färgerna och materialen. Den kommer efter Molnriket eller från kartan.
+
+- **Två världar**: Alma ser månnatten, Luna skymningen. Allt med `vem` 0 finns bara för Alma, 1 bara för Luna och -1 för båda. Är en syster borta finns alla svampar och inga väggar.
+- **Färger**: `SKALA` i `tripp.js` har fyra färgskalor per värld. Mönstren i `MONSTER` räknar bara fram ljushet (`l`) och ton (`TON`), aldrig en färg direkt.
+- **Att stå på**: `hylla(x0, x1, y, vem)`, `studs(x, y, vem, kraft)`, `andas(x, bredd, lågt, högt, takt, fas, vem)` och `vagg(x, vem)`.
+- **Sporregnet**: `G.sporzon(x0, x1)`. Där inne är man nästan viktlös.
+- **Snigelritten** (`G.snigel`): hopp hoppar, Byt öppnar stammarna i vägen. `loopar` är `[x, radie]` och banan måste vara platt där.
+- **Svampdrottningen** (`G.drottning`): samla färgdropparna med rätt syster. `uGra` gör världen grå.
+- **Farofärgen** är svart med vitt.
+- Små figurer slås ihop med `syns(grupp, x)`, så att telefonen slipper rita dem var för sig.

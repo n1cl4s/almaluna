@@ -9,6 +9,7 @@ export const MAL = {
   lysskog: { kombo: 20, poang: 60000, luckor: [[203, 217, 'Lianhoppet'], [224.7, 243.4, 'Träskflygaren'], [663.2, 686, 'Vågbrytaren']] },
   klockgrotta: { kombo: 15, poang: 40000, luckor: [[72, 86, 'Droppdansen'], [130.2, 145, 'Syrasprånget'], [198.8, 214.2, 'Tonhoppet']] },
   molnriket: { kombo: 12, poang: 30000, luckor: [[50.2, 59.8, 'Molnhoppet'], [231.6, 243.6, 'Lakansprånget'], [741, 751.4, 'Åsksprånget']] },
+  svamptrippen: { kombo: 6, poang: 18000, luckor: [[144.8, 153.6, 'Andetaget'], [198.4, 208.2, 'Hattsprånget'], [261, 289.4, 'Sporsvävet']] },
   mansjo: { kombo: 6, poang: 6000, luckor: [[17.5, 27.5, 'Grodhoppet'], [50.5, 60.5, 'Näckrosspranget'], [309.4, 325, 'Manethoppet']] },
 };
 const las = () => { try { return JSON.parse(localStorage.getItem(NYCKEL) || '{}'); } catch { return {}; } };
