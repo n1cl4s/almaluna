@@ -35,6 +35,8 @@ export class Flicka {
     g.setAttribute('position', new T.BufferAttribute(this.hp, 3).setUsage(T.DynamicDrawUsage)); g.setAttribute('normal', new T.BufferAttribute(this.hn, 3).setUsage(T.DynamicDrawUsage)); g.setAttribute('lo', new T.BufferAttribute(lo, 2)); g.setIndex(idx);
     this.hm = new T.Mesh(g, figurMaterial(this.vem, this.d, this, true)); this.hm.material.side = T.DoubleSide; this.hm.frustumCulled = false; this.hm.castShadow = this.hm.receiveShadow = true; this.scen.add(this.hm); this.nyHar = true;
   }
+  // flyttar henne och varje hårstrå lika långt, så att inget märks när världen byts runt henne
+  flytta(dx, dy) { for (const q of [this.pos, this.last, this.hSist]) if (q) { q.x += dx; q.y += dy; } for (const l of this.locks) for (const q of [...l.p, ...l.o]) { q.x += dx; q.y += dy; } this.nyHar = false; }
   harSteg(dt, vind) {
     const { B, D, SEG, storlek: sc } = this, H = this.bones[B.head].matrixWorld, C = this.bones[B.chest].matrixWorld, hj = this.J.head, cj = this.J.chest, rum = (x, y, z) => V(x, y - cj.y, z).applyMatrix4(C);
     const c = V(0, this.d.hy + .165, -.012).sub(hj).applyMatrix4(H), c1 = rum(0, cj.y + .085, -.012), c0 = rum(0, cj.y - .08, 0), sL = rum(D.shX * .7, D.shY, -.008), sR = rum(-D.shX * .7, D.shY, -.008), nk = rum(0, D.neck, -.02), up = this.ihopkrupen ? V(0, 1, 0) /* håret faller rakt ner fast huvudet är böjt */ : V(0, 1, 0).transformDirection(H), tr = this.A ? .118 : .140, d = V(), root = V(), out = V();

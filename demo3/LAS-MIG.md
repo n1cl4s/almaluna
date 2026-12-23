@@ -101,6 +101,14 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 - **`akning`** är åkningen: fart ur backarna, luft över kanter, trick, räcken och finalbowlen (`FI`), där man far rakt upp och ner igen.
 - **Poserna** `skata` och `sparka` finns i `poser.js`. `S.skate` säger hur brädan lutar och snurrar.
 
+## Sömlösa byten
+
+Skolgården, Skateparken och Emporia hänger ihop utan toning. `src/gang.js` bygger skolkorridoren och gångtunneln, och samma passage finns i slutet av en bana och i början av nästa. När passagen fyller bilden byter `somlost` i `main.js` bana. Kamera, fart, hår, avstånd och ljus följer med.
+
+- Mönstret upprepas var sjätte meter, så flytten mellan banorna måste vara en jämn multipel av sex.
+- Passagens färger är målade i förväg och påverkas inte av banans ljus.
+- En bana som man kommer in i har `inifran()`. En bana som man rullar ut ur har `rullar: true`.
+
 ## Molnriket
 
 `src/moln.js` är banan, `src/molnliv.js` det som blåser och lever i den. Den kommer efter Klockgrottan eller från kartan. Det finns ingen mark: allt står på moln, och faller man kommer man tillbaka till det senaste fasta molnet.
