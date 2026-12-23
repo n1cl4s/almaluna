@@ -82,8 +82,6 @@ export function hinder(scen, v, R, hj) {
     for (const b of bollar) { const q = b.läge(t); if (q.varv !== b.varv) { b.varv = q.varv; b.borta = false; if (abs(b.x1 - S.x) < 12 && spelar) c.ljud.kluck(); } const inne = q.x > b.x0 - .3 && !b.borta; b.o.visible = inne; b.x = q.x; if (!inne) continue; b.o.position.set(q.x, b.y + .05 * abs(sin(q.x * 2.2)), 0); b.o.rotation.z = -q.x / b.r;
       if (!spelar || S.dod > 0) continue; const dx = S.x - q.x, dy = S.y - b.y; if (abs(dx) > b.r + .34 || dy > b.r + .12) continue;
       if (S.vy < -1.5 && dy > .02 && !S.mark) { Object.assign(S, { vy: 11.6, mark: false, p: null, hoppat: true, kant: 0, voltT: S.vem === 'alma' ? .5 : 0 }); b.borta = true; b.o.visible = false; c.FL[S.vem].studs(); c.frys(.04); c.skak(.3); c.ljud.pang(); c.P.gnistor(q.x, b.y, 16, '#ffe2a0', 5.5); c.P.ring(q.x, b.y, '#ffffff', .5, 6); X.kedja(q.x, b.y); } else if (kan) c.skada(sign(-dx) || 1); }
-    // skumgropen är inte golv: man sjunker och får ta om hindret
-    if (spelar && S.dod <= 0 && !S.hang && S.y < -.7 && igrop(S.x)) { for (let i = 0; i < 3; i++) c.P.gnistor(S.x, -.4, 8, ['#d8202a', '#e8e4de', '#8a90a0'][i], 5); X.miss(S, .5, true); }
   };
   return { X, E };
 }

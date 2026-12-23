@@ -48,3 +48,6 @@ export const aka = (leg, t, i) => pose({ hy: -leg * .88, hp: -.12, sp: .04, cp: 
 
 // i glaslådan: sitter på golvet, knäna uppdragna, armarna om dem och huvudet nedböjt
 export const ihop = (leg, t) => { const a = sin(t * 2.1); return pose({ hy: -leg * .84, hz: -.20, hp: .22, sp: .34 + .025 * a, cp: .28 + .02 * a, nk: .20, hdp: .80, hdr: .05, fLx: -.02, fLy: .02, fLz: .40, fRx: .02, fRy: .02, fRz: .36, kL: .12, kR: -.12, aLx: -.46, aLy: .12, aLz: .66, eLx: 1, eLy: -.15, eLz: .2, aRx: .46, aRy: .02, aRz: .70, eRx: -1, eRy: -.25, eRz: .2, cuL: .9, cuR: .9 }); };
+
+// på ryggen: armarna om halsen på den framför och benen om midjan
+export const rygg = (leg, t) => { const w = sin(t * 4.3); return pose({ hp: .22, sp: .08, cp: .02, hdp: -.10, hdr: .10, fLx: .10, fLy: .46, fLz: .50 + .02 * w, fLp: .5, fRx: -.10, fRy: .46, fRz: .50 - .02 * w, fRp: .5, kL: .85, kR: -.85, aLx: -.12, aLy: .06, aLz: .86, eLx: 1, eLy: -.3, eLz: 0, aRx: .12, aRy: -.02, aRz: .86, eRx: -1, eRy: -.3, eRz: 0, cuL: .9, cuR: .9 }); };
