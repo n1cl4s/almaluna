@@ -23,10 +23,11 @@ export class Flicka {
       const L0 = .66, iN = 19; for (let i = 0; i < iN; i++) { const u = i / (iN - 1) * 2 - 1, a = u * 1.94; L.push({ r: V(sin(a) * .126, hy + .168 - .016 * abs(u), -.024 - cos(a) * .100), out: V(sin(a), 0, -cos(a)), len: L0 * (1 - .08 * abs(u) + .06 * sin(i * 2.4)), w: .070, d: .025 }); }
       for (let i = 0; i < 11; i++) { const u = i / 10 * 2 - 1, a = u * 1.36; L.push({ r: V(sin(a) * .108, hy + .20, -.035 - cos(a) * .110), out: V(sin(a) * .9, 0, -cos(a)), len: (L0 - .03) * (1 + .06 * sin(i * 3.1)), w: .072, d: .025 }); }
       for (const q of [1, -1]) L.push({ r: V(q * .127, hy + .10, .034), out: V(q * .55, 0, .55), len: .44, w: .036, d: .017, fram: 1 });
-    } else { // Alma: uppsatt i knut. Två slingor ramar in ansiktet, några korta i nacken, och topparna sticker ut ur spännet
-      for (const q of [1, -1]) { L.push({ r: V(q * .100, hy + .272, .092), out: V(q * .75, .05, .62), len: q > 0 ? .30 : .25, w: .026, d: .012, fram: 1, bag: 1 }); L.push({ r: V(q * .124, hy + .205, .058), out: V(q * .9, 0, .35), len: q > 0 ? .20 : .24, w: .017, d: .010, fram: 1, bag: 1 }); }
-      for (const q of [-.6, -.1, .5]) L.push({ r: V(q * .10, hy + .075, -.118), out: V(q, -.1, -.8), len: .10 + .03 * abs(q), w: .018, d: .010, kort: 1 });
-      for (const [x, y, l] of [[-.035, .050, .12], [.010, .060, .14], [.042, .040, .11], [-.012, .030, .10], [.030, .052, .09]]) L.push({ r: V(x, hy + .212 + y, -.212), out: V(x * 9, .55, -.85), len: l, w: .024, d: .013, topp: 1 });
+    } else { // Alma: långt, vågigt, utsläppt hår
+      const L0 = A ? .46 : .56, iN = A ? 17 : 19;
+      for (let i = 0; i < iN; i++) { const u = i / (iN - 1) * 2 - 1, a = u * (A ? 1.86 : 1.94); L.push({ r: V(sin(a) * .126, hy + .168 - .016 * abs(u), -.024 - cos(a) * .100), out: V(sin(a), 0, -cos(a)), len: L0 * (1 - .06 * abs(u) + .09 * sin(i * 2.4)), w: A ? .068 : .072, d: .026 }); }
+      for (let i = 0; i < (A ? 9 : 11); i++) { const u = i / (A ? 8 : 10) * 2 - 1, a = u * 1.36; L.push({ r: V(sin(a) * .108, hy + .20, -.035 - cos(a) * .110), out: V(sin(a) * .9, 0, -cos(a)), len: (L0 - .03) * (1 + .08 * sin(i * 3.1)), w: A ? .070 : .074, d: .026 }); }
+      for (const q of [1, -1]) L.push({ r: V(q * .127, hy + .10, .034), out: V(q * .55, 0, .55), len: A ? .32 : .36, w: .034, d: .017, fram: 1 });
     }
     for (const l of L) { l.p = []; l.o = []; for (let k = 0; k <= S; k++) { l.p.push(V()); l.o.push(V()); } l.seg = l.len / S; l.s = Math.random() * 9; }
     const rows = this.rows = S * 2 + 1, cnt = L.length * rows * R, g = this.hg = new T.BufferGeometry(), lo = new Float32Array(cnt * 2), idx = []; this.hp = new Float32Array(cnt * 3); this.hn = new Float32Array(cnt * 3);
@@ -45,13 +46,13 @@ export class Flicka {
       (l.rot ||= V()).copy(root); (l.ut ||= V()).copy(out);
     }
     for (let s = 0; s < steg; s++) {
-      for (const m of M) m.set(0, 0, 0); for (const l of this.locks) if (!l.fram && !l.kort && !l.topp) for (let k = 1; k <= SEG; k++) M[k].add(l.p[k]).sub(l.p[0]); for (const m of M) m.divideScalar(18);
+      for (const m of M) m.set(0, 0, 0); for (const l of this.locks) if (!l.fram) for (let k = 1; k <= SEG; k++) M[k].add(l.p[k]).sub(l.p[0]); for (const m of M) m.divideScalar(18);
       for (const l of this.locks) { root.copy(l.rot); out.copy(l.ut);
         l.p[0].lerp(root, 1 / (steg - s)); l.o[0].copy(l.p[0]);
         for (let k = 1; k <= SEG; k++) { const p = l.p[k], o = l.o[k], vx = p.x - o.x, vy = p.y - o.y, vz = p.z - o.z, w = vind * (1.2 + sin(this.t * 2.1 + l.s + k * .5)) * (k / SEG); o.copy(p); p.x += vx * dr - w * h * h; p.y += vy * dr - 19 * h * h; p.z += vz * dr + w * .25 * h * h; }
         // formminne: rötterna är styvare än topparna
-        for (let k = 1; k <= SEG; k++) { const a = l.p[k - 1]; t3.copy(out).multiplyScalar(l.topp ? 1.5 - k * .12 : l.bag && k < 3 ? .42 : l.fram ? .12 : k < 3 ? .32 : .10).addScaledVector(up, l.topp ? .35 - k * .13 : -.95).normalize(); if (k > 2) { t2.subVectors(a, l.p[k - 2]).normalize(); t3.lerp(t2, .75).normalize(); } t3.multiplyScalar(l.seg * sc).add(a); l.p[k].lerp(t3, k === 1 ? .22 : l.topp || l.kort ? .16 : l.bag ? .07 : k === 2 ? .08 : .020); if (!l.fram && !l.kort && !l.topp && k > 1) l.p[k].lerp(t3.copy(l.p[0]).addScaledVector(M[k], l.len / .43).addScaledVector(out, .03), .06); }
-        for (let it = 0; it < 2; it++) for (let k = 1; k <= SEG; k++) { const a = l.p[k - 1], b = l.p[k]; if (!it && !l.topp) kula(b, c, (l.bag ? .158 : .150) * sc); if (k > 1 && !it) { kaps(b, sL, sR, .076 * sc); kaps(b, c0, c1, tr * sc); kula(b, nk, .066 * sc); } d.subVectors(b, a); b.copy(a).addScaledVector(d, l.seg * sc / (d.length() || 1)); }
+        for (let k = 1; k <= SEG; k++) { const a = l.p[k - 1]; t3.copy(out).multiplyScalar(l.fram ? .12 : k < 3 ? .32 : .10).addScaledVector(up, -.95).normalize(); if (k > 2) { t2.subVectors(a, l.p[k - 2]).normalize(); t3.lerp(t2, .75).normalize(); } t3.multiplyScalar(l.seg * sc).add(a); l.p[k].lerp(t3, k === 1 ? .22 : k === 2 ? .08 : .020); if (!l.fram && k > 1) l.p[k].lerp(t3.copy(l.p[0]).addScaledVector(M[k], l.len / .43).addScaledVector(out, .03), .06); }
+        for (let it = 0; it < 2; it++) for (let k = 1; k <= SEG; k++) { const a = l.p[k - 1], b = l.p[k]; if (!it) kula(b, c, .150 * sc); if (k > 1 && !it) { kaps(b, sL, sR, .076 * sc); kaps(b, c0, c1, tr * sc); kula(b, nk, .066 * sc); } d.subVectors(b, a); b.copy(a).addScaledVector(d, l.seg * sc / (d.length() || 1)); }
       }
     }
     this.nyHar = false; this.harForm(c, sc);

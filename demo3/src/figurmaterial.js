@@ -1,9 +1,9 @@
-import * as T from 'three'; import { trojtext } from './troja.js'; import { kladtryck } from './klader.js';
+import * as T from 'three'; import { trojtext } from './troja.js';
 const C = h => { const c = new T.Color(h); return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; };
 const f4 = v => { const s = v.toFixed(4); return s; };
 const UTSEENDE = {
-  alma: { skin: '#d19a78', blush: '#cc6b55', hair: '#150f0e', hairHi: '#4a352c', iris: '#3b2214', lip: '#b8605a', pants: '#20222a', sock: '#f6f6f3', shoe: '#1b1c22', sole: '#ffffff', lace: '#eef0f2', spanne: '#e58aa0' },
-  luna: { skin: '#d6a17f', blush: '#cc6d58', hair: '#1a1210', hairHi: '#5a4033', iris: '#3f2616', lip: '#b9625c', pants: '#4b4240', sock: '#f6f6f3', shoe: '#1b1c22', sole: '#fbfaf6', lace: '#fbfbfb', spanne: '#e58aa0' },
+  alma: { skin: '#d9a481', blush: '#d0705c', hair: '#1a1210', hairHi: '#5c463a', iris: '#3b2214', lip: '#bb625c', pants: '#17181d', sock: '#f6f6f3', shoe: '#1b1c22', sole: '#ffffff', lace: '#eef0f2' },
+  luna: { skin: '#d8a583', blush: '#cf6e5b', hair: '#1a1210', hairHi: '#5a4033', iris: '#3f2616', lip: '#bb625c', pants: '#f0eee9', sock: '#f6f6f3', shoe: '#1b1c22', sole: '#fbfaf6', lace: '#fbfbfb' },
 };
 export const sol = { uSol: { value: new T.Vector3(.5, .7, .5).normalize() } }, kantljus = { uKantL: { value: new T.Vector3() } }; // kantljus runt flickorna, tänds i vatten och mörker så att de syns
 // färgen på det tunna motljuset längs kanten; Den lysande skogen byter den för varje del
@@ -11,11 +11,12 @@ export const KANT_FARG = [.58, .50, .36], kant = { uKantF: { value: new T.Color(
 
 // Mönster på kläderna, ritade i skarpa kanter direkt i materialet
 const topp = {
-  // stor svart fotbollströja med guldnummer, sömmar i sidan och en smal guldkant i halsen
-  alma: D => `col = ${C('#23252d')}; col *= .93 + .12 * brus(vB.xy * 700.); vec2 tuv = vec2(vB.x * (vB.z > 0. ? 1. : -1.) / .30 + .5, (vB.y - ${f4(D.chest - .130)}) / .30); if (tuv.x > .01 && tuv.x < .99 && tuv.y > .01 && tuv.y < .99) { vec4 tm = textureLod(uKlad, vec2(tuv.x * .5 + (vB.z > 0. ? 0. : .5), tuv.y), log2(max(1., length(fwidth(vB.xy)) / .30 * 260.))); col = mix(col, tm.rgb, tm.a); if (tm.a > .5) glansF = .55; }
-    float nk = length(vec3(vB.x, vB.y - ${f4(D.neck - .012)}, vB.z)); col = mix(col, ${C('#e8a52a')}, kant(.0700, .0735, nk));`,
-  // smal svart t-shirt i ribb
-  luna: D => `col = ${C('#25252d')}; col *= .90 + .14 * step(.35, fract(atan(vB.x, vB.z) * 42.)); col *= .95 + .10 * brus(vB.xy * 900.);`,
+  alma: D => `float ax = abs(vB.x), st = kant(-.0165, .0165, mod(vB.x + .0825, .066) - .033); vec3 bl = ${C('#2fb0e8')}, vi = ${C('#fcfcfa')}, sv = ${C('#17181d')}; col = mix(vi, bl, st);
+    vec3 ad = vec3(sign(vB.x) * ${f4(Math.sin(D.A))}, ${f4(-Math.cos(D.A))}, 0.); float t = dot(vB - vec3(sign(vB.x) * ${f4(D.shX)}, ${f4(D.shY)}, 0.), ad);
+    if (t > .012 && ax > ${f4(D.shX)}) { float e = ${f4(D.up * .66)}; col = bl; for (int i = -1; i < 2; i++) { float z = vB.z + float(i) * .0135; col = mix(col, sv, kant(-.0028, .0028, z) * step(t, e - .03) * step(${f4(D.shY - .07)}, vB.y)); } col = mix(col, vi, kant(e - .023, e - .016, t)); col = mix(col, sv, smoothstep(e - .0165, e - .0155, t)); }
+    float nk = length(vec3(vB.x, vB.y - ${f4(D.neck - .012)}, vB.z)); col = mix(col, sv, 1. - smoothstep(.0715, .0735, nk));
+    if (vB.z > 0.) { float em = length((vB.xy - vec2(.052, ${f4(D.chest + .055)})) * vec2(1., .85)); col = mix(col, ${C('#e8b94a')}, 1. - smoothstep(.0135, .0150, em)); col = mix(col, ${C('#4f9ad0')}, 1. - smoothstep(.0095, .0110, em)); }`,
+  luna: D => `col = ${C('#181820')}; col *= .92 + .16 * brus(vB.xy * 900.); col *= .88 + .26 * smoothstep(${f4(D.chest - .06)}, ${f4(D.shY + .04)}, vB.y); float rib = step(vB.y, ${f4(D.hipY + .004)}) * step(abs(vB.x), .2); col *= 1. - .35 * rib * step(.5, fract(atan(vB.x, vB.z) * 22.)); if (vB.z > .02) { vec2 hp = (vB.xy - vec2(0., ${f4(D.chest + .075)})) * vec2(1., 1.05); float he = abs(hp.x) + hp.y * .9 - .015; he = max(he, length(hp - vec2(0., .009)) - .018); col = mix(col, ${C('#ff5f8f')}, (1. - smoothstep(.0, .004, he)) * step(.02, vB.z)); }`,
 };
 // matchtröjan läggs ovanpå: två smala ränder och ett brett band i vinkel, samma ränder på ärmarna, röd krage och nederkant
 const matchtroja = (vem, D) => { const L = D.up + D.fo * .62, k = L / .32; return `vec3 tsv = ${C('#1a1b1f')}, tro = ${C('#d3242b')}; vec3 tad = vec3(sign(vB.x) * ${f4(Math.sin(D.A))}, ${f4(-Math.cos(D.A))}, 0.); float tx = abs(vB.x), tt = dot(vB - vec3(sign(vB.x) * ${f4(D.shX)}, ${f4(D.shY)}, 0.), tad); bool tarm = tt > .02 && tx > ${f4(D.shX * 1.02)} + max(0., tt - .05) * ${f4(Math.sin(D.A) * .62)};
@@ -26,9 +27,8 @@ const matchtroja = (vem, D) => { const L = D.up + D.fo * .62, k = L / .32; retur
         if (vB.z > 0.) { vec2 fl = (vec2(vB.x, vB.y) - vec2(.052, ${f4(D.hipY + .052)})) / vec2(.024, .016); if (fl.x > 0. && fl.x < 1. && fl.y > 0. && fl.y < 1.) col = mix(${C('#d8202a')}, ${C('#ffd21f')}, max(kant(.30, .44, fl.x), kant(.40, .60, fl.y))); } }
       float tn = length(vec3(vB.x, vB.y - ${f4(D.neck - .012)}, vB.z)); if (k == 2) col = mix(col, tro, 1. - smoothstep(.0735, .0755, tn)); }`; };
 const byx = {
-  alma: () => `col *= .94 + .10 * brus(vB.xy * vec2(420., 700.)); float so = abs(vB.z + .004); col = mix(col, col * 1.7, kant(-.0016, .0016, so - .004) * step(.10, abs(vB.x)));`,
-  // mjuka joggingbyxor med rosa penseldrag nedför framsidan
-  luna: D => `col *= .92 + .14 * brus(vB.xy * vec2(500., 900.)); float sx = sign(vB.x), mx = ${f4(D.hipX + .006)}; vec2 bu = vec2((vB.x - sx * mx) / .150 + .5, (vB.y - .055) / ${f4(D.hipY - .115)}); if (vB.z > -.012 && bu.x > .01 && bu.x < .99 && bu.y > .01 && bu.y < .99) { vec4 tm = textureLod(uKlad, vec2(bu.x * .5 + (sx > 0. ? .5 : 0.), bu.y), log2(max(1., length(fwidth(vB.xy)) / .150 * 330.))); col = mix(col, tm.rgb, min(1., tm.a * 1.25) * smoothstep(-.012, .004, vB.z)); }`,
+  alma: () => `float zz = vB.z; col = mix(col, vec3(.92), max(kant(-.0155, -.0085, zz), max(kant(-.0035, .0035, zz), kant(.0085, .0155, zz))) * step(.085, abs(vB.x)));`,
+  luna: D => `col *= .95 + .06 * brus(vB.xy * vec2(500., 900.)); col *= 1. - .2 * kant(-.0012, .0012, vB.z - .004) * step(.09, abs(vB.x)); col *= 1. - .3 * kant(-.001, .001, vB.x) * step(${f4(D.hipY - .075)}, vB.y) * step(0., vB.z);`,
 };
 const sko = {
   alma: `float b = vB.z + vB.y * .55; col = mix(col, ${C('#f2f2f4')}, max(kant(.000, .0075, b), max(kant(.016, .0235, b), kant(.032, .0395, b))) * step(.035, vB.y) * step(vB.y, .085)); col = mix(col, ${C('#f2f2f4')}, smoothstep(.115, .118, vB.z));`,
@@ -46,7 +46,7 @@ const ansikte = (c, mark = 1) => `float ax = abs(q.x), fr = smoothstep(.03, .07,
   // munnen: leende, öppning, bredd
   float wi = .030 * uMun.z, x = q.x / wi, in1 = 1. - smoothstep(.94, 1.02, abs(x)), yu = .0665 + uMun.x * .011 * (x * x - .35), yl = yu - uMun.y * .030 * (1. - pow(abs(x), 2.4)) - .0014;
   float aa = fwidth(q.y) + .0003, inn = smoothstep(yl - aa, yl + aa, q.y) * (1. - smoothstep(yu - aa, yu + aa, q.y)) * in1 * fr;
-  float lu = exp(-pow((q.y - yu - .0030) / .0034, 2.)) * (1. - smoothstep(.55, 1., abs(x))), ll = exp(-pow((q.y - yl + .0046) / .0046, 2.)) * (1. - smoothstep(.4, .95, abs(x)));
+  float lu = exp(-pow((q.y - yu - .0036) / (.0044 + .0010 * exp(-pow((abs(x) - .28) / .2, 2.))), 2.)) * (1. - smoothstep(.60, 1.02, abs(x))), ll = exp(-pow((q.y - yl + .0056) / .0062, 2.)) * (1. - smoothstep(.45, .98, abs(x)));
   col = mix(col, ${C(c.lip)}, clamp(lu * .75 + ll * .9, 0., .88) * fr); col = mix(col, vec3(1., .86, .84), .5 * fr * exp(-(pow((q.x - .006) / .012, 2.) + pow((q.y - yl + .0085) / .0035, 2.))));
   vec3 mi = mix(vec3(.16, .018, .02), vec3(.72, .13, .13), (1. - smoothstep(yl + .002, yl + .011, q.y)) * step(.25, uMun.y)); float ty = yu - .0098 * min(1., uMun.y * 2.2); mi = mix(mi, vec3(.93, .92, .88), smoothstep(ty - aa, ty + aa, q.y) * step(.12, uMun.y));
   col = mix(col, mi, inn); hudF = 1. - inn; aoF = mix(aoF, max(aoF, .8), fr);`;
@@ -61,13 +61,13 @@ const oga = c => `glansF = .12; vec3 e = vec3(abs(q.x) - .060, q.y - .147, q.z -
 
 // Ett enda material per flicka: hud, tyg, hår, skor, ögon och mun ritas i samma ljus som banan.
 export function figurMaterial(vem, data, ar, slinga = false) {
-  const c = UTSEENDE[vem], D = data.D, m = new T.MeshStandardMaterial({ roughness: .7, metalness: 0 }), u = { ...sol, uMun: ar.uMun, uTroja: ar.uTroja, uKlad: { value: kladtryck(vem) }, uTrojT: { value: trojtext(vem === 'alma' ? 'ALMA' : 'LUNA', vem === 'alma' ? '9' : '10') } };
+  const c = UTSEENDE[vem], D = data.D, m = new T.MeshStandardMaterial({ roughness: .7, metalness: 0 }), u = { ...sol, uMun: ar.uMun, uTroja: ar.uTroja, uTrojT: { value: trojtext(vem === 'alma' ? 'ALMA' : 'LUNA', vem === 'alma' ? '9' : '10') } };
   m.onBeforeCompile = s => { s.uniforms.uKantL = kantljus.uKantL; s.uniforms.uKantF = kant.uKantF;
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${slinga ? 'attribute vec2 lo; varying vec2 vLo;' : 'attribute vec4 fx;'} varying vec3 vB; varying vec2 vFx;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvB = position; ${slinga ? 'vLo = lo; vFx = vec2(mix(.62, 1., lo.y), 7.);' : 'vFx = vec2(fx.x / 255., fx.y);'}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vB; varying vec2 vFx; ${slinga ? 'varying vec2 vLo;' : ''} uniform vec3 uSol, uKantL, uKantF; uniform vec4 uMun; uniform float uTroja; uniform sampler2D uTrojT, uKlad; float aoF, harF, hudF, tygF, glansF;
+      varying vec3 vB; varying vec2 vFx; ${slinga ? 'varying vec2 vLo;' : ''} uniform vec3 uSol, uKantL, uKantF; uniform vec4 uMun; uniform float uTroja; uniform sampler2D uTrojT; float aoF, harF, hudF, tygF, glansF;
       float h21(vec2 p){ uvec2 q = uvec2(ivec2(p + 4096.5)); uint n = q.x * 1597334673u ^ q.y * 3812015801u; n = (n ^ (n >> 15u)) * 2246822519u; n ^= n >> 13u; return float(n & 0xffffffu) / 16777216.; }
       float brus(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
       float kant(float a, float b, float x){ float w = fwidth(x) * .8 + .0004; return smoothstep(a - w, a + w, x) * (1. - smoothstep(b - w, b + w, x)); }`)
@@ -83,10 +83,10 @@ export function figurMaterial(vem, data, ar, slinga = false) {
       else if (k == 7) { harF = 1.; glansF = .48; float gr = brus(vec2(atan(q.z + .02, .05 + abs(q.x - ${f4(data.partX)}) + max(0., .31 - q.y) * .75) * 34., 1.)); col = mix(${C(c.hair)} * mix(.74, 1.30, gr), ${C(c.hairHi)}, pow(gr, 5.) * .42); }
       else if (k == 8) { ${oga(c)} }
       else if (k == 9) { hudF = 1.; glansF = .5; float kz = (q.z - .0755) / .049; col = mix(${C(c.hair)} * .5, ${C(c.skin)} * vec3(.80, .66, .62), smoothstep(.10, .16, kz)); }
-      else if (k == 10) { col = vec3(.012, .008, .008); glansF = .6; } else if (k == 12) { col = ${C(c.spanne)}; glansF = .28; } else if (k == 13) { col = ${C('#f0c050')}; glansF = .22; } else { col = ${C(c.lace)}; tygF = 1.; if (uTroja > .5 && vB.y > ${f4(D.hipY)}) col = ${C('#1a1b1f')}; }`}
+      else if (k == 10) { col = vec3(.012, .008, .008); glansF = .6; } else { col = ${C(c.lace)}; tygF = 1.; if (uTroja > .5 && vB.y > ${f4(D.hipY)}) col = ${C('#1a1b1f')}; }`}
       diffuseColor.rgb = col;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = glansF;').replace('#include <opaque_fragment>', 'outgoingLight = vec3(outgoingLight.r > 0. ? min(outgoingLight.r, 20.) : 0., outgoingLight.g > 0. ? min(outgoingLight.g, 20.) : 0., outgoingLight.b > 0. ? min(outgoingLight.b, 20.) : 0.);\n#include <opaque_fragment>')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += gl; if (uKantL.x + uKantL.z > .001) { float kr = 1. - max(0., dot(normalize(normal), normalize(vViewPosition))); totalEmissiveRadiance += uKantL * (kr * kr * 1.1 + .07) * mix(.22, 1., tygF) + diffuseColor.rgb * uKantL.z * mix(.65, .45, tygF); }')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += gl; if (uKantL.x + uKantL.z > .001) { float kr = 1. - max(0., dot(normalize(normal), normalize(vViewPosition))); totalEmissiveRadiance += uKantL * (kr * kr * 1.1 + .07) + diffuseColor.rgb * uKantL.z * .45; }')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         vec3 Nv = normalize(normal), Vv = normalize(vViewPosition), Lv = normalize((viewMatrix * vec4(uSol, 0.)).xyz), UPv = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); float nv = max(dot(Nv, Vv), 0.), nl = dot(Nv, Lv);
         reflectedLight.indirectDiffuse *= mix(vec3(aoF), pow(vec3(aoF), vec3(.55, .85, 1.)), hudF); reflectedLight.indirectSpecular *= aoF; reflectedLight.directDiffuse *= mix(.55, 1., aoF);
