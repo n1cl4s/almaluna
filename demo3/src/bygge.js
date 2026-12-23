@@ -1,5 +1,9 @@
 // Byggklossar: allt fast i banan slås ihop till få stora nät med samma material, så att ljuset och stilen blir gemensam.
-import * as T from 'three'; import { sol } from './figurmaterial.js';
+import * as T from 'three'; import { sol, kant, KANT_FARG } from './figurmaterial.js'; import { TATA } from './kvalitet.js';
+export { kant };
+export const gen = { uGen: { value: new T.Vector3(1.1, 1.0, .35) } }, lampa = { uLampa: { value: .12 } };
+// temats ljus på kanter, löv och lampor. Skolgården har egna värden
+export const temaLjus = (tema, skolgard) => { const c = new T.Color(tema.shaft); if (skolgard) { kant.uKantF.value.setRGB(...KANT_FARG); gen.uGen.value.set(1.1, 1.0, .35); lampa.uLampa.value = .12; } else { kant.uKantF.value.copy(c).multiplyScalar(.6); gen.uGen.value.set(c.r, c.g, c.b).multiplyScalar(1.05); lampa.uLampa.value = .34; } };
 const { sin, cos, PI, max, min, abs, floor } = Math;
 export const slump = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 export const tid = { uT: { value: 0 }, uVind: { value: 1 } };
@@ -10,8 +14,10 @@ const MUSTIG = `vec3 mustig(vec3 c){ float l = dot(c, vec3(.2126,.7152,.0722)); 
 const c3 = h => { const c = new T.Color(h); return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; };
 // Mjuk kantbelysning och varmt genomsken, samma för hela världen
 const KANT = `#include <lights_fragment_end>
-  { vec3 Nv = normalize(normal), Vv = normalize(vViewPosition), UPv = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); reflectedLight.indirectDiffuse += diffuseColor.rgb * pow(1. - max(dot(Nv, Vv), 0.), 3.) * max(0., dot(Nv, UPv) * .6 + .4) * vec3(.58, .50, .36); }`;
+  { vec3 Nv = normalize(normal), Vv = normalize(vViewPosition), UPv = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); reflectedLight.indirectDiffuse += diffuseColor.rgb * pow(1. - max(dot(Nv, Vv), 0.), 3.) * max(0., dot(Nv, UPv) * .6 + .4) * uKantF; }`;
 
+// kantljusets och lampornas uniformer måste finnas i både sak- och markshadern
+const medKant = m => { const f = m.onBeforeCompile; /* annars delar marken och sakerna shader, för omslaget ser likadant ut */ m.customProgramCacheKey = () => f.toString(); m.onBeforeCompile = (s, r) => { f(s, r); Object.assign(s.uniforms, kant, lampa); s.fragmentShader = 'uniform vec3 uKantF; uniform float uLampa;\n' + s.fragmentShader; }; return m; };
 // ---- fasta saker: typ 0 målat, 1 trä, 2 tegel, 3 takpannor, 4 metall, 5 sten, 6 fönsterglas, 7 gummi, 8 tänt fönster, 9 korrugerad plåt ----
 export const sakMaterial = () => { const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: 0 });
   m.onBeforeCompile = s => {
@@ -25,7 +31,7 @@ export const sakMaterial = () => { const m = new T.MeshStandardMaterial({ vertex
       else if (k == 5) { vec2 b = vec2(u.x / .62, u.y / .40); float rad = floor(b.y); b.x += mod(rad, 2.) * .5 + (h21(vec2(rad, 7.) + sd) - .5) * .35; vec2 id = vec2(floor(b.x), rad), f = fract(b); vec2 w = fwidth(b) + .015; float fm = min(smoothstep(.0, .05 + w.x, f.x) * (1. - smoothstep(.95 - w.x, 1., f.x)), smoothstep(.0, .09 + w.y, f.y) * (1. - smoothstep(.91 - w.y, 1., f.y))); float r = h21(id + sd * 13.), nn = fbm(u * 4.2 + id * 2.7); vec3 st = c * (.84 + .34 * r) * (.92 + .16 * f.y) * (.86 + .28 * nn); c = mix(c * .48, st, mix(.30, 1., fm)); ru = .9; }
       else if (k == 6) { vec2 f = u; float gl = smoothstep(.0, .02, sin((f.x + f.y) * 2.6 + sd * 6.) - .55) * .5; c = mix(${c3('#3f6f93')}, ${c3('#a9dcf2')}, clamp(f.y * .45 + .1 + .2 * sd, 0., 1.)) + gl * .25; ljus = c * .22; ru = .18; }
       else if (k == 7) { ru = .62; c *= .85 + .3 * step(.5, fract(u.x * 9.)); }
-      else if (k == 8) { float g = brus(u * vec2(2.2, 1.3) + sd * 40.); c = mix(vec3(.93, .50, .16), vec3(1., .80, .42), clamp(u.y * .5 + .55 + .25 * (g - .5), 0., 1.)); c *= 1. - .30 * smoothstep(.52, .60, g) * step(u.y, .05); c += .16 * smoothstep(.0, .02, sin((u.x + u.y) * 2.6 + sd * 6.) - .72); ljus = c * .34; ru = .25; }
+      else if (k == 8) { float g = brus(u * vec2(2.2, 1.3) + sd * 40.); c = mix(vec3(.93, .50, .16), vec3(1., .80, .42), clamp(u.y * .5 + .55 + .25 * (g - .5), 0., 1.)); c *= 1. - .30 * smoothstep(.52, .60, g) * step(u.y, .05); c += .16 * smoothstep(.0, .02, sin((u.x + u.y) * 2.6 + sd * 6.) - .72); ljus = c * uLampa; ru = .25; }
       else if (k == 10) { vec2 b = vec2(u.x / 1.15, u.y / 2.3); vec2 f = fract(b), w = fwidth(b) + .008; float sk = min(smoothstep(0., .012 + w.x, f.x) * (1. - smoothstep(.988 - w.x, 1., f.x)), smoothstep(0., .008 + w.y, f.y)); c *= mix(.80, 1., sk) * (.93 + .10 * fbm(u * vec2(1.4, .5))); c *= 1. - .16 * smoothstep(.55, .9, brus(vec2(u.x * 5., sd * 9. + u.y * .25))); ru = .85; }
       else if (k == 11) { float g = brus(u * vec2(.7, .35) + sd * 20.); c = mix(vec3(.050, .085, .088), vec3(.30, .38, .41), smoothstep(.25, .95, g * .7 + u.y * .16 + .2)); c += .07 * smoothstep(.0, .03, sin((u.x + u.y) * 1.9 + sd * 6.) - .6); ru = .16; }
       else if (k == 12) { float g = brus(u * vec2(1.6, .7) + sd * 30.); c *= .82 + .34 * g; c += c * .20 * smoothstep(.0, .03, sin((u.x + u.y) * 2.2 + sd * 6.) - .6); ljus = c * .30; ru = .14; }
@@ -33,7 +39,7 @@ export const sakMaterial = () => { const m = new T.MeshStandardMaterial({ vertex
       else { c *= .94 + .12 * fbm(u * 2.4 + sd * 9.); }
       diffuseColor.rgb = mustig(c);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = ru;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += ljus;').replace('#include <lights_fragment_end>', KANT);
-  }; return m; };
+  }; return medKant(m); };
 
 const M4 = new T.Matrix4(), EU = new T.Euler(), QU = new T.Quaternion(), C = new T.Color();
 export const laga = (x, y, z, rx = 0, ry = 0, rz = 0, s = 1) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), Array.isArray(s) ? new T.Vector3(...s) : new T.Vector3(s, s, s));
@@ -69,19 +75,19 @@ function fasad(w, h, d, f) { // låda med avfasade, mjukt skuggade kanter
 
 // ---- löv ----
 export const lovMaterial = (o = {}) => { const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .72, side: T.DoubleSide, ...o });
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, tid, sol);
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, tid, sol, gen);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float gung; uniform float uT, uVind; varying float vG;').replace('#include <begin_vertex>', `#include <begin_vertex>
       vG = gung; vec4 wq = modelMatrix * vec4(position, 1.); float by = sin(uT * .9 + wq.x * .22) * .5 + .5; transformed.x += gung * uVind * (sin(uT * 1.5 + wq.x * .7 + wq.y * .5) * .07 + sin(uT * 4.3 + wq.x * 3.1 + wq.z * 2.) * .025 * (1. + by) - by * .05); transformed.y += gung * uVind * sin(uT * 3.4 + wq.x * 2.3 + wq.z * 3.) * .018;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 uSol; ${MUSTIG}`).replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mustig(diffuseColor.rgb);').replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-      { vec3 Lv = normalize((viewMatrix * vec4(uSol, 0.)).xyz), Vv = normalize(vViewPosition); float gen = pow(max(0., dot(Vv, -Lv) * .5 + .5), 2.) + .25; reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.1, 1.0, .35) * gen * .34; }`); }; return m; };
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 uSol, uGen; ${MUSTIG}`).replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mustig(diffuseColor.rgb);').replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      { vec3 Lv = normalize((viewMatrix * vec4(uSol, 0.)).xyz), Vv = normalize(vViewPosition); float gen = pow(max(0., dot(Vv, -Lv) * .5 + .5), 2.) + .25; reflectedLight.indirectDiffuse += diffuseColor.rgb * uGen * gen * .34; }`); }; return m; };
 // Trädkrona/buske: mörk kärna + hundratals böjda löv med normaler från bollen, så att den ser fluffig ut.
-const TAT = new URLSearchParams(location.search).has('film');
-export function krona(bollar, per, seed, lov = .30) { if (TAT) per *= 2.3;
+const TAT = TATA;
+export function krona(bollar, per, seed, lov = .30, tat = TAT) { if (tat) per *= 2.3;
   const r = slump(seed), P = [], N = [], K = [], G = [], I = [], bot = min(...bollar.map(b => b[1] - b[3])), top = max(...bollar.map(b => b[1] + b[3]));
   const inne = (x, y, z, j) => bollar.some((b, k) => k !== j && Math.hypot(x - b[0], y - b[1], z - b[2]) < b[3] * .86);
   const farg = (y, ny, v) => { const t = (y - bot) / (top - bot); return .52 + .40 * t + .24 * max(0, ny) + v; };
   bollar.forEach((b, j) => {
-    const g = mjukt(b[3] * .90, 2), p = g.attributes.position, o = P.length / 3; for (let i = 0; i < p.count; i++) { const l = b[3] * .9, x = p.getX(i), y = p.getY(i), z = p.getZ(i); P.push(b[0] + x, b[1] + y, b[2] + z); N.push(x / l, y / l, z / l); const s = farg(b[1] + y, y / l, 0) * (TAT ? .40 : .62); K.push(s, s, s); G.push(.6); I.push(o + i); }
+    const g = mjukt(b[3] * .90, 2), p = g.attributes.position, o = P.length / 3; for (let i = 0; i < p.count; i++) { const l = b[3] * .9, x = p.getX(i), y = p.getY(i), z = p.getZ(i); P.push(b[0] + x, b[1] + y, b[2] + z); N.push(x / l, y / l, z / l); const s = farg(b[1] + y, y / l, 0) * (tat ? .40 : .62); K.push(s, s, s); G.push(.6); I.push(o + i); }
     const n = Math.round(per * b[3] * b[3]);
     for (let i = 0; i < n; i++) {
       const u = r() * 2 - 1, a = r() * PI * 2, q = Math.sqrt(1 - u * u), nx = q * cos(a), ny = u, nz = q * sin(a), R = b[3] * (.90 + r() * .16), x = b[0] + nx * R, y = b[1] + ny * R, z = b[2] + nz * R; if (nz < -.55 || inne(x, y, z, j)) continue;
@@ -131,7 +137,7 @@ export const markMaterial = (P = {}) => { const g = P.g || ['#4f9a2c', '#9ccb47'
         if (hx > .62) { float len = .22 + .55 * h21(vec2(rx, 11.)), wob = .30 * sin(vW.y * 7. + hx * 40.), dd = abs(fract(rxf) - .5 - wob * .5); float root = smoothstep(.11, .0, dd) * (1. - smoothstep(len * .55, len, ner)) * smoothstep(.0, .05, ner); jo = mix(jo, ${c3(rt)}, root * .5); }
         jo *= mix(1., .46, smoothstep(.9, 3.8, ner));
         float flik = .16 + .13 * brus(vec2(vW.x * 2.6, 3.)) + .07 * brus(vec2(vW.x * 9., 1.)); c = mix(c, jo, smoothstep(flik, flik + .04, ner)); c *= 1. - .38 * smoothstep(flik + .16, flik + .02, ner) * smoothstep(flik, flik + .03, ner); }
-      diffuseColor.rgb = mustig(c * vColor.rgb);`).replace('#include <lights_fragment_end>', KANT); }; return m; };
+      diffuseColor.rgb = mustig(c * vColor.rgb);`).replace('#include <lights_fragment_end>', KANT); }; return medKant(m); };
 // ---- vatten ----
 export const vattenMaterial = (P = {}) => { const w = P.w || ['#2f8fae', '#63c6cf'], d = P.d || ['#2b86a4', '#1b5f7c']; const m = new T.MeshStandardMaterial({ roughness: .12, transparent: true, opacity: .94 }); m.onBeforeCompile = s => { Object.assign(s.uniforms, tid); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = (modelMatrix * vec4(position, 1.)).xyz;');
   s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW; uniform float uT; ${GLSL}`).replace('#include <color_fragment>', `vec2 p = vec2(vW.x, vW.z > 2.0 ? vW.y + 4. : vW.z) * vec2(.9, 1.6); float a = brus(p * 2. + vec2(uT * .5, uT * .2)), b = brus(p * 2.6 - vec2(uT * .4, -uT * .3)); float ring = smoothstep(.06, .0, abs(a - b)); diffuseColor.rgb = mix(${c3(w[0])}, ${c3(w[1])}, brus(p * .5 + uT * .05)) + ring * .35; if (vW.z > 2.0) { float dj = clamp(-vW.y * .6 - .3, 0., 1.), cau = pow(brus(vec2(vW.x * 1.6 + uT * .25, vW.y * 2.6 - uT * .35)), 3.); diffuseColor.rgb = mix(${c3(d[0])}, ${c3(d[1])}, dj) + vec3(.42, .72, .78) * cau * .30 * (1. - .45 * dj) + vec3(.05, .08, .09) * smoothstep(.55, .95, sin(vW.y * 5. + vW.x * 1.1 + uT * 1.6) * .5 + .5); }`); }; return m; };

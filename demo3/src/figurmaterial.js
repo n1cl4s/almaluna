@@ -7,7 +7,7 @@ const UTSEENDE = {
 };
 export const sol = { uSol: { value: new T.Vector3(.5, .7, .5).normalize() } }, kantljus = { uKantL: { value: new T.Vector3() } }; // kantljus runt flickorna, tänds i vatten och mörker så att de syns
 // färgen på det tunna motljuset längs kanten; Den lysande skogen byter den för varje del
-export const KANTF = [.56, .48, .38], kantF = { uKantF: { value: new T.Vector3(...KANTF) } };
+export const KANT_FARG = [.58, .50, .36], kant = { uKantF: { value: new T.Color(...KANT_FARG) } }; // samma för figurer, byggen och mark
 
 // Mönster på kläderna, ritade i skarpa kanter direkt i materialet
 const topp = {
@@ -62,7 +62,7 @@ const oga = c => `glansF = .12; vec3 e = vec3(abs(q.x) - .060, q.y - .147, q.z -
 // Ett enda material per flicka: hud, tyg, hår, skor, ögon och mun ritas i samma ljus som banan.
 export function figurMaterial(vem, data, ar, slinga = false) {
   const c = UTSEENDE[vem], D = data.D, m = new T.MeshStandardMaterial({ roughness: .7, metalness: 0 }), u = { ...sol, uMun: ar.uMun, uTroja: ar.uTroja, uTrojT: { value: trojtext(vem === 'alma' ? 'ALMA' : 'LUNA', vem === 'alma' ? '9' : '10') } };
-  m.onBeforeCompile = s => { s.uniforms.uKantL = kantljus.uKantL; s.uniforms.uKantF = kantF.uKantF;
+  m.onBeforeCompile = s => { s.uniforms.uKantL = kantljus.uKantL; s.uniforms.uKantF = kant.uKantF;
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${slinga ? 'attribute vec2 lo; varying vec2 vLo;' : 'attribute vec4 fx;'} varying vec3 vB; varying vec2 vFx;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvB = position; ${slinga ? 'vLo = lo; vFx = vec2(mix(.62, 1., lo.y), 7.);' : 'vFx = vec2(fx.x / 255., fx.y);'}`);
