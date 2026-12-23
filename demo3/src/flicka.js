@@ -134,11 +134,20 @@ export class Flicka {
     rikta(Q[n1], d0, p0, V().subVectors(k, a), p); rikta(Q[n2], d0, p0, V().subVectors(e, k), p); P[n2].copy(k); P[n3].copy(e);
   }
   ansikte(dt, s) {
+    if (s.mark && this.varMark === false) this.blink = min(this.blink, .16); this.varMark = !!s.mark; // blinka efter landningen
+    this.festT = max(0, (this.festT || 0) - dt); // main.js sätter festT vid kombo och perfekt studs
+    this.stilla = s.mark && abs(s.vx) < .3 ? (this.stilla || 0) + dt : 0;
     this.blink -= dt; if (this.blink < 0) this.blink = 1.6 + Math.random() * 3.4; this.bl = this.blink < .16 ? sin(this.blink / .16 * PI) : 0; const A = this.A;
     let m = s.dyk ? [1, .04, .9] : s.mark ? [1, abs(s.vx) > 2 ? (A ? .42 : .12) : (A ? .10 : 0), 1] : s.vy > 1 ? [1, A ? .75 : .45, 1] : [.5, .62, .78], br = s.mark ? (A ? .35 : .1) : s.vy > 0 ? 1 : 1.3, lid = s.mark ? (A ? 2.10 : 1.98) : 2.24;
     if (s.jubel || s.glad) { m = [1.15, A ? .9 : .65, 1.1]; br = .9; lid = 2; } if (s.broms) { m = [-.3, .35, .7]; br = 1.1; }
-    const e = 1 - exp(-dt * 14), lo = s.blick || [0, 0]; if (s.min && !s.dyk) { const M = { radd: [[-.35, .30, .82], 1.35, 2.35], glad: [[1.2, A ? .85 : .6, 1.12], .9, 1.95], forundran: [[.75, .16, .88], .85, 2.32], oj: [[.35, .85, .62], 1.3, 2.42], fokus: [[.7, .10, .9], -.2, 2.0] }[s.min]; if (M) [m, br, lid] = M; else if (s.min === 'sjung') { m = [.45, s.munK * .95, .74]; br = .7 + s.munK * .5; lid = 1.05; } }
-    if (s.ihop) { m = [.6, -.2, .9]; br = 1.2; lid = .7; } for (let i = 0; i < 3; i++) this.mun[i] += (m[i] - this.mun[i]) * e; this.brow += (br - this.brow) * e; this.lid += (lid - this.lid) * e; this.uMun.value.set(...this.mun, 0); this.look[0] += (lo[0] - this.look[0]) * e * .6; this.look[1] += (lo[1] - this.look[1]) * e * .6;
+    let blick = s.blick;
+    if (s.mark && !s.broms && abs(s.vx) > .85 * s.max) { m = [.1, 0, .86]; br = -.3; } // anstränger sig
+    if (!s.mark && !s.simma && !s.hang && abs(s.vy) > 9) { m = [.3, .9, .68]; br = 1.45; lid = 2.3; } // stort hopp eller långt fall
+    if (this.stilla > 3) { const c = (this.stilla - 3) % 6; if (c < 1.6) { m = [1.15, .12, 1.05]; br = .6; } if (!blick && c > 2.6 && c < 4.6) blick = [c < 3.6 ? .6 : -.6, .05]; }
+    const e = 1 - exp(-dt * 14), lo = blick || s.siktblick || [0, 0]; if (s.min && !s.dyk) { const M = { radd: [[-.35, .30, .82], 1.35, 2.35], glad: [[1.2, A ? .85 : .6, 1.12], .9, 1.95], forundran: [[.75, .16, .88], .85, 2.32], oj: [[.35, .85, .62], 1.3, 2.42], fokus: [[.7, .10, .9], -.2, 2.0] }[s.min]; if (M) [m, br, lid] = M; else if (s.min === 'sjung') { m = [.45, s.munK * .95, .74]; br = .7 + s.munK * .5; lid = 1.05; } }
+    if (s.ihop) { m = [.6, -.2, .9]; br = 1.2; lid = .7; }
+    if (this.festT > 0 && !s.dyk) { m = [1.25, .9, 1.15]; br = .9; lid = 1.85; } // fest, också mitt i en dans
+    if (s.skadad) { m = [-.45, .2, .72]; br = -.25; lid = .62; } /* träffad: kniper ihop ögonen */ for (let i = 0; i < 3; i++) this.mun[i] += (m[i] - this.mun[i]) * e; this.brow += (br - this.brow) * e; this.lid += (lid - this.lid) * e; this.uMun.value.set(...this.mun, 0); this.look[0] += (lo[0] - this.look[0]) * e * .6; this.look[1] += (lo[1] - this.look[1]) * e * .6;
   }
   syns(v) { this.mesh.visible = this.hm.visible = v; }
 }
