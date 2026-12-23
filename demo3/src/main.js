@@ -120,7 +120,7 @@ const resHjalp = () => ({ S, ljud, P, saga: (t, s, vem) => { const q = borta[vem
 // under jord och i köpcentret är ljuset ett annat
 const VARM = [new T.Color('#ffd9ae'), new T.Color('#ffe2c8')], ljusZon = (dt, direkt) => { const z = bana.ljus?.(kam.x, dt, direkt); if (!z) return; ljus.intensity = tema.solI * z.sol; fyll.intensity = tema.fyllI * z.fyll; ljus.color.set(tema.sol).lerp(VARM[0], z.varm || 0); fyll.color.set(tema.fyll).lerp(VARM[1], z.varm || 0); if (z.solF) { ljus.color.copy(z.solF); fyll.color.copy(z.fyllF); scen.fog.color.copy(z.dimma); } scen.environmentIntensity = tema.env * z.env; P.inne = bana.inne(kam.x); };
 let bytTill = 0, iVagn = false; const tillKartan = () => { localStorage.setItem('alma3d-bana', BAN.id); sessionStorage.setItem('alma3d-direkt', '1'); location.hash = 'karta'; location.reload(); };
-// när systern är borta finns ett hjärta en bit framför, på ungefär samma höjd. Missar man det kommer ett nytt
+// när systern är borta sitter hon i en glaslåda en bit framför. Kommer man förbi den ställs den fram igen
 const MATSORT = { alma: 'choklad', luna: 'mjölk' }, nasMat = a => !(a.x > bana.tunnel.x0 && a.x < bana.tunnel.x1 && a.y < mark(a.x) + bana.tunnel.h);
 const LADA = glaslada(scen);
 // lådan ställs en bit framför, på mark eller tak i samma höjd, jämnt underlag och fritt ovanför så att man kan hoppa på den
