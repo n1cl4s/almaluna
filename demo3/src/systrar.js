@@ -1,6 +1,6 @@
 // Livet mellan systrarna: Alma kickar boll och Luna sjunger när de stannar, de håller varandra i handen i lugna partier,
 // pekar på hemligheter, vinglar vid kanter, visar miner och dansar när banan är klar. main.js frågar av[vem] när figurerna ritas.
-import * as T from 'three';
+import * as T from 'three'; import { fotboll } from './fotboll.js';
 const { sin, cos, PI, abs, max, min, hypot, sign, floor, exp, random } = Math, clamp = (v, a = 0, b = 1) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, mjuk = (a, b, k, dt) => a + (b - a) * (1 - exp(-k * dt));
 const VANTA = 1.5; // så länge står de stilla innan de hittar på något
 // Lunas visa: steg i skalan och längd i åttondelar. Tonarten hämtas ur banans egen musik
@@ -9,9 +9,7 @@ const NOTF = ['#ffb0e0', '#a8f0ff', '#ffe58a', '#c8b0ff'];
 
 export function systrar({ scen, P, FL, ljud }) {
   // ---- bollen ----
-  const g = new T.IcosahedronGeometry(.15, 5).toNonIndexed(), hörn = new T.IcosahedronGeometry(1, 0).attributes.position, H = []; for (let i = 0; i < hörn.count; i++) { const v = new T.Vector3().fromBufferAttribute(hörn, i).normalize(); if (!H.some(q => q.distanceTo(v) < .1)) H.push(v); }
-  { const p = g.attributes.position, f = new Float32Array(p.count * 3), m = new T.Vector3(); for (let i = 0; i < p.count; i += 3) { m.set(0, 0, 0); for (let k = 0; k < 3; k++) m.add(new T.Vector3().fromBufferAttribute(p, i + k)); m.normalize(); const d = max(...H.map(h => h.dot(m))), s = d > .935 ? .03 : .92; for (let k = 0; k < 9; k++) f[i * 3 + k] = s; } g.setAttribute('color', new T.BufferAttribute(f, 3)); const n = p.clone(); g.setAttribute('normal', n); for (let i = 0; i < n.count; i++) { m.fromBufferAttribute(n, i).normalize(); n.setXYZ(i, m.x, m.y, m.z); } }
-  const boll = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: .45, emissive: '#30343c' })); boll.castShadow = true; boll.visible = false; scen.add(boll); const B = { lage: 0, s: 0, T: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, ph: 0 };
+  const boll = fotboll(.15); boll.visible = false; scen.add(boll); const B = { lage: 0, s: 0, T: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, ph: 0 };
   // ---- noterna som stiger ur sången ----
   const notT = typ => { const c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d'); q.lineCap = 'round'; for (const [f, w] of [['#2a1a4a', 10], ['#ffffff', 0]]) { q.fillStyle = q.strokeStyle = f; const hv = (x, y) => { q.beginPath(); q.ellipse(x, y, 19 + w / 2, 14 + w / 2, -.4, 0, 6.3); q.fill(); }, st = (a, b, x, y, l) => { q.lineWidth = l + w; q.beginPath(); q.moveTo(a, b); q.lineTo(x, y); q.stroke(); }; if (typ) { hv(36, 98); hv(88, 88); st(52, 94, 52, 34, 8); st(104, 84, 104, 24, 8); st(52, 36, 104, 26, 15); } else { hv(48, 96); st(64, 92, 64, 24, 8); q.lineWidth = 9 + w; q.beginPath(); q.moveTo(64, 26); q.quadraticCurveTo(72, 48, 96, 58); q.stroke(); } } const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }, NT = [notT(0), notT(1)];
   const noter = Array.from({ length: 9 }, (_, i) => { const o = new T.Sprite(new T.SpriteMaterial({ map: NT[i % 2], transparent: true, depthWrite: false, fog: false })); o.visible = false; o.renderOrder = 6; scen.add(o); return { o, t: 9, x: 0, y: 0, d: 1 }; }); let ni = 0;

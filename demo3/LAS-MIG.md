@@ -63,4 +63,4 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 
 ## Figurernas utseende och rörelser
 
-`verktyg/forma.js` skulpterar kropp, hår och kläder (`npm run form`). Trycket på kläderna målas i `src/klader.js`, färgerna står i `UTSEENDE` i `src/figurmaterial.js` och de lösa hårslingorna byggs i `byggHar` i `src/flicka.js`. Alma har uppsatt hår i spänne och svart tröja med nummer 10, Luna långt utsläppt hår och mönstrade joggingbyxor. Danserna är nyckelposer (`DANSA`, `DANSL`) och gesterna när de står stilla ligger i `GEST`, allt i `src/poser.js`.
+`verktyg/forma.js` skulpterar kropp, ansikte, hår och kläder (`npm run form`). Färgerna står i `UTSEENDE` i `src/figurmaterial.js` och de lösa hårslingorna byggs i `byggHar` i `src/flicka.js`. Danserna är nyckelposer (`DANSA`, `DANSL`) och gesterna när de står stilla ligger i `GEST`, allt i `src/poser.js`. Alla fotbollar kommer ur `src/fotboll.js`.

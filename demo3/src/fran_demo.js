@@ -1,28 +1,25 @@
 // Saker från 2D-spelets Skolgård (mappen demo), ombyggda i banans egen stil: skolhus, klätternät, lådor, däckgunga, lektorn, mål, bokstäver och boll.
-import * as T from 'three'; import { Bygg, laga } from './bygge.js';
+import * as T from 'three'; import { fotboll } from './fotboll.js'; import { Bygg, laga } from './bygge.js';
 const { sin, cos, PI, floor, min } = Math, MORK = '#2b3a42', PLAT = '#d9d4c6', TAKP = '#46574f', TEGEL = '#a8452f', TRA = '#b9803f', TRA2 = '#9a6230';
 // bollarna: samma mönster på den lilla fotbollen och de stora som rullar
 const klotG = (r, d, farg) => { const g = new T.IcosahedronGeometry(r, d), q = g.attributes.position, K = [], N = [], v = new T.Vector3(); for (let i = 0; i < q.count; i++) { v.fromBufferAttribute(q, i).normalize(); N.push(v.x, v.y, v.z); K.push(...farg(v)); } g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T.Float32BufferAttribute(K, 3)); return g; };
 const linj = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, bl = (a, b, k) => a.map((q, i) => q + (b[i] - q) * k), fg = h => { const c = new T.Color(h); return [c.r, c.g, c.b]; };
 const HORN = (() => { const g = (1 + Math.sqrt(5)) / 2, H = []; for (const a of [1, -1]) for (const b of [g, -g]) H.push([0, a, b], [a, b, 0], [b, 0, a]); return H.map(h => new T.Vector3(...h).normalize()); })();
 const BOLLF = {
-  // fotboll: svarta femhörningar och tunna grå sömmar mellan de vita fälten
-  boll: v => { const d = HORN.map(h => h.dot(v)).sort((a, b) => b - a), svart = linj(.936, .943, d[0]), som = (1 - linj(.004, .016, d[0] - d[1])) * (1 - svart); return bl(bl([.96, .96, .98], [.42, .44, .5], som * .8), [.05, .05, .07], svart); },
   // basketboll: orange med svarta sömmar
   basket: v => { const s = Math.min(Math.abs(v.x), Math.abs(v.y), Math.abs(Math.abs(v.x) - .66 - .12 * v.y * v.y)); return bl(fg('#1d1410'), bl(fg('#e8702a'), fg('#f08a3c'), .5 + .5 * v.y), linj(.018, .034, s)); },
   // badboll: sex färgglada fält och vita knoppar
   bad: v => { const a = (Math.atan2(v.y, v.x) / (Math.PI * 2) + 1) % 1 * 6, i = Math.floor(a), F = ['#ff4d5e', '#ffffff', '#2f9df0', '#ffd23f', '#ffffff', '#3cc46a'].map(fg), k = linj(.93, 1, a - i); return bl(bl(F[i], F[(i + 1) % 6], k), [1, 1, 1], linj(.955, .963, Math.abs(v.z))); },
 };
 const bollM = new T.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: 0 });
-export const storBoll = (typ, r, scen) => { const o = new T.Mesh(klotG(r, 34, BOLLF[typ]), bollM); o.castShadow = o.receiveShadow = true; scen.add(o); return o; };
+export const storBoll = (typ, r, scen) => { const o = typ === 'boll' ? fotboll(r, 9) : new T.Mesh(klotG(r, 34, BOLLF[typ]), bollM); o.castShadow = o.receiveShadow = true; scen.add(o); return o; };
 // skolgårdens småsaker: cyklar, bokstäverna S K O L A och fotbollen man kan sparka på
 export function skolsaker({ b, mesh, scen, mark }) {
   let nr = 0; const cykel = x => { const f = ['#2f6a4c', '#b8402f', '#3a6f96'][nr++ % 3]; const B = b(x), z = -1.0, y = mark(x) + .42; for (const q of [-.52, .52]) { B.lagg(new T.TorusGeometry(.36, .04, 8, 24), '#23262e', 7, laga(x + q, y, z)); for (let i = 0; i < 4; i++) B.lada(.68, .012, .012, '#cfd4d8', 4, laga(x + q, y, z, 0, 0, i * PI / 4), .003); } for (const [a, c] of [[[-.52, 0], [-.18, .42]], [[-.18, .42], [.38, .46]], [[.38, .46], [0, 0]], [[0, 0], [-.18, .42]], [[-.52, 0], [0, 0]], [[.36, .56], [.52, 0]]]) B.mellan([x + a[0], y + a[1], z], [x + c[0], y + c[1], z], .026, .026, f, 4, 6); B.lada(.26, .06, .12, '#2a2320', 0, laga(x - .22, y + .52, z), .02).mellan([x + .34, y + .62, z + .18], [x + .34, y + .62, z - .18], .02, .02, '#2a2320', 4, 6); };
   const kurva = (P, stangd) => new T.CatmullRomCurve3(P.map(p => new T.Vector3(p[0], p[1], 0)), !!stangd).getPoints(30).map(p => [p.x, p.y]), FORM = { S: [kurva([[.23, .24], [.10, .37], [-.09, .37], [-.23, .25], [-.19, .08], [0, 0], [.19, -.08], [.24, -.25], [.09, -.37], [-.10, -.37], [-.24, -.24]])], K: [[[-.2, .38], [-.2, -.38]], [[.22, .38], [-.18, -.04]], [[-.04, .1], [.24, -.38]]], O: [kurva(Array.from({ length: 10 }, (_, i) => [sin(i / 5 * PI) * .27, cos(i / 5 * PI) * .38]), 1)], L: [[[-.17, .38], [-.17, -.38], [.22, -.38]]], A: [[[-.26, -.38], [0, .38], [.26, -.38]], [[-.16, -.12], [.16, -.12]]], M: [[[-.27, -.38], [-.23, .38], [0, -.04], [.23, .38], [.27, -.38]]], U: [kurva([[-.21, .38], [-.21, -.06], [-.17, -.29], [0, -.38], [.17, -.29], [.21, -.06], [.21, .38]])], N: [[[-.21, -.38], [-.21, .38], [.21, -.38], [.21, .38]]] };
   const bm = new T.MeshStandardMaterial({ vertexColors: true, roughness: .3, emissive: '#ffffff', emissiveIntensity: .10 });
   const bokst = [], form = (c, i) => { const B = new Bygg(i + 60); for (const [R, f, z] of [[.17, '#2a1a5e', -.10], [.125, '#ffffff', -.03], [.085, i % 2 ? '#ff7ab4' : '#4fb8ff', .05]]) for (const l of FORM[c]) l.forEach((p, k) => { B.klot(R, f, 0, laga(p[0], p[1], z), 2); if (k) B.mellan([...l[k - 1], z], [...p, z], R, R, f, 0, 10); }); return B.geo(); }, bokstav = (i, x, y) => { const c = 'SKOLA'[i], g = new T.Group(), m = new T.Mesh(form(c, i), bm); m.castShadow = true; g.add(m); g.scale.setScalar(.82); scen.add(g); bokst.push({ c, x, y, g, tagen: 0, byt: (ny, j) => { m.geometry = form(ny, j); } }); };
-  const ico = new T.IcosahedronGeometry(1, 0).attributes.position, hor = []; for (let i = 0; i < ico.count; i++) hor.push(new T.Vector3().fromBufferAttribute(ico, i).normalize());
-  const bg = new T.IcosahedronGeometry(.27, 11), q = bg.attributes.position, K = [], N = [], v = new T.Vector3(); for (let i = 0; i < q.count; i++) { v.fromBufferAttribute(q, i).normalize(); N.push(v.x, v.y, v.z); const d = Math.max(...hor.map(h => h.dot(v))), s = d > .945 ? .07 : d > .925 ? .55 : .96; K.push(s, s, s * 1.02); } bg.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); bg.setAttribute('color', new T.Float32BufferAttribute(K, 3)); const bo = mesh(bg, new T.MeshStandardMaterial({ vertexColors: true, roughness: .4 }));
+  const bo = fotboll(.27, 7); scen.add(bo);
   return { cykel, bokstav, bokst, boll: { o: bo, x: 24.9, y: 0, vx: 0, vy: 0, hem: 24.9, r: .27, vat: 0 } };
 }
 // Repnät att klättra i, mellan två stolpar
