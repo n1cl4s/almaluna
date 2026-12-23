@@ -32,3 +32,7 @@ Efter Skolgården går spelet vidare till Emporia utan omladdning: `vidare` i `s
 Pengar: banor med `pengar: true` har mynt i stället för stjärnor. De går till plånboken (`alma3d-kassa`) och räcker till tågbiljetten (20 kr, `src/taget.js`) och matchtröjorna (100 kr styck, `PRIS` i `src/main.js`).
 
 Hopp och kombo: på banor med `rytm: true` är hoppen svävande (`G` och `tyngd` i `src/studsvag.js`), och `PERFEKT`, `MAGNET` och `VILA` överst i `src/spelare.js` bestämmer hur lätt det är att binda ihop dem. Nivåerna står i `KOMBON` i `src/main.js` och låter via `kombo`, `inkassera` och `tappad` i `src/ljud.js`.
+
+Kartan: `src/karta.js` ritar marken och styrningen, `src/kartstad.js` husen i de tre områdena (skolan, Hyllie, Värnhem). `NASTA` och `TAND` i `karta.js` avgör vilken bana som går att starta och vilka områden som är upplysta.
+
+Drömvärlden: `src/skog.js` är första banan (`#lysskog`), än så länge ett utkast av utseendet.
