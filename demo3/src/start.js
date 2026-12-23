@@ -1,8 +1,13 @@
 // Startar kartan, eller den bana som står efter # i adressen. Båda ligger i samma fil men bara den ena körs.
 import { valdBana } from './adress.js';
 import { BANOR } from './banor.js';
+import { intro } from './intro.js';
 // Från kartan till en bana laddas sidan inte om: då skulle webbläsaren tysta ljudet tills man trycker igen.
 const noder = () => [...document.body.childNodes].filter(n => n.nodeName !== 'SCRIPT'), rent = noder().map(n => n.cloneNode(true)), klass = document.body.className;
+const film = intro(); // efter att sidans noder sparats ovan, så att filmen inte följer med till nästa bana
 // startbilden hinner visas innan banan byggs
 const tillBanan = () => { noder().forEach(n => n.remove()); document.body.prepend(...rent); document.body.className = klass; requestAnimationFrame(() => setTimeout(() => import('./main.js').catch(() => location.reload()))); };
-if (BANOR.some(b => b.id === valdBana())) import('./main.js'); else import('./karta.js').then(k => k.vidStart(tillBanan));
+const starta = () => BANOR.some(b => b.id === valdBana()) ? import('./main.js') : import('./karta.js').then(k => k.vidStart(tillBanan));
+// ett tryck medan spelet byggs bakom startbilden sparas och räknas när det är klart
+film.then(visad => { if (!visad) return starta(); let tryckt = false; const ta = () => { tryckt = true; }, ruta = document.getElementById('start'); ruta.addEventListener('pointerdown', ta); addEventListener('keydown', ta);
+  setTimeout(() => starta().then(() => { ruta.removeEventListener('pointerdown', ta); removeEventListener('keydown', ta); if (tryckt) ruta.dispatchEvent(new PointerEvent('pointerdown')); }), 80); });
