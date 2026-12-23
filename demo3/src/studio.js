@@ -6,6 +6,7 @@ const l = new T.DirectionalLight('#fff0d8', 3.2); l.position.set(3, 5, 4); sol.u
 const g = new T.Mesh(new T.PlaneGeometry(30, 30).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#86a86a' })); g.receiveShadow = true; s.add(g);
 const cam = new T.PerspectiveCamera(28, innerWidth / innerHeight, .1, 50), d = laddaFigurer(), fl = [], S0 = { mark: true, vx: 0, vy: 0, max: 7, dir: 1 };
 // lista: [vem, x, läge, höjd, sekunder att simulera]
+window.LJUS = { l, s, r, sol };
 window.STUDIO = (lista, kam) => {
   for (const f of fl) f.syns(false);
   for (const [vem, x, st, hojd = 0, tid = 1.2] of lista) {

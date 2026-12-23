@@ -24,6 +24,8 @@ export class Flicka {
       for (let i = 0; i < 19; i++) { const u = i / 18 * 2 - 1, a = u * 1.72; L.push({ r: V(sin(a) * .131, hy + .150 - .008 * abs(u), -.026 - cos(a) * .118), out: V(sin(a), 0, -cos(a)), len: L0 * (1 - .06 * abs(u) + .08 * (ojamn(i) - .5)), w: .062, d: .018, vag: .002 }); }
       for (let i = 0; i < 13; i++) { const u = i / 12 * 2 - 1, a = u * 1.45; L.push({ r: V(sin(a) * .104, hy + .190 - .012 * abs(u), -.028 - cos(a) * .104), out: V(sin(a), 0, -cos(a)), len: L0 * (.88 + .12 * ojamn(i + 31)), w: .060, d: .016, vag: .003 }); }
     }
+    // slingor som faller förbi kinderna och ramar in ansiktet
+    for (const q of [1, -1]) { L.push({ r: V(q * .127, hy + .165, .046), out: V(q * .75, 0, .42), len: (A ? .34 : .42) * (q > 0 ? 1 : .92), w: .030, d: .012, vag: .010, fram: 1 }); L.push({ r: V(q * .122, hy + .185, .062), out: V(q * .70, 0, .55), len: (A ? .25 : .31) * (q > 0 ? .9 : 1), w: .017, d: .008, vag: .010, fram: 1 }); }
     for (const l of L) { l.p = []; l.o = []; for (let k = 0; k <= S; k++) { l.p.push(V()); l.o.push(V()); } l.seg = l.len / S; l.s = Math.random() * 9; }
     const rows = this.rows = S * 2 + 1, cnt = L.length * rows * R, g = this.hg = new T.BufferGeometry(), lo = new Float32Array(cnt * 2), idx = []; this.hp = new Float32Array(cnt * 3); this.hn = new Float32Array(cnt * 3);
     L.forEach((l, li) => { for (let r = 0; r < rows; r++) for (let j = 0; j < R; j++) { const i = (li * rows + r) * R + j; lo[i * 2] = j / R + li * .37; lo[i * 2 + 1] = r / (rows - 1); if (r < rows - 1) { const b = (li * rows + r) * R + (j + 1) % R; idx.push(i, i + R, b, b, i + R, b + R); } } });
@@ -49,10 +51,10 @@ export class Flicka {
       for (const m of M) m.set(0, 0, 0); for (const l of this.locks) if (!l.fram) for (let k = 1; k <= SEG; k++) M[k].add(l.p[k]).sub(l.p[0]); for (const m of M) m.divideScalar(samlade.length);
       for (const l of this.locks) { root.copy(l.rot); out.copy(l.ut);
         l.p[0].lerp(root, 1 / (steg - s)); l.o[0].copy(l.p[0]);
-        for (let k = 1; k <= SEG; k++) { const p = l.p[k], o = l.o[k], vx = p.x - o.x, vy = p.y - o.y, vz = p.z - o.z, w = vind * (1.2 + sin(this.t * 2.1 + l.s + k * .5)) * (k / SEG); o.copy(p); const lm = 1.45 * (k / SEG) * (.8 + .4 * sin(l.s)); p.x += vx * dr - (w + fart.x * lm) * h * h; p.y += vy * dr - (19 - 7 * blas * k / SEG + fart.y * lm * .8) * h * h; p.z += vz * dr + (w * .25 - fart.z * lm) * h * h; }
+        for (let k = 1; k <= SEG; k++) { const p = l.p[k], o = l.o[k], vx = p.x - o.x, vy = p.y - o.y, vz = p.z - o.z, w = vind * (1.2 + sin(this.t * 2.1 + l.s + k * .5)) * (k / SEG); o.copy(p); const lm = (l.fram ? .45 : 1.45) * (k / SEG) * (.8 + .4 * sin(l.s)); p.x += vx * dr - (w + fart.x * lm) * h * h; p.y += vy * dr - (19 - 7 * blas * k / SEG + fart.y * lm * .8) * h * h; p.z += vz * dr + (w * .25 - fart.z * lm) * h * h; }
         // formminne: rötterna är styvare än topparna
-        for (let k = 1; k <= SEG; k++) { const a = l.p[k - 1]; t3.copy(out).multiplyScalar(l.fram ? .12 : k < 3 ? .16 : .06).addScaledVector(up, -.95).normalize(); if (k > 2) { t2.subVectors(a, l.p[k - 2]).normalize(); t3.lerp(t2, .75).normalize(); } t3.multiplyScalar(l.seg * sc).add(a); l.p[k].lerp(t3, k === 1 ? .22 : k === 2 ? .08 * minne : .020 * minne); if (!l.fram && k > 1) l.p[k].lerp(t3.copy(l.p[0]).addScaledVector(M[k], l.len / medLen).addScaledVector(out, .03), .035 * minne); }
-        for (let it = 0; it < 2; it++) for (let k = 1; k <= SEG; k++) { const a = l.p[k - 1], b = l.p[k]; if (!it) kula(b, c, .137 * sc); if (k > 1 && !it) { kaps(b, sL, sR, .076 * sc); kaps(b, c0, c1, tr * sc); kula(b, nk, .066 * sc); const fz = d.subVectors(b, nk).dot(fr) - .040 * sc; if (fz > 0) b.addScaledVector(fr, -fz * .6); } d.subVectors(b, a); b.copy(a).addScaledVector(d, l.seg * sc / (d.length() || 1)); }
+        for (let k = 1; k <= SEG; k++) { const a = l.p[k - 1]; t3.copy(out).multiplyScalar(l.fram ? .12 : k < 3 ? .16 : .06).addScaledVector(up, -.95).normalize(); if (k > 2) { t2.subVectors(a, l.p[k - 2]).normalize(); t3.lerp(t2, .75).normalize(); } t3.multiplyScalar(l.seg * sc).add(a); l.p[k].lerp(t3, k === 1 ? .22 : l.fram ? .09 * minne : k === 2 ? .08 * minne : .020 * minne); if (!l.fram && k > 1) l.p[k].lerp(t3.copy(l.p[0]).addScaledVector(M[k], l.len / medLen).addScaledVector(out, .03), .035 * minne); }
+        for (let it = 0; it < 2; it++) for (let k = 1; k <= SEG; k++) { const a = l.p[k - 1], b = l.p[k]; if (!it) { kula(b, c, (l.fram ? .150 : .137) * sc); if (l.fram) { const ff = d.subVectors(b, c).dot(fr) - .070 * sc; if (ff > 0) b.addScaledVector(fr, -ff); /* aldrig framför ansiktet */ } } if (k > 1 && !it) { kaps(b, sL, sR, .076 * sc); kaps(b, c0, c1, tr * sc); kula(b, nk, .066 * sc); const fz = d.subVectors(b, nk).dot(fr) - .040 * sc; if (fz > 0 && !l.fram) b.addScaledVector(fr, -fz * .6); } d.subVectors(b, a); b.copy(a).addScaledVector(d, l.seg * sc / (d.length() || 1)); }
       }
     }
     this.nyHar = false; this.harForm(c, sc);
@@ -141,7 +143,7 @@ export class Flicka {
     // samma lugna min hela tiden, med stängd mun och ett litet leende. Det som lever är blicken, blinkningarna och en liten rörelse i brynen
     let blick = s.blick; if (this.stilla > 3 && !blick) { const c = (this.stilla - 3) % 6; if (c > 2.6 && c < 4.6) blick = [c < 3.6 ? .5 : -.5, .05]; }
     const e = 1 - exp(-dt * 9), lo = blick || s.siktblick || [0, 0], br = s.min === 'radd' || s.min === 'oj' ? .7 : s.min === 'fokus' ? .1 : .4, lid = s.ihop ? 1.0 : s.skadad ? .7 : 2.1;
-    this.brow += (br - this.brow) * e; this.lid += (lid - this.lid) * e; this.uMun.value.set(1, 0, 1, 0); this.look[0] += (lo[0] - this.look[0]) * e * .6; this.look[1] += (lo[1] - this.look[1]) * e * .6;
+    this.brow += (br - this.brow) * e; this.lid += (lid - this.lid) * e; this.le = (this.le ?? 1) + ((s.jubel || s.glad || s.min === 'glad' || !s.mark && s.vy > 1 ? 1.7 : 1) - (this.le ?? 1)) * e; /* större leende i hopp och fest */ this.uMun.value.set(this.le, 0, 1 + (this.le - 1) * .16, 0); this.look[0] += (lo[0] - this.look[0]) * e * .6; this.look[1] += (lo[1] - this.look[1]) * e * .6;
   }
   syns(v) { this.mesh.visible = this.hm.visible = v; }
 }

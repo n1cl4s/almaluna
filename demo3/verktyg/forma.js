@@ -54,13 +54,15 @@ function figur(G) {
   const footY = ank(1)[1], J = {};
   const hy = D.head, O = y => hy + y; // y inne i huvudet
   // ---- huvud ----
-  const eyeC = q => [q * .060, O(.150), .0755], eR = .0465;
-  const face = U(.06, ell([0, O(.185), -.012], [.137, .135, .142]), ell([0, O(.115), .028], luna ? [.096, .090, .096] : [.101, .088, .097]), sph([0, O(luna ? .040 : .047), .068], luna ? .031 : .033));
-  const cheeks = U(.05, face, ...[1, -1].map(q => ell([q * .062, O(.100), .078], luna ? [.031, .029, .030] : [.034, .031, .032])));
-  const nose = U(.013, cheeks, ell([0, O(.1150), .1290], [.0082, .0070, .0092]), ell([0, O(.140), .1200], [.0048, .022, .0076]), ...[1, -1].map(q => sph([q * .0074, O(.1120), .1255], .0050))); // liten och mjuk
-  const lips = U(.012, nose, ell([0, O(.0735), .1115], [.0245, .0072, .0135]), ell([0, O(.0625), .108], [.0205, .0080, .0130]));
+  const EY = .143, EX = .0615, eyeC = q => [q * (EX - .0005), O(EY), .0755], eR = .0465;
+  const face = U(.06, ell([0, O(.185), -.012], [.137, .135, .142]), ell([0, O(.115), .028], luna ? [.095, .092, .096] : [.104, .088, .098]), sph([0, O(luna ? .036 : .046), .070], luna ? .027 : .028));
+  const cheeks = U(.05, face, ...[1, -1].map(q => ell([q * .062, O(.097), .078], luna ? [.031, .030, .031] : [.037, .034, .034])));
+  const nose = U(.013, cheeks, ell([0, O(.1100), .1295], [.0098, .0078, .0102]), ell([0, O(.134), .1200], [.0048, .022, .0072]), ...[1, -1].map(q => sph([q * .0086, O(.1072), .1255], .0052))); // liten och mjuk
+  const lips = U(.012, nose, ell([0, O(.0765), .1125], [.0265, .0066, .0130]), ell([0, O(.0655), .1095], [.0215, .0080, .0130]));
   const ears = U(.02, lips, ...[1, -1].map(q => Sub(.01, ell([q * .122, O(.135), -.012], [.013, .033, .023]), ell([q * .135, O(.137), -.004], [.008, .019, .012]))));
-  const cut = q => ell([q * .0605, O(.150), .128], luna ? [.0375, .0268, .060] : [.0385, .0296, .060]);
+  // ögonspringan: mandelform av två bågar, högre upptill och med yttre vrån lite uppåt. Samma mått som OGA i figurmaterial.js
+  const oW = .0400, oU = luna ? .0225 : .0250, oN = luna ? .0185 : .0200, oT = .14, bage = (h, x) => { const R = (oW * oW + h * h) / (2 * h); return Math.sqrt(max(0, R * R - x * x)) - (R - h); };
+  const cut = q => p => { const x = p[0] * q - EX, y = p[1] - O(EY) - oT * x, R1 = (oW * oW + oU * oU) / (2 * oU), R2 = (oW * oW + oN * oN) / (2 * oN); return max(Math.hypot(x, y - (oU - R1)) - R1, Math.hypot(x, y + (oN - R2)) - R2, .068 - p[2]); };
   const sockets = Sub(.010, ears, cut(1), cut(-1));
   const neck = cap([0, D.neck - .05, -.018], [0, O(.06), -.008], luna ? .047 : .044, .046);
   const head = U(.03, sockets, neck);
@@ -72,20 +74,22 @@ function figur(G) {
     parts.push({ k: 'eye', f: sph(c, eR), lo: add(c, [-.06, -.06, -.06]), hi: add(c, [.06, .06, .06]), h: .0062, w: () => [[B['eye' + E], 1]], noAO: 1 });
     parts.push({ k: 'lid', half: [c, eR + .0026], w: () => [[B['lid' + E], 1]], noAO: 1 });
     // fransar längs ögats övre kant
-    const pts = []; for (let i = 0; i <= 8; i++) { const a = mix(.16 * PI, 1.0 * PI, i / 8), r = i < 2 ? 1.10 : 1.0; const aa = i === 0 ? .10 * PI : a; pts.push(onFace(q * (.0605 + cos(aa) * .0385 * (i === 0 ? 1.28 : r)), O(.150) + sin(aa) * (luna ? .0286 : .0312) * (i === 0 ? 1.15 : 1), .0005)); }
-    const lash = U(.003, ...pts.slice(1).map((p, i) => cap(pts[i], p, i === 0 ? .0014 : mix(.0042, .0022, i / 7), mix(.0042, .0020, (i + 1) / 8))));
-    parts.push({ k: 'lash', f: lash, lo: [min(q * .005, q * .13), O(.12), .03], hi: [max(q * .005, q * .13), O(.20), .16], h: .0032, w: () => [[B.head, 1]], noAO: 1 });
-    const bp = []; for (let i = 0; i <= 6; i++) { const t = i / 6; bp.push(onFace(q * mix(.028, .083, t), O(luna ? .2035 : .206) + sin(t * PI * .78) * .0105 - t * .001, .001)); }
-    parts.push({ k: 'hair', f: U(.004, ...bp.slice(1).map((p, i) => cap(bp[i], p, mix(.0046, .0022, (i / 6) ** 1.2), mix(.0046, .0022, ((i + 1) / 6) ** 1.2)))), lo: [min(q * .01, q * .12), O(.18), .02], hi: [max(q * .01, q * .12), O(.24), .16], h: .0036, w: () => [[B['brow' + E], 1]], noAO: 1 });
+    const pts = [onFace(q * (EX + oW * 1.24), O(EY) + oT * oW * 1.24 + .0095, .0006)]; for (let i = 0; i <= 8; i++) { const x = mix(oW * 1.02, -oW * .95, i / 8); pts.push(onFace(q * (EX + x), O(EY) + oT * x + bage(oU, min(x, oW)) + .0008, .0006)); }
+    const lash = U(.003, ...pts.slice(1).map((p, i) => cap(pts[i], p, i ? mix(.0050, .0018, (i - 1) / 8) : .0012, mix(.0050, .0016, i / 8))));
+    parts.push({ k: 'lash', f: lash, lo: [min(q * .005, q * .14), O(.11), .03], hi: [max(q * .005, q * .14), O(.20), .16], h: .0021, w: () => [[B.head, 1]], noAO: 1 });
+    const bp = []; for (let i = 0; i <= 8; i++) { const t = i / 8; bp.push(onFace(q * mix(.0215, .0930, t), O(luna ? .1835 : .1865) + .0175 * sin(t ** .85 * PI * .80) - .003 * t, .0002)); } // mjukt böjda, tjockast innerst
+    parts.push({ k: 'hair', f: U(.004, ...bp.slice(1).map((p, i) => cap(bp[i], p, mix(.0064, .0016, (i / 8) ** 1.1), mix(.0064, .0016, ((i + 1) / 8) ** 1.1)))), lo: [min(q * .01, q * .12), O(.18), .02], hi: [max(q * .01, q * .12), O(.24), .16], h: .0024, w: () => [[B['brow' + E], 1]], noAO: 1 });
   }
   // ---- hår på huvudet ----
   const partX = luna ? .002 : .022;
-  const strand = p => { const a = atan2(p[0], max(.02, p[1] - O(.12))); /* kammens spår: från pannan och rakt bakåt */ return (.0014 * sin(a * 17 + 1.2 * sin(a * 5))) * (1 - ss(.55, .95, abs(a))); };
-  const capF = U(.03, ell([0, O(.190), -.020], [.1485, .1500, .156]), /* rundas in mot nacken, så att längden täcker kanten */ ell([0, O(.128), -.044], [.141, .100, .098]));
-  /* bakåtkammat: hög, mjuk hårfäste runt pannan, och håret faller över öronen */ const line = U(.030, ell([0, O(.105), .165], [.130, .172, .128]), ell([0, O(.080), .150], [.22, .118, .132]));
+  const strand = p => { const x = p[0] - partX, y = p[1] - O(.31), z = p[2] + .02, a = atan2(z, .05 + abs(x) + max(0, -y) * .75); return .0009 * sin(a * 9 + (x > 0 ? 1.3 : 0)) * ss(.02, .09, abs(x) + max(0, -y)) * ss(.08, -.02, p[2]) + .0060 * exp(-((x / .0075) ** 2)) * ss(.20, .27, p[1] - hy) * ss(-.14, -.04, p[2]); };
+  const capF = U(.03, ell([0, O(.190), -.020], [.1460, .1495, .155]), ell([0, O(.128), -.044], [.140, .100, .098]));
+  const line = ell([0, O(.085), .165], [luna ? .108 : .112, luna ? .172 : .170, .135]);
   let hair = Sub(.016, capF, line, pl([0, 1, .55], [0, O(-.005), -.03]));
   const lock = (pts, r, k = .02) => U(k, ...pts.slice(1).map((p, i) => cap(pts[i], p, r[i], r[i + 1])));
-  /* ett enda hår: ingen lugg eller slinga ovanpå */ const h0 = hair; hair = p => h0(p) + strand(p);
+  // luggen delar sig i mittbenan och sveper ut förbi tinningarna, tunn så att den hör ihop med resten
+  const sv = q => lock([[.012, .316, .058], [.042, .300, .082], [.074, .270, .088], [.102, .232, .078], [.120, .192, .058]].map(([x, y, z]) => [q * x + partX * max(0, 1 - x * 9), O(y), z]), [.006, .0075, .0085, .009, .008], .03);
+  hair = U(.045, hair, sv(1), sv(-1)); const h0 = hair; hair = p => h0(p) + strand(p);
   parts.push({ k: 'hair', f: hair, lo: [-.19, O(-.06), -.20], hi: [.19, O(.36), .17], h: .0075, w: () => [[B.head, 1]] });
   // ---- armar och händer ----
   for (const q of [1, -1]) {
