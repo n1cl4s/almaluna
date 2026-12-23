@@ -2,8 +2,8 @@ import * as T from 'three'; import { trojtext } from './troja.js';
 const C = h => { const c = new T.Color(h); return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; };
 const f4 = v => { const s = v.toFixed(4); return s; };
 const UTSEENDE = {
-  alma: { skin: '#d9a481', blush: '#d0705c', hair: '#1a1210', hairHi: '#5c463a', iris: '#3b2214', lip: '#bb625c', pants: '#17181d', sock: '#f6f6f3', shoe: '#1b1c22', sole: '#ffffff', lace: '#eef0f2' },
-  luna: { skin: '#d8a583', blush: '#cf6e5b', hair: '#1a1210', hairHi: '#5a4033', iris: '#3f2616', lip: '#bb625c', pants: '#f0eee9', sock: '#f6f6f3', shoe: '#1b1c22', sole: '#fbfaf6', lace: '#fbfbfb' },
+  alma: { skin: '#d9a481', blush: '#d0705c', hair: '#140d0b', hairHi: '#4a342a', iris: '#3b2214', lip: '#bb625c', pants: '#17181d', sock: '#f6f6f3', shoe: '#1b1c22', sole: '#ffffff', lace: '#eef0f2' },
+  luna: { skin: '#d8a583', blush: '#cf6e5b', hair: '#291a13', hairHi: '#7c5640', iris: '#3f2616', lip: '#bb625c', pants: '#f0eee9', sock: '#f6f6f3', shoe: '#1b1c22', sole: '#fbfaf6', lace: '#fbfbfb' },
 };
 export const sol = { uSol: { value: new T.Vector3(.5, .7, .5).normalize() } }, kantljus = { uKantL: { value: new T.Vector3() } }; // kantljus runt flickorna, tänds i vatten och mörker så att de syns
 // färgen på det tunna motljuset längs kanten; Den lysande skogen byter den för varje del
@@ -88,7 +88,7 @@ export function figurMaterial(vem, data, ar, slinga = false) {
       float kant(float a, float b, float x){ float w = fwidth(x) * .8 + .0004; return smoothstep(a - w, a + w, x) * (1. - smoothstep(b - w, b + w, x)); }`)
       .replace('#include <color_fragment>', `
       int k = int(vFx.y + .5); aoF = clamp(vFx.x, .001, 1.); harF = 0.; hudF = 0.; tygF = 0.; glansF = .7; vec3 col = vec3(1.), gl = vec3(0.); vec3 q = vB - vec3(0., ${f4(data.hy)}, 0.);
-      ${slinga ? `harF = 1.; glansF = .48; float gr = sin(vLo.x * 25.1 + 1.7 * sin(vLo.x * 6.28)) * .5 + .5; gr = mix(gr, .5, vLo.y * .5); col = mix(${C(c.hair)} * mix(.74, 1.30, gr), ${C(c.hairHi)}, pow(gr, 5.) * .42); ` : `
+      ${slinga ? `harF = 1.; glansF = .48; float gr = brus(vec2(vLo.x * 34., vLo.y * 2.2)) * .65 + brus(vec2(vLo.x * 83., vLo.y * 5.)) * .35; gr = smoothstep(.18, .82, gr); col = mix(${C(c.hair)} * mix(.74, 1.30, gr), ${C(c.hairHi)}, pow(gr, 5.) * .42); ` : `
       if (k <= 1) { hudF = 1.; glansF = .46; col = ${C(c.skin)}; if (k == 0) { ${ansikte(c, 0)} } else if (uTroja > .5) { ${matchtroja(vem, D)} } }
       else if (k == 2) { tygF = 1.; glansF = .86; if (uTroja > .5) { ${matchtroja(vem, D)} } else { ${topp[vem](D)} } }
       else if (k == 3) { tygF = 1.; glansF = .9; col = ${C(c.pants)}; ${byx[vem](D)} }
