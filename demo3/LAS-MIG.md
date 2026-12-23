@@ -52,3 +52,11 @@ Extreme Zone slutar med att golvet öppnar sig (`halSteg` i `src/main.js`) och `
 7. Lillmånen: lossa tre skuggknutar
 
 Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll (på dator piltangenterna eller WASD). Hopp är ett snabbt simtag med snurr. Nära ytan blir det ett språng ur vattnet, och en hopkrupen blåsfisk pyser i väg. Kroppen ritas av `dyk` i `src/poser.js`.
+
+## Systrarna, gömda rum och giftigt vatten
+
+- **Systerkast** (`kast()` i `src/spelare.js`): Byt i luften slungar upp systern. En gång per lufttur, och en levande kombo fortsätter. Tillsammans med ett hopp når man drygt fem meter.
+- **Studs på faror** (`parad` i `src/main.js`): trycker man Hopp i luften strax före en träff studsar man på faran. `S.bash` talar om det för den som träffade. Nattmalens frön och spottarnas kulor går i retur.
+- **Livet mellan systrarna** (`src/systrar.js`): Alma jonglerar och Luna sjunger när de stannar, hand i hand i lugna partier (`bana.lugn`), pekar på gömda rum, vinglar vid kanter, miner och slutdans.
+- **Gömda rum** (`src/gomda.js`): fyra nattglim per drömbana. De man hittat sparas i `alma3d-gomda` och bor vid banans början.
+- **Vatten**: allt djupt vatten går att simma i. Har vattnet `gift` simmar man på ytan och tappar tio procent i sekunden (`energi.GIFT`).
