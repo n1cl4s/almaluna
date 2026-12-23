@@ -91,3 +91,16 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 - **Gruvvagnen** (`vagn`): `RALS`, `HAL` (glapp), `BOM` (hoppa) och `HANG` (hoppa inte) i `grotta.js`.
 - **Farofärgen** är giftgrön.
 - **Ståposen** heter `HJALTE` i `src/poser.js`, och vinden i håret (`vi`) sitter i `src/flicka.js`. Efter `VANTA` sekunder (`src/systrar.js`) börjar de med boll och sång.
+
+## Molnriket
+
+`src/moln.js` är banan, `src/molnliv.js` det som blåser och lever i den. Den kommer efter Klockgrottan eller från kartan. Det finns ingen mark: allt står på moln, och faller man kommer man tillbaka till det senaste fasta molnet.
+
+- **Moln**: `B(x0, x1, y, {tunn, dx, dy})`. Tunna moln bär bara Alma (eller den som är ensam kvar).
+- **Uppvindar**: `G.vind(x0, x1, y0, y1)`. Luna stiger när hopp hålls in. `G.vack(...)` är en vind som sover tills Alma sparkat igång snurran.
+- **Tvättlinan**: `G.lina([[x, y], ...])`, varje punkt är en studs.
+- **Draken** (`G.drake`): håll in hopp för att stiga. `ringar` ger fart, `puffar` och `pelare` gör ont.
+- **Blixtar**: `G.blixt(x, y, höjd, takt, förskjutning)`. De varnar alltid en sekund innan.
+- **Stormkungen** (`G.kung`): står man bakom en hel vindsnurra när han blåser vänds vinden mot honom.
+- **Farofärgen** är mörkgrått med gult.
+
