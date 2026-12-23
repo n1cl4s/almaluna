@@ -1,6 +1,6 @@
 // Drömvärlden, bana 1: den lysande skogen. Målade siluetter i dis, bakljus och glödande växter. Allt är eget, inget är hämtat ur något annat spel.
 // Sju delar med var sin idé och färg: gläntan, lila träsket, inne i jätteträdet, rotrutschen, mossjätten, skuggvågen och Nattmalen. Det som lever finns i skogsliv.js.
-import * as T from 'three'; import { Bygg, laga, tid, slump } from './bygge.js'; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { liv } from './skogsliv.js'; import { gomda } from './gomda.js'; import { bana as flykt } from './studsvag.js';
+import * as T from 'three'; import { Bygg, laga, tid, slump } from './bygge.js'; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { liv } from './skogsliv.js'; import { gomda } from './gomda.js'; import { kantljus } from './figurmaterial.js'; import { bana as flykt } from './studsvag.js';
 const { sin, cos, PI, abs, min, max, floor, hypot } = Math, v3 = f => { const c = new T.Color(f); return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; };
 
 // ---- en siluett av gammal skog: knotiga stammar, rötter, grenar, lövklasar, lianer och ormbunkar ----
@@ -132,8 +132,9 @@ export function skog(scen) {
     // båda har slut på energi: börja vid den senaste knoppen, men behåll allt man samlat och alla man befriat
     fortsatt(S) { const s = L.sista(); if (!s) return false; const p = v.plattor.find(q => q.typ === 'sten' && s.x > q.x0 && s.x < q.x1 && abs(q.yAt(s.x) - s.y) < .1) || null; saf = { x: s.x, y: s.y, p }; if (J.lage !== 'framme') J.nolla(); vag.nolla(); flod.nolla(); if (!boss.klar) { boss.hp = boss.max; boss.vaken = 0; boss.ater(); } this.tillbaka(S); return true; },
     ater() { L.nolla(); J.nolla(); vag.nolla(); flod.nolla(); saf = null; hej = 0; }, entre(S) { S.x = .8; S.y = M(S.x) + 13; S.vx = 0; S.vy = -2; S.mark = false; S.p = null; hej = 1; },
-    steg(dt, t, S, q) { c = q; KY = q.ky - 1; SY = S.y; HY += (S.y - HY) * (1 - Math.exp(-3 * dt)); L.koppla(q); L.steg(dt, t, S); J.steg(dt, t, S); vag.steg(dt, t, S); flod.steg(dt, t, S); SLEM.y = flod.pa ? flod.y : -99;
+    steg(dt, t, S, q) { c = q; KY = q.ky - 1; SY = S.y; HY += (S.y - HY) * (1 - Math.exp(-3 * dt)); L.koppla(q); L.steg(dt, t, S); J.steg(dt, t, S); vag.steg(dt, t, S); flod.steg(dt, t, S); SLEM.y = flod.pa ? flod.y : -99; { const inne = S.x > C0 && S.x < C1 && S.y < 26 ? 1 : 0; kantljus.uKantL.value.lerp(inne ? KVARM : KKALL, 1 - Math.exp(-2 * dt)); } /* en ljus kant så att de mörka kläderna syns mot natten */
       if (hej && S.mark) { hej += dt; if (hej > 1.4 && hej < 9) { hej = 10; q.saga('Var är vi?', 1.7, 'luna'); q.ljud.prat(4); } if (hej >= 10 && hej < 20 && (hej += dt) > 12.6) { hej = 20; q.saga('Det är som en dröm!', 1.9, 'alma'); q.ljud.prat(6); } }
       if (S.dod > 0 || !q.spelar) return; const d = vatten.find(w => S.x > w.x0 - .4 && S.x < w.x1 + .4);
       if (S.mark && !(d && !S.p) && (!S.p || S.p.typ === 'sten' && !S.p.rutsch) && !(vag.pa === 1 && S.x < vag.x + 6)) { const p = S.p; saf = { x: p ? min(p.x1 - .5, max(p.x0 + .5, S.x)) : S.x, y: 0, p }; saf.y = p ? p.yAt(saf.x) : M(saf.x); } } });
 }
+const KKALL = new T.Vector3(.13, .24, .30), KVARM = new T.Vector3(.26, .18, .12);

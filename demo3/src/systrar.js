@@ -41,7 +41,7 @@ export function systrar({ scen, P, FL, ljud }) {
       const stilla = c.spelar && S.mark && !c.inp && abs(S.vx) < .2 && S.dod <= 0 && !S.fast && !S.simma && !S.kryp && !S.rutsch && !S.vatten && !S.hang && !(S.p && S.p.typ === 'gunga'), oro = c.spelar ? c.oro : 0;
       // vingla på kanten
       let kant = 0; if (stilla && S.p) { const h = S.x - S.p.x0, v = S.p.x1 - S.x; if (v < .22 && c.golv(S.p.x1 + .5, S.y) < S.y - .9) kant = 1; else if (h < .22 && c.golv(S.p.x0 - .5, S.y) < S.y - .9) kant = -1; }
-      if (stilla && !kant && oro < .3) A.T += dt; else A.T = stilla ? min(A.T, .3) : 0; const akt = A.T > VANTA; if (akt && !A.akt) A.start = t; A.akt = akt ? 1 : 0;
+      if (stilla && !kant && oro < .3) A.T += dt; else A.T = stilla ? min(A.T, .3) : 0; const akt = A.T > VANTA; if (akt && !A.akt) A.start = t; A.akt = akt ? 1 : 0; const V = (A.T - VANTA) % 17, paus = akt && V > 10.5; /* efter en stund med boll och sång dansar de en vers tillsammans */
       // glädjedansen när banan är klar
       const dans = c.klar > .55 && S.mark && !c.fall;
       // handen i handen i lugna partier
@@ -50,9 +50,10 @@ export function systrar({ scen, P, FL, ljud }) {
       // peka på något gömt i närheten
       const m = c.spelar ? c.hemlig : null, pv = ens ? led : fv, kan = m && S.dod <= 0 && FL[pv].pos && (ens ? stilla : F.mark) && oro < .6; if (m && m !== A.sett && kan) { A.sett = m; ljud.oj(); } if (!m) A.sett = null; A.peka = mjuk(A.peka, kan ? 1 : 0, 9, dt); if (m) A.mal = m;
       if (A.peka > .03 && A.mal) { const f = FL[pv], dx = A.mal.x - f.pos.x; av[pv].hand = { p: vin[pv].set(A.mal.x, A.mal.y, f.pos.z + .6), k: A.peka, peka: 1, sida: dx * cos(f.yaw) > 0 ? 'L' : 'R' }; av[pv].blick = [clamp(dx * .3, -1, 1), clamp((A.mal.y - f.pos.y - 1.4) * -.25, -1, .6)]; av[pv].min = 'oj'; }
-      if (akt) { if (!ens || led === 'alma') Object.assign(av.alma, { akt: 'boll', bk: B.ph, typ, hand: null, min: 'fokus', vandMot: (FL.alma.pos.x < FL.luna.pos.x || ens ? 1 : -1) * .5 }); if (!ens || led === 'luna') Object.assign(av.luna, { akt: 'sang', hand: null, min: 'sjung', munK: A.mun, vandMot: (FL.luna.pos.x < FL.alma.pos.x || ens ? 1 : -1) * .35 }); }
+      if (paus) { for (const q of ['alma', 'luna']) if (!ens || led === q) { const v = q === 'alma', hv = FL[q].pos.x < FL[v ? 'luna' : 'alma'].pos.x || ens; Object.assign(av[q], { akt: 'dans', dT: V - 10.5, sn: 0, min: 'glad', hand: null, vandMot: (hv ? 1 : -1) * .22 }); } }
+      else if (akt) { if (!ens || led === 'alma') Object.assign(av.alma, { akt: 'boll', bk: B.ph, typ, hand: null, min: 'fokus', vandMot: (FL.alma.pos.x < FL.luna.pos.x || ens ? 1 : -1) * .5 }); if (!ens || led === 'luna') Object.assign(av.luna, { akt: 'sang', hand: null, min: 'sjung', munK: A.mun, vandMot: (FL.luna.pos.x < FL.alma.pos.x || ens ? 1 : -1) * .35 }); }
       else if (kant) { av[led].akt = 'vingla'; av[led].kant = kant * S.dir; av[led].min = 'radd'; }
-      if (dans) { A.slut += dt; const d = A.slut; for (const q of ['alma', 'luna']) { const v = q === 'alma', p = (d + (v ? 0 : .9)) % 3.6, sn = p > 2.5 && p < 3.4 ? (p - 2.5) / .9 : 0, e = sn * sn * (3 - 2 * sn); Object.assign(av[q], { akt: 'dans', dT: d, sn: sn > 0 ? sin(sn * PI) : 0, min: 'glad', hand: null, vandMot: (v ? .3 : -.2) + e * PI * 2 }); } } else A.slut = 0;
+      if (dans) { A.slut += dt; const d = A.slut; for (const q of ['alma', 'luna']) { const v = q === 'alma', p = (d + (v ? 0 : 1.1)) % 5.2, sn = p > 4.2 && p < 5.1 ? (p - 4.2) / .9 : 0, e = sn * sn * (3 - 2 * sn); Object.assign(av[q], { akt: 'dans', dT: d, sn: sn > 0 ? sin(sn * PI) : 0, min: 'glad', hand: null, vandMot: (v ? .3 : -.2) + e * PI * 2 }); } } else A.slut = 0;
       if (A.kast > 0) { A.kast -= dt; Object.assign(av[A.kastare], { akt: 'kast', min: 'glad', hand: null }); av[A.kastad].min = 'glad'; }
       for (const q of ['alma', 'luna']) { const a = av[q]; if (!a.min) a.min = oro > .3 ? 'radd' : c.spelar && S.kedja >= 5 ? 'glad' : c.lugn && c.spelar ? 'forundran' : null; }
       bollSteg(dt, t, av.alma.akt === 'boll' && !(ens && led !== 'alma'), S, c.golv); sangSteg(dt, t, av.luna.akt === 'sang' && !(ens && led !== 'luna'), c.bana);

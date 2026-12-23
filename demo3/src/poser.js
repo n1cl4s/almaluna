@@ -1,17 +1,63 @@
 // Alla rörelser. En pose är en platt lista tal, så vilka poser som helst kan blandas mjukt.
-// Alma: studsig, stora armar, höga knän. Luna: långa lugna steg, rak rygg, mjuka händer.
+// Var och en har sitt eget sätt att röra sig.
+// Alma: låg och bred, rullar axlarna, slänger armarna ut från kroppen, snabba kast och lutande huvud.
+// Luna: rak och lång, avslappnade steg med höften, stora mjuka armbågar i luften, spretande fingrar och håret över axeln.
 const { sin, cos, PI, max, abs } = Math, TAU = PI * 2; export const clamp = (v, a = 0, b = 1) => max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const F = 'hx hy hz hp hw hr sp sw sr cp cw cr nk hdp hdw hdr fLx fLy fLz fLp fLt kL fRx fRy fRz fRp fRt kR aLx aLy aLz eLx eLy eLz wL cuL aRx aRy aRz eRx eRy eRz wR cuR'.split(' ');
 export const N = F.length, ix = Object.fromEntries(F.map((f, i) => [f, i]));
 const set = (a, o) => { for (const k in o) a[ix[k]] = o[k]; return a; };
 export const pose = o => { const a = new Float32Array(N); for (const q of ['L', 'R']) { const g = q === 'L' ? 1 : -1; set(a, { ['a' + q + 'x']: g * .20, ['a' + q + 'y']: -.94, ['a' + q + 'z']: .10, ['e' + q + 'x']: g * .35, ['e' + q + 'z']: -1, ['cu' + q]: .35 }); } return set(a, o || {}); };
 
-export const vila = (A, t) => { const w = sin(t * (A ? 3.4 : 1.9)), b = sin(t * (A ? 3.4 : 1.9) + .8), lk = sin(t * .43);
+// armar som används ofta: hand i sidan, och knuten hand vid axeln
+const hoft = q => ({ ['a' + q + 'x']: (q === 'L' ? 1 : -1) * .30, ['a' + q + 'y']: -.62, ['a' + q + 'z']: .10, ['e' + q + 'x']: q === 'L' ? 1 : -1, ['e' + q + 'y']: 0, ['e' + q + 'z']: -.55, ['cu' + q]: .6 }), arm = (q, x, y, z, ex = .4, ey = -.8, ez = -.4, cu = .15) => { const g = q === 'L' ? 1 : -1; return { ['a' + q + 'x']: g * x, ['a' + q + 'y']: y, ['a' + q + 'z']: z, ['e' + q + 'x']: g * ex, ['e' + q + 'y']: ey, ['e' + q + 'z']: ez, ['cu' + q]: cu }; };
+// när de står stilla gör de små gester då och då: Luna sätter handen i sidan, drar håret bakom örat eller lägger armarna i kors, Alma rullar axlarna och gör ett litet danssteg
+const GEST = { L: [[1.2, 4.4, { ...hoft('L'), ...hoft('R'), hr: .10, hx: .045, sr: -.08, hdr: -.12 }], [6.0, 7.6, { ...arm('R', .06, .56, .20, 1, .2, -.1, .1), ...hoft('L'), hr: -.09, hx: -.03, cr: .08, hdr: -.22, hdw: -.25, hdp: -.06 }], [9.4, 12.6, { ...arm('L', -.26, -.30, .40, 1, -.6, -.1, .6), ...arm('R', -.26, -.18, .46, 1, -.6, -.1, .6), hr: -.09, hx: -.04, cp: -.10, hdr: .12, hdw: .22 }]], A: [[1.4, 2.9, { ...arm('L', .34, .06, .52, .9, -.5, -.1, .8), ...arm('R', .62, -.62, -.10), cw: .30, cr: .12, hdr: -.12, hy: -.06, fLx: .07, fRx: -.07 }], [2.9, 4.3, { ...arm('R', .34, .06, .52, .9, -.5, -.1, .8), ...arm('L', .62, -.62, -.10), cw: -.30, cr: -.12, hdr: .12, hy: -.06, fLx: .07, fRx: -.07 }], [6.6, 9.0, { ...arm('L', .72, -.18, .34, .5, -.8, -.4, .05), ...arm('R', .30, -.06, .50, .9, -.5, 0, .3), hr: .07, hdr: .14, hdw: .20 }]] };
+const GP = { L: GEST.L.map(([a, b, o]) => [a, b, pose({ hy: -.012, cp: -.05, fLx: .02, fRx: -.06, fRz: .08, kL: .1, kR: -.45, ...o })]), A: GEST.A.map(([a, b, o]) => [a, b, pose({ hy: -.035, cp: -.04, fLx: .045, fLz: .05, fRx: -.045, fRz: -.05, kL: .3, kR: -.3, ...o })]) };
+export const vila = (A, t) => { const b = vilaBas(A, t), T = t % (A ? 10.4 : 14); for (const [a, s, p] of GP[A ? 'A' : 'L']) { const u = ss(a, a + .42, T) * (1 - ss(s - .1, s + .42, T)); if (u > 0) for (let i = 0; i < N; i++) b[i] = mix(b[i], p[i] + (i === ix.hy ? .010 * sin(t * (A ? 6.8 : 2.4)) : 0), u); } return b; };
+const vilaBas = (A, t) => { const w = sin(t * (A ? 3.4 : 1.9)), b = sin(t * (A ? 3.4 : 1.9) + .8), lk = sin(t * .43);
   return A ? pose({ hx: .006 * lk, hy: -.030 + .014 * w, hp: .03, hw: .05, hr: .02 * lk, sp: .02, sw: .03, cp: -.04 + .02 * b, cw: -.04, hdp: .02 * w, hdw: .12 * lk, hdr: -.07 + .05 * lk, fLx: .035, fLz: .05, kL: .25, fRx: -.035, fRz: -.05, kR: -.25, aLx: .30, aLy: -.84 + .02 * b, aLz: .16, eLx: .8, eLz: -.8, cuL: .55, aRx: -.30, aRy: -.84 + .02 * b, aRz: .16, eRx: -.9, eRz: -.7, cuR: .55 })
     : pose({ hx: .035, hy: -.012 + .004 * w, hw: -.08, hr: -.07, sr: .05, sp: -.02, cp: -.02 + .018 * b, cr: .05, cw: .06, hdp: .03, hdw: -.06 + .14 * lk, hdr: .08, fLx: .02, fLz: -.02, fRx: -.06, fRz: .10, kL: .1, kR: -.45, aLx: .24, aLy: -.93, aLz: .08 + .01 * w, aRx: -.16, aRy: -.50, aRz: .34, eRx: -1, eRy: -.2, eRz: -.5, cuR: .5, cuL: .3 }); };
 
+// en följd av nyckelposer: [tid, delar]. Varje pose nås med en liten fart in och hålls sedan ett ögonblick
+const foljd = (K, bas, slut) => { const P = K.map(([t, o]) => [t, pose({ ...bas, ...o })]); return t => { t %= slut; let i = 0; while (i < P.length - 1 && P[i + 1][0] <= t) i++; const [a, p] = P[i], [b, q] = P[i + 1] || [slut, P[0][1]], u = clamp((t - a) / (b - a) * 1.18), e = u * u * (3 - 2 * u), o = new Float32Array(N); for (let k = 0; k < N; k++) o[k] = mix(p[k], q[k], e); return o; }; };
+// Lunas dans: armen sveper ut och upp över huvudet, håret kastas, korsade armar framför ansiktet, armbågarna ut och båda armarna i vädret
+const DANSL = foljd([
+  [0, { ...arm('R', .86, -.30, .30), ...hoft('L'), hr: -.10, hx: -.03, sr: .08, hdw: -.35, hdr: -.06 }],
+  [.32, { ...arm('R', .86, .28, .26), ...hoft('L'), hr: -.06, hdw: -.45, hdp: -.05 }],
+  [.64, { ...arm('R', .42, .88, .14, .9, .1, -.3), ...hoft('L'), hr: .10, hx: .04, sr: -.12, hdw: -.40, hdr: -.16, hdp: -.12 }],
+  [.98, { ...arm('R', .02, .70, -.12, 1, .5, -.1), ...hoft('L'), hr: .12, hx: .04, sr: -.14, cw: -.12, hdw: -.25, hdr: -.20, hdp: -.20 }],
+  [1.26, { ...arm('R', -.10, .08, .62, .8, -.7, 0), ...hoft('L'), hr: -.10, hx: -.03, sr: .12, cw: .30, hdw: .55, hdr: .22, hdp: .10 }],
+  [1.58, { ...hoft('R'), ...hoft('L'), hr: .10, cw: -.18, hdw: -.50, hdr: -.16, hdp: -.08 }],
+  [1.95, { ...arm('L', .92, .08, .22), ...arm('R', .92, .08, .22), hr: 0, cp: -.18, hdp: -.18, hy: -.03 }],
+  [2.28, { ...arm('L', -.18, .30, .60, .9, -.5, .1, .05), ...arm('R', -.18, .38, .56, .9, -.5, .1, .05), hdp: .08, hy: -.08 }],
+  [2.62, { ...arm('L', .10, .36, .44, 1, .25, 0, .1), ...arm('R', .10, .36, .44, 1, .25, 0, .1), hr: .10, hx: .03, hdr: -.10 }],
+  [3.00, { ...arm('L', .12, .38, .42, 1, .30, 0, .1), ...arm('R', .12, .38, .42, 1, .30, 0, .1), hr: -.10, hx: -.03, hdr: .12 }],
+  [3.36, { ...arm('L', .56, .52, .10, 1, -.7, -.1, .9), ...arm('R', .56, .52, .10, 1, -.7, -.1, .9), cp: -.14, hdp: -.08 }],
+  [3.70, { ...arm('L', .16, .96, .12, 1, 0, -.1), ...arm('R', .16, .96, .12, 1, 0, -.1), cp: -.16, hdp: -.22, hr: .06 }],
+  [4.08, { ...arm('L', .84, .10, .30), ...arm('R', .84, -.20, .30), hr: -.06, hdw: .25, hdp: -.05 }],
+], { hy: -.05, cp: -.08, fLx: .11, fRx: -.11, fRz: .04, kL: .40, kR: -.40 }, 4.45);
+// Almas dans: armbågarna upp, underarmen tvärs över, ner i ett brett djupt läge med handen på knät, upp med näven och en spark ut
+const NER = { hy: -.21, hz: -.03, hp: .24, sp: .06, fLx: .23, fRx: -.23, kL: .95, kR: -.95 };
+const DANSA = foljd([
+  [0, { ...arm('L', .74, .22, .28, .3, -1, -.2, .7), ...arm('R', .74, .22, .28, .3, -1, -.2, .7) }],
+  [.24, { ...arm('L', .34, .24, .42, 1, .45, -.1, 1.2), ...arm('R', .34, .24, .42, 1, .45, -.1, 1.2), hy: -.03 }],
+  [.48, { ...arm('L', -.16, -.08, .60, .9, -.4, .2, .9), ...arm('R', .30, -.80, .20), cw: -.32, hdw: .25, hr: .08 }],
+  [.80, { ...NER, ...arm('L', .30, -.64, .42, 1, .2, -.3), ...arm('R', .58, .42, .30, .7, -.9, 0, 1.3), hr: -.06, cw: .16, hdr: -.16 }],
+  [1.14, { ...NER, ...arm('R', .30, -.64, .42, 1, .2, -.3), ...arm('L', .20, .05, .62, 1, -.2, .1, 1.1), hr: .08, cw: -.20, hdr: .18, hdw: .2 }],
+  [1.50, { hy: -.05, fLx: .08, fLz: .26, fRx: -.08, fRz: -.24, fRp: .5, ...arm('L', .52, .52, .36, .6, -.9, 0, 1.4), ...arm('R', .56, -.66, -.20), hr: -.10, cw: .28, hdr: -.12 }],
+  [1.84, { hy: -.04, fLx: .05, fRx: -.05, ...arm('L', .34, -.70, .30, .9, 0, -.4, .8), ...arm('R', .34, -.70, .30, .9, 0, -.4, .8), hw: .30, cw: -.35, hdp: .10 }],
+  [2.14, { ...arm('L', .96, .10, .10, .2, -1, -.2, .05), ...arm('R', .28, .52, .36, .9, .1, -.2, .1), hr: .10, cw: -.18, hdr: .14 }],
+  [2.44, { ...arm('L', .12, .93, .22, .9, 0, -.3, .05), ...arm('R', .10, .90, .30, .9, 0, -.3, .05), cp: -.18, hdp: -.24, hy: -.02 }],
+  [2.78, { ...NER, hy: -.23, ...arm('L', -.12, .20, .60, .9, -.4, .1, .1), ...arm('R', -.12, .08, .62, .9, -.4, .1, .1), hdp: .02 }],
+  [3.12, { ...NER, hy: -.22, ...arm('L', .74, -.40, .36, .4, -.7, -.3, .05), ...arm('R', -.05, .02, .60, .9, -.4, .1, .4), cw: .18, hdr: -.14 }],
+  [3.48, { hy: -.03, ...arm('L', .42, .72, .30, .7, -.7, -.1, 1.5), ...arm('R', .72, -.36, .08, .5, -.6, -.5, 1), hr: -.08, cw: .14, hdr: -.12, hdp: -.10 }],
+  [3.80, { hy: -.03, hp: -.10, fLx: .10, fLy: .36, fLz: .44, fLp: -.1, kL: .5, ...arm('L', .50, -.35, .30, .8, -.4, -.4, 1.2), ...arm('R', .40, .10, .48, .8, -.6, 0, 1.4), cw: -.22, hdr: .10 }],
+], { hy: -.07, hp: .05, cp: -.04, fLx: .14, fRx: -.14, kL: .6, kR: -.6 }, 4.2);
+
 // yvigare löpsteg: mer lutning, längre kliv och större armar i full fart
-export const spring = (A, ph, s) => { const o = steget(A, ph, s), k = s * s; o[ix.hp] += .09 * k; o[ix.sp] += .04 * k; o[ix.hdp] -= .05 * k; o[ix.hy] -= .02 * k * (1 + cos((ph - .13) * 2 * TAU)); for (const q of ['L', 'R']) { o[ix['f' + q + 'z']] *= 1 + .10 * k; o[ix['a' + q + 'x']] *= 1 + .3 * k; o[ix['a' + q + 'z']] *= 1 + .12 * k; } return o; };
+export const spring = (A, ph, s) => { const o = steget(A, ph, s), k = s * s; o[ix.hp] += .09 * k; o[ix.sp] += .04 * k; o[ix.hdp] -= .05 * k; o[ix.hy] -= .02 * k * (1 + cos((ph - .13) * 2 * TAU)); for (const q of ['L', 'R']) { o[ix['f' + q + 'z']] *= 1 + .10 * k; o[ix['a' + q + 'x']] *= 1 + .3 * k; o[ix['a' + q + 'z']] *= 1 + .12 * k; }
+  const v = sin((ph + .22) * TAU), l = 1 - .55 * k; if (A) { /* bredare fötter, rullande axlar och armarna ut från kroppen */ o[ix.hy] -= .022 * (.5 + s); o[ix.cr] += .09 * v * (.45 + .55 * l); o[ix.sr] -= .04 * v; o[ix.cw] *= 1.22; o[ix.hdr] += .07 * v; o[ix.hdw] -= .06 * v; for (const q of ['L', 'R']) { const g = q === 'L' ? 1 : -1; o[ix['f' + q + 'x']] += g * .030; o[ix['a' + q + 'x']] += g * .15 * (.6 + .4 * s); o[ix['e' + q + 'x']] += g * .35; o[ix['k' + q]] += g * .14; } }
+  else { /* höften följer med i steget, bröstet är öppet, armarna svänger långt och händerna är mjuka */ o[ix.hr] += .060 * l * cos(ph * TAU) + .02 * v; o[ix.hx] += .020 * l * cos(ph * TAU); o[ix.cp] -= .055; o[ix.sp] -= .02; o[ix.hdp] -= .03; for (const q of ['L', 'R']) { const g = q === 'L' ? 1 : -1; o[ix['a' + q + 'x']] += g * .10; o[ix['a' + q + 'y']] -= .10 * l; o[ix['cu' + q]] *= .45; o[ix['w' + q]] += .25; } } return o; };
 const steget = (A, ph, s) => { const o = {}, st = .34, bob = cos((ph - .13) * 2 * TAU);
   for (const q of ['L', 'R']) { const g = q === 'L' ? 1 : -1, p = ((ph + (g > 0 ? 0 : .5)) % 1 + 1) % 1, fr = mix(.26, A ? .50 : .56, s), ba = mix(.24, .62, s); let z, y, pi, toe = 0;
     if (p < st) { const u = p / st, v = clamp((u - .55) / .45); z = mix(fr, -ba, u); pi = u < .2 ? mix(-.28 * s, 0, u / .2) : .85 * v; y = .10 * v * v * s + .03 * v * .45; toe = -.7 * v; } // i marken: häl, sula, frånskjut
@@ -55,9 +101,8 @@ export const sjung = (t, o) => { const v = sin(t * 1.7), w = sin(t * .85), l = c
 export const vingla = (t, k) => { const v = sin(t * 7.5), a = t * 11; return pose({ hy: -.09, hz: -.05 * k, hp: k * (.16 + .15 * v), sp: k * -.10 * v, cp: -.05, hr: .06 * sin(t * 5), hdp: k * .10, fLz: .07, fRz: -.05, fRy: .08 * max(0, v), fRp: .3 * max(0, v), kL: .35, kR: -.35, aLx: .72, aLy: .34 * sin(a), aLz: .50 * cos(a), eLx: .4, eLy: -.6, eLz: -.6, aRx: -.72, aRy: .34 * sin(a + PI), aRz: .50 * cos(a + PI), eRx: -.4, eRy: -.6, eRz: -.6, cuL: .05, cuR: .05 }); };
 // kastaren: ett djupt tag som slungar upp armarna
 export const kasta = () => pose({ hy: .02, hp: -.12, sp: -.10, cp: -.22, hdp: -.35, fLx: .05, fLz: .30, fLy: .06, fRz: -.34, fRy: .10, fRp: .7, kL: .2, kR: -.2, aLx: .22, aLy: .92, aLz: .34, eLx: .8, eLy: -.3, eLz: -.4, aRx: -.22, aRy: .92, aRz: .34, eRx: -.8, eRy: -.3, eRz: -.4, cuL: .02, cuR: .02 });
-// dansen: Alma studsar och pumpar med nävarna, Luna svänger höfterna och gör en piruett. s = hur långt in i snurren
-export const dans = (A, t, s) => { const b = t * PI * 2 * 1.05, w = abs(sin(b)), v = sin(b), h = sin(b / 2), a = A ? pose({ hx: .06 * h, hy: -.13 + .16 * w, hr: .08 * h, sp: .04, cp: -.08, cw: .25 * h, hdr: .14 * h, hdp: -.06 + .06 * w, fLy: .20 * max(0, h) * w, fRy: .20 * max(0, -h) * w, fLx: .08, fRx: -.08, fLp: .5 * w, fRp: .5 * w, kL: .35, kR: -.35, aLx: .34, aLy: h > 0 ? .55 + .40 * w : -.15, aLz: .34, eLx: .9, eLy: -.6, eLz: -.2, aRx: -.34, aRy: h > 0 ? -.15 : .55 + .40 * w, aRz: .34, eRx: -.9, eRy: -.6, eRz: -.2, cuL: 1.5, cuR: 1.5 })
-  : pose({ hx: .07 * v, hy: -.05 + .02 * w, hr: -.13 * v, hw: .12 * v, sr: .12 * v, cr: .08 * v, cp: -.08, hdr: -.14 * v, hdp: -.05, fLx: .04, fRx: -.06, fLy: .05 * max(0, -v), fRy: .05 * max(0, v), kL: .3, kR: -.3, aLx: .55 + .15 * h, aLy: .42 + .35 * h, aLz: .20, eLx: .7, eLy: -.6, eLz: -.4, aRx: -.55 + .15 * h, aRy: .42 - .35 * h, aRz: .20, eRx: -.7, eRy: -.6, eRz: -.4, cuL: .1, cuR: .1 });
+// dansen, med en snurr då och då. s = hur långt in i snurren
+export const dans = (A, t, s) => { const a = (A ? DANSA : DANSL)(t), b = abs(sin(t * PI * 2.1)); a[ix.hy] += .018 * b; a[ix.hdp] += .03 * b;
   if (s > 0) { const p = A ? pose({ hy: .05, cp: -.12, hdp: -.12, fRy: .34, fRz: -.10, fRp: .8, kL: .1, kR: -.4, aLx: .80, aLy: .30, aLz: .1, eLx: .3, eLy: -1, aRx: -.80, aRy: .30, aRz: .1, eRx: -.3, eRy: -1, cuL: 1.2, cuR: 1.2 }) : pose({ hy: .06, cp: -.12, hdp: -.10, fRx: .02, fRy: .38, fRz: .06, fRp: .9, kL: .05, kR: -1.2, aLx: .16, aLy: .94, aLz: .16, eLx: 1, eLy: 0, eLz: -.2, aRx: -.16, aRy: .94, aRz: .16, eRx: -1, eRy: 0, eRz: -.2, cuL: .3, cuR: .3 }); for (let i = 0; i < N; i++) a[i] = mix(a[i], p[i], ss(0, .6, s)); } return a; };
 
 // i åkvagnen: knäna böjda innanför kanten, armarna i luften
