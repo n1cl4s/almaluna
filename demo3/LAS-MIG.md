@@ -71,3 +71,12 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 - Ny kombonivå: `milstolpe()` i `src/main.js` saktar tiden 0,35 s, knuffar kameran och tänder kanten. Den gör inget under en vaken boss eller ett fall.
 - Farofärg: allt som gör ont är lila och magenta i Den lysande skogen, och rött och orange i Månsjön. Inget ofarligt ska ha de färgerna.
 - Proven körs med `node test/kor.mjs robot` och `node test/kor.mjs rok` (kräver playwright).
+
+## Mål, luckor och bildkvalitet
+
+- **Mål** (`src/mal.js`): fyra per bana, i tabellen `MAL`: ordet, en kombo, tre luckor och en poäng. De sparas i webbläsaren (`alma3d-mal`) och visas i pausen, i slutet och på kartan.
+- **Luckor**: `[x0, x1, namn]`. Hela sträckan ska klaras utan att röra mark, studs eller lian. Prova att den går innan du lägger till en ny.
+- **Poäng**: baspoäng som tas under en kombo samlas i `pott` och gångras när kombon räknas in (högst ×20). Blir man träffad försvinner potten.
+- **Kartan**: banor man klarat ligger kvar som portaler (`PORT` i `src/karta.js`).
+- **Filmbilden** (`src/kvalitet.js`): hel på starka datorer, lätt på mobil. Orkar enheten inte stängs den av i två dygn. `LAGE` i `src/film.js` styr lövskuggor och dis per bana.
+- **Inbäddat** (`src/adress.js`): spelet fungerar även där adress och lagring är låsta.
