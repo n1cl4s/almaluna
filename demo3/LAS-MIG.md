@@ -60,3 +60,7 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 - **Livet mellan systrarna** (`src/systrar.js`): Alma jonglerar och Luna sjunger när de stannar, hand i hand i lugna partier (`bana.lugn`), pekar på gömda rum, vinglar vid kanter, miner och slutdans.
 - **Gömda rum** (`src/gomda.js`): fyra nattglim per drömbana. De man hittat sparas i `alma3d-gomda` och bor vid banans början.
 - **Vatten**: allt djupt vatten går att simma i. Har vattnet `gift` simmar man på ytan och tappar tio procent i sekunden (`energi.GIFT`).
+
+## Figurernas utseende och rörelser
+
+`verktyg/forma.js` skulpterar kropp, hår och kläder (`npm run form`). Trycket på kläderna målas i `src/klader.js`, färgerna står i `UTSEENDE` i `src/figurmaterial.js` och de lösa hårslingorna byggs i `byggHar` i `src/flicka.js`. Alma har uppsatt hår i spänne och svart tröja med nummer 10, Luna långt utsläppt hår och mönstrade joggingbyxor. Danserna är nyckelposer (`DANSA`, `DANSL`) och gesterna när de står stilla ligger i `GEST`, allt i `src/poser.js`.
