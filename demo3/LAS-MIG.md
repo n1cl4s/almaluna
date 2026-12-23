@@ -71,3 +71,65 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 - Ny kombonivå: `milstolpe()` i `src/main.js` saktar tiden 0,35 s, knuffar kameran och tänder kanten. Den gör inget under en vaken boss eller ett fall.
 - Farofärg: allt som gör ont är lila och magenta i Den lysande skogen, och rött och orange i Månsjön. Inget ofarligt ska ha de färgerna.
 - Proven körs med `node test/kor.mjs robot` och `node test/kor.mjs rok` (kräver playwright).
+
+## Mål, luckor och bildkvalitet
+
+- **Mål** (`src/mal.js`): fyra per bana, i tabellen `MAL`: ordet, en kombo, tre luckor och en poäng. De sparas i webbläsaren (`alma3d-mal`) och visas i pausen, i slutet och på kartan.
+- **Luckor**: `[x0, x1, namn]`. Hela sträckan ska klaras utan att röra mark, studs eller lian. Prova att den går innan du lägger till en ny.
+- **Poäng**: baspoäng som tas under en kombo samlas i `pott` och gångras när kombon räknas in (högst ×20). Blir man träffad försvinner potten.
+- **Kartan**: banor man klarat ligger kvar som portaler (`PORT` i `src/karta.js`).
+- **Filmbilden** (`src/kvalitet.js`): hel på starka datorer, lätt på mobil. Orkar enheten inte stängs den av i två dygn. `LAGE` i `src/film.js` styr lövskuggor och dis per bana.
+- **Inbäddat** (`src/adress.js`): spelet fungerar även där adress och lagring är låsta.
+
+## Klockgrottan
+
+`src/grotta.js` är banan, `src/grottliv.js` det som låter och lever i den, `src/skuggande.js` är Tystnaden. Den kommer efter Månsjön eller från kartan.
+
+- **Mörkret** ligger som ett filter över bilden. `lampa(x, y, R, färg, styrka)` lyser upp, högst 16 åt gången. Det som ska synas i mörkret byggs med `G.e(x)` eller `sken()`.
+- **Klockorna** spelar nästa ton i `MELODI` för varje studs. `nar` på en klocka säger vad mer som ska hända.
+- **Lunas kör** (`kor`) och **Almas gong** (`gong`): stå still på ringen med rätt syster. Är hon borta får den andra göra det.
+- **Gruvvagnen** (`vagn`): `RALS`, `HAL` (glapp), `BOM` (hoppa) och `HANG` (hoppa inte) i `grotta.js`.
+- **Farofärgen** är giftgrön.
+- **Ståposen** heter `HJALTE` i `src/poser.js`, och vinden i håret (`vi`) sitter i `src/flicka.js`. Efter `VANTA` sekunder (`src/systrar.js`) börjar de med boll och sång.
+
+## Skateparken
+
+`src/skatepark.js`. Den kommer mellan Skolgården och Emporia.
+
+- **Marken** är listan `BIT`: `[x0, y0, x1, y1, form]`. `s` är en mjuk kulle, `u` en ramp som blir brantare, `n` en nerfart och `l` rakt. Slutar en bit högre än nästa börjar blir det en kant att flyga från.
+- **`LADOR`, `RACKEN` och `TAK`**: lådor, räcken att glida på och tak som bara bär den som kommer uppifrån.
+- **`akning`** är åkningen: fart ur backarna, luft över kanter, trick, räcken och finalbowlen (`FI`), där man far rakt upp och ner igen.
+- **Poserna** `skata` och `sparka` finns i `poser.js`. `S.skate` säger hur brädan lutar och snurrar.
+
+## Sömlösa byten
+
+Skolgården, Skateparken och Emporia hänger ihop utan toning. `src/gang.js` bygger skolkorridoren och gångtunneln, och samma passage finns i slutet av en bana och i början av nästa. När passagen fyller bilden byter `somlost` i `main.js` bana. Kamera, fart, hår, avstånd och ljus följer med.
+
+- Mönstret upprepas var sjätte meter, så flytten mellan banorna måste vara en jämn multipel av sex.
+- Passagens färger är målade i förväg och påverkas inte av banans ljus.
+- En bana som man kommer in i har `inifran()`. En bana som man rullar ut ur har `rullar: true`.
+
+## Molnriket
+
+`src/moln.js` är banan, `src/molnliv.js` det som blåser och lever i den. Den kommer efter Klockgrottan eller från kartan. Det finns ingen mark: allt står på moln, och faller man kommer man tillbaka till det senaste fasta molnet.
+
+- **Moln**: `B(x0, x1, y, {tunn, dx, dy})`. Tunna moln bär bara Alma (eller den som är ensam kvar).
+- **Uppvindar**: `G.vind(x0, x1, y0, y1)`. Luna stiger när hopp hålls in. `G.vack(...)` är en vind som sover tills Alma sparkat igång snurran.
+- **Tvättlinan**: `G.lina([[x, y], ...])`, varje punkt är en studs.
+- **Draken** (`G.drake`): håll in hopp för att stiga. `ringar` ger fart, `puffar` och `pelare` gör ont.
+- **Blixtar**: `G.blixt(x, y, höjd, takt, förskjutning)`. De varnar alltid en sekund innan.
+- **Stormkungen** (`G.kung`): står man bakom en hel vindsnurra när han blåser vänds vinden mot honom.
+- **Farofärgen** är mörkgrått med gult.
+
+## Svamptrippen
+
+`src/svamp.js` är banan, `src/svampliv.js` det som lever i den och `src/tripp.js` färgerna och materialen. Den kommer efter Molnriket eller från kartan.
+
+- **Två världar**: Alma ser månnatten, Luna skymningen. Allt med `vem` 0 finns bara för Alma, 1 bara för Luna och -1 för båda. Är en syster borta finns alla svampar och inga väggar.
+- **Färger**: `SKALA` i `tripp.js` har fyra färgskalor per värld. Mönstren i `MONSTER` räknar bara fram ljushet (`l`) och ton (`TON`), aldrig en färg direkt.
+- **Att stå på**: `hylla(x0, x1, y, vem)`, `studs(x, y, vem, kraft)`, `andas(x, bredd, lågt, högt, takt, fas, vem)` och `vagg(x, vem)`.
+- **Sporregnet**: `G.sporzon(x0, x1)`. Där inne är man nästan viktlös.
+- **Snigelritten** (`G.snigel`): hopp hoppar, Byt öppnar stammarna i vägen. `loopar` är `[x, radie]` och banan måste vara platt där.
+- **Svampdrottningen** (`G.drottning`): samla färgdropparna med rätt syster. `uGra` gör världen grå.
+- **Farofärgen** är svart med vitt.
+- Små figurer slås ihop med `syns(grupp, x)`, så att telefonen slipper rita dem var för sig.

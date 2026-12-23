@@ -1,5 +1,5 @@
 // Äventyrsbanorna: Skolgården + sex egna världar. Varje bana har sin egen form, sina hinder och sin dekor.
-import * as T from 'three'; import { Bygg, laga } from './bygge.js'; import { byggBana } from './bana.js'; const PI = Math.PI, { sin, cos, abs } = Math; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { trad } from './trad.js'; import { pirat } from './pirat.js'; import { xzone } from './xzone.js'; import { djungel } from './gruva.js'; import { emporia } from './resa.js'; import { skog } from './skog.js'; import { mansjo } from './mansjo.js';
+import * as T from 'three'; import { Bygg, laga } from './bygge.js'; import { byggBana } from './bana.js'; const PI = Math.PI, { sin, cos, abs } = Math; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { trad } from './trad.js'; import { pirat } from './pirat.js'; import { xzone } from './xzone.js'; import { djungel } from './gruva.js'; import { emporia } from './resa.js'; import { skog } from './skog.js'; import { mansjo } from './mansjo.js'; import { klockgrotta } from './grotta.js'; import { molnriket } from './moln.js'; import { svamptrippen } from './svamp.js'; import { skateparken } from './skatepark.js';
 
 // ---- små dekorsnickerier som återanvänds ----
 function glödsvamp(v, x, z, s = 1, f1 = '#e8457a', lys = '#ff8ad8') { const y = v.markYZ(x, z), B = v.b(x); B.ror(.15 * s, .25 * s, 1.5 * s, '#ffe6d8', 0, laga(x, y + .75 * s, z, 0, 0, (v.r() - .5) * .18), 12); B.lagg(new T.SphereGeometry(1.05 * s, 20, 10, 0, PI * 2, 0, PI * .56).scale(1, .6, .85), f1, 0, laga(x, y + 1.35 * s, z)); for (let i = 0; i < 8; i++) { const az = i * 2.4, el = .35 + .45 * ((i * 3) % 4) / 3, cx = cos(az) * cos(el), cy = sin(el), cz = sin(az) * cos(el); B.klot(s * (.09 + .05 * (i % 3)), '#fff0fa', 0, laga(x + cx * 1.02 * s, y + 1.35 * s + cy * .6 * s, z + cz * .85 * s), 1); } v.glöd(x, y + 1.55 * s, z + .7, 2.0 * s, lys); }
@@ -143,7 +143,7 @@ function drom(scen) {
 }
 
 const ALLA = [
-  { id: 'skolgard', namn: 'Skolgården', färg: '#62c845', bygg: scen => byggBana(scen), tema: TEMAN.skolgard, vidare: 'emporia' },
+  { id: 'skolgard', namn: 'Skolgården', färg: '#62c845', bygg: scen => byggBana(scen), tema: TEMAN.skolgard, vidare: 'skatepark' },
   { id: 'djungel', namn: 'Djungelruinerna', färg: '#27b9ee', bygg: scen => djungel(scen), tema: TEMAN.djungel },
   { id: 'pirat', namn: 'Pirathavet', färg: '#ff9a5a', bygg: scen => pirat(scen), tema: TEMAN.pirat },
   { id: 'sno', namn: 'Snötopparna', färg: '#7ab4ff', bygg: scen => sno(scen), tema: TEMAN.sno },
@@ -152,8 +152,12 @@ const ALLA = [
   { id: 'xzone', namn: 'Extreme Zone', färg: '#7dffb0', bygg: scen => xzone(scen), tema: TEMAN.xzone, vidare: 'lysskog' },
   { id: 'drom', namn: 'Drömmarnas dal', färg: '#ff7ad0', bygg: scen => drom(scen), tema: TEMAN.drom },
   { id: 'lysskog', namn: 'Den lysande skogen', färg: '#6ff0ff', bygg: scen => skog(scen), tema: TEMAN.lysskog, vidare: 'mansjo' },
-  { id: 'mansjo', namn: 'Månsjön', färg: '#ffe6b0', bygg: scen => mansjo(scen), tema: TEMAN.mansjo },
+  { id: 'mansjo', namn: 'Månsjön', färg: '#ffe6b0', bygg: scen => mansjo(scen), tema: TEMAN.mansjo, vidare: 'klockgrotta' },
+  { id: 'klockgrotta', namn: 'Klockgrottan', färg: '#ffd27a', bygg: scen => klockgrotta(scen), tema: TEMAN.klockgrotta, vidare: 'molnriket' },
+  { id: 'molnriket', namn: 'Molnriket', färg: '#ffb0d0', bygg: scen => molnriket(scen), tema: TEMAN.molnriket, vidare: 'svamptrippen' },
+  { id: 'svamptrippen', namn: 'Svamptrippen', färg: '#ff5ab8', bygg: scen => svamptrippen(scen), tema: TEMAN.svamptrippen },
   { id: 'trad', namn: 'Jätteträdet', färg: '#ff8a2a', bygg: scen => trad(scen), tema: TEMAN.trad },
+  { id: 'skatepark', namn: 'Skateparken', färg: '#25d0e0', bygg: scen => skateparken(scen), tema: TEMAN.skatepark, vidare: 'emporia' },
   { id: 'emporia', namn: 'Emporia', färg: '#e2a83e', bygg: scen => emporia(scen), tema: TEMAN.skolgard },
 ];
 // Gömda banor: koden ligger kvar, men de går inte att nå. Ta bort ett namn här för att få tillbaka banan.

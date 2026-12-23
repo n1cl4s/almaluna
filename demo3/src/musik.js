@@ -1,5 +1,6 @@
 // Ett eget tema per bana och för kartan. Allt är egna melodier; inspirationen gäller stil och driv.
 // Ackord: halvtoner över grundtonen, m = moll, 7 = septima, s = sus4. Melodi: "steg:ton:längd" per takt, takterna skilda med |.
+// Varje del ska ha exakt åtta takter, både ackord och melodi.
 // Trummor: x = slag, o = svagt slag. Ett steg är en sextondel (steg: 16) eller en triol (steg: 12).
 const ack = s => s.split(' ').map(a => { const [, r, typ, sj] = a.match(/^(-?\d+)(m|s)?(7)?$/); const t = typ === 'm' ? [0, 3, 7] : typ === 's' ? [0, 5, 7] : [0, 4, 7]; if (sj) t.push(10); return { r: +r, t }; });
 const mel = s => s.split('|').map(t => t.trim() ? t.trim().split(/\s+/).map(n => n.split(':').map(Number)) : []);
@@ -8,6 +9,21 @@ const tema = o => ({ steg: 16, sving: 0, ...o, a: { ch: ack(o.a[0]), mel: mel(o.
 export const MUSIK = {
   // Månsjön har en egen vaggvisa med harpa, spelad av sjoTakt i ljud.js
   mansjo: { sjo: 1, bpm: 152, steg: 16 },
+  // Klockgrottan: nästan tyst. Djupa stråkar och enstaka plock, för melodin spelar flickorna själva på klockorna
+  klockgrotta: tema({ bpm: 76, rot: 45, lead: ['plock', 'klocka'], pad: 'cello', plockar: [0, 8, 14], bas: 'x---------------', k: '----------------', s: '----------------', h: '----------------', p: 'x---------------', arp: 0, rum: .6, tunn: true,
+    a: ['0m 0m 8 3 0m 10 8 0m', '|||||||12:19:4'], b: ['8 3 0m 10 8 3 10 0m', '|||||||12:24:4'] }),
+  // Skateparken: snabb och studsig punkfunk med gitarr
+  skatepark: tema({ bpm: 148, rot: 40, lead: ['git', 'git'], pad: 'orgel', bas: 'x-xx--5-x-xo--5-', k: 'x--x--x-x--x----', s: '----x-------x--o', h: 'x-x-x-x-x-x-x-x-', p: '------o-------o-', arp: 0, rum: .16,
+    a: ['0m7 8 3 10 0m7 8 3 10', '0:19:2 2:22:2 4:24:3 8:22:2 10:19:4|0:20:3 4:24:3 8:27:6|0:22:2 2:24:2 4:27:3 8:24:2 10:22:4|0:22:3 4:26:3 8:29:6|0:19:2 2:22:2 4:24:3 8:27:2 10:24:4|0:27:3 4:24:3 8:20:6|0:27:2 2:24:2 4:22:3 8:19:2 10:22:4|0:29:3 4:26:3 8:22:6'],
+    b: ['5m 0m7 8 7 5m 0m7 8 7', '0:29:3 4:27:2 6:24:6|0:22:2 2:24:2 4:19:6|0:24:3 4:27:3 8:32:6|0:31:4 4:26:4 8:23:6|0:32:3 4:29:2 6:24:6|0:27:2 2:24:2 4:22:6|0:32:3 4:27:3 8:24:6|0:23:4 4:26:4 8:31:6'] }),
+  // Svamptrippen: sävligt och gungande, marimba och flöjt som slingrar sig
+  svamptrippen: tema({ bpm: 92, rot: 40, sving: .16, lead: ['marimba', 'flojt'], pad: 'orgel', ostinat: [0, -1, -1, 2, -1, 3, -1, 1, 0, -1, 2, -1, 4, -1, 3, -1], bas: 'x---o-x---5-x-o-', k: 'x-------x--o----', s: '----------------', h: '--x---x---x--ox-', p: 'x-----o---x-----', arp: 0, rum: .5,
+    a: ['0m7 1 0m7 10 0m7 1 8 7', '0:19:3 3:22:3 6:24:4 12:22:2|0:25:6 6:20:4 12:17:4|2:19:2 4:22:2 8:27:6|0:26:4 6:22:4 12:17:2|0:19:3 3:24:3 6:27:4 12:24:2|0:25:8 10:29:4|0:27:4 4:24:4 8:20:8|0:23:12'],
+    b: ['5m 0m7 1 0m7 5m 10 1 7', '0:24:6 6:29:6|0:27:4 6:22:6|0:25:4 4:29:4 8:32:8|0:31:12|0:29:4 4:24:4 8:20:8|0:26:6 8:22:8|0:25:4 4:20:4 8:17:8|0:19:4 4:23:4 8:26:8'] }),
+  // Molnriket: ljus och luftig, flöjt och vissling över rullande plock
+  molnriket: tema({ bpm: 104, rot: 43, lead: ['flojt', 'vissla'], pad: 'strak', ostinat: [0, -1, 2, 1, 3, -1, 2, 1, 0, -1, 2, 1, 3, 2, 1, -1], bas: 'x-----x-----5---', k: 'x-------x-------', s: '----------------', h: '--o---o---o---o-', p: '----------------', arp: 0, rum: .42,
+    a: ['0 5 0 7 9m 5 7s 7', '0:16:4 4:19:4 8:24:8|0:21:6 6:17:2 8:21:8|0:16:4 4:19:4 8:28:6 14:26:2|0:26:8 8:23:8|0:24:4 4:28:4 8:24:4 12:21:4|0:21:4 4:24:4 8:29:8|0:26:6 6:24:2 8:19:8|0:23:12'],
+    b: ['5 7 4m 9m 5 0 2m 7', '0:29:6 6:28:2 8:24:8|0:26:6 6:23:2 8:19:8|0:28:4 4:31:4 8:28:8|0:24:12 12:26:4|0:29:4 4:33:4 8:29:8|0:28:8 8:24:8|0:26:4 4:29:4 8:26:8|0:23:4 4:26:4 8:31:8'] }),
   // Skolgården: kampglad och solig, bleckblås över rullande bas
   skolgard: tema({ bpm: 134, rot: 38, lead: ['brass', 'git'], pad: 'strak', bas: 'x-ox-x5-x-ox-5o-', k: 'x-----x-x-----o-', s: '----x-------x---', h: 'x-x-x-x-x-x-x-xo', p: '----------------', arp: 0,
     a: ['0m 8 10 0m 0m 8 10 7', '0:12:3 3:15:3 6:19:2 8:17:4 12:15:2 14:14:2|0:12:6 6:10:2 8:8:4 12:10:4|0:14:3 3:17:3 6:22:4 10:19:6|0:19:8 12:15:2 14:17:2|0:19:3 3:22:3 6:24:2 8:22:4 12:19:4|0:20:6 6:19:2 8:15:4 12:12:4|0:14:2 2:17:2 4:19:2 6:22:2 8:24:4 12:22:4|0:23:6 8:19:2 10:21:2 12:23:4'],

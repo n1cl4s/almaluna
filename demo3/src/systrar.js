@@ -2,7 +2,7 @@
 // pekar på hemligheter, vinglar vid kanter, visar miner och dansar när banan är klar. main.js frågar av[vem] när figurerna ritas.
 import * as T from 'three'; import { fotboll } from './fotboll.js';
 const { sin, cos, PI, abs, max, min, hypot, sign, floor, exp, random } = Math, clamp = (v, a = 0, b = 1) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, mjuk = (a, b, k, dt) => a + (b - a) * (1 - exp(-k * dt));
-const VANTA = 1.5; // så länge står de stilla innan de hittar på något
+export const VANTA = 3.6; // så länge står de stilla innan de hittar på något
 // Lunas visa: steg i skalan och längd i åttondelar. Tonarten hämtas ur banans egen musik
 const VISA = [[2, 2], [3, 1], [4, 3], [3, 1], [2, 1], [1, 2], [0, 4], [-9, 2], [1, 2], [2, 1], [3, 3], [2, 1], [4, 1], [5, 2], [4, 4], [-9, 2], [5, 2], [4, 1], [3, 3], [4, 1], [3, 1], [1, 2], [2, 4], [-9, 2], [3, 2], [2, 1], [1, 3], [2, 1], [1, 1], [0, 6], [-9, 6]];
 const NOTF = ['#ffb0e0', '#a8f0ff', '#ffe58a', '#c8b0ff'];
