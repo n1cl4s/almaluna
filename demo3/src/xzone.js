@@ -1,12 +1,12 @@
 // EXTREME ZONE: trampolinhallen från huvudspelet, som en hinderbana i fem rum.
-import * as T from 'three'; import { Bygg, laga } from './bygge.js'; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { ritning, hinder } from './hall.js';
+import { galleri } from './gang.js'; import * as T from 'three'; import { Bygg, laga } from './bygge.js'; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { ritning, hinder } from './hall.js';
 const { sin, cos, PI, abs, min, max, floor } = Math, ROD = '#d8202a', SVART = '#1b1c20';
 const rnd = s => { s = sin(s * 127.1 + 3.7) * 43758.5; return s - floor(s); };
 const tex = (w, h, rita, rx = 0, ry = 0) => { const c = document.createElement('canvas'); c.width = w; c.height = h; rita(c.getContext('2d')); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; if (rx) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); } return t; };
 const ruta = (g, x, y, w, h, f) => { g.fillStyle = f; g.fillRect(x, y, w, h); };
 
 export function xzone(scen) {
-  const RIT = ritning(), GROP = RIT.G, igrop = x => GROP.some(([a, b]) => x > a && x < b), A0 = -26, A1 = RIT.slut + 24, MX = (A0 + A1) / 2;
+  const RIT = ritning(), GROP = RIT.G, igrop = x => GROP.some(([a, b]) => x > a && x < b), A0 = -6, A1 = RIT.slut + 24, MX = (A0 + A1) / 2;
   const v = new Varld(scen, TEMAN.xzone, { seed: 88, malText: 'EXTREME ZONE är klar!', minX: -6, maxX: RIT.slut + 6, har: false, inne: true, ridå: 0, land: [[-40, 0], [A1 + 40, 0]], vatten: [] });
   v.mark = x => igrop(x) ? -3 : 0; v.markYZ = () => 0; v.ord = 'ZONE'; v.kattPos = [9]; v.strålar = Array.from({ length: 14 }, (_, i) => 2 + i * RIT.slut / 14);
   const plan = (w, h, m, x, y, z, rx = 0) => { const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(x, y, z); o.rotation.x = rx; o.receiveShadow = true; scen.add(o); return o; }, mat = (map, o = {}) => new T.MeshStandardMaterial({ map, roughness: .75, ...o });
@@ -41,5 +41,7 @@ export function xzone(scen) {
   const bollT = tex(256, 128, g => { ruta(g, 0, 0, 256, 128, '#e8283c'); ruta(g, 0, 52, 256, 16, '#ffffff'); ruta(g, 0, 24, 256, 5, '#ffffffbb'); ruta(g, 0, 96, 256, 5, '#ffffffbb'); }), bollM = mat(bollT, { roughness: .35 });
   // ---- hindren byggs i hall.js. Utgången: svart dörr med grön skylt mellan röda stolpar ----
   const mål = x => { const B = v.b(x); B.lada(2.6, 3.1, .12, SVART, 0, laga(x, 1.55, -1.5), .05); for (const q of [-1.4, 1.4]) B.mellan([x + q, 0, -1.4], [x + q, 3.3, -1.4], .1, .1, ROD, 0, 12); B.lada(1.7, .46, .1, '#16b45a', 12, laga(x, 3.5, -1.4), .04); v.port(x, 0, '#ff4a52', '#3dff8a'); };
-  const H = hinder(scen, v, RIT, { kub, block, bord, pad, bollM, mål }), L = v.slut(); L.ringar = true; L.skum = true; L.simHopp = -.5; L.vatten = GROP.map(([a, b]) => ({ x0: a, x1: b, y: -.12, djup: -3 })); /* i skumgroparna vadar och simmar man, tungt */ L.epik = H.X; L.maxK = RIT.slut; return L;
+  const H = hinder(scen, v, RIT, { kub, block, bord, pad, bollM, mål }), L = v.slut(); L.ringar = true; L.skum = true; L.simHopp = -.5; L.vatten = GROP.map(([a, b]) => ({ x0: a, x1: b, y: -.12, djup: -3 })); /* i skumgroparna vadar och simmar man, tungt */ L.epik = H.X; L.maxK = RIT.slut;
+  // kommer de från cykelturen springer de in genom köpcentrets gång
+  galleri(scen, -66, -6); { const B = v.b(-6); void B; const o = new T.Mesh(new T.BoxGeometry(.4, 16, 5), new T.MeshStandardMaterial({ color: '#c6c3cd', roughness: .9 })); o.position.set(-6.1, 11.8, -.6); scen.add(o); } let ute = 1; L.inifran = () => { ute = 0; }; const s0 = L.steg; L.steg = function (dt, t, S, q) { if (!ute) { this.minK = -200; S.styr = d => { S.vx += (7.4 - S.vx) * (1 - Math.exp(-6 * d)); S.x += S.vx * d; S.y = 0; S.vy = 0; S.mark = true; S.dir = 1; S.buf = 0; S.trygg = max(.4, S.x); if (S.x > 1) { ute = 1; S.styr = null; } return true; }; } else if (S.x > 8) this.minK = 3.5; s0?.call(this, dt, t, S, q); }; return L;
 }

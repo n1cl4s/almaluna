@@ -109,7 +109,7 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 
 ## Sömlösa byten
 
-Skolgården, Skateparken och Emporia hänger ihop utan toning. `src/gang.js` bygger skolkorridoren och gångtunneln, och samma passage finns i slutet av en bana och i början av nästa. När passagen fyller bilden byter `somlost` i `main.js` bana. Kamera, fart, hår, avstånd och ljus följer med.
+Skolgården, Skateparken och Emporia hänger ihop utan toning. Det gör även Cykelturen och Extreme Zone, genom köpcentrets gång (`galleri`). `src/gang.js` bygger skolkorridoren och gångtunneln, och samma passage finns i slutet av en bana och i början av nästa. När passagen fyller bilden byter `somlost` i `main.js` bana. Kamera, fart, hår, avstånd och ljus följer med.
 
 - Mönstret upprepas var sjätte meter, så flytten mellan banorna måste vara en jämn multipel av sex.
 - Passagens färger är målade i förväg och påverkas inte av banans ljus.
@@ -139,3 +139,13 @@ Skolgården, Skateparken och Emporia hänger ihop utan toning. `src/gang.js` byg
 - **Svampdrottningen** (`G.drottning`): samla färgdropparna med rätt syster. `uGra` gör världen grå.
 - **Farofärgen** är svart med vitt.
 - Små figurer slås ihop med `syns(grupp, x)`, så att telefonen slipper rita dem var för sig.
+
+Från Emporias tak hoppar systrarna med paraplyet. `hoppar` på banan säger var kanten är, `flygSteg` i `main.js` flyger dem in i ett moln och nästa bana börjar när de svävar ner.
+
+## Cykelturen
+
+Värld 1, bana 4 (`src/cykel.js`), från Hyllie till Värnhem: först till fots över bilar, bänkar och träd, sedan på cykel förbi stadion och genom parken till köpcentret. Hoppknappen hoppar och gör en volt i luften, bakåt bromsar.
+
+## Konserten
+
+Värld 2, bana 6 (`src/konsert.js`). Varje studs landar på ett taktslag i låten `konsert`. `takt()` på banan ger spelaren musikens klocka, så att hoppen håller takten även om bilden hackar.
