@@ -20,14 +20,12 @@ export class Flicka {
   byggHar() {
     const L = this.locks = [], hy = this.d.hy, A = this.A, n = 11, S = this.SEG = 7, R = this.RAD = 8;
     if (!A) { // Luna: mycket långt, utsläppt och nästan rakt
-      const L0 = .66, iN = 19; for (let i = 0; i < iN; i++) { const u = i / (iN - 1) * 2 - 1, a = u * 1.94; L.push({ r: V(sin(a) * .126, hy + .168 - .016 * abs(u), -.024 - cos(a) * .100), out: V(sin(a), 0, -cos(a)), len: L0 * (1 - .08 * abs(u) + .06 * sin(i * 2.4)), w: .070, d: .025 }); }
+      const L0 = .66, iN = 19; for (let i = 0; i < iN; i++) { const u = i / (iN - 1) * 2 - 1, a = u * 1.50; L.push({ r: V(sin(a) * .116, hy + .172 - .016 * abs(u), -.022 - cos(a) * .096), out: V(sin(a), 0, -cos(a)), len: L0 * (1 - .08 * abs(u) + .06 * sin(i * 2.4)), w: .070, d: .025 }); }
       for (let i = 0; i < 11; i++) { const u = i / 10 * 2 - 1, a = u * 1.36; L.push({ r: V(sin(a) * .108, hy + .20, -.035 - cos(a) * .110), out: V(sin(a) * .9, 0, -cos(a)), len: (L0 - .03) * (1 + .06 * sin(i * 3.1)), w: .072, d: .025 }); }
-      for (const q of [1, -1]) L.push({ r: V(q * .127, hy + .10, .034), out: V(q * .55, 0, .55), len: .44, w: .036, d: .017, fram: 1 });
     } else { // Alma: långt, vågigt, utsläppt hår
       const L0 = A ? .46 : .56, iN = A ? 17 : 19;
-      for (let i = 0; i < iN; i++) { const u = i / (iN - 1) * 2 - 1, a = u * (A ? 1.86 : 1.94); L.push({ r: V(sin(a) * .126, hy + .168 - .016 * abs(u), -.024 - cos(a) * .100), out: V(sin(a), 0, -cos(a)), len: L0 * (1 - .06 * abs(u) + .09 * sin(i * 2.4)), w: A ? .068 : .072, d: .026 }); }
+      for (let i = 0; i < iN; i++) { const u = i / (iN - 1) * 2 - 1, a = u * 1.46; L.push({ r: V(sin(a) * .116, hy + .172 - .016 * abs(u), -.022 - cos(a) * .096), out: V(sin(a), 0, -cos(a)), len: L0 * (1 - .06 * abs(u) + .09 * sin(i * 2.4)), w: A ? .068 : .072, d: .026 }); }
       for (let i = 0; i < (A ? 9 : 11); i++) { const u = i / (A ? 8 : 10) * 2 - 1, a = u * 1.36; L.push({ r: V(sin(a) * .108, hy + .20, -.035 - cos(a) * .110), out: V(sin(a) * .9, 0, -cos(a)), len: (L0 - .03) * (1 + .08 * sin(i * 3.1)), w: A ? .070 : .074, d: .026 }); }
-      for (const q of [1, -1]) L.push({ r: V(q * .127, hy + .10, .034), out: V(q * .55, 0, .55), len: A ? .32 : .36, w: .034, d: .017, fram: 1 });
     }
     for (const l of L) { l.p = []; l.o = []; for (let k = 0; k <= S; k++) { l.p.push(V()); l.o.push(V()); } l.seg = l.len / S; l.s = Math.random() * 9; }
     const rows = this.rows = S * 2 + 1, cnt = L.length * rows * R, g = this.hg = new T.BufferGeometry(), lo = new Float32Array(cnt * 2), idx = []; this.hp = new Float32Array(cnt * 3); this.hn = new Float32Array(cnt * 3);
@@ -54,8 +52,8 @@ export class Flicka {
         l.p[0].lerp(root, 1 / (steg - s)); l.o[0].copy(l.p[0]);
         for (let k = 1; k <= SEG; k++) { const p = l.p[k], o = l.o[k], vx = p.x - o.x, vy = p.y - o.y, vz = p.z - o.z, w = vind * (1.2 + sin(this.t * 2.1 + l.s + k * .5)) * (k / SEG); o.copy(p); p.x += vx * dr - w * h * h; p.y += vy * dr - (19 - 7 * blas * k / SEG) * h * h; p.z += vz * dr + w * .25 * h * h; }
         // formminne: rötterna är styvare än topparna
-        for (let k = 1; k <= SEG; k++) { const a = l.p[k - 1]; t3.copy(out).multiplyScalar(l.fram ? .12 : k < 3 ? .32 : .10).addScaledVector(up, -.95).normalize(); if (k > 2) { t2.subVectors(a, l.p[k - 2]).normalize(); t3.lerp(t2, .75).normalize(); } t3.multiplyScalar(l.seg * sc).add(a); l.p[k].lerp(t3, k === 1 ? .22 : k === 2 ? .08 * minne : .020 * minne); if (!l.fram && k > 1) l.p[k].lerp(t3.copy(l.p[0]).addScaledVector(M[k], l.len / .43).addScaledVector(out, .03), .06 * minne); }
-        for (let it = 0; it < 2; it++) for (let k = 1; k <= SEG; k++) { const a = l.p[k - 1], b = l.p[k]; if (!it) kula(b, c, .150 * sc); if (k > 1 && !it) { kaps(b, sL, sR, .076 * sc); kaps(b, c0, c1, tr * sc); kula(b, nk, .066 * sc); } d.subVectors(b, a); b.copy(a).addScaledVector(d, l.seg * sc / (d.length() || 1)); }
+        for (let k = 1; k <= SEG; k++) { const a = l.p[k - 1]; t3.copy(out).multiplyScalar(l.fram ? .12 : k < 3 ? .16 : .06).addScaledVector(up, -.95).normalize(); if (k > 2) { t2.subVectors(a, l.p[k - 2]).normalize(); t3.lerp(t2, .75).normalize(); } t3.multiplyScalar(l.seg * sc).add(a); l.p[k].lerp(t3, k === 1 ? .22 : k === 2 ? .08 * minne : .020 * minne); if (!l.fram && k > 1) l.p[k].lerp(t3.copy(l.p[0]).addScaledVector(M[k], l.len / .43).addScaledVector(out, .03), .06 * minne); }
+        for (let it = 0; it < 2; it++) for (let k = 1; k <= SEG; k++) { const a = l.p[k - 1], b = l.p[k]; if (!it) kula(b, c, .124 * sc); if (k > 1 && !it) { kaps(b, sL, sR, .076 * sc); kaps(b, c0, c1, tr * sc); kula(b, nk, .066 * sc); } d.subVectors(b, a); b.copy(a).addScaledVector(d, l.seg * sc / (d.length() || 1)); }
       }
     }
     this.nyHar = false; this.harForm(c, sc);
@@ -124,7 +122,7 @@ export class Flicka {
       const ax = rel('arm' + E, 'chest'), hd = V(g(a + 'x'), g(a + 'y'), g(a + 'z')).multiplyScalar(this.arm).applyQuaternion(Q[B.chest]).add(ax); if (s.hand && s.hand.sida === E && s.hand.k > .01) { const h = s.hand, p = h.p.clone().applyMatrix4(m1.copy(this.root).invert()); if (h.peka) p.sub(ax).normalize().multiplyScalar(this.arm * .97).add(ax); hd.lerp(p, h.k); } const ep = V(g(el + 'x'), g(el + 'y'), g(el + 'z')).applyQuaternion(Q[B.chest]), vz = r => q1.setFromAxisAngle(t3.set(0, 0, 1), r);
       this.ik(ax, hd, D.up, D.fo, ep, n('arm'), n('fore'), n('hand'), V(q * sin(D.A), -cos(D.A), 0), V(0, 0, -1)); Q[n('hand')].copy(Q[n('fore')]).multiply(vz(-q * (.12 + g('w' + E)))); rel('fing' + E, 'hand' + E); Q[n('fing')].copy(Q[n('hand')]).multiply(vz(-q * g('cu' + E)));
       // ögon, ögonlock och bryn
-      rel('eye' + E, 'head'); rot('eye' + E, 'head', this.look[1] * .35, clamp(this.look[0] * .5 - this.yaw * (1 - cam) * .28, -.42, .42), 0); rel('lid' + E, 'head'); rot('lid' + E, 'head', -mix(this.lid, .62, this.bl), 0, 0); rel('brow' + E, 'head').add(t1.set(0, this.brow * .008, 0).applyQuaternion(Q[B.head])); rot('brow' + E, 'head', 0, 0, -q * (.20 + this.brow * .08));
+      rel('eye' + E, 'head'); rot('eye' + E, 'head', this.look[1] * .35, clamp(this.look[0] * .5 - this.yaw * (1 - cam) * .20, -.28, .28), 0); rel('lid' + E, 'head'); rot('lid' + E, 'head', -mix(this.lid, .62, this.bl), 0, 0); rel('brow' + E, 'head').add(t1.set(0, this.brow * .008, 0).applyQuaternion(Q[B.head])); rot('brow' + E, 'head', 0, 0, -q * (.20 + this.brow * .08));
     }
     // tygets fåll och luvan: fjädrar som släpar efter rörelsen
     const v = t1.copy(this.vel).applyAxisAngle(t2.set(0, 1, 0), -this.yaw), vf = clamp(v.z / 8, -1.2, 1.2), vu = clamp(v.y / 9, -1.3, 1.3), fl = sin(this.t * 19) * .05 * abs(vf) + sin(this.t * 27) * .04 * abs(vu), ned = max(0, -vu);
@@ -138,11 +136,10 @@ export class Flicka {
     rikta(Q[n1], d0, p0, V().subVectors(k, a), p); rikta(Q[n2], d0, p0, V().subVectors(e, k), p); P[n2].copy(k); P[n3].copy(e);
   }
   ansikte(dt, s) {
-    this.blink -= dt; if (this.blink < 0) this.blink = 1.6 + Math.random() * 3.4; this.bl = this.blink < .16 ? sin(this.blink / .16 * PI) : 0; const A = this.A;
-    let m = s.dyk ? [1, .04, .9] : s.mark ? [1, abs(s.vx) > 2 ? (A ? .42 : .12) : (A ? .10 : 0), 1] : s.vy > 1 ? [1, A ? .75 : .45, 1] : [.5, .62, .78], br = s.mark ? (A ? .35 : .1) : s.vy > 0 ? 1 : 1.3, lid = s.mark ? (A ? 2.10 : 1.98) : 2.24;
-    if (s.jubel || s.glad) { m = [1.15, A ? .9 : .65, 1.1]; br = .9; lid = 2; } if (s.broms) { m = [-.3, .35, .7]; br = 1.1; }
-    const e = 1 - exp(-dt * 14), lo = s.blick || [0, 0]; if (s.min && !s.dyk) { const M = { radd: [[-.35, .30, .82], 1.35, 2.35], glad: [[1.2, A ? .85 : .6, 1.12], .9, 1.95], forundran: [[.75, .16, .88], .85, 2.32], oj: [[.35, .85, .62], 1.3, 2.42], fokus: [[.7, .10, .9], -.2, 2.0] }[s.min]; if (M) [m, br, lid] = M; else if (s.min === 'sjung') { m = [.45, s.munK * .95, .74]; br = .7 + s.munK * .5; lid = 1.05; } }
-    if (s.ihop) { m = [.6, -.2, .9]; br = 1.2; lid = .7; } for (let i = 0; i < 3; i++) this.mun[i] += (m[i] - this.mun[i]) * e; this.brow += (br - this.brow) * e; this.lid += (lid - this.lid) * e; this.uMun.value.set(...this.mun, 0); this.look[0] += (lo[0] - this.look[0]) * e * .6; this.look[1] += (lo[1] - this.look[1]) * e * .6;
+    this.blink -= dt; if (this.blink < 0) this.blink = 1.6 + Math.random() * 3.4; this.bl = this.blink < .16 ? sin(this.blink / .16 * PI) : 0;
+    // samma lugna min hela tiden, med stängd mun. Det som lever är blicken, blinkningarna och en liten rörelse i brynen
+    const e = 1 - exp(-dt * 9), lo = s.blick || [0, 0], br = s.min === 'radd' || s.min === 'oj' ? .55 : s.min === 'fokus' ? .1 : .4, lid = s.ihop ? 1.0 : 2.1;
+    this.brow += (br - this.brow) * e; this.lid += (lid - this.lid) * e; this.uMun.value.set(1, 0, 1, 0); this.look[0] += (lo[0] - this.look[0]) * e * .6; this.look[1] += (lo[1] - this.look[1]) * e * .6;
   }
   syns(v) { this.mesh.visible = this.hm.visible = v; }
 }

@@ -55,9 +55,9 @@ function figur(G) {
   const hy = D.head, O = y => hy + y; // y inne i huvudet
   // ---- huvud ----
   const eyeC = q => [q * .060, O(.150), .0755], eR = .0465;
-  const face = U(.06, ell([0, O(.185), -.012], [.137, .135, .142]), ell([0, O(.115), .028], luna ? [.101, .090, .097] : [.107, .088, .098]), sph([0, O(luna ? .040 : .047), .068], luna ? .031 : .033));
-  const cheeks = U(.05, face, ...[1, -1].map(q => ell([q * .062, O(.100), .078], luna ? [.034, .032, .032] : [.038, .034, .034])));
-  const nose = U(.022, cheeks, ell([0, O(.114), .129], [.0130, .0105, .0145]), ell([0, O(.145), .121], [.007, .026, .009]), ...[1, -1].map(q => sph([q * .0112, O(.1092), .1245], .0078)));
+  const face = U(.06, ell([0, O(.185), -.012], [.137, .135, .142]), ell([0, O(.115), .028], luna ? [.096, .090, .096] : [.101, .088, .097]), sph([0, O(luna ? .040 : .047), .068], luna ? .031 : .033));
+  const cheeks = U(.05, face, ...[1, -1].map(q => ell([q * .062, O(.100), .078], luna ? [.031, .029, .030] : [.034, .031, .032])));
+  const nose = U(.013, cheeks, ell([0, O(.1150), .1290], [.0082, .0070, .0092]), ell([0, O(.140), .1200], [.0048, .022, .0076]), ...[1, -1].map(q => sph([q * .0074, O(.1120), .1255], .0050))); // liten och mjuk
   const lips = U(.012, nose, ell([0, O(.0735), .1115], [.0245, .0072, .0135]), ell([0, O(.0625), .108], [.0205, .0080, .0130]));
   const ears = U(.02, lips, ...[1, -1].map(q => Sub(.01, ell([q * .139, O(.135), -.012], [.013, .033, .023]), ell([q * .152, O(.137), -.004], [.008, .019, .012]))));
   const cut = q => ell([q * .0605, O(.150), .128], luna ? [.0375, .0268, .060] : [.0385, .0296, .060]);
@@ -75,18 +75,17 @@ function figur(G) {
     const pts = []; for (let i = 0; i <= 8; i++) { const a = mix(.16 * PI, 1.0 * PI, i / 8), r = i < 2 ? 1.10 : 1.0; const aa = i === 0 ? .10 * PI : a; pts.push(onFace(q * (.0605 + cos(aa) * .0385 * (i === 0 ? 1.28 : r)), O(.150) + sin(aa) * (luna ? .0286 : .0312) * (i === 0 ? 1.15 : 1), .0005)); }
     const lash = U(.003, ...pts.slice(1).map((p, i) => cap(pts[i], p, i === 0 ? .0014 : mix(.0042, .0022, i / 7), mix(.0042, .0020, (i + 1) / 8))));
     parts.push({ k: 'lash', f: lash, lo: [min(q * .005, q * .13), O(.12), .03], hi: [max(q * .005, q * .13), O(.20), .16], h: .0032, w: () => [[B.head, 1]], noAO: 1 });
-    const bp = []; for (let i = 0; i <= 6; i++) { const t = i / 6; bp.push(onFace(q * mix(.026, .098, t), O(luna ? .2035 : .206) + sin(t * PI * .78) * .0105 - t * .001, .001)); }
-    parts.push({ k: 'hair', f: U(.004, ...bp.slice(1).map((p, i) => cap(bp[i], p, mix(.0070, .0032, (i / 6) ** 1.4), mix(.0070, .0032, ((i + 1) / 6) ** 1.4)))), lo: [min(q * .01, q * .12), O(.18), .02], hi: [max(q * .01, q * .12), O(.24), .16], h: .0036, w: () => [[B['brow' + E], 1]], noAO: 1 });
+    const bp = []; for (let i = 0; i <= 6; i++) { const t = i / 6; bp.push(onFace(q * mix(.028, .083, t), O(luna ? .2035 : .206) + sin(t * PI * .78) * .0105 - t * .001, .001)); }
+    parts.push({ k: 'hair', f: U(.004, ...bp.slice(1).map((p, i) => cap(bp[i], p, mix(.0046, .0022, (i / 6) ** 1.2), mix(.0046, .0022, ((i + 1) / 6) ** 1.2)))), lo: [min(q * .01, q * .12), O(.18), .02], hi: [max(q * .01, q * .12), O(.24), .16], h: .0036, w: () => [[B['brow' + E], 1]], noAO: 1 });
   }
   // ---- hår på huvudet ----
   const partX = luna ? .002 : .022;
-  const strand = p => { const x = p[0] - partX, y = p[1] - O(.31), z = p[2] + .02, a = atan2(z, .05 + abs(x) + max(0, -y) * .75); return .0011 * sin(a * 17 + (x > 0 ? 1.3 : 0)) * ss(.02, .09, abs(x) + max(0, -y)) + .0060 * exp(-((x / .0085) ** 2)) * ss(.20, .27, p[1] - hy) * ss(-.12, -.02, p[2]); };
-  const capF = U(.03, ell([0, O(.192), -.018], [.1545, .1535, .158]), ell([0, O(.09), -.058], [.137, .12, .105]));
-  const line = ell([0, O(.085), .165], [luna ? .106 : .110, luna ? .168 : .164, .135]);
+  const strand = p => { const a = atan2(p[0], max(.02, p[1] - O(.12))); /* kammens spår: från pannan och rakt bakåt */ return (.0014 * sin(a * 17 + 1.2 * sin(a * 5))) * (1 - ss(.55, .95, abs(a))); };
+  const capF = U(.03, ell([0, O(.190), -.020], [.1485, .1500, .156]), ell([0, O(.095), -.064], [.132, .125, .090]));
+  /* bakåtkammat: hög, mjuk hårfäste runt pannan, och öronen är fria */ const line = U(.030, ell([0, O(.105), .165], [.130, .172, .128]), ell([0, O(.085), .115], [.22, .100, .132]));
   let hair = Sub(.016, capF, line, pl([0, 1, .55], [0, O(-.005), -.03]));
   const lock = (pts, r, k = .02) => U(k, ...pts.slice(1).map((p, i) => cap(pts[i], p, r[i], r[i + 1])));
-  const sk = [[partX, .322, .052], [.034, .312, .088], [.066, .288, .101], [.094, .253, .099], [.113, .212, .089], [.126, .165, .075], [.133, .115, .060], [.132, .060, .044]], sv = q => lock(sk.map(([x, y, z], i) => [i ? q * x + partX * (1 - i / 7) : x, O(y), z]), [.016, .019, .0205, .021, .021, .0195, .016, .009], .03);
-  hair = U(.034, hair, sv(1), sv(-1)); const h0 = hair; hair = p => h0(p) + strand(p);
+  /* ett enda hår: ingen lugg eller slinga ovanpå */ const h0 = hair; hair = p => h0(p) + strand(p);
   parts.push({ k: 'hair', f: hair, lo: [-.19, O(-.06), -.20], hi: [.19, O(.36), .17], h: .0075, w: () => [[B.head, 1]] });
   // ---- armar och händer ----
   for (const q of [1, -1]) {
