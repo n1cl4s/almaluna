@@ -10,16 +10,17 @@ export const pose = o => { const a = new Float32Array(N); for (const q of ['L', 
 
 // armar som används ofta: hand i sidan, och knuten hand vid axeln
 const hoft = q => ({ ['a' + q + 'x']: (q === 'L' ? 1 : -1) * .30, ['a' + q + 'y']: -.62, ['a' + q + 'z']: .10, ['e' + q + 'x']: q === 'L' ? 1 : -1, ['e' + q + 'y']: 0, ['e' + q + 'z']: -.55, ['cu' + q]: .6 }), arm = (q, x, y, z, ex = .4, ey = -.8, ez = -.4, cu = .15) => { const g = q === 'L' ? 1 : -1; return { ['a' + q + 'x']: g * x, ['a' + q + 'y']: y, ['a' + q + 'z']: z, ['e' + q + 'x']: g * ex, ['e' + q + 'y']: ey, ['e' + q + 'z']: ez, ['cu' + q]: cu }; };
-// hjälteposen: raka ben brett isär, knutna händer i sidan, bröstet fram och hakan upp. Alma bredare och studsigare, Luna längre med höften på sned
-const IH = q => { const g = q === 'L' ? 1 : -1; return { ['a' + q + 'x']: g * .27, ['a' + q + 'y']: -.55, ['a' + q + 'z']: .05, ['e' + q + 'x']: g, ['e' + q + 'y']: .05, ['e' + q + 'z']: -.30 }; };
-const HJALTE = A => A ? { hy: .004, sp: -.04, cp: -.13, hdp: -.07, fLx: .105, fLz: .03, kL: .10, fRx: -.105, fRz: -.02, kR: -.10, ...IH('L'), ...IH('R'), cuL: 1, cuR: 1 } : { hx: .02, hy: .006, hr: -.045, sr: .035, sp: -.05, cp: -.12, cr: .03, hdp: -.06, hdr: .03, fLx: .085, fLz: .05, kL: .08, fRx: -.095, fRz: -.03, kR: -.16, ...IH('L'), ...IH('R'), cuL: 1, cuR: 1 };
-// då och då bryter de av: Luna drar håret bakom örat, båda lägger armarna i kors, och Alma knyter näven framför sig
+// hjälteposen: ett brett steg med ena foten fram, bröstet upp och blicken mot horisonten. Vinden i håret sköts av flicka.js
+// armarna hänger starka en bit ut från kroppen, med knuten näve. s = hur långt fram eller bak näven är
+const ARM = (q, s) => { const g = q === 'L' ? 1 : -1; return { ['a' + q + 'x']: g * .40, ['a' + q + 'y']: -.86, ['a' + q + 'z']: s, ['e' + q + 'x']: g * .9, ['e' + q + 'y']: -.1, ['e' + q + 'z']: -.9, ['cu' + q]: 1 }; };
+const HJALTE = A => A ? { hx: -.012, hy: -.012, hr: .03, sr: -.02, sp: -.05, cp: -.15, cw: .06, hdp: -.10, hdw: .34, fLx: .105, fLz: .17, kL: .16, fRx: -.125, fRz: -.15, kR: -.42, ...ARM('L', .10), ...ARM('R', -.04) } : { hx: -.015, hy: -.012, hr: .04, sr: -.03, sp: -.05, cp: -.14, cw: .06, hdp: -.09, hdw: .36, fLx: .09, fLz: .20, kL: .12, fRx: -.125, fRz: -.17, kR: -.46, ...ARM('L', .10), ...ARM('R', -.06) };
+// då och då bryter de av och lägger armarna i kors
 const KORS = { ...arm('L', -.26, -.30, .40, 1, -.6, -.1, .8), ...arm('R', -.26, -.18, .46, 1, -.6, -.1, .8) };
-const GEST = { L: [[7.0, 8.7, { ...arm('R', .06, .56, .20, 1, .2, -.1, .1), hdr: -.16, hdw: -.20 }], [12.0, 15.6, { ...KORS, hr: -.06, hdr: .07, hdw: .16 }]], A: [[5.6, 7.0, { ...arm('R', .22, -.20, .62, -.3, .9, .1, 1), hdr: .08, cw: .16 }], [10.0, 13.2, { ...KORS, hr: .05, hdr: -.07, hdw: -.14 }]] };
+const GEST = { L: [[12.0, 15.6, { ...KORS, hr: -.06, hdr: .07, hdw: .16 }]], A: [[10.0, 13.2, { ...KORS, hr: .05, hdr: -.07, hdw: -.14 }]] };
 const GP = { L: GEST.L.map(([a, b, o]) => [a, b, pose({ ...HJALTE(false), ...o })]), A: GEST.A.map(([a, b, o]) => [a, b, pose({ ...HJALTE(true), ...o })]) };
-export const vila = (A, t) => { const b = vilaBas(A, t), T = t % (A ? 15 : 18); for (const [a, s, p] of GP[A ? 'A' : 'L']) { const u = ss(a, a + .42, T) * (1 - ss(s - .1, s + .42, T)); if (u > 0) for (let i = 0; i < N; i++) b[i] = mix(b[i], p[i], u); } return b; };
+export const vila = (A, t, stilla = 0) => { const b = vilaBas(A, t), T = stilla % (A ? 15 : 18); for (const [a, s, p] of GP[A ? 'A' : 'L']) { const u = ss(a, a + .42, T) * (1 - ss(s - .1, s + .42, T)); if (u > 0) for (let i = 0; i < N; i++) b[i] = mix(b[i], p[i], u); } return b; };
 const VB = { A: null, L: null };
-const vilaBas = (A, t) => { const k = A ? 'A' : 'L', P = VB[k] ||= pose(HJALTE(A)), a = P.slice(), w = sin(t * (A ? 2.6 : 1.9)), lk = sin(t * .43); a[ix.cp] += .018 * w; a[ix.hy] += .003 * w; a[ix.hdw] += .16 * lk; a[ix.hdr] += .025 * sin(t * .7); a[ix.aLy] += .012 * w; a[ix.aRy] += .012 * w; return a; };
+const vilaBas = (A, t) => { const k = A ? 'A' : 'L', P = VB[k] ||= pose(HJALTE(A)), a = P.slice(), w = sin(t * (A ? 2.6 : 1.9)), lk = sin(t * .43); a[ix.cp] += .018 * w; a[ix.hy] += .003 * w; a[ix.hdw] += .09 * lk; a[ix.hdr] += .025 * sin(t * .7); a[ix.aLy] += .012 * w; a[ix.aRy] += .012 * w; return a; };
 
 // en följd av nyckelposer: [tid, delar]. Varje pose nås med en liten fart in och hålls sedan ett ögonblick
 const foljd = (K, bas, slut) => { const P = K.map(([t, o]) => [t, pose({ ...bas, ...o })]); return t => { t %= slut; let i = 0; while (i < P.length - 1 && P[i + 1][0] <= t) i++; const [a, p] = P[i], [b, q] = P[i + 1] || [slut, P[0][1]], u = clamp((t - a) / (b - a) * 1.18), e = u * u * (3 - 2 * u), o = new Float32Array(N); for (let k = 0; k < N; k++) o[k] = mix(p[k], q[k], e); return o; }; };
