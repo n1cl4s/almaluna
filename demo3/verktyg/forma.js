@@ -81,7 +81,7 @@ function figur(G) {
   // ---- hår på huvudet ----
   const partX = luna ? .002 : .022;
   const strand = p => { const a = atan2(p[0], max(.02, p[1] - O(.12))); /* kammens spår: från pannan och rakt bakåt */ return (.0014 * sin(a * 17 + 1.2 * sin(a * 5))) * (1 - ss(.55, .95, abs(a))); };
-  const capF = U(.03, ell([0, O(.190), -.020], [.1485, .1500, .156]), ell([0, O(.090), -.040], [.143, .130, .098]));
+  const capF = U(.03, ell([0, O(.190), -.020], [.1485, .1500, .156]), /* rundas in mot nacken, så att längden täcker kanten */ ell([0, O(.128), -.044], [.141, .100, .098]));
   /* bakåtkammat: hög, mjuk hårfäste runt pannan, och håret faller över öronen */ const line = U(.030, ell([0, O(.105), .165], [.130, .172, .128]), ell([0, O(.080), .150], [.22, .118, .132]));
   let hair = Sub(.016, capF, line, pl([0, 1, .55], [0, O(-.005), -.03]));
   const lock = (pts, r, k = .02) => U(k, ...pts.slice(1).map((p, i) => cap(pts[i], p, r[i], r[i + 1])));

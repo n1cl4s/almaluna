@@ -21,7 +21,7 @@ export class Flicka {
     const L = this.locks = [], hy = this.d.hy, A = this.A, n = 11, S = this.SEG = 7, R = this.RAD = 8;
     // bakåtkammat hår i ett stycke: långa plana slingor som alla växer ut under hjässan. Luna har längre hår än Alma
     { const L0 = A ? .47 : .64, ojamn = i => .5 + .5 * sin(i * 12.9 + (A ? 1 : 4));
-      for (let i = 0; i < 19; i++) { const u = i / 18 * 2 - 1, a = u * 1.86; L.push({ r: V(sin(a) * .116, hy + .172 - .016 * abs(u), -.022 - cos(a) * .096), out: V(sin(a), 0, -cos(a)), len: L0 * (1 - .06 * abs(u) + .08 * (ojamn(i) - .5)), w: .062, d: .018, vag: .002 }); }
+      for (let i = 0; i < 19; i++) { const u = i / 18 * 2 - 1, a = u * 1.72; L.push({ r: V(sin(a) * .131, hy + .150 - .008 * abs(u), -.026 - cos(a) * .118), out: V(sin(a), 0, -cos(a)), len: L0 * (1 - .06 * abs(u) + .08 * (ojamn(i) - .5)), w: .062, d: .018, vag: .002 }); }
       for (let i = 0; i < 13; i++) { const u = i / 12 * 2 - 1, a = u * 1.45; L.push({ r: V(sin(a) * .104, hy + .190 - .012 * abs(u), -.028 - cos(a) * .104), out: V(sin(a), 0, -cos(a)), len: L0 * (.88 + .12 * ojamn(i + 31)), w: .060, d: .016, vag: .003 }); }
     }
     for (const l of L) { l.p = []; l.o = []; for (let k = 0; k <= S; k++) { l.p.push(V()); l.o.push(V()); } l.seg = l.len / S; l.s = Math.random() * 9; }
@@ -34,7 +34,7 @@ export class Flicka {
   flytta(dx, dy) { for (const q of [this.pos, this.last, this.hSist]) if (q) { q.x += dx; q.y += dy; } for (const l of this.locks) for (const q of [...l.p, ...l.o]) { q.x += dx; q.y += dy; } this.nyHar = false; }
   harSteg(dt, vind) {
     const { B, D, SEG, storlek: sc } = this, H = this.bones[B.head].matrixWorld, C = this.bones[B.chest].matrixWorld, hj = this.J.head, cj = this.J.chest, rum = (x, y, z) => V(x, y - cj.y, z).applyMatrix4(C);
-    const c = V(0, this.d.hy + .165, -.012).sub(hj).applyMatrix4(H), c1 = rum(0, cj.y + .085, -.012), c0 = rum(0, cj.y - .08, 0), sL = rum(D.shX * .7, D.shY, -.008), sR = rum(-D.shX * .7, D.shY, -.008), nk = rum(0, D.neck, -.02), up = this.ihopkrupen ? V(0, 1, 0) /* håret faller rakt ner fast huvudet är böjt */ : V(0, 1, 0).transformDirection(H), tr = this.A ? .118 : .140, d = V(), root = V(), out = V();
+    const c = V(0, this.d.hy + .165, -.012).sub(hj).applyMatrix4(H), c1 = rum(0, cj.y + .085, -.012), c0 = rum(0, cj.y - .08, 0), sL = rum(D.shX * .7, D.shY, -.008), sR = rum(-D.shX * .7, D.shY, -.008), nk = rum(0, D.neck, -.02), fr = V(0, 0, 1).transformDirection(C) /* framåt: utsläppt hår ligger bakom halsen */, up = this.ihopkrupen ? V(0, 1, 0) /* håret faller rakt ner fast huvudet är böjt */ : V(0, 1, 0).transformDirection(H), tr = this.A ? .118 : .140, d = V(), root = V(), out = V();
     const kula = (p, c, r) => { d.subVectors(p, c); const l = d.length(); if (l < r) p.addScaledVector(d, (r - l) / (l || 1)); }, kaps = (p, a, b, r) => { d.subVectors(b, a); const t = clamp(t1.subVectors(p, a).dot(d) / d.lengthSq()); t2.copy(a).addScaledVector(d, t); kula(p, t2, r); };
     const steg = this.nyHar ? 60 : clamp(Math.round(dt * 120), 1, 2), h = this.nyHar ? 1 / 120 : dt / steg, dr = exp(-h * 3.9), flytt = V().subVectors(root.setFromMatrixPosition(H), this.hSist || root), hopp = flytt.length() > 1.2; (this.hSist ||= V()).copy(root);
     // luftmotståndet: håret släpar efter när de springer, lyfter när de faller och slår ner när de hoppar
@@ -52,7 +52,7 @@ export class Flicka {
         for (let k = 1; k <= SEG; k++) { const p = l.p[k], o = l.o[k], vx = p.x - o.x, vy = p.y - o.y, vz = p.z - o.z, w = vind * (1.2 + sin(this.t * 2.1 + l.s + k * .5)) * (k / SEG); o.copy(p); const lm = 1.45 * (k / SEG) * (.8 + .4 * sin(l.s)); p.x += vx * dr - (w + fart.x * lm) * h * h; p.y += vy * dr - (19 - 7 * blas * k / SEG + fart.y * lm * .8) * h * h; p.z += vz * dr + (w * .25 - fart.z * lm) * h * h; }
         // formminne: rötterna är styvare än topparna
         for (let k = 1; k <= SEG; k++) { const a = l.p[k - 1]; t3.copy(out).multiplyScalar(l.fram ? .12 : k < 3 ? .16 : .06).addScaledVector(up, -.95).normalize(); if (k > 2) { t2.subVectors(a, l.p[k - 2]).normalize(); t3.lerp(t2, .75).normalize(); } t3.multiplyScalar(l.seg * sc).add(a); l.p[k].lerp(t3, k === 1 ? .22 : k === 2 ? .08 * minne : .020 * minne); if (!l.fram && k > 1) l.p[k].lerp(t3.copy(l.p[0]).addScaledVector(M[k], l.len / medLen).addScaledVector(out, .03), .035 * minne); }
-        for (let it = 0; it < 2; it++) for (let k = 1; k <= SEG; k++) { const a = l.p[k - 1], b = l.p[k]; if (!it) kula(b, c, .124 * sc); if (k > 1 && !it) { kaps(b, sL, sR, .076 * sc); kaps(b, c0, c1, tr * sc); kula(b, nk, .066 * sc); } d.subVectors(b, a); b.copy(a).addScaledVector(d, l.seg * sc / (d.length() || 1)); }
+        for (let it = 0; it < 2; it++) for (let k = 1; k <= SEG; k++) { const a = l.p[k - 1], b = l.p[k]; if (!it) kula(b, c, .137 * sc); if (k > 1 && !it) { kaps(b, sL, sR, .076 * sc); kaps(b, c0, c1, tr * sc); kula(b, nk, .066 * sc); const fz = d.subVectors(b, nk).dot(fr) - .040 * sc; if (fz > 0) b.addScaledVector(fr, -fz * .6); } d.subVectors(b, a); b.copy(a).addScaledVector(d, l.seg * sc / (d.length() || 1)); }
       }
     }
     this.nyHar = false; this.harForm(c, sc);
