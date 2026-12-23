@@ -80,3 +80,14 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 - **Kartan**: banor man klarat ligger kvar som portaler (`PORT` i `src/karta.js`).
 - **Filmbilden** (`src/kvalitet.js`): hel på starka datorer, lätt på mobil. Orkar enheten inte stängs den av i två dygn. `LAGE` i `src/film.js` styr lövskuggor och dis per bana.
 - **Inbäddat** (`src/adress.js`): spelet fungerar även där adress och lagring är låsta.
+
+## Klockgrottan
+
+`src/grotta.js` är banan, `src/grottliv.js` det som låter och lever i den, `src/skuggande.js` är Tystnaden. Den kommer efter Månsjön eller från kartan.
+
+- **Mörkret** ligger som ett filter över bilden. `lampa(x, y, R, färg, styrka)` lyser upp, högst 16 åt gången. Det som ska synas i mörkret byggs med `G.e(x)` eller `sken()`.
+- **Klockorna** spelar nästa ton i `MELODI` för varje studs. `nar` på en klocka säger vad mer som ska hända.
+- **Lunas kör** (`kor`) och **Almas gong** (`gong`): stå still på ringen med rätt syster. Är hon borta får den andra göra det.
+- **Gruvvagnen** (`vagn`): `RALS`, `HAL` (glapp), `BOM` (hoppa) och `HANG` (hoppa inte) i `grotta.js`.
+- **Farofärgen** är giftgrön.
+- **Ståposen** heter `HJALTE` i `src/poser.js`. Efter `VANTA` sekunder (`src/systrar.js`) börjar de med boll och sång.

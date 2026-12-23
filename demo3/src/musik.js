@@ -8,6 +8,9 @@ const tema = o => ({ steg: 16, sving: 0, ...o, a: { ch: ack(o.a[0]), mel: mel(o.
 export const MUSIK = {
   // Månsjön har en egen vaggvisa med harpa, spelad av sjoTakt i ljud.js
   mansjo: { sjo: 1, bpm: 152, steg: 16 },
+  // Klockgrottan: nästan tyst. Djupa stråkar och enstaka plock, för melodin spelar flickorna själva på klockorna
+  klockgrotta: tema({ bpm: 76, rot: 45, lead: ['plock', 'klocka'], pad: 'cello', plockar: [0, 8, 14], bas: 'x---------------', k: '----------------', s: '----------------', h: '----------------', p: 'x---------------', arp: 0, rum: .6, tunn: true,
+    a: ['0m 0m 8 3 0m 10 8 0m', '|||||||12:19:4'], b: ['8 3 0m 10 8 3 10 0m', '|||||||12:24:4'] }),
   // Skolgården: kampglad och solig, bleckblås över rullande bas
   skolgard: tema({ bpm: 134, rot: 38, lead: ['brass', 'git'], pad: 'strak', bas: 'x-ox-x5-x-ox-5o-', k: 'x-----x-x-----o-', s: '----x-------x---', h: 'x-x-x-x-x-x-x-xo', p: '----------------', arp: 0,
     a: ['0m 8 10 0m 0m 8 10 7', '0:12:3 3:15:3 6:19:2 8:17:4 12:15:2 14:14:2|0:12:6 6:10:2 8:8:4 12:10:4|0:14:3 3:17:3 6:22:4 10:19:6|0:19:8 12:15:2 14:17:2|0:19:3 3:22:3 6:24:2 8:22:4 12:19:4|0:20:6 6:19:2 8:15:4 12:12:4|0:14:2 2:17:2 4:19:2 6:22:2 8:24:4 12:22:4|0:23:6 8:19:2 10:21:2 12:23:4'],

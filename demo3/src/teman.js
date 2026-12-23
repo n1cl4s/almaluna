@@ -58,6 +58,12 @@ export const TEMAN = {
     mark: { g: ['#123a5a', '#2a7a86', '#1a4a78'], s: ['#4a5a8a', '#7a8ab0', '#3a4a78', '#8a9ac0'], a: ['#3a5a78', '#4a6a88'], j: ['#1a2a50', '#0a1430', '#2a3a66'], st: ['#2a4a70', '#5a8aa8'], r: '#8ac8e0' },
     gras: ['#0c3a50', '#4ac8b8', .10], löv: ['#1f7a6a', '#2fa89a', '#3a5a9a', '#6fd8c8', '#8a6ae0', '#2a8aaa'], vatten: { w: ['#1a4a8a', '#8ad8ff'], d: ['#0a2a5a', '#041030'] },
     partikel: { f: ['#c8e8ff', '#fff2c0', '#8df6ff', '#ffc8e8', '#c8b8ff'], pol: '#e8f8ff' }, studs: ['#e86a9a', '#2a1a4a'], moln: false },
+  // Klockgrottan: blåsvart sten med guld och turkos
+  klockgrotta: { fog: '#081428', fogN: 14, fogF: 58, sol: '#cfe4ff', solI: 2.3, fyll: '#ffb070', fyllI: .8, exp: 1.04, env: .5,
+    sky: S('#1a3a5a', '#0a1830', '#040a18', '#8fd8ff', '#ffffff', 1, .5), shaft: '#a8d8ff', huvud: [1., .97, .92], mys: .3, bark: '#1a2238',
+    mark: { g: ['#16263e', '#2c4660', '#1c3050'], s: ['#2a3c5c', '#48628a', '#1e2e4a', '#5a78a0'], a: ['#34486a', '#4a6288'], j: ['#101c34', '#060c1a', '#1c2c4a'], st: ['#1c2c4a', '#48688f'], r: '#4a7a98' },
+    gras: ['#16263e', '#2c4660', .10], löv: ['#1f4a6a', '#2f6a8a', '#24365a', '#4fa8c8', '#6a5ab0', '#2a5a8a'], vatten: { w: ['#2a8a1a', '#c8ff5a'], d: ['#0c3a10', '#031006'] },
+    partikel: { f: ['#ffe2a0', '#8df6ff', '#ffffff', '#c8b8ff', '#ffd27a'], pol: '#fff2d0' }, studs: ['#ffc84a', '#3a2a1a'], moln: false },
   lysskog: { fog: '#0b4259', fogN: 12, fogF: 40, sol: '#c8f6ff', solI: 2.6, fyll: '#ffb488', fyllI: 1.05, exp: 1.02, env: .55,
     sky: S('#7af0e6', '#1f8fa8', '#062a48', '#c8fff4', '#e8ffff', 1.2, .5), shaft: '#a8fbff', huvud: [.86, 1., 1.], mys: .34, bark: '#16283e',
     mark: { g: ['#062b38', '#12695f', '#07384c'], s: ['#24465f', '#33687c', '#1a3650', '#3d7a88'], a: ['#3a5a78', '#4a6a88'], j: ['#0c2a3e', '#051522', '#143a4e'], st: ['#173a52', '#3f8a98'], r: '#5fd8c8' },

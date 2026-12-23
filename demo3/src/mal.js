@@ -7,6 +7,7 @@ export const MAL = {
   emporia: { kombo: 15, poang: 35000, luckor: [[15.8, 29.8, 'Busskursflyget'], [535.9, 549, 'Soffsurfaren'], [606.4, 619.6, 'Fontänhoppet']] },
   xzone: { kombo: 5, poang: 10000, luckor: [[46, 57, 'Gropflyget'], [119, 128, 'Skumskuttet'], [360, 373, 'Monstergropen']] },
   lysskog: { kombo: 20, poang: 60000, luckor: [[203, 217, 'Lianhoppet'], [224.7, 243.4, 'Träskflygaren'], [663.2, 686, 'Vågbrytaren']] },
+  klockgrotta: { kombo: 15, poang: 40000, luckor: [[72, 86, 'Droppdansen'], [130.2, 145, 'Syrasprånget'], [198.8, 214.2, 'Tonhoppet']] },
   mansjo: { kombo: 6, poang: 6000, luckor: [[17.5, 27.5, 'Grodhoppet'], [50.5, 60.5, 'Näckrosspranget'], [309.4, 325, 'Manethoppet']] },
 };
 const las = () => { try { return JSON.parse(localStorage.getItem(NYCKEL) || '{}'); } catch { return {}; } };
