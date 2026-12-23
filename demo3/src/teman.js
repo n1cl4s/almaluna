@@ -7,7 +7,7 @@ export const TEMAN = {
     mark: { g: ['#42682c', '#7c9a48', '#5d8040'], s: ['#9a8a7c', '#b3a496', '#87786c', '#a89a8c'], a: ['#6e7376', '#8b9092'], gr: ['#86736c', '#a5938a'], j: ['#6b5140', '#35281f', '#85664e'], st: ['#5f5044', '#a89a8c'], r: '#a89a8c' },
     gras: ['#3c6326', '#93ad57', .08], löv: ['#4f8a34', '#7fa848', '#33663a', '#c98a3a', '#c98a98', '#2f5a38'], vatten: { w: ['#5b7c92', '#a9bcc6'], d: ['#3f5a6c', '#2c4252'] },
     partikel: { f: ['#8fa84c', '#b9a04a', '#7c9a48', '#d8cfae', '#a8b86a'], pol: '#fffaf0' }, studs: ['#3a6f96', '#2b3440'],
-    fjärran: [[-190, 46, '#a9b7bd', '#c0c9cc', 1, 1]] },
+    fjärran: [[-120, 4, '#8fa38f', '#a9b6a6', 2, 2.2], [-160, 6, '#a9b7bd', '#c0c9cc', 4, 1.3]] },
   djungel: { fog: '#8fd8bc', fogN: 34, fogF: 200, sol: '#ffe2a0', solI: 3.4, fyll: '#6fc8e0', fyllI: .42, exp: .89, env: .58,
     sky: S('#a8e8d0', '#1290d8', '#073c94', '#ffd868', '#fff2b0'), shaft: '#fff0a0', huvud: [1., .9, .56], mys: .2, bark: '#6b4a2a',
     mark: { g: ['#075426', '#229234', '#0c7640'], s: ['#d9a94e', '#f0cc7a', '#b8803a', '#e6c078'], a: ['#8e9a80', '#b8c2a0'], j: ['#9c4c22', '#55240f', '#c06e30'], st: ['#84542e', '#cfa274'], r: '#dcb882' },
@@ -71,4 +71,5 @@ export const TEMAN = {
     fjärran: [[-200, 54, '#2a2a72', '#7a5ab0', 1, 1.2], [-150, 34, '#232266', '#5a4a9a', 4, 1.5], [-110, 18, '#1a1a58', '#3f3a86', 2, 2]] },
 };
 
-if (new URLSearchParams(location.search).has('film')) { const t = TEMAN.skolgard; t.mark = { ...t.mark, g: ['#2f5f1c', '#86a83a', '#58903c'], s: ['#9c7446', '#b9925c', '#84623c', '#c2a070'] }; t.gras = ['#24500f', '#b4c84a', .08]; t.sol = '#ffc27a'; t.solI = 4.3; t.env = .52; }
+{ const t = TEMAN.skolgard; // morgonljus
+  t.mark = { ...t.mark, g: ['#2f5f1c', '#86a83a', '#58903c'], s: ['#9c7446', '#b9925c', '#84623c', '#c2a070'] }; t.gras = ['#24500f', '#b4c84a', .08]; t.sol = '#ffc27a'; t.solI = 4.3; t.env = .52; t.sky = { ...t.sky, horisont: '#f6dcc0' }; }
