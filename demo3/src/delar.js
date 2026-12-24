@@ -1,4 +1,4 @@
-import { FILM } from './kvalitet.js';
+import { K } from './kvalitet.js';
 // Gemensamma byggstenar för äventyrsbanorna: backe, träd, plattformar, studsmattor, gungor, bokstäver, hinder och mål.
 import * as T from 'three';
 import { Bygg, sakMaterial, lovMaterial, markMaterial, vattenMaterial, krona, gras, laga, slump } from './bygge.js';
@@ -134,4 +134,6 @@ export class Varld {
 }
 function sumMål(v) { if (!v.mål) { /* ingen port: ska inte hända */ } }
 const glödTex = new Map();
-function glödM(färg) { if (!glödTex.has(färg)) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64), col = new T.Color(färg); const rgb = `${(col.r * 255) | 0},${(col.g * 255) | 0},${(col.b * 255) | 0}`; gr.addColorStop(0, `rgba(${rgb},.85)`); gr.addColorStop(.35, `rgba(${rgb},.35)`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; glödTex.set(färg, new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false })); if (FILM) glödTex.get(färg).color.setScalar(1.8); } return glödTex.get(färg); }
+/** Skenen är starkare när filmbilden tonar dem. Anropas när kvaliteten sänks under spelets gång. */
+export const glödStyrka = () => { for (const m of glödTex.values()) m.color.setScalar(K.film ? 1.8 : 1); };
+function glödM(färg) { if (!glödTex.has(färg)) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64), col = new T.Color(färg); const rgb = `${(col.r * 255) | 0},${(col.g * 255) | 0},${(col.b * 255) | 0}`; gr.addColorStop(0, `rgba(${rgb},.85)`); gr.addColorStop(.35, `rgba(${rgb},.35)`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; glödTex.set(färg, new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false })); glödTex.get(färg).color.setScalar(K.film ? 1.8 : 1); } return glödTex.get(färg); }

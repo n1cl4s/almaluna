@@ -96,8 +96,12 @@ export const TEMAN = {
     fjärran: [[-200, 54, '#2a2a72', '#7a5ab0', 1, 1.2], [-150, 34, '#232266', '#5a4a9a', 4, 1.5], [-110, 18, '#1a1a58', '#3f3a86', 2, 2]] },
 };
 
-{ const t = TEMAN.skolgard; // morgonljus
-  t.mark = { ...t.mark, g: ['#2f5f1c', '#86a83a', '#58903c'], s: ['#9c7446', '#b9925c', '#84623c', '#c2a070'] }; t.gras = ['#24500f', '#b4c84a', .08]; t.sol = '#ffc27a'; t.solI = 4.3; t.env = .52; t.sky = { ...t.sky, horisont: '#f6dcc0' }; }
+// skolgårdens morgonljus är gjort för filmbilden och gäller bara med den (läggs in av anpassaTeman i kvalitet.js)
+TEMAN.skolgard.film = { over: { sol: '#ffc27a', solI: 4.3, env: .52, sky: { horisont: '#f6dcc0' }, gras: ['#24500f', '#b4c84a', .08],
+  mark: { g: ['#2f5f1c', '#86a83a', '#58903c'], s: ['#9c7446', '#b9925c', '#84623c', '#c2a070'] } } };
+// varifrån solen lyser och var den syns på himlen, med och utan filmbilden
+const SOL_FILM = { ljus: [-.62, .60, .50], himmel: [-.45, .30, -.85] }, SOL_AV = { ljus: [.46, .62, .64], himmel: [.45, .30, -.85] };
+export const solen = (tema, film) => film ? SOL_FILM : SOL_AV;
 
 // Cykelturen: samma vårdag som skateparken, men solen har börjat sjunka och är varmare
 TEMAN.cykel = { ...TEMAN.skatepark, fog: '#d8dde0', fogN: 50, fogF: 250, sol: '#ffe6bc', solI: 3.4, fyll: '#b8d0f0', sky: S('#f0ecdc', '#a4c8ea', '#5f98d4', '#ffe8c0', '#fff0c8', .8), shaft: '#fff0c8', gras: ['#3f7e28', '#98c456', .07], mark: { ...TEMAN.skatepark.mark, g: ['#4a8a2e', '#86b44a', '#64a03e'], s: ['#8f9698', '#a9b0b2', '#7d8486', '#9aa2a4'] }, vatten: { w: ['#3f8fb0', '#a4d4dc'], d: ['#2f6a8c', '#1c465e'] } };

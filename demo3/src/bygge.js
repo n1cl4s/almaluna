@@ -1,5 +1,5 @@
 // Byggklossar: allt fast i banan slås ihop till få stora nät med samma material, så att ljuset och stilen blir gemensam.
-import * as T from 'three'; import { sol, kant, KANT_FARG } from './figurmaterial.js'; import { TATA } from './kvalitet.js';
+import * as T from 'three'; import { sol, kant, KANT_FARG } from './figurmaterial.js'; import { K as KVAL } from './kvalitet.js';
 export { kant };
 export const gen = { uGen: { value: new T.Vector3(1.1, 1.0, .35) } }, lampa = { uLampa: { value: .12 } };
 // temats ljus på kanter, löv och lampor. Skolgården har egna värden
@@ -81,8 +81,7 @@ export const lovMaterial = (o = {}) => { const m = new T.MeshStandardMaterial({ 
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 uSol, uGen; ${MUSTIG}`).replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mustig(diffuseColor.rgb);').replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       { vec3 Lv = normalize((viewMatrix * vec4(uSol, 0.)).xyz), Vv = normalize(vViewPosition); float gen = pow(max(0., dot(Vv, -Lv) * .5 + .5), 2.) + .25; reflectedLight.indirectDiffuse += diffuseColor.rgb * uGen * gen * .34; }`); }; return m; };
 // Trädkrona/buske: mörk kärna + hundratals böjda löv med normaler från bollen, så att den ser fluffig ut.
-const TAT = TATA;
-export function krona(bollar, per, seed, lov = .30, tat = TAT) { if (tat) per *= 2.3;
+export function krona(bollar, per, seed, lov = .30, tat = KVAL.tat) { if (tat) per *= 2.3;
   const r = slump(seed), P = [], N = [], K = [], G = [], I = [], bot = min(...bollar.map(b => b[1] - b[3])), top = max(...bollar.map(b => b[1] + b[3]));
   const inne = (x, y, z, j) => bollar.some((b, k) => k !== j && Math.hypot(x - b[0], y - b[1], z - b[2]) < b[3] * .86);
   const farg = (y, ny, v) => { const t = (y - bot) / (top - bot); return .52 + .40 * t + .24 * max(0, ny) + v; };

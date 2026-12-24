@@ -1,4 +1,4 @@
-import { NY, filmFarg } from './film.js';
+import { filmFarg } from './film.js'; import { K } from './kvalitet.js';
 import { kantljus, kant } from './figurmaterial.js';
 // Drömvärlden, bana 1: den lysande skogen. Målade siluetter i dis, bakljus och glödande växter. Allt är eget, inget är hämtat ur något annat spel.
 // Sju delar med var sin idé och färg: gläntan, lila träsket, inne i jätteträdet, rotrutschen, mossjätten, skuggvågen och Nattmalen. Det som lever finns i skogsliv.js.
@@ -54,7 +54,7 @@ export function skog(scen) {
   lag(B1, { x0: X0, x1: X1, y: -2.6, h: 17, z: -12, mörk: '#07344d', dis: '#157f92', oskarp: 0, rim: .8, ord: 2.3, fas: .45 }, .14); dim(1.4, 5.5, -8.5, '#18a0b4', .28, 2.35, .1);
   lag(A, { x0: X0, x1: X1, y: -1.5, h: 13.5, z: -6.2, mörk: '#04182b', dis: '#0a4a5e', oskarp: 0, rim: 1.0, ord: 2.4, fas: .2, disH: .28 }, 0);
   { const fT = siluett(21, { stammar: 2, tjock: 90, golv: 60 }); lager(scen, fT, { x0: X0, x1: X1, y: -6.3, h: 6.2, z: 3.4, mörk: '#020d18', dis: '#03141f', oskarp: 2.4, rim: .12, ord: 4, fas: .75, disH: .9 }); }
-  { const m = new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, fog: false, blending: T.MultiplyBlending, premultipliedAlpha: true, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy * 2., 0., 1.); }', fragmentShader: 'varying vec2 u; void main(){ vec2 d = (u - vec2(.54, .56)) * vec2(1.05, 1.15); float k = smoothstep(.12, .62, dot(d, d) * 1.5); gl_FragColor = vec4(mix(vec3(1.), vec3(.30, .28, .58), k), 1.); }' }), q = new T.Mesh(new T.PlaneGeometry(1, 1), m); q.frustumCulled = false; q.renderOrder = 60; if (!NY) scen.add(q); /* filmläget mörkar redan hörnen */ }
+  { const m = new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, fog: false, blending: T.MultiplyBlending, premultipliedAlpha: true, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy * 2., 0., 1.); }', fragmentShader: 'varying vec2 u; void main(){ vec2 d = (u - vec2(.54, .56)) * vec2(1.05, 1.15); float k = smoothstep(.12, .62, dot(d, d) * 1.5); gl_FragColor = vec4(mix(vec3(1.), vec3(.30, .28, .58), k), 1.); }' }), q = new T.Mesh(new T.PlaneGeometry(1, 1), m); q.frustumCulled = false; q.renderOrder = 60; if (!K.film) scen.add(q); /* filmläget mörkar redan hörnen */ }
 
   // ---- växterna: de tänds när flickorna springer förbi ----
   const blom = (x, y, z, R, f) => { const o = v.glöd(x, y, z, R, f); o.scale.setScalar(.22); L.blommor.push({ x, y, o, s: .22, vak: 0 }); }, inne = x => x > 294 && x < 342;
