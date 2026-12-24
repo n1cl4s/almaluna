@@ -12,7 +12,8 @@ const BOLLF = {
   bad: v => { const a = (Math.atan2(v.y, v.x) / (Math.PI * 2) + 1) % 1 * 6, i = Math.floor(a), F = ['#ff4d5e', '#ffffff', '#2f9df0', '#ffd23f', '#ffffff', '#3cc46a'].map(fg), k = linj(.93, 1, a - i); return bl(bl(F[i], F[(i + 1) % 6], k), [1, 1, 1], linj(.955, .963, Math.abs(v.z))); },
 };
 const bollM = new T.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: 0 });
-export const storBoll = (typ, r, scen) => { const o = typ === 'boll' ? fotboll(r, 9) : new T.Mesh(klotG(r, 34, BOLLF[typ]), bollM); o.castShadow = o.receiveShadow = true; scen.add(o); return o; };
+const KLOT = new Map(), klot = (typ, r) => { const k = typ + r; if (!KLOT.has(k)) KLOT.set(k, klotG(r, 34, BOLLF[typ])); return KLOT.get(k); }; // samma sorts bollar delar form
+export const storBoll = (typ, r, scen) => { const o = typ === 'boll' ? fotboll(r, 9) : new T.Mesh(klot(typ, r), bollM); o.castShadow = o.receiveShadow = true; scen.add(o); return o; };
 // skolgårdens småsaker: cyklar, bokstäverna S K O L A och fotbollen man kan sparka på
 export function skolsaker({ b, mesh, scen, mark }) {
   let nr = 0; const cykel = x => { const f = ['#2f6a4c', '#b8402f', '#3a6f96'][nr++ % 3]; const B = b(x), z = -1.0, y = mark(x) + .42; for (const q of [-.52, .52]) { B.lagg(new T.TorusGeometry(.36, .04, 8, 24), '#23262e', 7, laga(x + q, y, z)); for (let i = 0; i < 4; i++) B.lada(.68, .012, .012, '#cfd4d8', 4, laga(x + q, y, z, 0, 0, i * PI / 4), .003); } for (const [a, c] of [[[-.52, 0], [-.18, .42]], [[-.18, .42], [.38, .46]], [[.38, .46], [0, 0]], [[0, 0], [-.18, .42]], [[-.52, 0], [0, 0]], [[.36, .56], [.52, 0]]]) B.mellan([x + a[0], y + a[1], z], [x + c[0], y + c[1], z], .026, .026, f, 4, 6); B.lada(.26, .06, .12, '#2a2320', 0, laga(x - .22, y + .52, z), .02).mellan([x + .34, y + .62, z + .18], [x + .34, y + .62, z - .18], .02, .02, '#2a2320', 4, 6); };

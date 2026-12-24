@@ -67,5 +67,7 @@ export function film(R, scen, cam, SOL, ljus, tjejer, niva) {
     if (K.ao) { kor(mAO, null, AO); kor(mSud, AO, AO2); } if (U.uStrP.value > .001) { kor(mSt, null, ST); slackt = false; } else if (!slackt) { rent(ST, 0, 1); slackt = true; } kor(mA, A, B); if (K.dof) kor(mDof, B, E);
     cam.layers.set(FX); R.autoClear = scen.matrixWorldAutoUpdate = false; R.setRenderTarget(E); R.render(scen, cam); R.autoClear = scen.matrixWorldAutoUpdate = true; cam.layers.mask = lager;
     mNer.uniforms.tro.value = 1; kor(mNer, E, ner[0]); mNer.uniforms.tro.value = 0; for (let i = 1; i < N; i++) kor(mNer, ner[i - 1], ner[i]); for (let i = N - 2; i >= 0; i--) { mUpp.uniforms.tB.value = ner[i].texture; kor(mUpp, i === N - 2 ? ner[N - 1] : upp[i + 1], upp[i]); } kor(mUt, E, null); };
-  return { rita, dispose() { for (const r of alla) { r.depthTexture?.dispose(); r.dispose(); } for (const m of mat_) m.dispose(); yta.geometry.dispose(); } };
+  /** Shaders beror på vilken yta det ritas till, så de måste göras klara mot filmens yta och inte mot skärmen. */
+  const kompilera = (rot, i = null) => { const lager = cam.layers.mask; cam.layers.set(0); R.setRenderTarget(A); const m = R.compile(rot, cam, i); R.setRenderTarget(null); cam.layers.mask = lager; return m; };
+  return { rita, kompilera, dispose() { for (const r of alla) { r.depthTexture?.dispose(); r.dispose(); } for (const m of mat_) m.dispose(); yta.geometry.dispose(); } };
 }
