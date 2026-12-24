@@ -183,6 +183,8 @@ Bana 2 är Chokladfabriken (`src/choklad.js`): praliner över chokladfloden, rul
 
 Bana 3 är Glassberget (`src/glass.js`): studsa på glass, hal is med rullande kulor, mjukglass som växer när man står på den (`VAX`) och utför i backen. Backens form är punkterna i `PKT`, där `'g'` är ett gupp som skjuter iväg dem. `ak` styr farten (höger gasar, vänster bromsar). I isgrottan skakar istapparna (`TAPP`) innan de faller. Jättekulan (`JATTE`) växer på vägen och landar i struten vid målet. Tar energin slut fortsätter man från toppen eller från grottans ingång.
 
+Bana 4 är Sockervaddsmolnen (`src/sockervadd.js`): ett tivoli i molnen, också på takt. Studsarna ligger 7 m isär, för det är så långt en perfekt studs bär. Karusellhästarna (`HAST`) går upp och ner på fyra slag, vaddmaskinen (`spinn`) kastar iväg dem längst om man trycker vid pilen, och som vaddboll (`rulla`) studsar de av sig själva. Sockerstormen (`STORM`) håller lagom avstånd efter dem och blir en sockervadd på pinnen vid målet. Faller man tar ett stort moln emot. Prov: `node test/kor.mjs sockervadd sockervadd`. Bakverken är flyttade till bana 5.
+
 - **Sparningen**: världen och banan sparas när en bana börjar (`sparaPlats`), och banan räknas som klarad redan i mål (`sparaMal`), så att man kan stänga av när som helst.
 
 ## Ruset

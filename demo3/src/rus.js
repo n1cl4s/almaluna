@@ -7,7 +7,7 @@ const { min, max, sin, exp, PI } = Math, NYCKEL = 'alma3d-lugn', STEG = [.22, .4
 /** Uniformerna som film.js läser. x: fokus, y: andning, z: rus. */
 export const RUS = { uRus: { value: new T.Vector3() }, uRusP: { value: 0 }, uRusL: { value: 0 }, uRusF: { value: new T.Vector4(1, 1, 1, 0) }, uRusM: { value: new T.Vector2(1, 1) } };
 // varje värld har sitt eget rus: [färg, hur mycket den tar över, hur mycket färgerna vrids, hur starka mönstren är]
-const ART = { godis: ['#ffffff', 0, 1, 1], verk: ['#ffc46a', .62, .10, 0], drom: ['#6ad8ff', .55, .45, .55], choklad: ['#ffb45a', .85, 0, .6], mard: ['#ff3a4a', .85, 0, .5] };
+const ART = { godis: ['#ffffff', 0, 1, 1], verk: ['#ffc46a', .62, .10, 0], drom: ['#6ad8ff', .55, .45, .55], sockervadd: ['#ff9ae0', .72, .16, .62], choklad: ['#ffb45a', .85, 0, .6], mard: ['#ff3a4a', .85, 0, .5] };
 let lugn = (() => { try { const v = localStorage.getItem(NYCKEL); if (v !== null) return v === '1'; } catch { /* låst */ } return matchMedia('(prefers-reduced-motion: reduce)').matches; })();
 RUS.uRusL.value = lugn ? 1 : 0;
 export const arLugn = () => lugn, vaxlaLugn = () => { lugn = !lugn; RUS.uRusL.value = lugn ? 1 : 0; try { localStorage.setItem(NYCKEL, lugn ? '1' : '0'); } catch { /* låst */ } return lugn; };
