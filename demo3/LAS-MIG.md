@@ -165,3 +165,5 @@ Bana 1 är Staden upp och ner (`src/skuggstad.js`). Portalerna vänder världen 
 Ordningen på världarna är Malmö, Godislandet, Drömlandet, Mardrömsvärlden. Godislandets karta (`src/kartgodis.js`, direkt med `#godiskarta`) har fem öar, och `BYGGDA` säger hur många banor som finns. Den sista byggda banan leder vidare till Drömlandet. När nästa bana är klar: ge den förra `vidare` till den nya i `banor.js`, öka `BYGGDA` och flytta `NATT_HAL`.
 
 Bana 1 är Lösgodisdalen (`src/godis.js`): studsa på godis, flyg i en bubbla (håll in hopp för att stiga) och åk polkagriskana. Missar man klättringen skjuter en matta av knallgodis upp dem till kanan.
+
+Bana 2 är Chokladfabriken (`src/choklad.js`): praliner över chokladfloden, rullband och stämplar som slår i takt (`BAND`, takten är `TAKT`), strålar att klättra på (`STRAL`) och en våg man surfar på (`yta` är vågens höjd, `surfa` styr). Pralinerna på banden ligger alltid under stämpeln när den slår, för fasen räknas ut från avståndet. Tar energin slut efter fabriken fortsätter man vid fontänen. Färgerna är bara mörk, ljus och vit choklad med lite guld.

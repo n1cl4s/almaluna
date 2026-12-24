@@ -1,9 +1,9 @@
 // Godislandets karta: fem öar av godis i ett ljusblått hav av sockerdricka. Hit kommer man genom hålet i Extreme Zone.
 import * as T from 'three'; import { Bygg, laga, sakMaterial, tid, GLSL } from './bygge.js'; import { broar, bron } from './kartdrom.js';
 const { sin, cos, PI, max, hypot, floor } = Math;
-// bara den första banan är byggd. När nästa är klar: öka BYGGDA och flytta hålet (NATT_HAL) till den sista byggda ön
-export const BANOR_HAR = ['godis', 'choklad', 'glass', 'bakverk', 'sockervadd'], BYGGDA = 1;
-export const OAR = [[-15, 5.0], [-2.6, 7.6], [9.2, 5.2], [12.2, -5.8], [-2.4, -5.8]], HEM = [-21.4, 4.2], NATT_HAL = [-19.6, 8.9], NATT_BLOB = [-18.9, 8.4, 3.5, 3.3];
+// de två första banorna är byggda. När nästa är klar: öka BYGGDA och flytta hålet (NATT_HAL) till den sista byggda ön
+export const BANOR_HAR = ['godis', 'choklad', 'glass', 'bakverk', 'sockervadd'], BYGGDA = 2;
+export const OAR = [[-15, 5.0], [-2.6, 7.6], [9.2, 5.2], [12.2, -5.8], [-2.4, -5.8]], HEM = [-21.4, 4.2], NATT_HAL = [-7.2, 11.5], NATT_BLOB = [-6.5, 11.0, 3.5, 3.3];
 export const BLOBBAR = [...OAR.map(([x, z]) => [x, z - .7, 4.35, 3.9]), [HEM[0] + .3, HEM[1] + .1, 2.7, 2.5]];
 export const PORTAR = { ...Object.fromEntries(BANOR_HAR.map((k, i) => [k, [OAR[i][0], OAR[i][1] + .7]])), hem: HEM, natt: NATT_HAL };
 export const RUMF = ['#4fae3a', '#8a4a2a', '#9adfe0', '#f0b860', '#ff8ac0', '#4fae3a', '#4fae3a'];
