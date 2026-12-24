@@ -103,5 +103,5 @@ export const TEMAN = {
 TEMAN.cykel = { ...TEMAN.skatepark, fog: '#d8dde0', fogN: 50, fogF: 250, sol: '#ffe6bc', solI: 3.4, fyll: '#b8d0f0', sky: S('#f0ecdc', '#a4c8ea', '#5f98d4', '#ffe8c0', '#fff0c8', .8), shaft: '#fff0c8', gras: ['#3f7e28', '#98c456', .07], mark: { ...TEMAN.skatepark.mark, g: ['#4a8a2e', '#86b44a', '#64a03e'], s: ['#8f9698', '#a9b0b2', '#7d8486', '#9aa2a4'] }, vatten: { w: ['#3f8fb0', '#a4d4dc'], d: ['#2f6a8c', '#1c465e'] } };
 // Konserten: mörk arena där scenljuset gör jobbet. Solen är strålkastaren framifrån
 TEMAN.konsert = { ...TEMAN.xzone, fog: '#0a0618', fogN: 60, fogF: 260, sol: '#ffe6da', solI: 2.7, fyll: '#b8a8ff', fyllI: .85, exp: 1.0, env: .55, sky: S('#2a1450', '#140a30', '#08051a', '#3a1a5a', '#ffd0f0', .3), shaft: '#c8a0ff', mys: .05, partikel: { f: ['#ff7ab8', '#7ae0ff', '#ffe27a'], pol: '#ffffff' }, moln: false };
-// Staden upp och ner: månljus i grönt, lila skuggor
-TEMAN.skuggstad = { ...TEMAN.konsert, fog: '#05101a', sol: '#c8f0e8', solI: 1.0, fyll: '#8a7aff', fyllI: 1.0, exp: 1.06, env: 1.0, shaft: '#7affc8', partikel: { f: ['#7dffb8', '#b07aff', '#ffd97a'], pol: '#c8ffe8' } };
+// Staden upp och ner: serietidningens grundfärger, rött, kobolt och gult mot svart
+TEMAN.skuggstad = { ...TEMAN.konsert, fog: '#0a0620', sol: '#fff0dc', solI: 1.0, fyll: '#5a7aff', fyllI: 1.0, exp: 1.06, env: 1.0, shaft: '#7affc8', partikel: { f: ['#ff3050', '#2f7aff', '#ffcc1f'], pol: '#fff0c8' } };

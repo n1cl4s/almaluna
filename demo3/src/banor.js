@@ -160,7 +160,7 @@ const ALLA = [
   { id: 'skatepark', namn: 'Skateparken', färg: '#25d0e0', bygg: scen => skateparken(scen), tema: TEMAN.skatepark, vidare: 'emporia' },
   { id: 'cykel', namn: 'Cykelturen', färg: '#8ccbee', bygg: scen => cykelturen(scen), tema: TEMAN.cykel, vidare: 'xzone' },
   { id: 'konsert', namn: 'Konserten', färg: '#ff3f9a', bygg: scen => konserten(scen), tema: TEMAN.konsert },
-  { id: 'skuggstaden', namn: 'Staden upp och ner', färg: '#7dffb8', bygg: scen => skuggstaden(scen), tema: TEMAN.skuggstad }, // smakprov: nås bara med adressen
+  { id: 'skuggstaden', namn: 'Staden upp och ner', färg: '#e0263a', bygg: scen => skuggstaden(scen), tema: TEMAN.skuggstad }, // smakprov: nås bara med adressen
   { id: 'emporia', namn: 'Emporia', färg: '#e2a83e', bygg: scen => emporia(scen), tema: TEMAN.skolgard, vidare: 'cykel' },
 ];
 // Gömda banor: koden ligger kvar, men de går inte att nå. Ta bort ett namn här för att få tillbaka banan.
