@@ -36,25 +36,38 @@ export class Flicka {
   flytta(dx, dy) { for (const q of [this.pos, this.last, this.hSist]) if (q) { q.x += dx; q.y += dy; } for (const l of this.locks) for (const q of [...l.p, ...l.o]) { q.x += dx; q.y += dy; } this.nyHar = false; }
   harSteg(dt, vind) {
     const { B, D, SEG, storlek: sc } = this, H = this.bones[B.head].matrixWorld, C = this.bones[B.chest].matrixWorld, hj = this.J.head, cj = this.J.chest, rum = (x, y, z) => V(x, y - cj.y, z).applyMatrix4(C);
-    const c = V(0, this.d.hy + .165, -.012).sub(hj).applyMatrix4(H), c1 = rum(0, cj.y + .085, -.012), c0 = rum(0, cj.y - .08, 0), sL = rum(D.shX * .7, D.shY, -.008), sR = rum(-D.shX * .7, D.shY, -.008), nk = rum(0, D.neck, -.02), fr = V(0, 0, 1).transformDirection(C) /* framåt: utsläppt hår ligger bakom halsen */, up = this.ihopkrupen ? V(0, 1, 0) /* håret faller rakt ner fast huvudet är böjt */ : V(0, 1, 0).transformDirection(H), tr = this.A ? .118 : .140, d = V(), root = V(), out = V();
-    const kula = (p, c, r) => { d.subVectors(p, c); const l = d.length(); if (l < r) p.addScaledVector(d, (r - l) / (l || 1)); }, kaps = (p, a, b, r) => { d.subVectors(b, a); const t = clamp(t1.subVectors(p, a).dot(d) / d.lengthSq()); t2.copy(a).addScaledVector(d, t); kula(p, t2, r); };
+    const c = V(0, this.d.hy + .165, -.012).sub(hj).applyMatrix4(H), c1 = rum(0, cj.y + .085, -.012), c0 = rum(0, cj.y - .08, 0), sL = rum(D.shX * .7, D.shY, -.008), sR = rum(-D.shX * .7, D.shY, -.008), nk = rum(0, D.neck, -.02), fr = V(0, 0, 1).transformDirection(C) /* framåt: utsläppt hår ligger bakom halsen */, up = this.ihopkrupen ? V(0, 1, 0) /* håret faller rakt ner fast huvudet är böjt */ : V(0, 1, 0).transformDirection(H), tr = this.A ? .118 : .140, root = V(), out = V();
     const steg = this.nyHar ? 60 : clamp(Math.round(dt * 120), 1, 2), h = this.nyHar ? 1 / 120 : dt / steg, dr = exp(-h * 3.9), flytt = V().subVectors(root.setFromMatrixPosition(H), this.hSist || root), hopp = flytt.length() > 1.2; (this.hSist ||= V()).copy(root);
     // luftmotståndet: håret släpar efter när de springer, lyfter när de faller och slår ner när de hoppar
-    const fart = hopp || this.nyHar || !(dt > 0) ? V() : flytt.clone().divideScalar(dt).clampLength(0, 13); const samlade = this.locks.filter(l => !l.fram), medLen = samlade.reduce((q, l) => q + l.len, 0) / samlade.length;
-    const M = this.medel ||= l0(SEG); for (const l of this.locks) {
+    const fart = hopp || this.nyHar || !(dt > 0) ? V() : flytt.clone().divideScalar(dt).clampLength(0, 13); const antal = this.antal ||= this.locks.filter(l => !l.fram).length, medLen = this.medLen ||= this.locks.reduce((q, l) => q + (l.fram ? 0 : l.len), 0) / antal;
+    const M = this.medel ||= new Float64Array((SEG + 1) * 3); for (const l of this.locks) {
       root.copy(l.r).sub(hj).applyMatrix4(H); out.copy(l.out).transformDirection(H);
       if (this.nyHar) l.p.forEach((p, k) => { p.copy(root).addScaledVector(out, .02 * k); p.y -= k * l.seg; l.o[k].copy(p); }); else if (hopp) l.p.forEach((p, k) => { p.add(flytt); l.o[k].add(flytt); });
       (l.rot ||= V()).copy(root); (l.ut ||= V()).copy(out);
     }
     const blas = clamp((abs(vind) - 2) / 14), minne = 1 - .72 * blas; /* i hård vind släpper formen, så att håret flyger */
+    // Räknas med rena tal i stället för vektorer: det här körs tusentals gånger per bild, och varje litet hjälpanrop lämnar skräp som webbläsaren måste städa
+    const locks = this.locks, nl = locks.length, tid = this.t, cx = c.x, cy = c.y, cz = c.z, ax = sL.x, ay = sL.y, az = sL.z, abx = sR.x - ax, aby = sR.y - ay, abz = sR.z - az, ab2 = abx * abx + aby * aby + abz * abz, ex = c0.x, ey = c0.y, ez = c0.z, efx = c1.x - ex, efy = c1.y - ey, efz = c1.z - ez, ef2 = efx * efx + efy * efy + efz * efz, nx = nk.x, ny = nk.y, nz = nk.z, fx = fr.x, fy = fr.y, fz = fr.z, ux = up.x, uy = up.y, uz = up.z, gx = fart.x, gy = fart.y, gz = fart.z, hh = h * h, rAxel = .076 * sc, rBal = tr * sc, rHals = .066 * sc;
     for (let s = 0; s < steg; s++) {
-      for (const m of M) m.set(0, 0, 0); for (const l of this.locks) if (!l.fram) for (let k = 1; k <= SEG; k++) M[k].add(l.p[k]).sub(l.p[0]); for (const m of M) m.divideScalar(samlade.length);
-      for (const l of this.locks) { root.copy(l.rot); out.copy(l.ut);
-        l.p[0].lerp(root, 1 / (steg - s)); l.o[0].copy(l.p[0]);
-        for (let k = 1; k <= SEG; k++) { const p = l.p[k], o = l.o[k], vx = p.x - o.x, vy = p.y - o.y, vz = p.z - o.z, w = vind * (1.2 + sin(this.t * 2.1 + l.s + k * .5)) * (k / SEG); o.copy(p); const lm = (l.fram ? .45 : 1.45) * (k / SEG) * (.8 + .4 * sin(l.s)); p.x += vx * dr - (w + fart.x * lm) * h * h; p.y += vy * dr - (19 - 7 * blas * k / SEG + fart.y * lm * .8) * h * h; p.z += vz * dr + (w * .25 - fart.z * lm) * h * h; }
+      M.fill(0); for (let i = 0; i < nl; i++) { const l = locks[i]; if (l.fram) continue; const P = l.p, r = P[0]; for (let k = 1; k <= SEG; k++) { const p = P[k]; M[k * 3] += p.x - r.x; M[k * 3 + 1] += p.y - r.y; M[k * 3 + 2] += p.z - r.z; } } for (let i = 0; i < M.length; i++) M[i] /= antal;
+      for (let i = 0; i < nl; i++) { const l = locks[i], P = l.p, O = l.o, fram = !!l.fram, ls = l.s, seg = l.seg * sc, rt = l.rot, ox = l.ut.x, oy = l.ut.y, oz = l.ut.z, r = P[0], q = 1 / (steg - s), slap = (fram ? .45 : 1.45) * (.8 + .4 * sin(ls)), len = l.len / medLen, rSkalle = (fram ? .150 : .137) * sc;
+        r.x += (rt.x - r.x) * q; r.y += (rt.y - r.y) * q; r.z += (rt.z - r.z) * q; O[0].x = r.x; O[0].y = r.y; O[0].z = r.z;
+        for (let k = 1; k <= SEG; k++) { const p = P[k], o = O[k], x = p.x, y = p.y, z = p.z, kk = k / SEG, vx = x - o.x, vy = y - o.y, vz = z - o.z, w = vind * (1.2 + sin(tid * 2.1 + ls + k * .5)) * kk, lm = slap * kk; o.x = x; o.y = y; o.z = z; p.x = x + vx * dr - (w + gx * lm) * hh; p.y = y + vy * dr - (19 - 7 * blas * kk + gy * lm * .8) * hh; p.z = z + vz * dr + (w * .25 - gz * lm) * hh; }
         // formminne: rötterna är styvare än topparna
-        for (let k = 1; k <= SEG; k++) { const a = l.p[k - 1]; t3.copy(out).multiplyScalar(l.fram ? .12 : k < 3 ? .16 : .06).addScaledVector(up, -.95).normalize(); if (k > 2) { t2.subVectors(a, l.p[k - 2]).normalize(); t3.lerp(t2, .75).normalize(); } t3.multiplyScalar(l.seg * sc).add(a); l.p[k].lerp(t3, k === 1 ? .22 : l.fram ? .09 * minne : k === 2 ? .08 * minne : .020 * minne); if (!l.fram && k > 1) l.p[k].lerp(t3.copy(l.p[0]).addScaledVector(M[k], l.len / medLen).addScaledVector(out, .03), .035 * minne); }
-        for (let it = 0; it < 2; it++) for (let k = 1; k <= SEG; k++) { const a = l.p[k - 1], b = l.p[k]; if (!it) { kula(b, c, (l.fram ? .150 : .137) * sc); if (l.fram) { const ff = d.subVectors(b, c).dot(fr) - .070 * sc; if (ff > 0) b.addScaledVector(fr, -ff); /* aldrig framför ansiktet */ } } if (k > 1 && !it) { kaps(b, sL, sR, .076 * sc); kaps(b, c0, c1, tr * sc); kula(b, nk, .066 * sc); const fz = d.subVectors(b, nk).dot(fr) - .040 * sc; if (fz > 0 && !l.fram) b.addScaledVector(fr, -fz * .6); } d.subVectors(b, a); b.copy(a).addScaledVector(d, l.seg * sc / (d.length() || 1)); }
+        for (let k = 1; k <= SEG; k++) { const a = P[k - 1], p = P[k], u = fram ? .12 : k < 3 ? .16 : .06; let x = ox * u - ux * .95, y = oy * u - uy * .95, z = oz * u - uz * .95, L = sqrt(x * x + y * y + z * z) || 1; x /= L; y /= L; z /= L;
+          if (k > 2) { const b = P[k - 2]; let vx = a.x - b.x, vy = a.y - b.y, vz = a.z - b.z; L = sqrt(vx * vx + vy * vy + vz * vz) || 1; x += (vx / L - x) * .75; y += (vy / L - y) * .75; z += (vz / L - z) * .75; L = sqrt(x * x + y * y + z * z) || 1; x /= L; y /= L; z /= L; }
+          const m = k === 1 ? .22 : fram ? .09 * minne : k === 2 ? .08 * minne : .020 * minne; p.x += (x * seg + a.x - p.x) * m; p.y += (y * seg + a.y - p.y) * m; p.z += (z * seg + a.z - p.z) * m;
+          if (!fram && k > 1) { const n = .035 * minne; p.x += (r.x + M[k * 3] * len + ox * .03 - p.x) * n; p.y += (r.y + M[k * 3 + 1] * len + oy * .03 - p.y) * n; p.z += (r.z + M[k * 3 + 2] * len + oz * .03 - p.z) * n; } }
+        for (let it = 0; it < 2; it++) for (let k = 1; k <= SEG; k++) { const a = P[k - 1], b = P[k]; let x = b.x, y = b.y, z = b.z, dx, dy, dz, L, t;
+          if (!it) {
+            dx = x - cx; dy = y - cy; dz = z - cz; L = sqrt(dx * dx + dy * dy + dz * dz); if (L < rSkalle) { t = (rSkalle - L) / (L || 1); x += dx * t; y += dy * t; z += dz * t; }
+            if (fram) { t = (x - cx) * fx + (y - cy) * fy + (z - cz) * fz - .070 * sc; if (t > 0) { x -= fx * t; y -= fy * t; z -= fz * t; } /* aldrig framför ansiktet */ }
+            if (k > 1) { // axlarna, bålen och halsen
+              t = ((x - ax) * abx + (y - ay) * aby + (z - az) * abz) / ab2; t = t < 0 ? 0 : t > 1 ? 1 : t; dx = x - ax - abx * t; dy = y - ay - aby * t; dz = z - az - abz * t; L = sqrt(dx * dx + dy * dy + dz * dz); if (L < rAxel) { t = (rAxel - L) / (L || 1); x += dx * t; y += dy * t; z += dz * t; }
+              t = ((x - ex) * efx + (y - ey) * efy + (z - ez) * efz) / ef2; t = t < 0 ? 0 : t > 1 ? 1 : t; dx = x - ex - efx * t; dy = y - ey - efy * t; dz = z - ez - efz * t; L = sqrt(dx * dx + dy * dy + dz * dz); if (L < rBal) { t = (rBal - L) / (L || 1); x += dx * t; y += dy * t; z += dz * t; }
+              dx = x - nx; dy = y - ny; dz = z - nz; L = sqrt(dx * dx + dy * dy + dz * dz); if (L < rHals) { t = (rHals - L) / (L || 1); x += dx * t; y += dy * t; z += dz * t; }
+              t = (x - nx) * fx + (y - ny) * fy + (z - nz) * fz - .040 * sc; if (t > 0 && !fram) { t *= .6; x -= fx * t; y -= fy * t; z -= fz * t; } } }
+          dx = x - a.x; dy = y - a.y; dz = z - a.z; L = seg / (sqrt(dx * dx + dy * dy + dz * dz) || 1); b.x = a.x + dx * L; b.y = a.y + dy * L; b.z = a.z + dz * L; }
       }
     }
     this.nyHar = false; this.harForm(c, sc);

@@ -169,6 +169,10 @@ Ordningen på världarna är Malmö, Godislandet, Drömlandet, Mardrömsvärlden
 
 Bana 1 är Lösgodisdalen (`src/godis.js`): studsa på godis, flyg i en bubbla (håll in hopp för att stiga) och åk polkagriskana. Missar man klättringen skjuter en matta av knallgodis upp dem till kanan.
 
+Bana 1, Lösgodisdalen (`src/godis.js`), är en rytmbana: `takt()` ger spelaren musikens klocka, så att perfekta studsar landar på ett taktslag. Missar man takten studsar man som vanligt. `studston` i `src/ljud.js` spelar en ton ur ackordet för varje studs, och `HISS` är de två bitarna i trappan som stiger och sjunker med musiken. Prov: `node test/kor.mjs godistakt godis`.
+
+Håret (`harSteg` i `src/flicka.js`) räknas med rena tal i stället för vektorer. Det ser krångligare ut men lämnar nästan inget minnesskräp, och det ska det fortsätta göra: skräp ger små ryck på mobilen.
+
 Bana 2 är Chokladfabriken (`src/choklad.js`): praliner över chokladfloden, rullband och stämplar som slår i takt (`BAND`, takten är `TAKT`), strålar att klättra på (`STRAL`) och en våg man surfar på (`yta` är vågens höjd, `surfa` styr). Pralinerna på banden ligger alltid under stämpeln när den slår, för fasen räknas ut från avståndet. Tar energin slut efter fabriken fortsätter man vid fontänen. Färgerna är bara mörk, ljus och vit choklad med lite guld.
 
 Bana 3 är Glassberget (`src/glass.js`): studsa på glass, hal is med rullande kulor, mjukglass som växer när man står på den (`VAX`) och utför i backen. Backens form är punkterna i `PKT`, där `'g'` är ett gupp som skjuter iväg dem. `ak` styr farten (höger gasar, vänster bromsar). I isgrottan skakar istapparna (`TAPP`) innan de faller. Jättekulan (`JATTE`) växer på vägen och landar i struten vid målet. Tar energin slut fortsätter man från toppen eller från grottans ingång.
