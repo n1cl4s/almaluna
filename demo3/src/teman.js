@@ -109,3 +109,5 @@ TEMAN.skuggstad = { ...TEMAN.konsert, fog: '#0a0620', sol: '#fff0dc', solI: 1.0,
 TEMAN.godis = { ...TEMAN.konsert, fog: '#ffd8d0', sol: '#fff2dc', solI: 1.0, fyll: '#bfe4ff', fyllI: 1.0, exp: 1.0, env: 1.0, shaft: '#fff0c8', partikel: { f: ['#ff7ab0', '#ffd23a', '#7ae0ff'], pol: '#ffffff' } };
 // Chokladfabriken: varm mjölk och choklad
 TEMAN.choklad = { ...TEMAN.godis, fog: '#ffd9a8', sol: '#fff0d4', fyll: '#fff0dc', shaft: '#ffe2b0', partikel: { f: ['#fff3dc', '#c8783a', '#ffd8a0'], pol: '#ffffff' } };
+// Glassberget: klar kall himmel och starka glassfärger
+TEMAN.glass = { ...TEMAN.godis, fog: '#8fdcff', sol: '#fff6e4', fyll: '#8fc8ff', shaft: '#dff4ff', partikel: { f: ['#ffffff', '#ff8ab0', '#8ae0ff'], pol: '#ffffff' } };
