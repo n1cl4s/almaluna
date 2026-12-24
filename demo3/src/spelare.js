@@ -9,11 +9,14 @@ const G = 29.5, KANTTID = .14, NIVA = .26;
 const FART = .8; // så länge behåller man extra fart efter en rutschkana, en studs eller en gunga
 const MAGNET = 2.0, VILA = .9; // hur fort farten rättas mot nästa studs, och hur länge man får stå på marken innan kombon räknas in
 export const PERFEKT = .18; // så här många sekunder före eller efter nedslaget räknas trycket som perfekt
+const SMAL = .085, SVAR = 25;
 export class Spelare {
-  constructor(bana, h) { this.b = bana; this.h = h; this.vem = 'alma'; Object.assign(this, { x: .35, y: bana.mark(.35), vx: 0, vy: 0, dir: 1, mark: true, p: null, kant: 0, buf: 0, hall: false, glid: false, kryp: false, rutsch: false, broms: 0, volt: 0, voltT: 0, snurr: 0, dod: 0, trygg: .35, steg: 0, klar: false, hojd: 0, kedja: 0, sedanLand: 9, sedanStuds: 9, studsV: 0, sedanTryck: 9, spam: false, sikte: null, topp: 0, vilat: 0 }); }
+  constructor(bana, h) { this.b = bana; this.h = h; this.vem = 'alma'; Object.assign(this, { x: .35, y: bana.mark(.35), vx: 0, vy: 0, dir: 1, mark: true, p: null, kant: 0, buf: 0, hall: false, glid: false, kryp: false, rutsch: false, broms: 0, volt: 0, voltT: 0, snurr: 0, dod: 0, trygg: .35, steg: 0, klar: false, hojd: 0, kedja: 0, sedanLand: 9, sedanStuds: 9, studsV: 0, sedanTryck: 9, spam: false, sikte: null, topp: 0, vilat: 0, markhopp: 0 }); }
   get buffert() { return this.b.rytm ? .22 : .16; }
+  // Som i Tony Hawk: ju längre kombo, desto snävare tajming. SMAL är fönstret när kombon är SVAR studsar lång
+  get fonster() { return PERFEKT - (PERFEKT - SMAL) * min(1, max(0, this.kedja - 3) / (SVAR - 3)); }
   // perfekt timing: hopp precis vid nedslaget. Varje i rad ger lite högre hopp (bara på banor med rytm)
-  itid() { return !!this.b.rytm && !this.spam && this.buf > 0 && this.buffert - this.buf <= PERFEKT; }
+  itid() { return !!this.b.rytm && !this.spam && this.buf > 0 && this.buffert - this.buf <= this.fonster; }
   perfekt() { const ny = ++this.kedja > this.topp; if (ny) this.topp = this.kedja; this.sikta(true); this.h.perfekt?.(this, this.kedja, ny); }
   // kombon är slut och räknas in, som när man landar ett trick
   inkassera() { const n = this.topp; this.topp = this.kedja = 0; if (n >= 3) this.h.inkassera?.(this, n); }
@@ -25,18 +28,20 @@ export class Spelare {
   }
   foljSikte(dt) {
     const g = this.sikte, n = g.n; g.t += dt; if (n.sikt) { const m = n.sikt(max(0, g.kvar)); g.mx = m[0]; g.my = m[1]; } else if (n.h) g.mx = n.h.x;
-    g.kvar = tidKvar(this.vy, g.my - this.y, this.hall || g.perfekt); if (this.mark && this.sedanLand > PERFEKT || this.x > g.mx + 3 || n.h && n.h.borta || g.t > 3) this.sikte = null;
+    g.kvar = tidKvar(this.vy, g.my - this.y, this.hall || g.perfekt); if (this.mark && this.sedanLand > this.fonster || this.x > g.mx + 3 || n.h && n.h.borta || g.t > 3) this.sikte = null;
   }
   // systerkastet: den ena slänger upp den andra i luften. En gång per lufttur, och en levande kombo fortsätter
   kast() { const r = this.b.rytm; this.kastad = true; this.sikte = null; if (r) this.sikta(this.kedja > 0); this.vy = this.sikte?.perfekt ? max(9.5, this.sikte.vy) : r ? 11.6 : 12.6; if (abs(this.vx) < 8.5) this.vx += this.dir * 1.4; this.sedanStuds = 9; this.buf = 0; this.kant = 0; this.hoppat = false; this.glid = false; this.voltT = .78; }
+  // bara ett hopp från marken mellan två studsar. Det andra avslutar kombon (den räknas in, som när man landar i Tony Hawk), och nästa börjar först när man studsat på något (eller stått stilla en stund)
+  frånMarken() { if (this.p && (this.p.typ === 'gunga' || this.p.rutsch || this.b.studsvag?.some(n => n.p === this.p))) { this.markhopp = 0; return true; } if (++this.markhopp < 2) return true; this.inkassera(); this.sikte = null; return false; }
   // ett missat tryck sänker kombon ett steg
   miss() { if (this.kedja > 1) this.kedja--; else this.inkassera(); }
   bonus() { return 1 + min(this.kedja, 5) * .03; }
   // studsa på något som inte är en platta, till exempel en rullande boll
-  studsa(vy) { this.kastad = false; this.fartT = FART; this.studsV = vy; this.sedanStuds = 0; if (this.itid()) { this.buf = 0; this.sedanStuds = 9; this.perfekt(); vy = this.sikte ? this.sikte.vy : vy * 1.08 * this.bonus(); } else { if (this.b.rytm && this.sedanTryck > PERFEKT && this.sedanTryck < .45) this.h.miss?.('För tidigt!'); this.sikta(false); } this.vy = vy; }
+  studsa(vy) { this.markhopp = 0; this.kastad = false; this.fartT = FART; this.studsV = vy; this.sedanStuds = 0; if (this.itid()) { this.buf = 0; this.sedanStuds = 9; this.perfekt(); vy = this.sikte ? this.sikte.vy : vy * 1.08 * this.bonus(); } else { if (this.b.rytm && this.sedanTryck > this.fonster && this.sedanTryck < .45) this.h.miss?.('För tidigt!'); this.sikta(false); } this.vy = vy; }
   yta(x) { return this.b.mark(x); }
   // hamrar man på knappen räknas det inte som perfekt
-  tryck() { if (!this.mark && this.sedanStuds > PERFEKT && this.sedanStuds < .4) { this.sedanStuds = 9; this.h.miss?.('För sent!'); } this.spam = this.sedanTryck < .15; this.sedanTryck = 0; this.luftT = this.mark ? 9 : 0; this.buf = this.buffert; this.hall = true; } slapp() { this.hall = false; }
+  tryck() { if (!this.mark && this.sedanStuds > this.fonster && this.sedanStuds < .4) { this.sedanStuds = 9; this.h.miss?.('För sent!'); } this.spam = this.sedanTryck < .15; this.sedanTryck = 0; this.luftT = this.mark ? 9 : 0; this.buf = this.buffert; this.hall = true; } slapp() { this.hall = false; }
   // körs en gång per bild, efter att banan har flyttat sina plattformar
   folj() { const p = this.p; if (this.mark && p) { if (p.typ === 'gunga') this.x += p.vx; this.y = p.yAt(this.x); } }
   lut() { const e = .12, f = this.p ? this.p.yAt : this.b.mark; if (this.p && this.p.typ === 'gunga') return 0; return this.mark ? clamp((f(this.x + e) - f(this.x - e)) / (2 * e), -1.2, 1.2) : 0; }
@@ -58,9 +63,9 @@ export class Spelare {
     }
     if (!this.mark && inp > 0 && this.sikte?.perfekt && this.sikte.kvar > .05 && this.x < this.sikte.mx) this.vx += (clamp((this.sikte.mx - this.x) / this.sikte.kvar, 3, 12) - this.vx) * min(1, MAGNET * dt);
     // ---- hopp ----
-    this.sedanLand += dt; if (this.sedanStuds <= PERFEKT && this.sedanStuds + dt > PERFEKT) this.miss(); /* studsade utan att trycka i tid */ this.sedanStuds += dt; this.vilat = this.mark && !this.rutsch ? (this.vilat || 0) + dt : 0; if (this.vilat > VILA && this.topp) this.inkassera();
-    if (!this.mark && this.sedanStuds < PERFEKT && this.buf > this.buffert - PERFEKT && this.b.rytm && !this.spam && this.vy > 0) { this.sedanStuds = 9; this.buf = 0; this.sistNod = this.nodInnan; this.perfekt(); if (this.sikte) { this.vy = this.sikte.vy; this.hoppat = true; } else this.vy += this.studsV * (1.08 * this.bonus() - 1); }
-    if (this.buf > 0 && this.kant > 0 && !this.kryp && !(this.rutsch && this.kedja > 0 && this.p.rutsch)) { if (this.p && (this.p.typ === 'gunga' || this.rutsch)) this.fartT = FART; const pv = this.p && this.p.typ === 'gunga' ? this.p.vx / max(this.h.dt, .004) : 0; this.vx += clamp(pv * .7, -2.5, 2.5); if (this.sedanLand <= PERFEKT && this.itid()) this.perfekt(); else if (this.b.rytm) this.sikta(false); /* ett vanligt hopp från marken håller kombon vid liv */ else this.sikte = null; this.sedanLand = 9; this.vy = this.sikte?.perfekt && this.kedja ? this.sikte.vy : K.hopp * (this.b.rytm ? .95 : 1) * this.bonus() + (this.rutsch ? 1.5 : 0) + min(1.5, max(0, abs(this.vx) - K.max) * .35) + (this.simma && this.vatten ? b.simHopp || 0 : 0); this.mark = false; if (this.p && this.p.dv !== undefined) this.p.dv += 1.6; this.p = null; this.kant = 0; this.buf = 0; this.hoppat = true; this.h.hopp(this); }
+    this.sedanLand += dt; if (this.sedanStuds <= this.fonster && this.sedanStuds + dt > this.fonster) this.miss(); /* studsade utan att trycka i tid */ this.sedanStuds += dt; this.vilat = this.mark && !this.rutsch ? (this.vilat || 0) + dt : 0; if (this.vilat > VILA) { this.markhopp = 0; if (this.topp) this.inkassera(); }
+    if (!this.mark && this.sedanStuds < this.fonster && this.buf > this.buffert - this.fonster && this.b.rytm && !this.spam && this.vy > 0) { this.sedanStuds = 9; this.buf = 0; this.sistNod = this.nodInnan; this.perfekt(); if (this.sikte) { this.vy = this.sikte.vy; this.hoppat = true; } else this.vy += this.studsV * (1.08 * this.bonus() - 1); }
+    if (this.buf > 0 && this.kant > 0 && !this.kryp && !(this.rutsch && this.kedja > 0 && this.p.rutsch)) { if (this.p && (this.p.typ === 'gunga' || this.rutsch)) this.fartT = FART; const pv = this.p && this.p.typ === 'gunga' ? this.p.vx / max(this.h.dt, .004) : 0; this.vx += clamp(pv * .7, -2.5, 2.5); if (this.b.rytm && !this.frånMarken()) this.sikta(false); else if (this.sedanLand <= this.fonster && this.itid()) this.perfekt(); else if (this.b.rytm) this.sikta(false); /* ett vanligt hopp från marken håller kombon vid liv */ else this.sikte = null; this.sedanLand = 9; this.vy = this.sikte?.perfekt && this.kedja ? this.sikte.vy : K.hopp * (this.b.rytm ? .95 : 1) * this.bonus() + (this.rutsch ? 1.5 : 0) + min(1.5, max(0, abs(this.vx) - K.max) * .35) + (this.simma && this.vatten ? b.simHopp || 0 : 0); this.mark = false; if (this.p && this.p.dv !== undefined) this.p.dv += 1.6; this.p = null; this.kant = 0; this.buf = 0; this.hoppat = true; this.h.hopp(this); }
     // ---- i luften ----
     if (!this.mark) {
       const fri = this.sikte?.perfekt && this.x < this.sikte.mx + .5, upp = this.vy > 0, g = this.b.rytm ? (upp && this.hoppat && !this.hall && !fri ? G * 1.5 : tyngd(this.vy, this.hall || fri)) : upp ? (this.hoppat && !this.hall ? G * 2.15 : abs(this.vy) < 2.5 && this.hall ? G * .52 : G) : abs(this.vy) < 2.5 && this.hall ? G * .58 : G * 1.28; this.vy = max(this.vy - g * dt, -17.5);

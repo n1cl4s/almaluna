@@ -142,8 +142,9 @@ function drom(scen) {
   const mål = v.port(143.5, M(143.5), '#ffd23f', '#ff7ad9'); v.svamp(135.2, M(135.2), 19.2, { r: 1.15, f1: '#ff5fa8', lys: '#ffb0e8' }); const L = v.slut(); L.boss = drömmätare(v, 138.5, M(138.5) + 2.8, mål); return L;
 }
 
+// rus: true slår på ruset (src/rus.js), och världen bestämmer hur det ser ut
 const ALLA = [
-  { id: 'skolgard', namn: 'Skolgården', färg: '#62c845', bygg: scen => byggBana(scen), tema: TEMAN.skolgard, vidare: 'skatepark' },
+  { id: 'skolgard', rus: true, namn: 'Skolgården', färg: '#62c845', bygg: scen => byggBana(scen), tema: TEMAN.skolgard, vidare: 'skatepark' },
   { id: 'djungel', namn: 'Djungelruinerna', färg: '#27b9ee', bygg: scen => djungel(scen), tema: TEMAN.djungel },
   { id: 'pirat', namn: 'Pirathavet', färg: '#ff9a5a', bygg: scen => pirat(scen), tema: TEMAN.pirat },
   { id: 'sno', namn: 'Snötopparna', färg: '#7ab4ff', bygg: scen => sno(scen), tema: TEMAN.sno },
@@ -151,19 +152,19 @@ const ALLA = [
   { id: 'klock', namn: 'Klocktornet', färg: '#b48cff', bygg: scen => klock(scen), tema: TEMAN.klock },
   { id: 'xzone', namn: 'Extreme Zone', färg: '#7dffb0', bygg: scen => xzone(scen), tema: TEMAN.xzone, vidare: 'godis' },
   { id: 'drom', namn: 'Drömmarnas dal', färg: '#ff7ad0', bygg: scen => drom(scen), tema: TEMAN.drom },
-  { id: 'lysskog', namn: 'Den lysande skogen', färg: '#6ff0ff', bygg: scen => skog(scen), tema: TEMAN.lysskog, vidare: 'mansjo' },
+  { id: 'lysskog', rus: true, namn: 'Den lysande skogen', färg: '#6ff0ff', bygg: scen => skog(scen), tema: TEMAN.lysskog, vidare: 'mansjo' },
   { id: 'mansjo', namn: 'Månsjön', färg: '#ffe6b0', bygg: scen => mansjo(scen), tema: TEMAN.mansjo, vidare: 'klockgrotta' },
-  { id: 'klockgrotta', namn: 'Klockgrottan', färg: '#ffd27a', bygg: scen => klockgrotta(scen), tema: TEMAN.klockgrotta, vidare: 'molnriket' },
-  { id: 'molnriket', namn: 'Molnriket', färg: '#ffb0d0', bygg: scen => molnriket(scen), tema: TEMAN.molnriket, vidare: 'svamptrippen' },
+  { id: 'klockgrotta', rus: true, namn: 'Klockgrottan', färg: '#ffd27a', bygg: scen => klockgrotta(scen), tema: TEMAN.klockgrotta, vidare: 'molnriket' },
+  { id: 'molnriket', rus: true, namn: 'Molnriket', färg: '#ffb0d0', bygg: scen => molnriket(scen), tema: TEMAN.molnriket, vidare: 'svamptrippen' },
   { id: 'svamptrippen', namn: 'Svamptrippen', färg: '#ff5ab8', bygg: scen => svamptrippen(scen), tema: TEMAN.svamptrippen, vidare: 'konsert' },
   { id: 'trad', namn: 'Jätteträdet', färg: '#ff8a2a', bygg: scen => trad(scen), tema: TEMAN.trad },
-  { id: 'skatepark', namn: 'Skateparken', färg: '#25d0e0', bygg: scen => skateparken(scen), tema: TEMAN.skatepark, vidare: 'emporia' },
+  { id: 'skatepark', rus: true, namn: 'Skateparken', färg: '#25d0e0', bygg: scen => skateparken(scen), tema: TEMAN.skatepark, vidare: 'emporia' },
   { id: 'cykel', namn: 'Cykelturen', färg: '#8ccbee', bygg: scen => cykelturen(scen), tema: TEMAN.cykel, vidare: 'xzone' },
   { id: 'konsert', namn: 'Konserten', färg: '#ff3f9a', bygg: scen => konserten(scen), tema: TEMAN.konsert, vidare: 'skuggstaden' },
   { id: 'godis', namn: 'Lösgodisdalen', färg: '#ff5a8a', bygg: scen => godisdalen(scen), tema: TEMAN.godis, vidare: 'choklad' },
-  { id: 'choklad', namn: 'Chokladfabriken', färg: '#c8763a', bygg: scen => chokladfabriken(scen), tema: TEMAN.choklad, vidare: 'glass' },
-  { id: 'glass', namn: 'Glassberget', färg: '#4ab8ff', bygg: scen => glassberget(scen), tema: TEMAN.glass, vidare: 'lysskog' },
-  { id: 'skuggstaden', namn: 'Staden upp och ner', färg: '#e0263a', bygg: scen => skuggstaden(scen), tema: TEMAN.skuggstad },
+  { id: 'choklad', rus: 'choklad', namn: 'Chokladfabriken', färg: '#c8763a', bygg: scen => chokladfabriken(scen), tema: TEMAN.choklad, vidare: 'glass' },
+  { id: 'glass', rus: true, namn: 'Glassberget', färg: '#4ab8ff', bygg: scen => glassberget(scen), tema: TEMAN.glass, vidare: 'lysskog' },
+  { id: 'skuggstaden', rus: true, namn: 'Staden upp och ner', färg: '#e0263a', bygg: scen => skuggstaden(scen), tema: TEMAN.skuggstad },
   { id: 'emporia', namn: 'Emporia', färg: '#e2a83e', bygg: scen => emporia(scen), tema: TEMAN.emporia, vidare: 'cykel' },
 ];
 // Gömda banor: koden ligger kvar, men de går inte att nå. Ta bort ett namn här för att få tillbaka banan.

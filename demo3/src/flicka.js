@@ -120,7 +120,7 @@ export class Flicka {
   }
   hopp() { this.tidHopp = 0; this.sq = -.16; this.sqv = 6.8; }
   landa(v) { this.tidLand = 0; this.landK = clamp((v - 4.5) / 9.5, .04, 1); this.sq = 0; this.sqv = -3.4 * clamp(v / 15, .25, 1) - .6; }
-  studs() { this.tidHopp = 0; this.sq = -.2; this.sqv = 9; }
+  studs(k = 1) { this.tidHopp = 0; this.sq = -.2 * k; this.sqv = 9 * k; }
   stall(c, dt, s) {
     const { P, Q, B, J, D } = this, g = k => c[ix[k]], Lg = this.leg, rel = (b, p) => P[B[b]].subVectors(J[b], J[p]).applyQuaternion(Q[B[p]]).add(P[B[p]]), rot = (b, p, x, y, z) => Q[B[b]].copy(Q[B[p]]).multiply(q1.setFromEuler(eu.set(x, y, z)));
     P[B.hips].set(J.hips.x + g('hx'), J.hips.y + g('hy'), J.hips.z + g('hz')); Q[B.hips].setFromEuler(eu.set(g('hp'), g('hw'), g('hr')));

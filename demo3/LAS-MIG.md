@@ -76,6 +76,9 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 - Fart: efter en rutschkana, studs eller gunga behålls extra fart i `FART` sekunder (`src/spelare.js`), och ett hopp i hög fart går lite högre.
 - Ny kombonivå: `milstolpe()` i `src/main.js` saktar tiden 0,35 s, knuffar kameran och tänder kanten. Den gör inget under en vaken boss eller ett fall.
 - Farofärg: allt som gör ont är lila och magenta i Den lysande skogen, och rött och orange i Månsjön. Inget ofarligt ska ha de färgerna.
+- Hopplogiken (`src/spelare.js`): mellan två studsar får man hoppa en gång från marken. Hoppar man två gånger i rad från marken räknas kombon in och tar slut (`frånMarken`). Ju längre kombo, desto snävare tajming: `fonster` går från `PERFEKT` till `SMAL` vid `SVAR` studsar.
+- Vardagen är lugn och topparna stora: vanliga hopp och landningar skakar inte, men höga fall, perfekta studsar, systerkast och träffar gör det. Håll isär dem när nya effekter läggs till.
+- Tummen: `src/tumme.js`. Vibrationer: `src/hand.js` (bara Android). Prov: `node test/kor.mjs kansla skolgard`.
 - Proven körs med `node test/kor.mjs robot` och `node test/kor.mjs rok` (kräver playwright).
 
 ## Mål, luckor och bildkvalitet
@@ -182,6 +185,6 @@ Bana 3 är Glassberget (`src/glass.js`): studsa på glass, hal is med rullande k
 
 - **Sparningen**: världen och banan sparas när en bana börjar (`sparaPlats`), och banan räknas som klarad redan i mål (`sparaMal`), så att man kan stänga av när som helst.
 
-## Ruset (än så länge i Lösgodisdalen)
+## Ruset
 
-`src/rus.js`. Sätt `rus: true` på en bana för att slå på det. Perfekta studsar fyller `e`, och stegen är fokus, musiken växer, världen andas och ruset (`TOPP` sekunder). En träff tar ett steg, aldrig allt. Bilden görs i sista steget i `film.js` (`RUSKOD`) och rör bara det som ligger bakom spelplanet. `ljud.rus(n)` lägger klanger i låtens ackord. Knappen "Lugnt" i pausen tar bort vågor och gung och dämpar mönstren, och den är på från början om telefonen är inställd på mindre rörelse. Inget får blinka: mät ljusändringarna om du ändrar färgerna.
+`src/rus.js`. Sätt `rus: true` på en bana i `src/banor.js` för att slå på det. Världen bestämmer utseendet (`ART` i `rus.js`), eller banan själv med `rus: 'choklad'`. Perfekta studsar fyller `e`, och stegen är fokus, musiken växer, världen andas och ruset (`TOPP` sekunder). En träff tar ett steg, aldrig allt. Bilden görs i sista steget i `film.js` (`RUSKOD`) och rör bara det som ligger bakom spelplanet. `ljud.rus(n)` lägger klanger i låtens ackord. Knappen "Lugnt" i pausen tar bort vågor och gung och dämpar mönstren, och den är på från början om telefonen är inställd på mindre rörelse. Inget får blinka: mät ljusändringarna om du ändrar färgerna.
