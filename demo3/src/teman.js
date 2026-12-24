@@ -96,13 +96,6 @@ export const TEMAN = {
     fjärran: [[-200, 54, '#2a2a72', '#7a5ab0', 1, 1.2], [-150, 34, '#232266', '#5a4a9a', 4, 1.5], [-110, 18, '#1a1a58', '#3f3a86', 2, 2]] },
 };
 
-// skolgårdens morgonljus är gjort för filmbilden och gäller bara med den (läggs in av anpassaTeman i kvalitet.js)
-TEMAN.skolgard.film = { over: { sol: '#ffc27a', solI: 4.3, env: .52, sky: { horisont: '#f6dcc0' }, gras: ['#24500f', '#b4c84a', .08],
-  mark: { g: ['#2f5f1c', '#86a83a', '#58903c'], s: ['#9c7446', '#b9925c', '#84623c', '#c2a070'] } } };
-// varifrån solen lyser och var den syns på himlen, med och utan filmbilden
-const SOL_FILM = { ljus: [-.62, .60, .50], himmel: [-.45, .30, -.85] }, SOL_AV = { ljus: [.46, .62, .64], himmel: [.45, .30, -.85] };
-export const solen = (tema, film) => film ? SOL_FILM : SOL_AV;
-
 // Cykelturen: samma vårdag som skateparken, men solen har börjat sjunka och är varmare
 TEMAN.cykel = { ...TEMAN.skatepark, fog: '#d8dde0', fogN: 50, fogF: 250, sol: '#ffe6bc', solI: 3.4, fyll: '#b8d0f0', sky: S('#f0ecdc', '#a4c8ea', '#5f98d4', '#ffe8c0', '#fff0c8', .8), shaft: '#fff0c8', gras: ['#3f7e28', '#98c456', .07], mark: { ...TEMAN.skatepark.mark, g: ['#4a8a2e', '#86b44a', '#64a03e'], s: ['#8f9698', '#a9b0b2', '#7d8486', '#9aa2a4'] }, vatten: { w: ['#3f8fb0', '#a4d4dc'], d: ['#2f6a8c', '#1c465e'] } };
 // Konserten: mörk arena där scenljuset gör jobbet. Solen är strålkastaren framifrån
@@ -111,3 +104,47 @@ TEMAN.konsert = { ...TEMAN.xzone, fog: '#0a0618', fogN: 60, fogF: 260, sol: '#ff
 TEMAN.skuggstad = { ...TEMAN.konsert, fog: '#0a0620', sol: '#fff0dc', solI: 1.0, fyll: '#5a7aff', fyllI: 1.0, exp: 1.06, env: 1.0, shaft: '#7affc8', partikel: { f: ['#ff3050', '#2f7aff', '#ffcc1f'], pol: '#fff0c8' } };
 // Lösgodisdalen: varm eftermiddag, persika och turkos
 TEMAN.godis = { ...TEMAN.konsert, fog: '#ffd8d0', sol: '#fff2dc', solI: 1.0, fyll: '#bfe4ff', fyllI: 1.0, exp: 1.0, env: 1.0, shaft: '#fff0c8', partikel: { f: ['#ff7ab0', '#ffd23a', '#7ae0ff'], pol: '#ffffff' } };
+
+// ---- filmbildens färger ----
+// Varje tema har ett film-block. Det som inte står där tas ur STANDARD. Färgerna är linjära [r, g, b] och får gå över 1.
+export const STANDARD = {
+  dis: { fjarr: [.42, .60, .78], sol: [1.25, .86, .46], styrka: .72, start: 5, tathet: .0135 }, // diset långt bort, och närmast solen
+  foljDimma: 0, // 1 = diset tar banans dimma och solljus i varje bild i stället för färgerna ovan
+  ao: { farg: [.16, .17, .30], styrka: 1 },
+  lov: { pa: 1, mork: [.58, .62, .82], ljus: [1.17, 1.10, .98] }, // lövskuggor: bara ute under träd
+  stral: { pa: 1, farg: [1, .70, .34], styrka: .42 },
+  solHimmel: [-.45, .30, -.85], // var solen eller månen syns, sett från kameran. Strålarna kommer därifrån
+  grade: { skugga: [.86, .96, 1.20], ljus: [1.05, 1.0, .93], exp: 1.30, kurva: .38, gronTillRod: .20 },
+  bloom: { troskel: .75, styrka: .055 },
+  vinjett: { styrka: .34, farg: [0, 0, 0] },
+  over: {}, // temavärden som bara gäller med filmbilden, läggs in av anpassaTeman i kvalitet.js
+};
+// morgonljuset på skolan är gjort för filmbilden. Emporiabanan börjar utanför skolan och har samma ljus
+const MORGON = { sol: '#ffc27a', solI: 4.3, env: .52, sky: { horisont: '#f6dcc0' }, gras: ['#24500f', '#b4c84a', .08], mark: { g: ['#2f5f1c', '#86a83a', '#58903c'], s: ['#9c7446', '#b9925c', '#84623c', '#c2a070'] } };
+TEMAN.emporia = { ...TEMAN.skolgard };
+const FILM = {
+  skolgard: { over: MORGON, dis: { fjarr: [.50, .60, .70], sol: [1.20, .88, .54] }, stral: { farg: [1, .87, .63], styrka: .36 } },
+  emporia: { over: MORGON, foljDimma: 1, dis: { styrka: .22 } },
+  skatepark: { dis: { fjarr: [.67, .74, .79], sol: [1, .87, .63], styrka: .12 }, lov: { pa: 0 }, grade: { gronTillRod: 0 } },
+  cykel: { dis: { fjarr: [.69, .72, .75], sol: [1, .87, .58], styrka: .12 }, lov: { pa: 0 }, grade: { gronTillRod: 0 } },
+  xzone: { dis: { fjarr: [.27, .26, .32], sol: [.27, .26, .32], styrka: .25 }, lov: { pa: 0 }, stral: { pa: 0 }, bloom: { troskel: .9 }, vinjett: { styrka: .2 }, grade: { gronTillRod: 0 } },
+  // drömlandet målar det mesta av sitt dis i lagren bakom, så här räcker lite. Månen lyser rakt bakifrån
+  lysskog: { foljDimma: 1, dis: { styrka: .12 }, lov: { pa: 0 }, stral: { farg: [.39, .96, 1], styrka: .20 }, solHimmel: [.07, .12, -1], bloom: { troskel: .55, styrka: .09 }, vinjett: { farg: [.30, .28, .58] }, grade: { gronTillRod: 0 } },
+  mansjo: { foljDimma: 1, dis: { styrka: .15 }, lov: { pa: 0 }, stral: { farg: [.58, .81, 1], styrka: .20 }, solHimmel: [.12, .09, -1], bloom: { troskel: .55, styrka: .09 }, vinjett: { farg: [.30, .32, .62] }, grade: { gronTillRod: 0 } },
+  klockgrotta: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.39, .69, 1], styrka: .14 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
+  molnriket: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .81, .58], styrka: .30 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
+  svamptrippen: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.58, 1, .87], styrka: .20 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
+  konsert: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { pa: 0 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
+  skuggstad: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { pa: 0 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
+  godis: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .87, .58] }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
+  pirat: { dis: { fjarr: [.87, .39, .19], sol: [1.25, .62, .24] }, stral: { farg: [1, .48, .16] }, grade: { gronTillRod: 0 } },
+  sno: { dis: { fjarr: [.40, .58, .85], sol: [.70, .90, 1.05] }, lov: { pa: 0 }, stral: { farg: [.58, .84, 1], styrka: .3 }, grade: { gronTillRod: 0 } },
+  oken: { dis: { fjarr: [.89, .60, .30], sol: [1.20, .84, .40] }, lov: { pa: 0 }, stral: { farg: [1, .76, .32] }, grade: { gronTillRod: 0 } },
+  klock: { dis: { fjarr: [.03, .04, .16], sol: [1, .69, .28], styrka: .4 }, lov: { pa: 0 }, stral: { farg: [1, .69, .28], styrka: .3 }, bloom: { troskel: .55 }, grade: { gronTillRod: 0 } },
+  drom: { dis: { fjarr: [.06, .06, .30], sol: [1, .63, .75], styrka: .4 }, lov: { pa: 0 }, stral: { farg: [1, .63, .75], styrka: .3 }, bloom: { troskel: .55 }, grade: { gronTillRod: 0 } },
+  trad: { grade: { gronTillRod: 0 } }, djungel: { grade: { gronTillRod: 0 } },
+};
+for (const id in FILM) TEMAN[id].film = FILM[id];
+
+// Varifrån solen lyser, och var den syns på himlen, med och utan filmbilden.
+export const solen = (tema, film) => film ? { ljus: [-.62, .60, .50], himmel: tema.film?.solHimmel || STANDARD.solHimmel } : { ljus: [.46, .62, .64], himmel: [.45, .30, -.85] };
