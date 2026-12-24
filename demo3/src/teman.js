@@ -119,7 +119,7 @@ export const STANDARD = {
   grade: { skugga: [.86, .96, 1.20], ljus: [1.05, 1.0, .93], exp: 1.30, kurva: .38, gronTillRod: .20 },
   bloom: { troskel: .75, styrka: .055 },
   vinjett: { styrka: .34, farg: [0, 0, 0] },
-  over: {}, // temavärden som bara gäller med filmbilden, läggs in av anpassaTeman i kvalitet.js
+  over: {}, // temavärden som läggs in av anpassaTeman i kvalitet.js
 };
 // morgonljuset på skolan är gjort för filmbilden. Emporiabanan börjar utanför skolan och har samma ljus
 const MORGON = { sol: '#ffc27a', solI: 4.3, env: .52, sky: { horisont: '#f6dcc0' }, gras: ['#24500f', '#b4c84a', .08], mark: { g: ['#2f5f1c', '#86a83a', '#58903c'], s: ['#9c7446', '#b9925c', '#84623c', '#c2a070'] } };
@@ -149,5 +149,5 @@ const FILM = {
 };
 for (const id in FILM) TEMAN[id].film = FILM[id];
 
-// Varifrån solen lyser, och var den syns på himlen, med och utan filmbilden.
-export const solen = (tema, film) => film ? { ljus: [-.62, .60, .50], himmel: tema.film?.solHimmel || STANDARD.solHimmel } : { ljus: [.46, .62, .64], himmel: [.45, .30, -.85] };
+// Varifrån solen lyser, och var den syns på himlen.
+export const solen = tema => ({ ljus: [-.62, .60, .50], himmel: tema.film?.solHimmel || STANDARD.solHimmel });
