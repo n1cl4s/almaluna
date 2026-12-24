@@ -1,4 +1,4 @@
-// Lösgodisdalen, godislandets första bana. SMAKPROV.
+// Lösgodisdalen, godislandets första bana.
 // Allt man studsar på är lösgodis i gelé och skum. En bubbelgumsbubbla bär dem genom luften, och en polkagriskana leder ner till målet.
 import * as T from 'three'; import { Bygg, laga, slump, tid, GLSL } from './bygge.js'; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { bana as flykt } from './studsvag.js';
 const { sin, cos, PI, abs, min, max, floor, exp, round, hypot, atan2 } = Math, mjuk = (a, b, k, dt) => a + (b - a) * (1 - exp(-k * dt)), clamp = (v, a = 0, b = 1) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };

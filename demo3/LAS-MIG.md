@@ -152,10 +152,16 @@ Värld 2, bana 6 (`src/konsert.js`). Varje studs landar på ett taktslag i låte
 
 ## Drömlandets karta
 
-Kartan finns i två delar i `src/karta.js`: Malmö och drömlandet (`src/kartdrom.js`, sex svävande öar). `alma3d-varld` i webbläsarens lagring säger vilken som visas, och `#dromkarta` öppnar drömlandet direkt. Hålet i Extreme Zone leder dit. En ö låses upp när banan före är klar, och då växer bron dit fram.
+Kartan finns i två delar i `src/karta.js`: Malmö och drömlandet (`src/kartdrom.js`, sex svävande öar). `alma3d-varld` i webbläsarens lagring säger vilken som visas, och `#dromkarta` öppnar drömlandet direkt. Hålet efter Godislandet leder dit. En ö låses upp när banan före är klar, och då växer bron dit fram.
 
 ## Mardrömsvärlden
 
 Tredje kartan (`src/kartmard.js`, direkt med `#mardkarta`). Hålet efter Konserten leder dit, och en ring bredvid Konserten på drömkartan. `BYGGDA` säger hur många av banorna som finns, resten av öarna är låsta.
 
 Bana 1 är Staden upp och ner (`src/skuggstad.js`). Portalerna vänder världen genom att spegla bilden i höjdled, så golvet i de delarna är byggt som ett tak. Serietidningsstilen (raster, bubblor och konturer) ligger i `SERIE` och `kontur`. Tar energin slut fortsätter man från senaste portalen.
+
+## Godislandet
+
+Ordningen på världarna är Malmö, Godislandet, Drömlandet, Mardrömsvärlden. Godislandets karta (`src/kartgodis.js`, direkt med `#godiskarta`) har fem öar, och `BYGGDA` säger hur många banor som finns. Den sista byggda banan leder vidare till Drömlandet. När nästa bana är klar: ge den förra `vidare` till den nya i `banor.js`, öka `BYGGDA` och flytta `NATT_HAL`.
+
+Bana 1 är Lösgodisdalen (`src/godis.js`): studsa på godis, flyg i en bubbla (håll in hopp för att stiga) och åk polkagriskana. Missar man klättringen skjuter en matta av knallgodis upp dem till kanan.

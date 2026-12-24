@@ -7,6 +7,7 @@ export const MAL = {
   skatepark: { kombo: 15, poang: 50000, luckor: [[319, 326, 'Takhoppet'], [354.6, 359.2, 'Taksprånget'], [465.2, 473, 'Ormens hopp']] },
   emporia: { kombo: 15, poang: 35000, luckor: [[15.8, 29.8, 'Busskursflyget'], [535.9, 549, 'Soffsurfaren'], [606.4, 619.6, 'Fontänhoppet']] },
   cykel: { kombo: 15, poang: 50000, luckor: [[252.2, 259.4, 'Målflyget'], [392.2, 397.8, 'Bryggskuttet'], [438.2, 448.6, 'Dammflyget']] },
+  godis: { kombo: 12, poang: 20000, luckor: [[208, 212.8, 'Läskhoppet'], [325.2, 328.9, 'Kansprånget'], [349, 352.7, 'Polkaskuttet']] },
   skuggstaden: { kombo: 12, poang: 25000, luckor: [[30.8, 38.8, 'Neonhoppet'], [127.6, 135.4, 'Taklöparen'], [287.2, 291.8, 'Skuggfintan']] },
   konsert: { kombo: 20, poang: 40000, luckor: [[31.2, 38.6, 'Cymbalsprånget'], [140.8, 148.6, 'Publikdyket'], [209.4, 217, 'Discoflyget']] },
   xzone: { kombo: 5, poang: 10000, luckor: [[46, 57, 'Gropflyget'], [119, 128, 'Skumskuttet'], [360, 373, 'Monstergropen']] },

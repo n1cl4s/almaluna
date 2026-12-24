@@ -149,7 +149,7 @@ const ALLA = [
   { id: 'sno', namn: 'Snötopparna', färg: '#7ab4ff', bygg: scen => sno(scen), tema: TEMAN.sno },
   { id: 'oken', namn: 'Öknens pyramider', färg: '#f0b436', bygg: scen => oken(scen), tema: TEMAN.oken },
   { id: 'klock', namn: 'Klocktornet', färg: '#b48cff', bygg: scen => klock(scen), tema: TEMAN.klock },
-  { id: 'xzone', namn: 'Extreme Zone', färg: '#7dffb0', bygg: scen => xzone(scen), tema: TEMAN.xzone, vidare: 'lysskog' },
+  { id: 'xzone', namn: 'Extreme Zone', färg: '#7dffb0', bygg: scen => xzone(scen), tema: TEMAN.xzone, vidare: 'godis' },
   { id: 'drom', namn: 'Drömmarnas dal', färg: '#ff7ad0', bygg: scen => drom(scen), tema: TEMAN.drom },
   { id: 'lysskog', namn: 'Den lysande skogen', färg: '#6ff0ff', bygg: scen => skog(scen), tema: TEMAN.lysskog, vidare: 'mansjo' },
   { id: 'mansjo', namn: 'Månsjön', färg: '#ffe6b0', bygg: scen => mansjo(scen), tema: TEMAN.mansjo, vidare: 'klockgrotta' },
@@ -160,7 +160,7 @@ const ALLA = [
   { id: 'skatepark', namn: 'Skateparken', färg: '#25d0e0', bygg: scen => skateparken(scen), tema: TEMAN.skatepark, vidare: 'emporia' },
   { id: 'cykel', namn: 'Cykelturen', färg: '#8ccbee', bygg: scen => cykelturen(scen), tema: TEMAN.cykel, vidare: 'xzone' },
   { id: 'konsert', namn: 'Konserten', färg: '#ff3f9a', bygg: scen => konserten(scen), tema: TEMAN.konsert, vidare: 'skuggstaden' },
-  { id: 'godis', namn: 'Lösgodisdalen', färg: '#ff5a8a', bygg: scen => godisdalen(scen), tema: TEMAN.godis }, // smakprov: nås bara med adressen
+  { id: 'godis', namn: 'Lösgodisdalen', färg: '#ff5a8a', bygg: scen => godisdalen(scen), tema: TEMAN.godis, vidare: 'lysskog' },
   { id: 'skuggstaden', namn: 'Staden upp och ner', färg: '#e0263a', bygg: scen => skuggstaden(scen), tema: TEMAN.skuggstad },
   { id: 'emporia', namn: 'Emporia', färg: '#e2a83e', bygg: scen => emporia(scen), tema: TEMAN.skolgard, vidare: 'cykel' },
 ];
