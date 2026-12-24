@@ -185,6 +185,7 @@ Bana 3 är Glassberget (`src/glass.js`): studsa på glass, hal is med rullande k
 
 Bana 4 är Sockervaddsmolnen (`src/sockervadd.js`): ett tivoli i molnen, också på takt. Studsarna ligger 7 m isär, för det är så långt en perfekt studs bär. Karusellhästarna (`HAST`) går upp och ner på fyra slag, vaddmaskinen (`spinn`) kastar iväg dem längst om man trycker vid pilen, och som vaddboll (`rulla`) studsar de av sig själva. Sockerstormen (`STORM`) håller lagom avstånd efter dem och blir en sockervadd på pinnen vid målet. Faller man tar ett stort moln emot. Prov: `node test/kor.mjs sockervadd sockervadd`. Bakverken är flyttade till bana 5.
 
+- **Spöket** (`src/spoke.js`): det snabbaste varvet på varje bana sparas och springer bredvid nästa gång som en flicka av ljus. Tiden visas i mål. Cykelturen och Emporia är undantagna. Prov: `node test/kor.mjs spoke sockervadd`.
 - **Sparningen**: världen och banan sparas när en bana börjar (`sparaPlats`), och banan räknas som klarad redan i mål (`sparaMal`), så att man kan stänga av när som helst.
 
 ## Ruset

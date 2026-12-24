@@ -1,0 +1,7 @@
+// Spöket: sparas det bästa varvet, och springer det likadant nästa gång?   node test/kor.mjs spoke sockervadd
+export default async ({ p }) => {
+  await p.waitForFunction('window.SPEL && SPEL.S', null, { timeout: 90000 });
+  const r = await p.evaluate(() => { const G = SPEL, S = G.S, id = location.hash.slice(1), N = 'alma3d-spoke-' + id, ut = {}; G.hand = true; localStorage.removeItem(N); if (G.lage !== 'spel') G.borja(); const varv = (vanta, spar) => { G.igen(); S.styr = null; G.flytta(1); G.kor(vanta); G.ned.h = 1; let k = 0; G.kor(120, () => { G.energi.alma = G.energi.luna = 100; if (S.mark && (S.p ? S.x > S.p.x1 - .6 : G.bana.mark(S.x + .8) < -1)) { if (S.sedanTryck > .3) S.tryck(); } else if (S.mark && S.hall) S.slapp(); spar?.(k++); if (G.lage === 'klar') return false; }); G.ned.h = 0; S.slapp(); return +G.SPK.tid.toFixed(1); };
+    const vag = []; ut.a = varv(0, k => { if (k % 60 === 0) vag.push([S.x, S.y]); }); ut.textA = G.SPK.text; ut.kB = Math.round((localStorage.getItem(N) || '').length / 102.4) / 10; let fel = 0, sedd = 0; ut.b = varv(3, k => { const f = G.SPK.figur, w = vag[Math.round(k / 60) + 3]; if (k % 60 === 0 && f && w && f.mesh.visible) { sedd++; fel = Math.max(fel, Math.abs(f.pos.x - w[0])); if (sedd === 4) G.bild(); } }); ut.textB = G.SPK.text; ut.fel = +fel.toFixed(2); ut.sedd = sedd; const f = JSON.parse(localStorage.getItem(N)); ut.sparad = f.t; return ut; });
+  if (!(r.a > 20 && r.sedd > 3 && r.fel < .6 && Math.abs(r.sparad - r.a) < .2 && r.b > r.a)) throw new Error(JSON.stringify(r)); return JSON.stringify(r);
+};
