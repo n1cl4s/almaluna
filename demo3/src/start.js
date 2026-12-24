@@ -2,6 +2,7 @@
 import { valdBana } from './adress.js';
 import { BANOR } from './banor.js';
 import { intro } from './intro.js';
+import './ljud.js'; // redan ett tryck på introfilmen väcker spelets ljud
 // Från kartan till en bana laddas sidan inte om: då skulle webbläsaren tysta ljudet tills man trycker igen.
 const noder = () => [...document.body.childNodes].filter(n => n.nodeName !== 'SCRIPT'), rent = noder().map(n => n.cloneNode(true)), klass = document.body.className;
 const film = intro(); // efter att sidans noder sparats ovan, så att filmen inte följer med till nästa bana
