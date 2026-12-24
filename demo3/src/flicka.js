@@ -1,4 +1,4 @@
-import * as T from 'three'; import { figurMaterial } from './figurmaterial.js'; import { trampa, skata, sparka, N, ix, clamp, mix, ss, pose, vila, spegla, spring, luft, sitta, krypa, glida, jubel, BROMSA, HUKAD, simma, dyk, kicka, sjung, vingla, kasta, dans, aka, hanga, ihop, rygg } from './poser.js';
+import * as T from 'three'; import { figurMaterial } from './figurmaterial.js'; import { skuggLod } from './skugglod.js'; import { trampa, skata, sparka, N, ix, clamp, mix, ss, pose, vila, spegla, spring, luft, sitta, krypa, glida, jubel, BROMSA, HUKAD, simma, dyk, kicka, sjung, vingla, kasta, dans, aka, hanga, ihop, rygg } from './poser.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), { sin, cos, PI, max, min, abs, exp, sqrt } = Math, TAU = PI * 2;
 const t1 = V(), t2 = V(), t3 = V(), m1 = new T.Matrix4(), m2 = new T.Matrix4(), q1 = new T.Quaternion(), eu = new T.Euler(0, 0, 0, 'YXZ'), ETT = V(1, 1, 1);
 const bas = (m, d, p) => { t1.copy(d).normalize(); t2.copy(p).addScaledVector(t1, -p.dot(t1)).normalize(); t3.crossVectors(t1, t2); return m.makeBasis(t1, t2, t3); };
@@ -12,7 +12,7 @@ export class Flicka {
     const names = Object.keys(B), bones = this.bones = names.map(() => { const b = new T.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; return b; });
     this.J = Object.fromEntries(names.map(n => [n, V(...data.J[n])])); this.P = names.map(() => V()); this.Q = names.map(() => new T.Quaternion());
     this.mesh = new T.SkinnedMesh(data.g, figurMaterial(vem, data, this)); this.mesh.bind(new T.Skeleton(bones, names.map(n => new T.Matrix4().makeTranslation(...data.J[n].map(v => -v)))), new T.Matrix4());
-    this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; scen.add(this.mesh);
+    this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; scen.add(this.mesh); skuggLod(this.mesh, .018);
     this.leg = D.thigh + D.shin; this.arm = D.up + D.fo; this.storlek = 1; this.pos = V(); this.last = V(); this.vel = V(); this.root = new T.Matrix4(); this.cur = pose(); this.yaw = .7;
     Object.assign(this, { ph: 0, t: Math.random() * 9, sq: 0, sqv: 0, lut: 0, lutv: 0, hem: [0, 0, 0, 0], hemV: [0, 0, 0, 0], hod: 0, hodV: 0, blink: 2, bl: 0, mun: [1, 0, 1], look: [0, 0], brow: 0, lid: 2, tidLand: 9, tidHopp: 9, tidLuft: 0, landK: 0, fvx: 0 }); this.byggHar();
   }

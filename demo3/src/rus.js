@@ -1,4 +1,4 @@
-// Ruset: spelar man bra vaknar världen steg för steg, och till slut kommer några sekunder då allt öppnar sig. SMAKPROV, bara på banor med rus: true.
+// Ruset: spelar man bra vaknar världen steg för steg, och till slut kommer några sekunder då allt öppnar sig. Finns på banor med rus: true.
 // 1 fokus (bakgrunden tonas ner, nästa studs lyser), 2 musiken växer, 3 världen andas i takt, 4 ruset, och sedan en mjuk landning.
 // Bilden görs i sista steget i film.js och rör bara bakgrunden: flickorna och det man studsar på är alltid skarpt och stilla.
 // Inget blinkar: allt glider långsammare än en gång i sekunden. Lugna effekter (i pausen, eller telefonens inställning för mindre rörelse) tar bort vågorna och mönstren.
