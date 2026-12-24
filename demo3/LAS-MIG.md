@@ -185,3 +185,7 @@ Bana 3 är Glassberget (`src/glass.js`): studsa på glass, hal is med rullande k
 ## Ruset (än så länge i Lösgodisdalen)
 
 `src/rus.js`. Sätt `rus: true` på en bana för att slå på det. Perfekta studsar fyller `e`, och stegen är fokus, musiken växer, världen andas och ruset (`TOPP` sekunder). En träff tar ett steg, aldrig allt. Bilden görs i sista steget i `film.js` (`RUSKOD`) och rör bara det som ligger bakom spelplanet. `ljud.rus(n)` lägger klanger i låtens ackord. Knappen "Lugnt" i pausen tar bort vågor och gung och dämpar mönstren, och den är på från början om telefonen är inställd på mindre rörelse. Inget får blinka: mät ljusändringarna om du ändrar färgerna.
+
+## Ljud på mobil
+
+Spelets ljud går genom Web Audio, som iPhone tystar när telefonen står på ljudlöst, fast en film ändå hörs. Därför sätts `navigator.audioSession.type = 'playback'` i `ljud.start`. Ljudet väcks vid varje tryck så länge det inte spelar (`vack` i `src/ljud.js`). `intro.mp4` ska ligga runt −21 LUFS, som spelets musik: volymen på en film kan inte ändras från koden på iPhone.
