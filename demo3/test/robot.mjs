@@ -10,7 +10,7 @@ export default async ({ p }) => {
   p.on('pageerror', e => fel.push(`${var_}: ${e.message.slice(0, 300)}`));
   p.on('console', m => { const t = m.text(); if (/outside nominal range/.test(t)) toner.add(var_.split(' ')[0]); else if (m.type() === 'error' && !/12af|X3595/.test(t)) fel.push(`${var_}: ${t.slice(0, 300)}`); });
   const url = p.url().split('#')[0];
-  const ladda = async id => { var_ = id; await p.goto('about:blank'); await p.goto(url + '#' + id, { timeout: 90000 }); await p.waitForFunction('window.SPEL && window.SPEL.S', null, { timeout: 90000 }); await p.evaluate(() => SPEL.borja()); await p.waitForTimeout(500); };
+  const ladda = async id => { var_ = id; await p.goto('about:blank').catch(() => p.waitForTimeout(1500).then(() => p.goto('about:blank'))); /* spelet kan just ha gått till kartan av sig självt */ await p.goto(url + '#' + id, { timeout: 90000 }); await p.waitForFunction('window.SPEL && window.SPEL.S', null, { timeout: 90000 }); await p.evaluate(() => SPEL.borja()); await p.waitForTimeout(500); };
   await ladda('skolgard');
   const banor = process.env.BANA?.split(',') || ALLA;
   for (const id of banor) {

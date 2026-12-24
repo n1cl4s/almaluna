@@ -84,7 +84,10 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 - **Luckor**: `[x0, x1, namn]`. Hela sträckan ska klaras utan att röra mark, studs eller lian. Prova att den går innan du lägger till en ny.
 - **Poäng**: baspoäng som tas under en kombo samlas i `pott` och gångras när kombon räknas in (högst ×20). Blir man träffad försvinner potten.
 - **Kartan**: banor man klarat ligger kvar som portaler (`PORT` i `src/karta.js`).
-- **Filmbilden** (`src/kvalitet.js`): hel på starka datorer, lätt på mobil. Orkar enheten inte stängs den av i två dygn. `LAGE` i `src/film.js` styr lövskuggor och dis per bana.
+- **Bildkvaliteten** (`src/kvalitet.js`) har tre nivåer: `av`, `latt` och `full`. Ordningen är `?film=av|latt|full` i adressen, valet i pausmenyn (`alma3d-kvalitet`) och sist vad enheten klarar. Alla filer läser `K` därifrån. Räcker inte bildtakten går `sank()` ner ett steg, och det gäller resten av besöket.
+- **Filmens färger** står i varje temas `film`-block sist i `src/teman.js`. Det som saknas tas ur `STANDARD`. `foljDimma: 1` låter diset följa banans dimma och ljus. En bana kan skicka med `film` i det som `ljus()` ger, till exempel `{ lov: { pa: 0 } }` inomhus. `film.over` är temafärger som bara gäller med filmbilden.
+- **FX-lagret**: genomskinliga saker i spelplanet ritas efter oskärpan. `delaLager` i `src/film.js` sorterar dem av sig själv, och `userData.lager` på ett föremål bestämmer över den.
+- **Prov**: `NIVA=latt node test/kor.mjs robot` (eller `rok`) kör på en viss nivå. `node test/kor.mjs nivaer` tar bilder av alla teman i alla nivåer, `node test/kor.mjs drom lysskog` provar drömskogen. Sätt `SKARM=480x270` för `rok` på datorer utan grafikkort.
 - **Inbäddat** (`src/adress.js`): spelet fungerar även där adress och lagring är låsta.
 
 ## Klockgrottan
