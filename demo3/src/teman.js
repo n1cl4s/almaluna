@@ -107,3 +107,5 @@ TEMAN.konsert = { ...TEMAN.xzone, fog: '#0a0618', fogN: 60, fogF: 260, sol: '#ff
 TEMAN.skuggstad = { ...TEMAN.konsert, fog: '#0a0620', sol: '#fff0dc', solI: 1.0, fyll: '#5a7aff', fyllI: 1.0, exp: 1.06, env: 1.0, shaft: '#7affc8', partikel: { f: ['#ff3050', '#2f7aff', '#ffcc1f'], pol: '#fff0c8' } };
 // Lösgodisdalen: varm eftermiddag, persika och turkos
 TEMAN.godis = { ...TEMAN.konsert, fog: '#ffd8d0', sol: '#fff2dc', solI: 1.0, fyll: '#bfe4ff', fyllI: 1.0, exp: 1.0, env: 1.0, shaft: '#fff0c8', partikel: { f: ['#ff7ab0', '#ffd23a', '#7ae0ff'], pol: '#ffffff' } };
+// Chokladfabriken: turkos himmel mot varm choklad
+TEMAN.choklad = { ...TEMAN.godis, fog: '#9fe0dc', sol: '#fff0d4', fyll: '#9fe8ff', shaft: '#ffe2b0', partikel: { f: ['#ffd8a0', '#ff7a9a', '#8af0d0'], pol: '#ffffff' } };
