@@ -153,3 +153,9 @@ Värld 2, bana 6 (`src/konsert.js`). Varje studs landar på ett taktslag i låte
 ## Drömlandets karta
 
 Kartan finns i två delar i `src/karta.js`: Malmö och drömlandet (`src/kartdrom.js`, sex svävande öar). `alma3d-varld` i webbläsarens lagring säger vilken som visas, och `#dromkarta` öppnar drömlandet direkt. Hålet i Extreme Zone leder dit. En ö låses upp när banan före är klar, och då växer bron dit fram.
+
+## Mardrömsvärlden
+
+Tredje kartan (`src/kartmard.js`, direkt med `#mardkarta`). Hålet efter Konserten leder dit, och en ring bredvid Konserten på drömkartan. `BYGGDA` säger hur många av banorna som finns, resten av öarna är låsta.
+
+Bana 1 är Staden upp och ner (`src/skuggstad.js`). Portalerna vänder världen genom att spegla bilden i höjdled, så golvet i de delarna är byggt som ett tak. Serietidningsstilen (raster, bubblor och konturer) ligger i `SERIE` och `kontur`. Tar energin slut fortsätter man från senaste portalen.
