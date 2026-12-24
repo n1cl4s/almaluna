@@ -109,7 +109,7 @@ export function godisdalen(scen) {
     for (const q of SURA) if (hypot(q.x - S.x, q.g.position.y - S.y - .8) < q.r + .95) { S.styr = null; small(S); c.skada(-1); return true; } if (S.x > BUBB[1]) { S.styr = null; small(S); S.vy = 6.5; S.vx = 7.6; } return true; };
   // tiden till de kommande taktslagen, så att en perfekt studs kan landa på ett av dem. Missar man takten studsar man som vanligt
   U.takt = () => { const u = pos - floor(pos); return [(1 - u) * S - .045, S]; }; const logg = U.logg = []; U.hiss = HISS;
-  return Object.assign(U, { rytm: true, nu: () => pos, hogt: true, fron: true, golvF: '#7ad89a', studsvag, minK: 3.5, maxK: SLUT - 4, slut: 404, maxX: SLUT, lugn: () => false, oro: () => 0, sjunger() {}, inne: () => true,
+  return Object.assign(U, { rytm: true, rus: true, nu: () => pos, hogt: true, fron: true, golvF: '#7ad89a', studsvag, minK: 3.5, maxK: SLUT - 4, slut: 404, maxX: SLUT, lugn: () => false, oro: () => 0, sjunger() {}, inne: () => true,
     ljus: () => ({ sol: 3.5, fyll: .62, env: .50, solF: S1, fyllF: F1, dimma: DM }),
     vy: x => { const u = ss(BUBB[0], BUBB[0] + 5, x) * (1 - ss(BUBB[1], BUBB[1] + 6, x)), k = ss(KANA[0] - 4, KANA[0] + 4, x) * (1 - ss(KANA[1] - 6, KANA[1], x)); return { d: .1 + 1.4 * u + .6 * k, upp: .4 - .9 * k }; },
     ater() { sag = hej = bub = slut2 = 0; BU.visible = false; },

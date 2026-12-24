@@ -178,3 +178,7 @@ Bana 2 är Chokladfabriken (`src/choklad.js`): praliner över chokladfloden, rul
 Bana 3 är Glassberget (`src/glass.js`): studsa på glass, hal is med rullande kulor, mjukglass som växer när man står på den (`VAX`) och utför i backen. Backens form är punkterna i `PKT`, där `'g'` är ett gupp som skjuter iväg dem. `ak` styr farten (höger gasar, vänster bromsar). I isgrottan skakar istapparna (`TAPP`) innan de faller. Jättekulan (`JATTE`) växer på vägen och landar i struten vid målet. Tar energin slut fortsätter man från toppen eller från grottans ingång.
 
 - **Sparningen**: världen och banan sparas när en bana börjar (`sparaPlats`), och banan räknas som klarad redan i mål (`sparaMal`), så att man kan stänga av när som helst.
+
+## Ruset (smakprov, bara Lösgodisdalen)
+
+`src/rus.js`. Sätt `rus: true` på en bana för att slå på det. Perfekta studsar fyller `e`, och stegen är fokus, musiken växer, världen andas och ruset (`TOPP` sekunder). En träff tar ett steg, aldrig allt. Bilden görs i sista steget i `film.js` (`RUSKOD`) och rör bara det som ligger bakom spelplanet. `ljud.rus(n)` lägger klanger i låtens ackord. Knappen "Lugnt" i pausen tar bort vågor och gung och dämpar mönstren, och den är på från början om telefonen är inställd på mindre rörelse. Inget får blinka: mät ljusändringarna om du ändrar färgerna.

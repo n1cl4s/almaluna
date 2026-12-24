@@ -1,6 +1,6 @@
 // Bildbehandlingen: kontaktskuggor, lövskuggor, dis, mjuk bakgrund, glöd, solstrålar och färgton. Vad som är på bestäms i kvalitet.js.
 import * as T from 'three'; import { GLSL, tid } from './bygge.js';
-import { STANDARD } from './teman.js'; import { FX } from './kvalitet.js';
+import { STANDARD } from './teman.js'; import { RUS, RUSKOD } from './rus.js'; import { FX } from './kvalitet.js';
 // Alla filmens färger kommer ur temats film-block i teman.js. Här ligger de som en enda lång lista med tal, så att två teman eller ljuszoner kan blandas.
 const FALT = [['dis', 'fjarr', 'uDis1'], ['dis', 'sol', 'uDis2'], ['dis', 'styrka', 'uDis'], ['dis', 'start', 'uDisS'], ['dis', 'tathet', 'uDisT'], ['ao', 'farg', 'uAoF'], ['ao', 'styrka', 'uAoS'],
   ['lov', 'pa', 'uLov'], ['lov', 'mork', 'uLovM'], ['lov', 'ljus', 'uLovL'], ['stral', 'pa', 'uStrP'], ['stral', 'farg', 'uStrF'], ['stral', 'styrka', 'uStrS'], ['grade', 'skugga', 'uSkug'], ['grade', 'ljus', 'uLjus'], ['grade', 'exp', 'uExp'], ['grade', 'kurva', 'uKurva'], ['grade', 'gronTillRod', 'uGron'],
@@ -51,14 +51,14 @@ export function film(R, scen, cam, SOL, ljus, tjejer, niva) {
   const mSt = mat(`${DJUP} void main(){ const float n = float(STRAL_STEG); vec2 d = (uSp.xy - u) / n; float s = 0., w = 1.; vec2 q = u + d * fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584)))); for (int i = 0; i < STRAL_STEG; i++) { q += d * .8; vec2 k = clamp(q, .002, .998); s += smoothstep(60., 170., zz(k)) * w; w *= pow(.965, 40. / n); } gl_FragColor = vec4(vec3(s / (.55 * n)), 1.); }`);
   const mDof = K.dof && mDjup(mat(`${DJUP} ${SISTA} float coc(float z){ return smoothstep(fok + 5., fok + 34., z) + smoothstep(fok - 2.6, fok - 7., z) * 1.3; }
     void main(){ vec3 c = texture2D(tC, u).rgb; float z0 = zz(u), c0 = coc(z0), w = 1.; for (int i = 0; i < 28; i++) { float k = sqrt((float(i) + .5) / 28.), a = float(i) * 2.39996; vec2 q = u + vec2(cos(a) / asp, sin(a)) * k * .0065 * max(c0, .0); float cz = coc(zz(q)), v = step(k * .55, cz) * smoothstep(0., .1, c0); vec3 s = texture2D(tC, q).rgb; v *= 1. + .5 * min(3., dot(s, vec3(.3))); c += s * v; w += v; } c /= w; gl_FragColor = vec4(sista(c), 1.); }`, { tS: { value: ST.texture } }));
-  const mUt = mat(`uniform float uGron, uGlod, uExp, uKurva, uVin; uniform vec3 uSkug, uLjus, uVinF; uniform sampler2D tG; vec3 h(vec2 o){ return min(texture2D(tC, u + o * px).rgb, vec3(4.)); } float lj(vec3 c){ float l = dot(c, vec3(.299, .587, .114)); return sqrt(l / (1. + l)); }
+  const mUt = mat(`uniform float uGron, uGlod, uExp, uKurva, uVin; uniform vec3 uSkug, uLjus, uVinF; uniform sampler2D tG; ${RUSKOD} vec3 h(vec2 o){ return min(texture2D(tC, uq + o * px).rgb, vec3(4.)); } float lj(vec3 c){ float l = dot(c, vec3(.299, .587, .114)); return sqrt(l / (1. + l)); }
     // kantutjämning längs figurernas konturer, så att de inte blir taggiga när telefonen förstorar bilden
     vec3 mjuk(vec3 m){ float a = lj(h(vec2(-1., -1.))), b = lj(h(vec2(1., -1.))), c = lj(h(vec2(-1., 1.))), d = lj(h(vec2(1., 1.))), e = lj(m), lo = min(e, min(min(a, b), min(c, d))), hi = max(e, max(max(a, b), max(c, d))); if (hi - lo < max(.035, hi * .12)) return m;
       vec2 r = vec2((c + d) - (a + b), (a + c) - (b + d)); r = clamp(r / (min(abs(r.x), abs(r.y)) + max((a + b + c + d) * .03, .008)), -6., 6.); vec3 p = .5 * (h(r * -.1667) + h(r * .1667)), q = p * .5 + .25 * (h(r * -.5) + h(r * .5)); float l = lj(q); return l < lo || l > hi ? p : q; }
-    void main(){ vec3 c = mjuk(texture2D(tC, u).rgb);
-      c += texture2D(tG, u).rgb * uGlod;
+    void main(){ uq = u; float rb = 0., rus = uRus.x + uRus.y + uRus.z; if (rus > .004) uq = bolja(u, rb); vec3 c = mjuk(texture2D(tC, uq).rgb); if (rus > .004) c = rusfarg(c, uq, rb);
+      c += texture2D(tG, u).rgb * uGlod * (1. + .35 * uRus.z);
       float l = dot(c, vec3(.2126, .7152, .0722)); float gx = max(0., c.g - max(c.r, c.b)); c.g -= gx * uGron; c.r += gx * uGron * .8; c *= mix(uSkug, uLjus, smoothstep(.02, .42, l)); c *= uExp;
-      gl_FragColor = vec4(c, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n vec3 o = clamp(gl_FragColor.rgb, 0., 1.); o = mix(o, o * o * (3. - 2. * o), uKurva); vec2 e = u - .5; o *= mix(vec3(1.), uVinF, uVin * smoothstep(.16, .62, dot(e, e) * 1.35)); gl_FragColor.rgb = o; }`, { tG: { value: upp[0].texture } });
+      gl_FragColor = vec4(c, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n vec3 o = clamp(gl_FragColor.rgb, 0., 1.); o = mix(o, o * o * (3. - 2. * o), uKurva); vec2 e = u - .5; o *= mix(vec3(1.), uVinF, uVin * smoothstep(.16, .62, dot(e, e) * 1.35)); gl_FragColor.rgb = o; }`, { tG: { value: upp[0].texture }, ...RUS });
   const s2 = new T.Scene(), k2 = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), yta = new T.Mesh(new T.PlaneGeometry(2, 2)); yta.frustumCulled = false; s2.add(yta); const st = new T.Vector2(), v = new T.Vector3(); let W = 0, H = 0;
   const kor = (m, in_, ut) => { if (in_) m.uniforms.tC.value = in_.texture; G.px.value.set(1 / (in_ || A).width, 1 / (in_ || A).height); yta.material = m; R.setRenderTarget(ut); R.render(s2, k2); };
   const rent = (r, f, a) => { const c0 = R.getClearColor(new T.Color()), a0 = R.getClearAlpha(); R.setRenderTarget(r); R.setClearColor(f, a); R.clear(); R.setClearColor(c0, a0); }; let slackt = false;
