@@ -7,7 +7,7 @@ const { sin, cos, PI, abs, min, max, floor, hypot } = Math, v3 = f => { const c 
 
 // ---- en siluett av gammal skog: knotiga stammar, rötter, grenar, lövklasar, lianer och ormbunkar ----
 export function siluett(sd, { stammar = 5, tjock = 46, löv = 1, golv = 90, tak = 0 } = {}) {
-  const W = 2048, H = 1024, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), r = slump(sd); g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round';
+  const W = 2048, H = 1024, q = K.dukStorlek / W, c = document.createElement('canvas'); c.width = W * q; c.height = H * q; const g = c.getContext('2d'), r = slump(sd); g.scale(q, q); g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round';
   const varv = f => { for (const q of [-W, 0, W]) { g.save(); g.translate(q, 0); f(); g.restore(); } }; // skarvfri i sidled
   const klase = (x, y, R) => { const P = []; for (let i = 0; i < 46 * löv; i++) { const a = r() * 6.283, l = R * Math.sqrt(r()); P.push([x + cos(a) * l * 1.5, y + sin(a) * l * .72, 7 + r() * 13, r() * 3.1]); } varv(() => { for (const [a, b, s, v] of P) { g.beginPath(); g.ellipse(a, b, s * 1.5, s * .55, v, 0, 6.3); g.fill(); } }); };
   const gren = (x, y, a, l, w, n) => { const S = [[x, y, w]]; let k = (r() - .5) * .16; for (let i = 0; i < 9; i++) { a += k + (r() - .5) * .20; if (r() < .3) k = (r() - .5) * .22; x += cos(a) * l / 9; y += sin(a) * l / 9; S.push([x, y, w * (1 - (i + 1) / 9 * .62)]); }
