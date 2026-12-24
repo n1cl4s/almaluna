@@ -2,7 +2,7 @@
 // Bilderna hamnar i bilder/. Ett fel i ett ljusprogram syns som en FEL-rad och fäller provet.
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 const UT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../bilder');
-const VYER = [['skolgard', 2], ['skatepark', 30], ['emporia', 30], ['cykel', 40], ['xzone', 20], ['godis', 20], ['lysskog', 20], ['lysskog', 300], ['lysskog', 700], ['mansjo', 8], ['mansjo', 120, -6], ['klockgrotta', 20], ['molnriket', 11], ['svamptrippen', 20], ['konsert', 20], ['skuggstaden', 20]];
+const VYER = [['skolgard', 2], ['skatepark', 30], ['emporia', 30], ['cykel', 40], ['xzone', 20], ['godis', 20], ['choklad', 20], ['glass', 20], ['lysskog', 20], ['lysskog', 300], ['lysskog', 700], ['mansjo', 8], ['mansjo', 120, -6], ['klockgrotta', 20], ['molnriket', 11], ['svamptrippen', 20], ['konsert', 20], ['skuggstaden', 20]];
 export default async ({ p }) => {
   fs.mkdirSync(UT, { recursive: true }); const url = p.url().split('#')[0].split('?')[0], ut = [];
   const ladda = async (niva, id) => { await p.goto('about:blank'); await p.goto(`${url}?film=${niva}#${id}`); await p.waitForFunction('window.SPEL && SPEL.S', null, { timeout: 90000 }); await p.evaluate(() => { SPEL.hand = true; SPEL.R.debug.checkShaderErrors = true; if (SPEL.lage !== 'spel') SPEL.borja(); }); };
