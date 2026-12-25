@@ -110,6 +110,8 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 
 ## Skateparken
 
+Målningarna ritas i `src/graffiti.js`, som också gör väggmålningarna och publiken i Extreme Zone. Extreme Zone har fem rum med egna färger (`RUM` i `src/xzone.js`).
+
 `src/skatepark.js`. Den kommer mellan Skolgården och Emporia.
 
 - **Marken** är listan `BIT`: `[x0, y0, x1, y1, form]`. `s` är en mjuk kulle, `u` en ramp som blir brantare, `n` en nerfart och `l` rakt. Slutar en bit högre än nästa börjar blir det en kant att flyga från.

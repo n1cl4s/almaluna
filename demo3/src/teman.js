@@ -9,8 +9,8 @@ export const TEMAN = {
     partikel: { f: ['#8fa84c', '#b9a04a', '#7c9a48', '#d8cfae', '#a8b86a'], pol: '#fffaf0' }, studs: ['#3a6f96', '#2b3440'],
     fjärran: [[-120, 4, '#8fa38f', '#a9b6a6', 2, 2.2], [-160, 6, '#a9b7bd', '#c0c9cc', 4, 1.3]] },
   // skateparken: samma trakt som skolan, en klar vårdag
-  skatepark: { fog: '#d5dfe6', fogN: 40, fogF: 230, sol: '#fff2da', solI: 3.3, fyll: '#bcd4ee', fyllI: .66, exp: .98, env: .86,
-    sky: S('#e6eef4', '#a9c8e4', '#6f9ccc', '#fbf0dc', '#fff4da', .7), shaft: '#fff0d0', huvud: [1., .97, .90], mys: .06, bark: '#5d4a3a',
+  skatepark: { fog: '#f0ceb4', fogN: 40, fogF: 230, sol: '#ffd59c', solI: 3.5, fyll: '#a9bcf6', fyllI: .66, exp: .98, env: .86,
+    sky: S('#ffc890', '#ff9c84', '#5474d0', '#ffd8a0', '#fff0c4', 1.2), shaft: '#ffdca0', huvud: [1., .97, .90], mys: .06, bark: '#5d4a3a',
     mark: { g: ['#4a7a2e', '#84a84a', '#64903e'], s: ['#9a8a7c', '#b3a496', '#87786c', '#a89a8c'], a: ['#7d8386', '#9aa0a2'], gr: ['#86736c', '#a5938a'], j: ['#6b5140', '#35281f', '#85664e'], st: ['#5f5044', '#a89a8c'], r: '#a89a8c' },
     gras: ['#3f6e28', '#98b456', .07], löv: ['#5a9a3a', '#86b04c', '#3f7a3e', '#8fae50', '#6f9a3c', '#2f5a38'], vatten: { w: ['#5b7c92', '#a9bcc6'], d: ['#3f5a6c', '#2c4252'] },
     partikel: { f: ['#d8cfae', '#b9a04a', '#ffffff'], pol: '#fffaf0' }, studs: ['#3a6f96', '#2b3440'],
@@ -97,7 +97,7 @@ export const TEMAN = {
 };
 
 // Cykelturen: samma vårdag som skateparken, men solen har börjat sjunka och är varmare
-TEMAN.cykel = { ...TEMAN.skatepark, fog: '#d8dde0', fogN: 50, fogF: 250, sol: '#ffe6bc', solI: 3.4, fyll: '#b8d0f0', sky: S('#f0ecdc', '#a4c8ea', '#5f98d4', '#ffe8c0', '#fff0c8', .8), shaft: '#fff0c8', gras: ['#3f7e28', '#98c456', .07], mark: { ...TEMAN.skatepark.mark, g: ['#4a8a2e', '#86b44a', '#64a03e'], s: ['#8f9698', '#a9b0b2', '#7d8486', '#9aa2a4'] }, vatten: { w: ['#3f8fb0', '#a4d4dc'], d: ['#2f6a8c', '#1c465e'] } };
+TEMAN.cykel = { ...TEMAN.skatepark, fog: '#f2cdb4', fogN: 50, fogF: 250, sol: '#ffcf94', solI: 3.5, fyll: '#a8b8f8', sky: S('#ffcf94', '#ff9c8a', '#5a78d8', '#ffd89a', '#fff0c0', 1.2), shaft: '#fff0c8', gras: ['#3f7e28', '#98c456', .07], mark: { ...TEMAN.skatepark.mark, g: ['#4a8a2e', '#86b44a', '#64a03e'], s: ['#8f9698', '#a9b0b2', '#7d8486', '#9aa2a4'] }, vatten: { w: ['#3f8fb0', '#a4d4dc'], d: ['#2f6a8c', '#1c465e'] } };
 // Konserten: mörk arena där scenljuset gör jobbet. Solen är strålkastaren framifrån
 TEMAN.konsert = { ...TEMAN.xzone, fog: '#0a0618', fogN: 60, fogF: 260, sol: '#ffe6da', solI: 2.7, fyll: '#b8a8ff', fyllI: .85, exp: 1.0, env: .55, sky: S('#2a1450', '#140a30', '#08051a', '#3a1a5a', '#ffd0f0', .3), shaft: '#c8a0ff', mys: .05, partikel: { f: ['#ff7ab8', '#7ae0ff', '#ffe27a'], pol: '#ffffff' }, moln: false };
 // Staden upp och ner: serietidningens grundfärger, rött, kobolt och gult mot svart
@@ -131,7 +131,7 @@ TEMAN.emporia = { ...TEMAN.skolgard };
 const FILM = {
   skolgard: { over: MORGON, dis: { fjarr: [.50, .60, .70], sol: [1.20, .88, .54] }, stral: { farg: [1, .87, .63], styrka: .36 } },
   emporia: { over: MORGON, foljDimma: 1, dis: { styrka: .22 } },
-  skatepark: { dis: { fjarr: [.67, .74, .79], sol: [1, .87, .63], styrka: .12 }, lov: { pa: 0 }, grade: { gronTillRod: 0 } },
+  skatepark: { dis: { fjarr: [.80, .62, .58], sol: [1, .76, .46], styrka: .12 }, lov: { pa: 0 }, grade: { gronTillRod: 0 } },
   cykel: { dis: { fjarr: [.69, .72, .75], sol: [1, .87, .58], styrka: .12 }, lov: { pa: 0 }, grade: { gronTillRod: 0 } },
   xzone: { dis: { fjarr: [.27, .26, .32], sol: [.27, .26, .32], styrka: .25 }, lov: { pa: 0 }, stral: { pa: 0 }, bloom: { troskel: .9 }, vinjett: { styrka: .2 }, grade: { gronTillRod: 0 } },
   // drömlandet målar det mesta av sitt dis i lagren bakom, så här räcker lite. Månen lyser rakt bakifrån
