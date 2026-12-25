@@ -29,7 +29,7 @@ const GEST = { L: [[12.0, 15.6, { ...KORS, hr: -.06, hdr: .07, hdw: .16 }]], A: 
 const GP = { L: GEST.L.map(([a, b, o]) => [a, b, pose({ ...HJALTE(false), ...o })]), A: GEST.A.map(([a, b, o]) => [a, b, pose({ ...HJALTE(true), ...o })]) };
 export const vila = (A, t, stilla = 0) => { const b = vilaBas(A, t), T = stilla % (A ? 15 : 18); for (const [a, s, p] of GP[A ? 'A' : 'L']) { const u = ss(a, a + .42, T) * (1 - ss(s - .1, s + .42, T)); if (u > 0) for (let i = 0; i < N; i++) b[i] = mix(b[i], p[i], u); } return b; };
 const VB = { A: null, L: null };
-const vilaBas = (A, t) => { const k = A ? 'A' : 'L', P = VB[k] ||= pose(HJALTE(A)), a = P.slice(), w = sin(t * (A ? 2.6 : 1.9)), lk = sin(t * .43); a[ix.cp] += .018 * w; a[ix.hy] += .003 * w; a[ix.hdw] += .09 * lk; a[ix.hdr] += .025 * sin(t * .7); a[ix.aLy] += .012 * w; a[ix.aRy] += .012 * w; return a; };
+const vilaBas = (A, t) => { const k = A ? 'A' : 'L', P = VB[k] ||= pose(HJALTE(A)), a = P.slice(), lk = sin(t * .43); a[ix.hdw] += .09 * lk; a[ix.hdr] += .025 * sin(t * .7); return a; };
 
 // en följd av nyckelposer: [tid, delar]. Varje pose nås med en liten fart in och hålls sedan ett ögonblick
 const foljd = (K, bas, slut) => { const P = K.map(([t, o]) => [t, pose({ ...bas, ...o })]); return t => { t %= slut; let i = 0; while (i < P.length - 1 && P[i + 1][0] <= t) i++; const [a, p] = P[i], [b, q] = P[i + 1] || [slut, P[0][1]], u = clamp((t - a) / (b - a) * 1.18), e = u * u * (3 - 2 * u), o = new Float32Array(N); for (let k = 0; k < N; k++) o[k] = mix(p[k], q[k], e); return o; }; };

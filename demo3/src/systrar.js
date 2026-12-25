@@ -39,7 +39,7 @@ export function systrar({ scen, P, FL, ljud }) {
       const stilla = c.spelar && S.mark && !c.inp && abs(S.vx) < .2 && S.dod <= 0 && !S.fast && !S.simma && !S.kryp && !S.rutsch && !S.vatten && !S.hang && !(S.p && S.p.typ === 'gunga'), oro = c.spelar ? c.oro : 0;
       // vingla på kanten
       let kant = 0; if (stilla && S.p) { const h = S.x - S.p.x0, v = S.p.x1 - S.x; if (v < .22 && c.golv(S.p.x1 + .5, S.y) < S.y - .9) kant = 1; else if (h < .22 && c.golv(S.p.x0 - .5, S.y) < S.y - .9) kant = -1; }
-      if (stilla && !kant && oro < .3) A.T += dt; else A.T = stilla ? min(A.T, .3) : 0; const akt = A.T > VANTA; if (akt && !A.akt) A.start = t; A.akt = akt ? 1 : 0; const V = (A.T - VANTA) % 17, paus = akt && V > 10.5; /* efter en stund med boll och sång dansar de en vers tillsammans */
+      if (stilla && !kant && oro < .3) A.T = max(FL.alma.puls, FL.luna.puls) > .38 && A.T < VANTA ? min(A.T + dt, .5) : A.T + dt; /* de hämtar andan innan de börjar leka */ else A.T = stilla ? min(A.T, .3) : 0; const akt = A.T > VANTA; if (akt && !A.akt) A.start = t; A.akt = akt ? 1 : 0; const V = (A.T - VANTA) % 17, paus = akt && V > 10.5; /* efter en stund med boll och sång dansar de en vers tillsammans */
       // glädjedansen när banan är klar
       const dans = c.klar > .55 && S.mark && !c.fall;
       // handen i handen i lugna partier
