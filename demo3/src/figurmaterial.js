@@ -3,7 +3,7 @@ const C = h => { const c = new T.Color(h); return `vec3(${c.r.toFixed(4)},${c.g.
 const f4 = v => { const s = v.toFixed(4); return s; };
 const UTSEENDE = {
   alma: { skin: '#e0a27c', blush: '#d8604e', hair: '#130e0f', hairHi: '#333947', iris: '#3d2a1b', iris2: '#8a7448', brynL: '1.0', lip: '#cf7468', pants: '#17181d', sock: '#f6f6f3', shoe: '#1b1c22', sole: '#ffffff', lace: '#eef0f2' },
-  luna: { skin: '#dfa480', blush: '#d6624f', hair: '#3d2418', hairHi: '#a86c44', iris: '#432e1c', iris2: '#947848', brynL: '.9', lip: '#c87468', pants: '#f0eee9', sock: '#f6f6f3', shoe: '#1b1c22', sole: '#fbfaf6', lace: '#fbfbfb' },
+  luna: { skin: '#dfa480', blush: '#d6624f', hair: '#3d2418', hairHi: '#9c6a48', iris: '#432e1c', iris2: '#947848', brynL: '.9', lip: '#c87468', pants: '#f0eee9', sock: '#f6f6f3', shoe: '#1b1c22', sole: '#fbfaf6', lace: '#fbfbfb' },
 };
 export const sol = { uSol: { value: new T.Vector3(.5, .7, .5).normalize() } }, kantljus = { uKantL: { value: new T.Vector3() } }; // kantljus runt flickorna, tänds i vatten och mörker så att de syns
 // färgen på det tunna motljuset längs kanten; Den lysande skogen byter den för varje del
@@ -36,8 +36,8 @@ const sko = {
 };
 
 // Ansiktet målas direkt på huvudets mjuka form, med kanter som är skarpa på alla avstånd. Förebilden är src/start.png.
-// W halva ögats bredd, up och ner dess höjd, iris irisens radie, bryn brynens höjd, mun munnens höjd och tand hur mycket tänder som syns från början (Alma skrattar, Luna ler)
-const ANS = { alma: { W: .0375, up: .0282, ner: .0205, iris: .0220, bryn: .1880, mun: .0700, bred: .0385 }, luna: { W: .0368, up: .0262, ner: .0182, iris: .0208, bryn: .1840, mun: .0660, bred: .0360 } };
+// W halva ögats bredd, up och ner dess höjd, iris irisens radie, bryn brynens höjd, mun munnens höjd och tand hur mycket tänder som syns från början (båda ler med stängd mun)
+const ANS = { alma: { W: .0375, up: .0238, ner: .0172, iris: .0218, bryn: .1855, mun: .0680, bred: .0368 }, luna: { W: .0368, up: .0228, ner: .0160, iris: .0208, bryn: .1825, mun: .0660, bred: .0360 } };
 // uOga: blick x, blick y, hur öppet ögat är (0..1), bryn upp. uMun: leende, öppen mun, bredd
 const ansikte = (c, A) => `float ax = abs(q.x), sx = q.x < 0. ? -1. : 1., fr = smoothstep(.0, .045, q.z), px = max(fwidth(q.x), fwidth(q.y)) * .75 + .00025; vec3 hy = col, varm = ${C(c.blush)};
   // rosiga kinder och näsa, varmare haka
@@ -51,9 +51,9 @@ const ansikte = (c, A) => `float ax = abs(q.x), sx = q.x < 0. ? -1. : 1., fr = s
   col = mix(col, hy * vec3(.70, .47, .45), .42 * fr * in_ * exp(-pow((nere - oy - .0030) / .0030, 2.)) * step(oy, nere));
   if (oppet > .001) { vec2 p = vec2(q.x - sx * .0592 - uOga.x, q.y - .1452 - uOga.y); float R = ${f4(A.iris)}, r = length(p), an = atan(p.y, p.x), st = brus(vec2(an * 9., r * 260.)) * .6 + brus(vec2(an * 23., r * 420.)) * .4;
     vec3 vi = mix(vec3(.97, .955, .94), vec3(.74, .62, .62), smoothstep(.50, 1.02, abs(s)) * .75); vec3 ir = ${C(c.iris)} * (.78 + .55 * st) * mix(2.9, .85, smoothstep(-R * .9, R * .55, p.y)); ir = mix(ir, ${C(c.iris2)}, .60 * smoothstep(R * .40, R * .72, r) * smoothstep(R * .25, -R * .75, p.y)); ir *= 1. - .85 * smoothstep(R * .76, R * .98, r);
-    vec3 og = mix(ir, vi, smoothstep(R - px, R + px, r)); og = mix(vec3(.010, .007, .007), og, smoothstep(R * .47 - px, R * .47 + px, r)); og *= mix(1., .42, smoothstep(.0105, .0010, uppe - oy)); og *= mix(.84, 1., smoothstep(.0, .0030, oy - nere));
+    vec3 og = mix(ir, vi, smoothstep(R - px, R + px, r)); og = mix(vec3(.010, .007, .007), og, smoothstep(R * .43 - px, R * .43 + px, r)); og *= mix(1., .42, smoothstep(.0105, .0010, uppe - oy)); og *= mix(.84, 1., smoothstep(.0, .0030, oy - nere));
     // ljuset i ögonen: en stor reflex uppe och en liten mitt emot
-    float l1 = 1. - smoothstep(R * .20 - px, R * .20 + px, length((p - R * vec2(.33, .36)) * vec2(1., .88))), l2 = 1. - smoothstep(R * .085 - px, R * .085 + px, length(p + R * vec2(.36, .34)));
+    float l1 = 1. - smoothstep(R * .16 - px, R * .16 + px, length((p - R * vec2(.30, .30)) * vec2(1., .88))), l2 = 1. - smoothstep(R * .085 - px, R * .085 + px, length(p + R * vec2(.36, .34)));
     col = mix(col, og, oppet); gl = (og * vec3(.20, .17, .14) + vec3(1.05) * l1 + vec3(.75) * l2 + ${C(c.iris2)} * .16 * smoothstep(R, R * .5, r) * smoothstep(0., -R, p.y)) * oppet * op; hudF = mix(1., 0., oppet); glansF = mix(glansF, .98, oppet); }
   { float tj = mix(.0024, .0058, smoothstep(-.95, .75, s)) * mix(.72, 1., op), li = smoothstep(-px, px, oy - uppe + .0012) * smoothstep(px, -px, oy - uppe - tj) * smoothstep(1.06, .98, abs(s)); vec2 a = vec2(W * .74, mix(nere, ${f4(A.up)} * .52, op) + .0022), b = vec2(W * 1.20, .0135 * mix(.1, 1., op) + .0010), pp = vec2(ox, oy), ab = b - a; float t = clamp(dot(pp - a, ab) / dot(ab, ab), 0., 1.), fl = length(pp - a - ab * t - vec2(0., -.0040 * sin(t * 3.14))) - mix(.0040, .0008, t); li = max(li, smoothstep(px, -px, fl));
     float un = exp(-pow((oy - nere + .0004) / (.0009 + px * .5), 2.)) * smoothstep(-.6, .7, s) * smoothstep(1.04, .96, abs(s)) * .55; col = mix(col, vec3(.020, .011, .012), max(li, un) * step(.0, q.z)); gl *= 1. - li; hudF *= 1. - li; }
@@ -75,23 +75,23 @@ export function figurMaterial(vem, data, ar, slinga = false) {
   const c = UTSEENDE[vem], D = data.D, m = new T.MeshStandardMaterial({ roughness: .7, metalness: 0 }), u = { ...sol, uMun: ar.uMun, uOga: ar.uOga, uTroja: ar.uTroja, uTrojT: { value: trojtext(vem === 'alma' ? 'ALMA' : 'LUNA', vem === 'alma' ? '9' : '10') } };
   m.onBeforeCompile = s => { s.uniforms.uKantL = kantljus.uKantL; s.uniforms.uKantF = kant.uKantF;
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${slinga ? 'attribute vec2 lo; varying vec2 vLo;' : 'attribute vec4 fx;'} varying vec3 vB; varying vec2 vFx;`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvB = position; ${slinga ? 'vLo = lo; vFx = vec2(mix(.62, 1., lo.y), 7.);' : 'vFx = vec2(fx.x / 255., fx.y);'}`);
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${slinga ? 'attribute vec4 lo; varying vec4 vLo;' : 'attribute vec4 fx;'} varying vec3 vB; varying vec2 vFx;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvB = position; ${slinga ? 'vLo = lo; vFx = vec2(mix(.70, 1., smoothstep(0., .4, lo.y)) * lo.z, 7.);' : 'vFx = vec2(fx.x / 255., fx.y);'}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vB; varying vec2 vFx; ${slinga ? 'varying vec2 vLo;' : ''} uniform vec3 uSol, uKantL, uKantF; uniform vec4 uMun, uOga; uniform float uTroja; uniform sampler2D uTrojT; float aoF, harF, hudF, tygF, glansF;
+      varying vec3 vB; varying vec2 vFx; ${slinga ? 'varying vec4 vLo;' : ''} uniform vec3 uSol, uKantL, uKantF; uniform vec4 uMun, uOga; uniform float uTroja; uniform sampler2D uTrojT; float aoF, harF, hudF, tygF, glansF;
       float h21(vec2 p){ uvec2 q = uvec2(ivec2(p + 4096.5)); uint n = q.x * 1597334673u ^ q.y * 3812015801u; n = (n ^ (n >> 15u)) * 2246822519u; n ^= n >> 13u; return float(n & 0xffffffu) / 16777216.; }
       float brus(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
       float kant(float a, float b, float x){ float w = fwidth(x) * .8 + .0004; return smoothstep(a - w, a + w, x) * (1. - smoothstep(b - w, b + w, x)); }`)
       .replace('#include <color_fragment>', `
       int k = int(vFx.y + .5); aoF = clamp(vFx.x, .001, 1.); harF = 0.; hudF = 0.; tygF = 0.; glansF = .7; vec3 col = vec3(1.), gl = vec3(0.); vec3 q = vB - vec3(0., ${f4(data.hy)}, 0.);
-      ${slinga ? `harF = 1.; glansF = .48; float gr = brus(vec2(vLo.x * 34., vLo.y * 2.2)) * .65 + brus(vec2(vLo.x * 83., vLo.y * 5.)) * .35; gr = smoothstep(.18, .82, gr); col = mix(${C(c.hair)} * mix(.74, 1.30, gr), ${C(c.hairHi)}, pow(gr, 5.) * .42 + ${vem === 'luna' ? '.42 * smoothstep(.25, 1., vLo.y)' : '0.'}); ` : `
+      ${slinga ? `harF = 1.; glansF = .42; float gr = brus(vec2(vLo.x * 22., vLo.y * 1.6)) * .7 + brus(vec2(vLo.x * 61., vLo.y * 3.)) * .3; gr = smoothstep(.15, .85, gr); col = mix(${C(c.hair)} * mix(.80, 1.26, gr), ${C(c.hairHi)}, pow(gr, 4.) * .30 + ${vem === 'luna' ? '.42 * smoothstep(.35, 1., vLo.y)' : '.16 * smoothstep(.5, 1., vLo.y)'}); col *= 1. - .50 * smoothstep(.66, 1., abs(vLo.w)) * smoothstep(1., .7, vLo.y); /* mjuk skåra mellan lockarna */ ` : `
       if (k <= 1) { hudF = 1.; glansF = .46; col = ${C(c.skin)}; if (k == 0) { ${ansikte(c, ANS[vem])} } else if (uTroja > .5) { ${matchtroja(vem, D)} } }
       else if (k == 2) { tygF = 1.; glansF = .86; if (uTroja > .5) { ${matchtroja(vem, D)} } else { ${topp[vem](D)} } }
       else if (k == 3) { tygF = 1.; glansF = .9; col = ${C(c.pants)}; ${byx[vem](D)} }
       else if (k == 4) { tygF = 1.; glansF = .92; col = ${C(c.sock)} * (.93 + .07 * step(.5, fract(vB.y * 160.))); }
       else if (k == 5) { glansF = .55; col = ${C(c.shoe)}; ${sko[vem]} }
       else if (k == 6) { glansF = .6; col = mix(${C(c.sole)}, ${C(vem === 'luna' ? '#1b1c22' : '#e9e9ee')}, kant(.0185, .0225, vB.y)) * mix(.75, 1., smoothstep(.0, .006, vB.y)); }
-      else if (k == 7) { harF = 1.; glansF = .48; float gr = brus(vec2(atan(q.z + .02, .05 + abs(q.x - ${f4(data.partX)}) + max(0., .31 - q.y) * .75) * 34., 1.)); col = mix(${C(c.hair)} * mix(.74, 1.30, gr), ${C(c.hairHi)}, pow(gr, 5.) * .42); }
+      else if (k == 7) { harF = 1.; glansF = .42; float hx = q.x - ${f4(data.partX)}, ha = atan(q.z + .02, .05 + abs(hx) + max(0., .31 - q.y) * .75), gr = smoothstep(.15, .85, brus(vec2(ha * 22., 1.))), sk = .5 - .5 * sin(ha * 11. + (hx > 0. ? 1.3 : 0.)); col = mix(${C(c.hair)} * mix(.80, 1.26, gr), ${C(c.hairHi)}, pow(gr, 4.) * .30); col *= 1. - .62 * pow(sk, 14.) * smoothstep(.015, .06, abs(hx) + max(0., .31 - q.y)); col *= 1. - .55 * exp(-pow(hx / .0045, 2.)) * smoothstep(.22, .28, q.y); } // svepande skåror från mittbenan
       else { col = ${C(c.lace)}; tygF = 1.; if (uTroja > .5 && vB.y > ${f4(D.hipY)}) col = ${C('#1a1b1f')}; }`}
       diffuseColor.rgb = col;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = glansF;').replace('#include <opaque_fragment>', 'outgoingLight = vec3(outgoingLight.r > 0. ? min(outgoingLight.r, 20.) : 0., outgoingLight.g > 0. ? min(outgoingLight.g, 20.) : 0., outgoingLight.b > 0. ? min(outgoingLight.b, 20.) : 0.);\n#include <opaque_fragment>')

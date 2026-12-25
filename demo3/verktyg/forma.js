@@ -66,7 +66,7 @@ function figur(G) {
   parts.push({ k: 'head', f: head, lo: [-.18, D.neck - .06, -.18], hi: [.18, O(.35), .18], h: .0068, w: headW });
   // ---- hår på huvudet ----
   const partX = luna ? .002 : .022;
-  const strand = p => { const x = p[0] - partX, y = p[1] - O(.31), z = p[2] + .02, a = atan2(z, .05 + abs(x) + max(0, -y) * .75); return .0019 * sin(a * 9 + (x > 0 ? 1.3 : 0)) * ss(.02, .09, abs(x) + max(0, -y)) * ss(.08, -.02, p[2]) + .0060 * exp(-((x / .0075) ** 2)) * ss(.20, .27, p[1] - hy) * ss(-.14, -.04, p[2]); };
+  const strand = p => { const x = p[0] - partX, y = p[1] - O(.31), z = p[2] + .02, a = atan2(z, .05 + abs(x) + max(0, -y) * .75); return .0030 * sin(a * 11 + (x > 0 ? 1.3 : 0)) * ss(.02, .09, abs(x) + max(0, -y)) * ss(.08, -.02, p[2]) + .0060 * exp(-((x / .0075) ** 2)) * ss(.20, .27, p[1] - hy) * ss(-.14, -.04, p[2]); };
   const capF = U(.03, ell([0, O(.190), -.020], [.1460, .1495, .155]), ell([0, O(.128), -.044], [.140, .100, .098]));
   const line = ell([0, O(.085), .165], [luna ? .108 : .112, luna ? .172 : .170, .135]);
   let hair = Sub(.016, capF, line, pl([0, 1, .55], [0, O(-.005), -.03]));

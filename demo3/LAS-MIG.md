@@ -65,8 +65,8 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 
 `verktyg/forma.js` skulpterar kropp, ansikte, hår och kläder (`npm run form`). Färgerna står i `UTSEENDE` i `src/figurmaterial.js` och de lösa hårslingorna byggs i `byggHar` i `src/flicka.js`. Danserna är nyckelposer (`DANSA`, `DANSL`) och gesterna när de står stilla ligger i `GEST`, allt i `src/poser.js`. Alla fotbollar kommer ur `src/fotboll.js`.
 
-- Ansiktena målas i `ansikte` i `src/figurmaterial.js`, direkt på huvudets form, så att ögon, fransar, bryn och mun är skarpa på alla avstånd. Måtten står i `ANS`. Alma skrattar med tänderna och Luna ler med stängd mun, som på startbilden. Blick, blinkning, bryn och leende styrs av `uOga` och `uMun` från `flicka.js`.
-- Förebilden är `src/start.png`: mandelformade bruna ögon, böjda bryn, mittbena och ett par slingor som ramar in ansiktet (`fram: 1` i `flicka.js`, hålls alltid borta från själva ansiktet). Alma är nästan svart i håret, Luna brun med karamelltoppar.
+- Ansiktena målas i `ansikte` i `src/figurmaterial.js`, direkt på huvudets form, så att ögon, fransar, bryn och mun är skarpa på alla avstånd. Måtten står i `ANS`. Båda ler med stängd mun. Blicken flyttar sig i små ögonkast och är inte låst mot kameran, så att de inte stirrar. Blick, blinkning, bryn och leende styrs av `uOga` och `uMun` från `flicka.js`.
+- Förebilden är `src/start.png`. Håret (`byggHar` och `harForm` i `flicka.js`) är nio styrkedjor bak och en på varje sida om ansiktet (`locks`) som svänger ihop som en massa. 28 breda lockar (`lockar`) följer kedjorna, med våg (`vag`), svängd topp (`flip`) och fyra stora toppar (`KL`). Slingorna fram (`fram`) hålls bredvid ansiktet. Alma är nästan svart i håret, Luna brun med ljusare toppar.
 - Ögonspringans mått står på två ställen som måste vara lika: `oU`/`oN` i `verktyg/forma.js` och `OGA` i `figurmaterial.js`. Irisens storlek är `IRIS`.
 - Jämför med förebilden i fotostudion: `node verktyg/bygg.js studio` och `window.STUDIO`.
 - Kör `node verktyg/forma.js` och sedan `node verktyg/bygg.js` efter ändringar i formen.
