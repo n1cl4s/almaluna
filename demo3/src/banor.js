@@ -142,9 +142,12 @@ function drom(scen) {
   const mål = v.port(143.5, M(143.5), '#ffd23f', '#ff7ad9'); v.svamp(135.2, M(135.2), 19.2, { r: 1.15, f1: '#ff5fa8', lys: '#ffb0e8' }); const L = v.slut(); L.boss = drömmätare(v, 138.5, M(138.5) + 2.8, mål); return L;
 }
 
+// de första sekunderna på Skolgården: bågar av mynt visar vägen över stängslet, bänken och målburen
+const forstaMynten = b => { b.stjarnor.push([4.6, .95], [5.6, 1.7], [6.7, 2.6], [8.9, 3.1], [16.9, 1.9], [18.2, 2.7], [19.5, 3.0], [23.4, 3.2], [24.9, 3.5], [31.2, 3.3], [32.8, 2.5]); return b; };
+
 // rus: true slår på ruset (src/rus.js), och världen bestämmer hur det ser ut
 const ALLA = [
-  { id: 'skolgard', rus: true, namn: 'Skolgården', färg: '#62c845', bygg: scen => stund(scen, byggBana(scen), 'skolgard'), tema: TEMAN.skolgard, vidare: 'skatepark' },
+  { id: 'skolgard', rus: true, namn: 'Skolgården', färg: '#62c845', bygg: scen => stund(scen, forstaMynten(byggBana(scen)), 'skolgard'), tema: TEMAN.skolgard, vidare: 'skatepark' },
   { id: 'djungel', namn: 'Djungelruinerna', färg: '#27b9ee', bygg: scen => djungel(scen), tema: TEMAN.djungel },
   { id: 'pirat', namn: 'Pirathavet', färg: '#ff9a5a', bygg: scen => pirat(scen), tema: TEMAN.pirat },
   { id: 'sno', namn: 'Snötopparna', färg: '#7ab4ff', bygg: scen => sno(scen), tema: TEMAN.sno },
