@@ -5,7 +5,7 @@ const { min } = Math, NYCKEL = 'alma3d-mal';
 export const MAL = {
   skolgard: { kombo: 25, poang: 40500, luckor: [[153.8, 169.4, 'Taksprånget'], [322.6, 337, 'Tunnelflyget'], [780.8, 801, 'Gungflygaren']] },
   skatepark: { kombo: 12, poang: 9500, luckor: [[78, 82, 'Kantsprånget'], [95.6, 102.4, 'Lådhoppet'], [174.6, 179, 'Stora glappet']] },
-  planen: { kombo: 3, poang: 1000, luckor: [[26, 30.5, 'Saxsparken']] },
+  planen: { kombo: 2, poang: 4000, luckor: [] },
   emporia: { kombo: 15, poang: 14500, luckor: [[15.8, 29.8, 'Busskursflyget'], [535.9, 549, 'Soffsurfaren'], [606.4, 619.6, 'Fontänhoppet']] },
   cykel: { kombo: 15, poang: 14500, luckor: [[252.2, 259.4, 'Målflyget'], [392.2, 397.8, 'Bryggskuttet'], [438.2, 448.6, 'Dammflyget']] },
   glass: { kombo: 8, poang: 4000, luckor: [[165.3, 170, 'Rånskuttet'], [196.3, 201, 'Våffelflyget'], [324.3, 332, 'Jätteskuttet']] },
@@ -37,7 +37,7 @@ const IKON = {
 };
 const tal = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
 /** Målraden som visas i pausen, i slutet och på kartan. nya: de mål som togs nyss */
-export const malRad = (id, ord = 'ALMA', nya = null) => { const m = MAL[id]; if (!m) return ''; const h = hamta(id), rad = [['ord', h.o, ord], ['kombo', h.k, m.kombo], ['lucka', h.l.length >= m.luckor.length, `${h.l.length}/${m.luckor.length}`], ['poang', h.p, tal(m.poang)]]; return `<span class="malrad">${rad.map(([k, har, t]) => `<em class="${har ? 'har' : ''}${nya?.has(k) ? ' ny' : ''}">${IKON[k]}${t}</em>`).join('')}</span>`; };
+export const malRad = (id, ord = 'ALMA', nya = null) => { const m = MAL[id]; if (!m) return ''; const h = hamta(id), rad = [['ord', h.o, ord], ['kombo', h.k, m.kombo], ...(m.luckor.length ? [['lucka', h.l.length >= m.luckor.length, `${h.l.length}/${m.luckor.length}`]] : []), ['poang', h.p, tal(m.poang)]]; return `<span class="malrad">${rad.map(([k, har, t]) => `<em class="${har ? 'har' : ''}${nya?.has(k) ? ' ny' : ''}">${IKON[k]}${t}</em>`).join('')}</span>`; };
 
 // c: { visa(text), fest(x, y), poang(n) }
 export function mal(c) {
