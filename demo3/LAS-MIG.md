@@ -78,6 +78,7 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 - Farofärg: allt som gör ont är lila och magenta i Den lysande skogen, och rött och orange i Månsjön. Inget ofarligt ska ha de färgerna.
 - Hopplogiken (`src/spelare.js`): mellan två studsar får man hoppa en gång från marken. Hoppar man två gånger i rad från marken räknas kombon in och tar slut (`frånMarken`). Ju längre kombo, desto snävare tajming: `fonster` går från `PERFEKT` till `SMAL` vid `SVAR` studsar.
 - Vardagen är lugn och topparna stora: vanliga hopp och landningar skakar inte, men höga fall, perfekta studsar, systerkast och träffar gör det. Håll isär dem när nya effekter läggs till.
+- Kameran (`narbild` i `src/main.js`) går nära när man står lugnt utan fara, och backar direkt när man springer. Figurerna ritas 1,2 gånger större än sin kropp i spelet, utom när de hänger eller cyklar (`kam.stor`).
 - Tummen: `src/tumme.js`. Vibrationer: `src/hand.js` (bara Android). Prov: `node test/kor.mjs kansla skolgard`.
 - Proven körs med `node test/kor.mjs robot` och `node test/kor.mjs rok` (kräver playwright).
 
@@ -125,6 +126,8 @@ Skolgården, Skateparken och Emporia hänger ihop utan toning. Det gör även Cy
 - En bana som man kommer in i har `inifran()`. En bana som man rullar ut ur har `rullar: true`.
 
 ## Molnriket
+
+Ljuset följer resan (`ljus` i `src/moln.js`): stjärnklar natt, norrsken som växer (`dag`), åska (`st`) och soluppgång när åskan är över (`gry`). Håll den blå och mörk, så att den inte liknar Sockervaddsmolnen, som går från rosa kvällssol till tivolinatt med fyrverkeri (`uKv`).
 
 `src/moln.js` är banan, `src/molnliv.js` det som blåser och lever i den. Den kommer efter Klockgrottan eller från kartan. Det finns ingen mark: allt står på moln, och faller man kommer man tillbaka till det senaste fasta molnet.
 

@@ -71,12 +71,12 @@ export const TEMAN = {
     mark: { g: ['#0a3f86', '#0fb0b4', '#123a6a'], s: ['#0a3f86', '#0fb0b4', '#123a6a', '#0fb0b4'], a: ['#0a3f86', '#0fb0b4'], j: ['#0a1a4a', '#050a2c', '#123a6a'], st: ['#123a6a', '#0fb0b4'], r: '#5affc8' },
     gras: ['#0a3f86', '#5affc8', .10], löv: ['#0fb0b4', '#5affc8', '#e02a98', '#ff8a5a', '#6c1290', '#f2ffb0'], vatten: { w: ['#0fb0b4', '#5affc8'], d: ['#0a3f86', '#050a2c'] },
     partikel: { f: ['#5affc8', '#ff8ad0', '#f2ffb0', '#b88aff', '#ffc24a'], pol: '#ffffff' }, studs: ['#ff5ab8', '#2a0a4a'], moln: false },
-  // Molnriket: soluppgång ovanför molnen
-  molnriket: { fog: '#ffc8c0', fogN: 40, fogF: 220, sol: '#fff0dc', solI: 2.7, fyll: '#a890ff', fyllI: .85, exp: .80, env: .50,
-    sky: S('#ffb08a', '#ff9ab8', '#6a7ae0', '#ffd0a0', '#fff6e0', 1.2), shaft: '#ffe8c8', huvud: [1., .95, .92], mys: .08, bark: '#c98a5a',
+  // Molnriket: stjärnklar natt ovanför molnen
+  molnriket: { fog: '#2c4288', fogN: 40, fogF: 220, sol: '#d4e2ff', solI: 2.7, fyll: '#a890ff', fyllI: .85, exp: .80, env: .50,
+    sky: S('#5a86c8', '#4a5ac0', '#28307c', '#8ab0e8', '#e8f2ff', .9), shaft: '#a8c8ff', huvud: [1., .95, .92], mys: .08, bark: '#c98a5a',
     mark: { g: ['#ffe9f2', '#ffffff', '#e8d0f4'], s: ['#ffffff', '#ffe9f2', '#e8d0f4', '#ffffff'], a: ['#ffffff', '#ffe9f2'], j: ['#e8c8f0', '#c8a8e8', '#ffe0f0'], st: ['#e0d0f0', '#ffffff'], r: '#ffd0e4' },
     gras: ['#ffffff', '#ffe9f2', .10], löv: ['#ffd0e4', '#ffffff', '#d8e8ff', '#ffe8b0', '#ffc8d8', '#e0d0ff'], vatten: { w: ['#8ad0ff', '#ffffff'], d: ['#4a90e0', '#2a60b0'] },
-    partikel: { f: ['#ffffff', '#ffd0e4', '#fff0b0', '#c8e8ff', '#ffe0d0'], pol: '#ffffff' }, studs: ['#ff9ec8', '#e06aa8'], moln: false },
+    partikel: { f: ['#ffffff', '#b8fff0', '#fff0b0', '#c8e8ff', '#e0d0ff'], pol: '#ffffff' }, studs: ['#ff9ec8', '#e06aa8'], moln: false },
   // Klockgrottan: blåsvart sten med guld och turkos
   klockgrotta: { fog: '#081428', fogN: 14, fogF: 58, sol: '#cfe4ff', solI: 2.3, fyll: '#ffb070', fyllI: .8, exp: 1.04, env: .5,
     sky: S('#1a3a5a', '#0a1830', '#040a18', '#8fd8ff', '#ffffff', 1, .5), shaft: '#a8d8ff', huvud: [1., .97, .92], mys: .3, bark: '#1a2238',
@@ -138,7 +138,7 @@ const FILM = {
   lysskog: { foljDimma: 1, dis: { styrka: .12 }, lov: { pa: 0 }, stral: { farg: [.39, .96, 1], styrka: .14 }, solHimmel: [.07, .12, -1], bloom: { troskel: .55, styrka: .09 }, vinjett: { styrka: .50, farg: [.30, .28, .58] }, grade: { gronTillRod: 0 } },
   mansjo: { foljDimma: 1, dis: { styrka: .15 }, lov: { pa: 0 }, stral: { farg: [.58, .81, 1], styrka: .10 }, solHimmel: [.12, .09, -1], bloom: { troskel: .55, styrka: .09 }, vinjett: { styrka: .65, farg: [.30, .32, .62] }, grade: { gronTillRod: 0 } },
   klockgrotta: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.39, .69, 1], styrka: .14 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
-  molnriket: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .81, .58], styrka: .30 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
+  molnriket: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.55, .78, 1], styrka: .20 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
   svamptrippen: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.58, 1, .87], styrka: .20 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
   konsert: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { pa: 0 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
   skuggstad: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { pa: 0 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
