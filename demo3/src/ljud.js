@@ -129,8 +129,9 @@ export const ljud = {
   studs(k) { this.sp(t => { bongo(t, 130, .34); ton(260, t + .02, .30, .085, 'triangle', ut, 620 + 420 * k); ton(520, t + .02, .26, .03, 'sine', ut, 1240 + 840 * k); marimba(79, t + .26, .10); }); },
   // nätet: ett mjukt djupt plums och ett glid tillbaka upp. Lite snopet men aldrig argt
   fangad() { this.sp(t => { ton(170, t, .22, .20, 'sine', ut, 70); sus(t, .18, .12, 700, 260, .8); ton(240, t + .14, .42, .07, 'triangle', ut, 560); const L = stege(t, 60); [2, 1, 0].forEach((q, i) => marimba(L[q], t + .10 + i * .09, .10)); }); },
-  // systerporten: öppnar sig med en liten treklang, eller knuffar vänligt tillbaka
-  port(ja, luna) { this.sp(t => { if (ja) { const L = stege(t, luna ? 74 : 67); [0, 2, 4].forEach((q, i) => { marimba(L[q], t + i * .05, .15); ton(f(L[q]), t + i * .05, .6, .04, 'sine', klangTill); }); } else { ton(150, t, .16, .16, 'triangle', ut, 95); ton(300, t, .10, .06, 'sine', ut, 190); } }); },
+  // spänst: ett mjukt gummiljud när godiset trycks ihop, och ett kraftigt "boing" utan visselpipa när det skjuter iväg
+  tryckt(k) { this.sp(t => { ton(210, t, .11, .20 * k, 'sine', ut, 84); sus(t, .06, .10 * k, 520, 240, 1); }); },
+  spanst(k) { this.sp(t => { ton(92, t, .20, .30, 'sine', ut, 260 + 150 * k); ton(184, t, .17, .09, 'triangle', ut, 560 + 300 * k); for (let i = 0; i < 3; i++) ton(250 + 110 * k, t + .07 + i * .048, .045, .06 / (i + 1), 'triangle', ut, 190 + 80 * k); sus(t, .16, .09, 420, 2600, 1.2); }); },
   plask() { this.sp(t => { sus(t, .5, .28, 1600, 350, .7); [0, .07, .16, .24].forEach(d => ton(500 + random() * 500, t + d, .09, .05, 'sine', ut, 1300)); }); },
   byt() { this.sp(t => { bongo(t, 280, .18); bongo(t + .08, 380, .18); marimba(74, t, .12); marimba(81, t + .08, .13); }); },
   // perfekt studs: smällen när en bräda slår i marken, ett kort metallskrap och ett steg högre ackord för varje i rad

@@ -1,5 +1,5 @@
 // Äventyrsbanorna: Skolgården + sex egna världar. Varje bana har sin egen form, sina hinder och sin dekor.
-import * as T from 'three'; import { Bygg, laga } from './bygge.js'; import { byggBana } from './bana.js'; const PI = Math.PI, { sin, cos, abs } = Math; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { trad } from './trad.js'; import { pirat } from './pirat.js'; import { xzone } from './xzone.js'; import { djungel } from './gruva.js'; import { emporia } from './resa.js'; import { skog } from './skog.js'; import { mansjo } from './mansjo.js'; import { klockgrotta } from './grotta.js'; import { molnriket } from './moln.js'; import { svamptrippen } from './svamp.js'; import { skateparken } from './skatepark.js'; import { cykelturen } from './cykel.js'; import { konserten } from './konsert.js'; import { skuggstaden } from './skuggstad.js'; import { godisdalen } from './godis.js'; import { chokladfabriken } from './choklad.js'; import { glassberget } from './glass.js'; import { sockervaddsmolnen } from './sockervadd.js'; import { bakverken } from './bakverk.js'; import { morkskogen } from './morkskog.js'; import { nojesfaltet } from './nojesfalt.js'; import { nattemporia } from './nattemporia.js'; import { skuggslottet } from './skuggslott.js'; import { hemresan } from './hemresa.js'; import { stund } from './stund.js'; import { portar } from './systerport.js'; import { fotbollsplanen } from './fotbollsplan.js';
+import * as T from 'three'; import { Bygg, laga } from './bygge.js'; import { byggBana } from './bana.js'; const PI = Math.PI, { sin, cos, abs } = Math; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { trad } from './trad.js'; import { pirat } from './pirat.js'; import { xzone } from './xzone.js'; import { djungel } from './gruva.js'; import { emporia } from './resa.js'; import { skog } from './skog.js'; import { mansjo } from './mansjo.js'; import { klockgrotta } from './grotta.js'; import { molnriket } from './moln.js'; import { svamptrippen } from './svamp.js'; import { skateparken } from './skatepark.js'; import { cykelturen } from './cykel.js'; import { konserten } from './konsert.js'; import { skuggstaden } from './skuggstad.js'; import { godisdalen } from './godis.js'; import { chokladfabriken } from './choklad.js'; import { glassberget } from './glass.js'; import { sockervaddsmolnen } from './sockervadd.js'; import { bakverken } from './bakverk.js'; import { morkskogen } from './morkskog.js'; import { nojesfaltet } from './nojesfalt.js'; import { nattemporia } from './nattemporia.js'; import { skuggslottet } from './skuggslott.js'; import { hemresan } from './hemresa.js'; import { stund } from './stund.js'; import { fotbollsplanen } from './fotbollsplan.js';
 
 // ---- små dekorsnickerier som återanvänds ----
 function glödsvamp(v, x, z, s = 1, f1 = '#e8457a', lys = '#ff8ad8') { const y = v.markYZ(x, z), B = v.b(x); B.ror(.15 * s, .25 * s, 1.5 * s, '#ffe6d8', 0, laga(x, y + .75 * s, z, 0, 0, (v.r() - .5) * .18), 12); B.lagg(new T.SphereGeometry(1.05 * s, 20, 10, 0, PI * 2, 0, PI * .56).scale(1, .6, .85), f1, 0, laga(x, y + 1.35 * s, z)); for (let i = 0; i < 8; i++) { const az = i * 2.4, el = .35 + .45 * ((i * 3) % 4) / 3, cx = cos(az) * cos(el), cy = sin(el), cz = sin(az) * cos(el); B.klot(s * (.09 + .05 * (i % 3)), '#fff0fa', 0, laga(x + cx * 1.02 * s, y + 1.35 * s + cy * .6 * s, z + cz * .85 * s), 1); } v.glöd(x, y + 1.55 * s, z + .7, 2.0 * s, lys); }
@@ -175,23 +175,23 @@ const ALLA = [
   { id: 'hemresan', film: true, namn: 'Hemresan', färg: '#8886dc', bygg: scen => hemresan(scen), tema: TEMAN.hemresan },
   { id: 'emporia', namn: 'Emporia', färg: '#e2a83e', bygg: scen => emporia(scen), tema: TEMAN.emporia, vidare: 'cykel' },
 ];
-// Krav: `nat` = så mycket kraft det kostar att missa och fångas av nätet (då slungas man tillbaka dit man var). `portar` = systerportar [x, vem, { luft: 1 }] (src/systerport.js).
+// Krav: `nat` = så mycket kraft det kostar att missa och fångas av nätet (då slungas man tillbaka dit man var).
 // Godislandet är snällt, sedan blir det svårare och svårare. Ingen bana ska gå att klara genom att bara hålla åt höger: node test/kor.mjs krav
-const LU = { luft: 1 }, KRAV = {
-  godis: { nat: 5, farg: ['#fff4ea', '#ff5a8a'], portar: [[95, 'luna'], [250, 'alma']] },
-  choklad: { nat: 8, farg: ['#6a3014', '#ffc02a'], portar: [[101, 'luna'], [180, 'alma']] },
-  glass: { nat: 8, farg: ['#fff1c4', '#35d6a4'], portar: [[41, 'luna'], [127.5, 'alma'], [363, 'luna']] },
-  sockervadd: { nat: 10, farg: ['#fff0d2', '#ff7fb8'], portar: [[106.5, 'luna'], [193, 'alma'], [265.5, 'luna']] },
-  bakverk: { nat: 10, farg: ['#fff3dc', '#f0364e'], portar: [[90, 'luna', { y: 8.3, h: 7 }], [115.5, 'alma', { y: 17, h: 8 }], [184, 'luna', { y: 29.5, h: 6 }], [207, 'alma', { y: 42.7, h: 8 }]] },
+const KRAV = {
+  godis: { nat: 5 },
+  choklad: { nat: 8 },
+  glass: { nat: 8 },
+  sockervadd: { nat: 10 },
+  bakverk: { nat: 10 },
   svamptrippen: { nat: 0 }, // inget nät här, men hoppen får samma hjälp att landa
-  konsert: { nat: 12, farg: ['#2a1a5e', '#2fd8ff'], portar: [[35, 'luna'], [102.8, 'alma'], [153.2, 'luna', LU], [212.5, 'alma'], [237.5, 'luna'], [268, 'alma', LU], [321.8, 'luna'], [356.5, 'alma', LU]] },
-  skuggstaden: { nat: 15, farg: ['#120c34', '#ffcc1f'], portar: [[35, 'luna'], [131.5, 'alma', { vand: 1 }], [241.6, 'luna', LU], [276, 'alma', LU], [404, 'luna', { vand: 1 }]] },
-  morkskogen: { nat: 18, farg: ['#14403a', '#3af0d0'], portar: [[58.5, 'luna', LU], [108.6, 'alma'], [186, 'luna'], [303.5, 'alma', LU], [364, 'luna']] },
-  nojesfaltet: { nat: 20, farg: ['#fff0d8', '#e0264a'], portar: [[52.5, 'luna', LU], [94, 'alma'], [142.5, 'luna', LU], [177, 'alma'], [305, 'luna'], [366, 'alma']] },
-  nattemporia: { nat: 20, farg: ['#2a1a1a', '#ffb83a'], portar: [[52.5, 'luna', LU], [88, 'alma'], [131, 'luna', LU], [173, 'alma'], [255, 'luna']] },
-  skuggslottet: { nat: 22, farg: ['#2a1a4a', '#8a4af0'], portar: [[52.5, 'luna', LU], [95.5, 'alma'], [176, 'luna'], [269.5, 'alma', LU]] },
+  konsert: { nat: 12 },
+  skuggstaden: { nat: 15 },
+  morkskogen: { nat: 18 },
+  nojesfaltet: { nat: 20 },
+  nattemporia: { nat: 20 },
+  skuggslottet: { nat: 22 },
 };
-for (const b of ALLA) { const K = KRAV[b.id], bygg = b.bygg; if (K) b.bygg = scen => { const L = bygg(scen); if (K.nat !== undefined) L.nat = K.nat; return K.portar ? portar(scen, L, K.portar, K) : L; }; }
+for (const b of ALLA) { const K = KRAV[b.id], bygg = b.bygg; if (K) b.bygg = scen => { const L = bygg(scen); if (K.nat !== undefined) L.nat = K.nat; return L; }; }
 // Gömda banor: koden ligger kvar, men de går inte att nå. Ta bort ett namn här för att få tillbaka banan.
 const GOMDA = ['djungel', 'pirat', 'sno', 'oken', 'klock', 'drom', 'trad'];
 export const BANOR = ALLA.filter(b => !GOMDA.includes(b.id));

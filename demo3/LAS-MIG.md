@@ -235,7 +235,7 @@ Bana 1 är Staden upp och ner (`src/skuggstad.js`). Portalerna vänder världen 
 
 Ordningen på världarna är Malmö, Godislandet, Drömlandet, Mardrömsvärlden. Godislandets karta (`src/kartgodis.js`, direkt med `#godiskarta`) har fem öar, och `BYGGDA` säger hur många banor som finns. Den sista byggda banan leder vidare till Drömlandet. När nästa bana är klar: ge den förra `vidare` till den nya i `banor.js`, öka `BYGGDA` och flytta `NATT_HAL`.
 
-Bana 1 är Lösgodisdalen (`src/godis.js`): studsa på godis, flyg i en bubbla (håll in hopp för att stiga) och åk polkagriskana. Missar man klättringen skjuter en matta av knallgodis upp dem till kanan.
+Bana 1 är Lösgodisdalen (`src/godis.js`): studsa på godis och gelébjörnar (`nalle`) och åk polkagriskana. Missar man klättringen skjuter en matta av knallgodis upp dem till kanan.
 
 Bana 1, Lösgodisdalen (`src/godis.js`), är en rytmbana: `takt()` ger spelaren musikens klocka, så att perfekta studsar landar på ett taktslag. Missar man takten studsar man som vanligt. `studston` i `src/ljud.js` spelar en ton ur ackordet för varje studs, och `HISS` är de två bitarna i trappan som stiger och sjunker med musiken. Prov: `node test/kor.mjs godistakt godis`.
 
@@ -260,16 +260,19 @@ Bana 4 är Sockervaddsmolnen (`src/sockervadd.js`): ett tivoli i molnen, också 
 
 Spelets ljud går genom Web Audio, som iPhone tystar när telefonen står på ljudlöst, fast en film ändå hörs. Därför sätts `navigator.audioSession.type = 'playback'` i `ljud.start`. Ljudet väcks vid varje tryck så länge det inte spelar (`vack` i `src/ljud.js`). `intro.mp4` ska ligga runt −21 LUFS, som spelets musik: volymen på en film kan inte ändras från koden på iPhone.
 
-## Krav och systerportar
+## Krav
 
-Ingen bana ska gå att klara genom att bara hålla åt höger. `KRAV` i `src/banor.js` har allt på ett ställe:
+Ingen bana ska gå att klara genom att bara hålla åt höger. `KRAV` i `src/banor.js`: `nat` är vad det kostar att missa. Skyddsnätet (en bred studsyta under banan) slungar tillbaka dem till det de senast stod på (`fanga` och `aterkast` i `src/spelare.js`). Finns inget `nat` fungerar nätet som en trampolin.
 
-- **`nat`**: skyddsnätet (en bred studsyta under banan) bär ingen framåt. Det slungar tillbaka dem till det de senast stod på (`fanga` och `aterkast` i `src/spelare.js`) och kostar så mycket kraft. Talet stiger genom världarna: 5 i Lösgodisdalen, 22 i Skuggslottet. Finns inget `nat` på banan fungerar nätet som förut.
-- **`portar`**: systerportar (`src/systerport.js`). `[x, vem]`, och `{ luft: 1 }` om den hänger mellan två studsar. Vartannat Luna och Alma, så att man måste byta.
+- Det ska vara skicklighet som avgör, aldrig vilken syster man råkar vara. Portar som bara släppte igenom den ena systern fanns ett kort tag och togs bort igen.
 - En studs i rätt tid når alltid nästa hylla (`hylla`), och tajmingen är snällare precis efter ett återkast (`snall`). Därför går det inte att köra fast.
 - Plattor som försvinner: sätt `flyktig` om ingen ska kastas tillbaka dit, eller använd `vantar` så att den väntar in dem.
 - Banor utan mark under sig (Molnriket): `U.mark` måste vara startmolnets höjd vid starten, annars börjar man under banan när man kommer från kartan.
 - Prov: `node test/kor.mjs krav <bana>` spelar först som någon som bara håller åt höger (får inte klara banan) och sedan som en ovan spelare (ska klara den). `FRO=2` ger en annan ovan spelare.
+
+## Spänst
+
+`SPANST` i `src/studsvag.js` ger hopp som på riktigt fast väldigt spänstiga: hårt avstamp, en ren kastbåge utan häng i toppen, och `kontakt` sekunder då det man landar på trycks ihop innan det skjuter iväg en (`tryckNer` och `fjadra` i `src/spelare.js`). Hopp räknas hela vägen tills det släpper. En bana slår på det med `spanst: SPANST` och ska då skicka med `SPANST` till `flykt`, så att stjärnorna ligger längs den nya bågen. Sätt `p.mjuk` på en studs för att den ska ge efter mer. Än så länge bara i Lösgodisdalen.
 
 ## Medaljer och bollar
 
