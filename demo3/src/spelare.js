@@ -1,6 +1,6 @@
 // Styrningen. Förlåtande som i Rayman: hoppbuffert, hopp strax efter kanten, hjälp upp på kanter, häng i toppen av hoppet.
 import { ljud } from './ljud.js'; import { sikte, tidKvar, tyngd, kraft, STD } from './studsvag.js';
-const { abs, max, min, sign, atan, hypot, sin, PI } = Math, clamp = (v, a = 0, b = 1) => max(a, min(b, v));
+const { abs, max, min, sign, atan, hypot, sin, PI, atan2, exp, sqrt } = Math, clamp = (v, a = 0, b = 1) => max(a, min(b, v));
 export const KAN = {
   alma: { max: 7.7, acc: 53, hopp: 12.45, luft: 35, namn: 'Alma' },          // snabbast, kryper genom tunneln
   luna: { max: 7.0, acc: 44, hopp: 12.75, luft: 30, namn: 'Luna', glid: 1 }, // hoppar högst, svävar när man håller in hopp
@@ -23,6 +23,9 @@ export class Spelare {
   get fonster() { return this.snall ? .30 : SMAL + (PERFEKT - SMAL) * Math.exp(-this.kedja / SVAR); }
   // perfekt timing: hopp precis vid nedslaget. Varje i rad ger lite högre hopp (bara på banor med rytm)
   itid() { return !!this.b.rytm && !this.spam && this.buf > 0 && this.buffert - this.buf <= this.fonster; }
+  // simma under ytan: hon dyker ner med farten hon hade, vänder mjukt och glider sedan i långa vågor en bit under ytan. Hopp nära ytan tar henne ut igen
+  dyksteg(dt, v) { const f = abs(this.vx), bo = this.b.mark(this.x) + .30; this.simF = (this.simF || 0) + dt * (1.6 + f * .52); const mal = v.y - 1.62 + (.05 + .035 * min(5, f)) * sin(this.simF); this.simV = (this.simV || 0) + ((mal - this.y) * 19 - (this.simV || 0) * 4.6) * dt; this.y += this.simV * dt; if (this.y < bo) { this.y = bo; this.simV = max(0, this.simV); }
+    this.lutar = (this.lutar || 0) + (clamp(atan2(this.simV, max(1.5, f)), -1.15, .8) - (this.lutar || 0)) * (1 - exp(-9 * dt)); this.vrid = 0; Object.assign(this, { vy: 0, p: null, hoppat: false, voltT: 0, glid: false, kryp: false }); }
   /** namn och bas: vad tricket heter och är värt, se poang.js. Utan namn är det en vanlig studs, bas 0 är inget trick alls */
   perfekt(namn, bas) { const ny = ++this.kedja > this.topp; if (ny) this.topp = this.kedja; const a = this.vem === 'alma' ? 'luna' : 'alma'; this.slit[this.vem] = min(1, this.slit[this.vem] + ORK); this.slit[a] = max(0, this.slit[a] - VILAR); this.sikta(true); this.h.perfekt?.(this, this.kedja, ny, namn, bas); }
   // kombon är slut och räknas in, som när man landar ett trick
@@ -108,13 +111,13 @@ export class Spelare {
     if (u >= 1) { this.vy = -k.v; this.landa(p, this.y); this.kontakt = null; p.slag = 0; p.dv = -(3 + k.v * .22); /* det sprätter upp efter dem och dallrar */ }
   }
   steg1(dt, inp) {
-    const K = KAN[this.vem], b = this.b, tn = b.tunnel, x0 = this.x, yf = this.y; if (this.dod > 0) { this.sikte = null; this.fangad = this.kontakt = null; return; } if (this.fangad) { this.aterkast(dt); return; } if (this.kontakt) { this.fjadra(dt); return; } this.sedanTryck += dt; this.luftT = (this.luftT ?? 9) + dt; this.fartT = max(0, (this.fartT || 0) - dt); if (this.sikte) this.foljSikte(dt); if (this.styr && this.styr(dt, inp)) { this.buf -= dt; return; } if (this.las > 0) { this.las -= dt; inp = sign(this.vx); if (this.mark) this.las = 0; } const vatten = (b.vatten || []).find(d => this.x > d.x0 && this.x < d.x1 && this.y < d.y + .05) || null; this.vatten = vatten; const simma = !!vatten && vatten.y - b.mark(this.x) > .40; this.buf -= dt; this.kant = this.mark ? KANTTID : this.kant - dt; this.broms = max(0, this.broms - dt);
+    const K = KAN[this.vem], b = this.b, tn = b.tunnel, x0 = this.x, yf = this.y; if (this.dod > 0) { this.sikte = null; this.fangad = this.kontakt = null; return; } if (this.fangad) { this.aterkast(dt); return; } if (this.kontakt) { this.fjadra(dt); return; } this.sedanTryck += dt; this.luftT = (this.luftT ?? 9) + dt; this.fartT = max(0, (this.fartT || 0) - dt); if (this.sikte) this.foljSikte(dt); if (this.styr && this.styr(dt, inp)) { this.buf -= dt; return; } if (this.las > 0) { this.las -= dt; inp = sign(this.vx); if (this.mark) this.las = 0; } const vatten = (b.vatten || []).find(d => this.x > d.x0 && this.x < d.x1 && this.y < d.y + .05) || null; this.vatten = vatten; const vdj = vatten ? vatten.y - b.mark(this.x) : 0, simma = vdj > .40; /* djupt vatten: hon dyker och simmar under ytan, annars kravlar hon */ const djupt = this.under = vdj > 1.9 && !b.skum; this.buf -= dt; this.kant = this.mark ? KANTTID : this.kant - dt; this.broms = max(0, this.broms - dt);
     const iTunnel = this.x > tn.x0 - .22 && this.x < tn.x1 + .22 && this.y < this.b.mark(this.x) + tn.h - .3; this.kryp = iTunnel && this.vem === 'alma' && this.mark; this.rutsch = !!(this.mark && this.p && this.p.rutsch);
     const lut = this.lut();
     // ---- i sidled ----
     if (this.rutsch) { this.vx += (-lut * 21 + 3) * dt; this.vx = clamp(this.vx, 4.5, 12.5); this.dir = 1; }
     else {
-      const g0 = !this.mark && inp > 0 && this.sikte?.perfekt ? this.sikte : null, behov = g0 && g0.kvar > .08 && this.x < g0.mx ? (g0.mx - g0.kort - this.x) / g0.kvar : 99, mx = g0 ? behov < 90 ? clamp(behov * 1.03, 5.6, max(K.max, g0.fart)) /* farten anpassas mjukt över hela hoppet, så att en perfekt studs landar där den siktar i stället för allt längre fram */ : max(K.max, g0.fart) : (this.kryp ? 3.3 : K.max) * (simma ? .58 : vatten ? .74 : 1) * (this.mark ? 1 - .14 * lut * sign(this.vx) : 1), a = this.mark ? K.acc : K.luft;
+      const g0 = !this.mark && inp > 0 && this.sikte?.perfekt ? this.sikte : null, behov = g0 && g0.kvar > .08 && this.x < g0.mx ? (g0.mx - g0.kort - this.x) / g0.kvar : 99, mx = g0 ? behov < 90 ? clamp(behov * 1.03, 5.6, max(K.max, g0.fart)) /* farten anpassas mjukt över hela hoppet, så att en perfekt studs landar där den siktar i stället för allt längre fram */ : max(K.max, g0.fart) : (this.kryp ? 3.3 : K.max) * (djupt ? .82 : simma ? .58 : vatten ? .74 : 1) * (this.mark ? 1 - .14 * lut * sign(this.vx) : 1), a = this.mark ? K.acc : K.luft;
       if (inp) { if (sign(inp) !== sign(this.vx) && abs(this.vx) > 2.6 && this.mark && !this.kryp) { if (this.broms <= 0) this.h.broms(this); this.broms = .12; this.vx += inp * a * 1.65 * dt; } else if (abs(this.vx) > mx && sign(this.vx) === sign(inp)) this.vx -= sign(this.vx) * min(abs(this.vx) - mx, (this.kryp ? 40 : this.fartT > 0 ? 3.5 : 7) * dt); else this.vx = clamp(this.vx + inp * a * dt, -max(mx, abs(this.vx)), max(mx, abs(this.vx))); if (!this.broms) this.dir = sign(inp); }
       else { const br = (this.mark ? (abs(this.vx) > K.max ? 16 : abs(this.vx) > 3 ? 24 : 30) : 9) * dt; this.vx = abs(this.vx) <= br ? 0 : this.vx - sign(this.vx) * br; }
     }
@@ -124,7 +127,7 @@ export class Spelare {
     // ---- hopp ----
     this.sedanLand += dt; if (this.sedanStuds <= this.fonster && this.sedanStuds + dt > this.fonster) this.miss(); /* studsade utan att trycka i tid */ this.sedanStuds += dt; this.vilat = this.mark && !this.rutsch ? (this.vilat || 0) + dt : 0; if (!this.kedja) for (const q in this.slit) this.slit[q] = max(0, this.slit[q] - dt / HAMTA); if (this.vilat > VILA) { this.markhopp = 0; if (this.topp) this.inkassera(); }
     if (!this.mark && this.sedanStuds < this.fonster && this.buf > this.buffert - this.fonster && this.b.rytm && !this.spam && this.vy > 0) { this.sedanStuds = 9; this.buf = 0; this.sistNod = this.nodInnan; this.perfekt(); if (this.sikte) { this.vy = this.sikte.vy; this.hoppat = true; } else this.vy += this.studsV * (1.08 * this.bonus() - 1); }
-    if (this.buf > 0 && this.kant > 0 && !this.kryp && !(this.rutsch && this.kedja > 0 && this.p.rutsch)) { if (this.p && (this.p.typ === 'gunga' || this.rutsch)) this.fartT = FART; const pv = this.p && this.p.typ === 'gunga' ? this.p.vx / max(this.h.dt, .004) : 0; this.vx += clamp(pv * .7, -2.5, 2.5); if (this.b.rytm && !this.frånMarken()) this.sikta(false); else if (this.sedanLand <= this.fonster && this.itid()) this.perfekt(); else if (this.b.rytm) this.sikta(false); /* ett vanligt hopp från marken håller kombon vid liv */ else this.sikte = null; this.sedanLand = 9; this.vy = this.sikte?.perfekt && this.kedja ? this.sikte.vy : K.hopp * this.g.v * (this.b.rytm ? .95 : 1) * this.bonus() + (this.rutsch ? 1.5 : 0) + min(1.5, max(0, abs(this.vx) - K.max) * .35) + (this.simma && this.vatten ? b.simHopp || 0 : 0); this.mark = false; if (this.p && this.p.dv !== undefined) this.p.dv += 1.6; this.p = null; this.kant = 0; this.buf = 0; this.hoppat = true; this.h.hopp(this); }
+    if (this.buf > 0 && this.kant > 0 && !this.kryp && !(this.rutsch && this.kedja > 0 && this.p.rutsch)) { if (this.p && (this.p.typ === 'gunga' || this.rutsch)) this.fartT = FART; const pv = this.p && this.p.typ === 'gunga' ? this.p.vx / max(this.h.dt, .004) : 0; this.vx += clamp(pv * .7, -2.5, 2.5); if (this.b.rytm && !this.frånMarken()) this.sikta(false); else if (this.sedanLand <= this.fonster && this.itid()) this.perfekt(); else if (this.b.rytm) this.sikta(false); /* ett vanligt hopp från marken håller kombon vid liv */ else this.sikte = null; this.sedanLand = 9; this.vy = this.sikte?.perfekt && this.kedja ? this.sikte.vy : K.hopp * this.g.v * (this.b.rytm ? .95 : 1) * this.bonus() + (this.rutsch ? 1.5 : 0) + min(1.5, max(0, abs(this.vx) - K.max) * .35) + (this.simma && this.vatten ? b.simHopp || 0 : 0); if (this.under && this.vatten) { const ner = this.vatten.y - .80 - this.y; if (ner > 0) this.vy = sqrt(this.vy * this.vy + 50 * ner); } /* djupare ner: samma höjd ovanför ytan som förr */ this.mark = false; if (this.p && this.p.dv !== undefined) this.p.dv += 1.6; this.p = null; this.kant = 0; this.buf = 0; this.hoppat = true; this.h.hopp(this); }
     // ---- i luften ----
     if (!this.mark) {
       const fri = this.sikte?.perfekt && this.x < this.sikte.mx + .5, upp = this.vy > 0, g = this.b.rytm ? (upp && this.hoppat && !this.hall && !fri ? (this.g.kontakt ? this.g.upp * 2.1 : G * 1.5) : tyngd(this.vy, this.hall || fri, this.g)) : upp ? (this.hoppat && !this.hall ? G * 2.15 : abs(this.vy) < 2.5 && this.hall ? G * .52 : G) : abs(this.vy) < 2.5 && this.hall ? G * .58 : G * 1.28; this.vy = max(this.vy - (this.dyk ? 95 : g) * dt, this.dyk ? -25 : -this.g.max);
@@ -139,7 +142,7 @@ export class Spelare {
     const my = b.mark(this.x);
     // ---- landa och följa marken ----
     if (this.mark) {
-      if (simma) { const ys = vatten.y - .80; this.y += (ys - this.y) * min(1, dt * 10); this.vy = 0; this.p = null; this.hoppat = false; this.voltT = 0; this.glid = false; }
+      if (djupt) this.dyksteg(dt, vatten); else if (simma) { const ys = vatten.y - .80; this.y += (ys - this.y) * min(1, dt * 10); this.vy = 0; this.p = null; this.hoppat = false; this.voltT = 0; this.glid = false; }
       else {
       const p = this.p; let y = p && this.x >= p.x0 - .12 && this.x <= p.x1 + .12 ? p.yAt(clamp(this.x, p.x0, p.x1)) : null, ny = p;
       if (p && y === null) { for (const q of b.plattor) if (q !== p && !q.studs && this.x >= q.x0 - .05 && this.x <= q.x1 + .05 && abs(q.yAt(this.x) - this.y) < NIVA) { y = q.yAt(this.x); ny = q; break; } if (y === null && abs(my - this.y) < NIVA) { y = my; ny = null; } if (y === null) { this.mark = false; this.kant = KANTTID; if (p.typ === 'gunga') this.fartT = FART; if (p.rutsch && this.vx > 4) { this.fartT = FART; this.vy = clamp(this.vx * .55, 0, 6.4) * (this.g.kontakt ? 1.25 : 1); this.h.flyg(this); if (this.kedja > 0) { this.sikta(true); if (this.sikte) { this.vy = this.sikte.vy; this.vx = min(this.vx, this.sikte.fart); this.hoppat = false; } } } this.p = null; } }
@@ -147,14 +150,14 @@ export class Spelare {
       if (this.mark) { this.y = y; this.p = ny; if (ny) { ny.last = 1; if (ny.bro) ny.lx = this.x; } }
       }
     } else if (this.vy <= 0) {
-      const ys = simma ? vatten.y - .80 : 1e9;
-      if (simma && this.y <= ys) { this.y = ys; this.vy = 0; this.mark = true; this.p = null; this.glid = false; this.hoppat = false; this.voltT = 0; this.kryp = false; this.h.dopp(this, vatten.y); }
+      const ys = simma ? vatten.y - (djupt ? .55 : .80) : 1e9;
+      if (simma && this.y <= ys) { if (djupt) { this.simV = clamp(this.vy * .62, -7.5, -1.5); this.simF = 0; } else this.y = ys; this.vy = 0; this.mark = true; this.p = null; this.glid = false; this.hoppat = false; this.voltT = 0; this.kryp = false; this.h.dopp(this, vatten.y); }
       else {
       let bast = null, by = -99; for (const p of b.plattor) { const extra = p.studs ? (b.rytm ? .45 : .32) : .14; if (this.x < p.x0 - extra || this.x > p.x1 + extra) continue; const y = p.yAt(clamp(this.x, p.x0, p.x1)), ny = (x0 < p.x0 - .14 || x0 > p.x1 + .14) && !p.studs ? .30 : .03; if (yf >= y - ny - max(0, p.vy || 0) && this.y <= y && y > by) { bast = p; by = y; } }
       if (bast && by > my) this.landa(bast, by); else if (this.y <= my) this.landa(null, my);
       }
     } else if (this.y < my - .6) { this.x = x0; this.vx = 0; }
-    this.simma = simma && this.mark;
+    this.simma = simma && this.mark; if (!this.simma && !b.simmar) { this.under = false; this.simV = 0; }
     this.hojd = this.y > 30 && !this.b.torn ? 0 : this.y - max(my, -.15);
 
     if (this.mark && this.b.nat !== undefined) this.minnsFast(this.p);

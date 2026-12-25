@@ -12,7 +12,7 @@ En fristående bana. `index.html` är hela spelet i en fil och fungerar utan nä
 | `src/fran_demo.js` | Skolhus, klätternät, lådor, däckgunga, flagga, boll och bokstäver från `demo/` |
 | `src/resa.js` | Emporiabanan: ut från skolan, stationen, tåget, torget och köpcentret i en och samma värld |
 | `src/taget.js` | Stationerna, landskapet, tåget och själva åkturen (`resan`) |
-| `src/arena.js` | Malmö Arena, foajn, shoppen och Hyllie Boulevard |
+| `src/arena.js` | Malmö Arena, foajén, shoppen och Hyllie Boulevard |
 | `src/troja.js` | Matchtröjan: motivet och vilka som äger den (`alma3d-troja`) |
 | `src/emporia.js` | Torget, fasaden, våningarna, Stadium, Normal, hindren och takterrassen |
 | `src/emporiabilder.js` | Butiksfronter, golv och hyllor som målas i koden, hämtade från `demo/emporia` |
@@ -142,7 +142,7 @@ Första världen har ingen boss, den går på tid. Tiderna står i `TIDER` i `sr
 
 - **Skolgården**: hinna till skolan (`skoltid`).
 - **Skateparken, Fotbollsplanen och perrongen**: hinna till tåget. Samma klocka följer med mellan banorna. Är tiden ute står tåget inne och går mitt framför dem, och nästa kommer strax (`miss` i `src/taget.js`).
-- **Cykelturen**: hinna till Entr innan det stänger. Jalusin sänks sista halvminuten men släpper alltid in dem.
+- **Cykelturen**: hinna till Entré innan det stänger. Jalusin sänks sista halvminuten men släpper alltid in dem.
 - **Extreme Zone**: mitt i banan ropar de ut att det stänger om en minut (`stangning` i `src/xzone.js`). Klockan går fortare ju längre man kommer, så ingen hinner. Lamporna släcks i tre steg, de sista metrarna är mörka och sedan öppnar sig hålet.
 
 Hinner man får man 10 poäng per sekund som är kvar. Ett utrop visas med `q.utrop(text)`. Prov: `node test/kor.mjs tider xzone`.
@@ -208,7 +208,7 @@ Från Emporias tak hoppar systrarna med paraplyet. `hoppar` på banan säger var
 
 ## Cykelturen
 
-Värld 1, bana 4 (`src/cykel.js`), från Hyllie till Värnhem: först till fots över bilar, bänkar och träd, sedan på cykel förbi stadion och genom parken till köpcentret. Där går man in i entrhallen (`entrehall` i `src/gang.js`) och åker rulltrappan till andra våningen, där Extreme Zone ligger. Hoppknappen hoppar och gör en volt i luften, bakåt bromsar.
+Värld 1, bana 4 (`src/cykel.js`), från Hyllie till Värnhem: först till fots över bilar, bänkar och träd, sedan på cykel förbi stadion och genom parken till köpcentret. Där går man in i entréhallen (`entrehall` i `src/gang.js`) och åker rulltrappan till andra våningen, där Extreme Zone ligger. Hoppknappen hoppar och gör en volt i luften, bakåt bromsar.
 
 ## Konserten
 
@@ -242,7 +242,7 @@ Bana 1 är Staden upp och ner (`src/skuggstad.js`). Portalerna vänder världen 
 
 Ordningen på världarna är Malmö, Godislandet, Drömlandet, Mardrömsvärlden. Godislandets karta (`src/kartgodis.js`, direkt med `#godiskarta`) har fem öar, och `BYGGDA` säger hur många banor som finns. Den sista byggda banan leder vidare till Drömlandet. När nästa bana är klar: ge den förra `vidare` till den nya i `banor.js`, öka `BYGGDA` och flytta `NATT_HAL`.
 
-Bana 1 är Lösgodisdalen (`src/godis.js`): studsa på godis och gelbjörnar (`nalle`) och åk polkagriskana. Missar man klättringen skjuter en matta av knallgodis upp dem till kanan.
+Bana 1 är Lösgodisdalen (`src/godis.js`): studsa på godis och gelébjörnar (`nalle`) och åk polkagriskana. Missar man klättringen skjuter en matta av knallgodis upp dem till kanan.
 
 Bana 1, Lösgodisdalen (`src/godis.js`), är en rytmbana: `takt()` ger spelaren musikens klocka, så att perfekta studsar landar på ett taktslag. Missar man takten studsar man som vanligt. `studston` i `src/ljud.js` spelar en ton ur ackordet för varje studs, och `HISS` är de två bitarna i trappan som stiger och sjunker med musiken. Prov: `node test/kor.mjs godistakt godis`.
 
