@@ -270,3 +270,7 @@ Ingen bana ska gå att klara genom att bara hålla åt höger. `KRAV` i `src/ban
 - Plattor som försvinner: sätt `flyktig` om ingen ska kastas tillbaka dit, eller använd `vantar` så att den väntar in dem.
 - Banor utan mark under sig (Molnriket): `U.mark` måste vara startmolnets höjd vid starten, annars börjar man under banan när man kommer från kartan.
 - Prov: `node test/kor.mjs krav <bana>` spelar först som någon som bara håller åt höger (får inte klara banan) och sedan som en ovan spelare (ska klara den). `FRO=2` ger en annan ovan spelare.
+
+## Medaljer och bollar
+
+`src/pris.js`. Guld kräver tre saker: tre fjärdedelar av stjärnorna, hela ordet, och tempo (en kombo på 60 % av banans kombomål, eller en bra tid). Två av tre ger silver. Märkena under medaljen visar vilka som är klara. Antalet guldmedaljer låser upp fotbollar och matchande paraplyer (`SET`), alltid i samma ordning och aldrig på slump. Man väljer på kartan med medaljknappen. Rutornas färg delas av alla bollar (`fargaBoll` i `src/fotboll.js`).

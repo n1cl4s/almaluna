@@ -41,12 +41,12 @@ export const malRad = (id, ord = 'ALMA', nya = null) => { const m = MAL[id]; if 
 
 // c: { visa(text), fest(x, y), poang(n) }
 export function mal(c) {
-  let id = '', m = null, har = null, fran = null; const nya = new Set();
+  let id = '', m = null, har = null, fran = null, bast = 0; const nya = new Set();
   const spara = () => { try { const a = las(); a[id] = har; localStorage.setItem(NYCKEL, JSON.stringify(a)); } catch {} };
   const klar = (nyckel, falt, text) => { if (!m || har[falt]) return; har[falt] = 1; spara(); nya.add(nyckel); if (text) { c.visa(text); c.fest(); } };
   return {
-    bana(b) { id = b; m = MAL[b]; har = hamta(b); fran = null; nya.clear(); }, nolla() { fran = null; nya.clear(); },
-    ord() { klar('ord', 'o'); }, kombo(n) { if (m && n >= m.kombo) klar('kombo', 'k', `Kombomålet! ×${n}`); }, slut(p) { if (m && p >= m.poang) klar('poang', 'p'); }, nya,
+    bana(b) { id = b; m = MAL[b]; har = hamta(b); fran = null; nya.clear(); bast = 0; }, nolla() { fran = null; nya.clear(); bast = 0; }, get bast() { return bast; },
+    ord() { klar('ord', 'o'); }, kombo(n) { if (n > bast) bast = n; if (m && n >= m.kombo) klar('kombo', 'k', `Kombomålet! ×${n}`); }, slut(p) { if (m && p >= m.poang) klar('poang', 'p'); }, nya,
     // körs varje bildruta. kontakt: flickan rör mark, studs, lian, vatten eller vagn
     steg(S, kontakt) {
       if (!m) return; if (S.dod > 0) { fran = null; return; } if (kontakt) { fran = S.x; return; } if (fran === null) return;
