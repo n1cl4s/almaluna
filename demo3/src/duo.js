@@ -3,7 +3,7 @@
 // Hamnar någon efter eller ramlar ner är hon strax tillbaka bredvid den andra. Ingen blir straffad för att hon är långsammast.
 import { Spelare } from './spelare.js';
 const { abs } = Math, LEDA = 3, EFTER = 10.5, NER = 7.5, FALT = ['x', 'y', 'vx', 'vy', 'dir', 'p', 'mark', 'kant', 'trygg', 'glid', 'hoppat', 'voltT'];
-export function duo({ $, bana, S, H, foljPos, borta, FL, P, ljud, bytt, spelar }) {
+export function duo({ $, bana, S, H, hamta, borta, FL, P, ljud, bytt, spelar }) {
   let pa = false, egen = false, borttid = 0; const tyst = () => {}, I = { alma: { v: 0, h: 0 }, luna: { v: 0, h: 0 } }, andra = () => S.vem === 'alma' ? 'luna' : 'alma';
   const kr = new Proxy({ hopp(s) { FL[s.vem].hopp(); ljud.hopp(s.vem === 'luna'); P.damm(s.x, s.y, 4, .5); }, studs(s, p) { FL[s.vem].studs(); if (p?.klang) p.klang(s); else ljud.studs((p?.studs || 14) / 19); P.ring(s.x, s.y + .1, '#dff6ff', .35, 3.4); }, slag(s) { s.dod = s.dod || .5; }, plask(s, y) { P.plask(s.x, y); ljud.plask(); }, steg(s) { H.steg(s); } }, { get: (o, k) => k in o ? o[k] : tyst, set: (o, k, v) => { o[k] = v; return true; } });
   const S2 = new Spelare(bana, kr);
@@ -26,7 +26,7 @@ export function duo({ $, bana, S, H, foljPos, borta, FL, P, ljud, bytt, spelar }
     vaxla(v = !pa) { pa = v; egen = false; borttid = 0; stilla(); document.body.classList.toggle('duo', pa); return pa; },
     /** Ger sant när den andra styr själv, annars ska hon följa efter som vanligt */
     steg(dt) {
-      if (!pa || fast()) { egen = false; return false; }
+      const foljPos = hamta(); if (!pa || fast()) { egen = false; return false; }
       S2.vem = andra(); if (!egen) { egen = true; S2.ater(); Object.assign(S2, { x: foljPos.x, y: foljPos.y, vx: foljPos.vx || 0, vy: foljPos.vy || 0, mark: false, p: null, dod: 0, trygg: S.trygg, styr: null, las: 0, kedja: 0, topp: 0 }); if (!(abs(S2.x - S.x) < EFTER && abs(S2.y - S.y) < NER)) intill(); }
       kr.dt = dt; const i = I[S2.vem].h - I[S2.vem].v, n = Math.max(1, Math.ceil(dt * 120 - .01)); if (S2.dod <= 0) { S2.folj(); for (let k = 0; k < n; k++) S2.steg1(dt / n, i); }
       // hon försvann ur bild, ramlade eller fastnade i något som bara ledaren kan: tillbaka till den andra så fort den står stadigt

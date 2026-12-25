@@ -1,4 +1,4 @@
-// Bilder på varje tema i alla tre kvaliteterna, och ett minnesprov över två kapitelbyten:  node test/kor.mjs nivaer
+// Bilder på varje tema i alla fyra kvaliteterna, och ett minnesprov över två kapitelbyten:  node test/kor.mjs nivaer
 // Bilderna hamnar i bilder/. Ett fel i ett ljusprogram syns som en FEL-rad och fäller provet.
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 const UT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../bilder');
@@ -6,7 +6,7 @@ const VYER = [['skolgard', 2], ['skatepark', 30], ['emporia', 30], ['cykel', 40]
 export default async ({ p }) => {
   fs.mkdirSync(UT, { recursive: true }); const url = p.url().split('#')[0].split('?')[0], ut = [];
   const ladda = async (niva, id) => { await p.goto('about:blank'); await p.goto(`${url}?film=${niva}#${id}`); await p.waitForFunction('window.SPEL && SPEL.S', null, { timeout: 90000 }); await p.evaluate(() => { SPEL.hand = true; SPEL.R.debug.checkShaderErrors = true; if (SPEL.lage !== 'spel') SPEL.borja(); }); };
-  for (const niva of ['av', 'latt', 'full']) for (const [id, x, y] of VYER) {
+  for (const niva of ['av', 'latt', 'mellan', 'full']) for (const [id, x, y] of VYER) {
     await ladda(niva, id); const nu = await p.evaluate(([x, y]) => { SPEL.flytta(x, y); SPEL.S.vy = 0; SPEL.kor(.5); SPEL.bild(); return SPEL.kvalitet.niva; }, [x, y]); if (nu !== niva) throw new Error(`${id}: bad om ${niva}, fick ${nu}`);
     await p.waitForTimeout(150); await p.evaluate(() => SPEL.bild()); await p.screenshot({ path: path.join(UT, `niva_${id}_${x}_${niva}.jpg`), type: 'jpeg', quality: 88 });
   }
