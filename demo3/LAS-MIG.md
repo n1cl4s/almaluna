@@ -115,6 +115,17 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 
 `#dev` sist i adressen, eller fem snabba tryck på tassräknaren på kartan, slår av och på det (`src/dev.js`). Alla banor är öppna, och knappen DEV på kartan visar en lista där man startar vilken bana som helst eller byter karta. Framsteg, mål, mynt, gömda nattglim och spöken sparas inte så länge det är på.
 
+## Klockorna i första världen
+
+Första världen har ingen boss, den går på tid. Tiderna står i `TIDER` i `src/klockan.js`.
+
+- **Skolgården**: hinna till skolan (`skoltid`).
+- **Skateparken, Fotbollsplanen och perrongen**: hinna till tåget. Samma klocka följer med mellan banorna. Är tiden ute står tåget inne och går mitt framför dem, och nästa kommer strax (`miss` i `src/taget.js`).
+- **Cykelturen**: hinna till Entré innan det stänger. Jalusin sänks sista halvminuten men släpper alltid in dem.
+- **Extreme Zone**: mitt i banan ropar de ut att det stänger om en minut (`stangning` i `src/xzone.js`). Klockan går fortare ju längre man kommer, så ingen hinner. Lamporna släcks i tre steg, de sista metrarna är mörka och sedan öppnar sig hålet.
+
+Hinner man får man 10 poäng per sekund som är kvar. Ett utrop visas med `q.utrop(text)`. Prov: `node test/kor.mjs tider xzone`.
+
 ## Pratbubblor
 
 Bubblor (`saga`) används bara för instruktioner, till exempel "Tryck på hopp för att skjuta!". Inget småprat och inga kommentarer om det man redan ser.

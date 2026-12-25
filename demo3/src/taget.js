@@ -86,12 +86,13 @@ export function resan(tag, S) {
   const { v } = S, BORT = X1 - 125, FART = 27, A = 9, D = 8.4, s0 = FART * FART / 2 / A, s1 = FART * FART / 2 / D, VAG = X2 - X1, tA = FART / A, tD = FART / D, tK = (VAG - s0 - s1) / FART, TT = tA + tK + tD;
   const plats = t => t < tA ? A * t * t / 2 : t < tA + tK ? s0 + FART * (t - tA) : VAG - D * max(0, TT - t) ** 2 / 2, dampa = p => 1 - (1 - p) ** 3;
   const R = { lage: 'vantar', t: 0, x: BORT, dorr: 0, z: 0, fart: 0, biljett: 0 }; let c = null, dunk = 0;
-  const nollst = () => { Object.assign(R, { lage: 'vantar', t: 0, x: BORT, dorr: 0, z: 0, fart: 0, biljett: 0 }); if (c) { c.S.z = 0; c.S.fast = 0; } }, ny = l => { R.lage = l; R.t = 0; };
+  const nollst = () => { Object.assign(R, { sen: 0, miss: 0, gar: 0, lage: 'vantar', t: 0, x: BORT, dorr: 0, z: 0, fart: 0, biljett: 0 }); if (c) { c.S.z = 0; c.S.fast = 0; } }, ny = l => { R.lage = l; R.t = 0; };
   const steg = (dt, t, spelar) => {
     if (!c) return; const S0 = c.S, fx = R.x, snabbt = R.lage === 'aker' && S0.hall ? 2.4 : 1; R.t += dt * snabbt;
     if (spelar && !R.biljett && S0.x > tag.G - 5.2 && S0.x < 200) { R.biljett = .001; c.betala(20); } if (R.biljett) R.biljett = min(1, R.biljett + dt * 3); tag.spv.y = R.biljett > .25 ? -99 : 40; for (const o of tag.sparr) o.rotation.y = -o.userData.q * 0 + ss(0, 1, R.biljett) * 1.45 * o.userData.q, o.position.x = tag.G + .4 * ss(0, 1, R.biljett), o.position.z = o.userData.q * (.46 + .42 * ss(0, 1, R.biljett)) - .1;
-    if (!spelar) { /* står stilla */ } else if (S0.x > 200 && ['vantar', 'kommer', 'oppnar'].includes(R.lage)) { ny('borta'); R.x = 460; }
-    else if (R.lage === 'vantar') { if (S0.x > 58) { ny('kommer'); c.ljud.tagsignal(); } }
+    if (!spelar) { /* står stilla */ } else if (S0.x > 200 && ['vantar', 'gick', 'kommer', 'oppnar'].includes(R.lage)) { ny('borta'); R.x = 460; }
+    else if (R.lage === 'vantar') { /* har klockan gått ut står tåget inne och går mitt framför dem. Nästa kommer strax */ if (R.sen && !R.miss && S0.x > 20) { R.miss = 1; R.x = X1; R.dorr = 1; ny('gick'); } else if (S0.x > 58 && (!R.miss || R.t > 2.6)) { ny('kommer'); c.ljud.tagsignal(); } }
+    else if (R.lage === 'gick') { if (S0.x > 48 && !R.gar) { R.gar = .001; c.ljud.dorrar(); } if (R.gar) { R.gar += dt; R.dorr = 1 - ss(0, .5, R.gar); if (R.gar - dt <= .8 && R.gar > .8) c.ljud.tagsignal(); R.x = X1 + 3.4 * max(0, R.gar - .8) ** 2; if (R.x > X1 + 125) { R.x = BORT; R.gar = 0; ny('vantar'); } } }
     else if (R.lage === 'kommer') { R.x = mix(BORT, X1, dampa(clamp(R.t / 3.6))); if (R.t >= 3.6) { ny('oppnar'); c.ljud.dorrar(); } }
     else if (R.lage === 'oppnar') { R.dorr = ss(0, .6, R.t); if (R.t > .5 && S0.x > X1 - 2.4 && S0.mark && S0.dod <= 0) { ny('kliver'); S0.fast = 1; } }
     else if (R.lage === 'kliver') { const d = X1 - S0.x; if (abs(d) > .12) { S0.vx = clamp(d * 5, -4.6, 4.6) || 0; if (abs(S0.vx) < 1.2) S0.vx = 1.2 * Math.sign(d); S0.x += S0.vx * dt; S0.dir = Math.sign(d); R.t = 0; } else { S0.x = X1; S0.vx = 0; S0.dir = 1; S0.z = -3.6 * ss(.05, .75, R.t); if (R.t > 1.0) { ny('stanger'); c.ljud.dorrar(); } } }
