@@ -90,6 +90,8 @@ export class Spelare {
     let f = this.stodPa || this.narmastMark(p.y0); if (f.p && f.p.vantar !== undefined) f.p.vantar = 3; /* skyltar som slocknar håller sig tända tills man är tillbaka */ if (this.borta(f)) f = this.stodFast && !this.borta(this.stodFast) ? this.stodFast : this.narmastMark(p.y0); if (!f.p && this.b.mark(f.x) < max(-2.5, p.y0 + .3)) f = this.narmastMark(p.y0); const hojd = q => q.p ? q.p.yAt(clamp(q.x, q.p.x0, q.p.x1)) : this.b.mark(q.x);
     // plattan kan ha försvunnit eller dränkts sedan sist: ta då närmaste i studsvägen som går att nå
     if (f.p && (f.p.x1 - f.p.x0 > 1e3 || abs(f.p.x0) > 1e4 || hojd(f) < p.y0 + .4)) { const n = (this.b.studsvag || []).filter(q => q.p && q.p.studs && q.y > p.y0 + .6 && q.x < this.x + 6).at(-1); f = n ? { p: n.p, x: n.x } : this.narmastMark(p.y0); }
+    // studsande mark räknas inte som något man stått på, så det senaste kan ligga långt bak: ta då det närmaste
+    if (abs(f.x - this.x) > 18) { const n = this.narmastMark(p.y0); if (abs(n.x - this.x) < abs(f.x - this.x) - 6) f = n; }
     if (f.p && f.p.studs) f.x = (f.p.x0 + f.p.x1) / 2; const lang = abs(f.x - this.x); this.fangad = { f, t: 0, T: clamp(.55 + lang * .035, .6, 1.1), x: this.x, y: p.y0, hojd };
     this.sikte = null; this.kontakt = null; this.topp = this.kedja = this.markhopp = this.slit.alma = this.slit.luna = 0; /* i nätet hinner de vila */ this.hoppat = this.glid = false; this.dyk = 0; this.vx = this.vy = 0; this.mark = false; this.p = null; this.buf = 0; this.voltT = 0; this.kastad = false; this.egenT = 0; this.sistNod = null; this.h.fangad?.(this, p);
   }
