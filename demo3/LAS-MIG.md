@@ -274,3 +274,7 @@ Ingen bana ska gå att klara genom att bara hålla åt höger. `KRAV` i `src/ban
 ## Medaljer och bollar
 
 `src/pris.js`. Guld kräver tre saker: tre fjärdedelar av stjärnorna, hela ordet, och tempo (en kombo på 60 % av banans kombomål, eller en bra tid). Två av tre ger silver. Märkena under medaljen visar vilka som är klara. Antalet guldmedaljer låser upp fotbollar och matchande paraplyer (`SET`), alltid i samma ordning och aldrig på slump. Man väljer på kartan med medaljknappen. Rutornas färg delas av alla bollar (`fargaBoll` i `src/fotboll.js`).
+
+## Konsertens extranummer
+
+`src/konsert.js` har två låtar. Efter `EXTRA` byter musiken till `konsert2` (samma tempo, annars tappar studsarna takten), färgerna blir varma (`uV`) och banan fortsätter med hjärtgitarren, plektrumen, mikrofonerna som guppar (`ly`) och trappan till stjärnan (`FINAL`). De tre publikhaven står i `GROP`. Lo väntar vid slutet (`SCENER` i `src/lo.js`).

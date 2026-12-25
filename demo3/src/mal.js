@@ -18,7 +18,7 @@ export const MAL = {
   skuggslottet: { kombo: 9, poang: 26000, luckor: [[20.6, 24.4, 'Slottshoppet'], [104.6, 108.4, 'Bokhoppet'], [237.6, 241.6, 'Kristallhoppet']] },
   morkskogen: { kombo: 12, poang: 24000, luckor: [[20.3, 23.6, 'Träsksprånget'], [292.8, 296.4, 'Skuggsprånget']] },
   skuggstaden: { kombo: 12, poang: 25000, luckor: [[30.8, 38.8, 'Neonhoppet'], [127.6, 135.4, 'Taklöparen'], [287.2, 291.8, 'Skuggfintan']] },
-  konsert: { kombo: 20, poang: 40000, luckor: [[31.2, 38.6, 'Cymbalsprånget'], [140.8, 148.6, 'Publikdyket'], [209.4, 217, 'Discoflyget']] },
+  konsert: { kombo: 20, poang: 60000, luckor: [[31.2, 38.6, 'Cymbalsprånget'], [140.8, 148.6, 'Publikdyket'], [209.4, 217, 'Discoflyget']] },
   xzone: { kombo: 5, poang: 10000, luckor: [[46, 57, 'Gropflyget'], [119, 128, 'Skumskuttet'], [360, 373, 'Monstergropen']] },
   lysskog: { kombo: 20, poang: 60000, luckor: [[203, 217, 'Lianhoppet'], [224.7, 243.4, 'Träskflygaren'], [663.2, 686, 'Vågbrytaren']] },
   klockgrotta: { kombo: 15, poang: 40000, luckor: [[72, 86, 'Droppdansen'], [130.2, 145, 'Syrasprånget'], [198.8, 214.2, 'Tonhoppet']] },
