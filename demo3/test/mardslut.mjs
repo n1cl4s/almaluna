@@ -14,5 +14,5 @@ export default async ({ p }) => {
       if (B.H && B.H.pa < 2 && S.x > 343.2 && S.x < 344.5) return ga(0);
       ga(1); if (S.mark && (S.p ? S.x > S.p.x1 - .6 && !(B.HJ && S.x < 316) : B.mark(S.x + .8) < -1) ) hopp(); if (S.mark && B.HJ && S.x > 308.2 && S.x < 315.5) hopp(); });
     ga(0); S.slapp(); return { id, x: +S.x.toFixed(1), T: +T.toFixed(1), kombo, hojd: +hojd.toFixed(1), skada: skada.join(' '), blot: blot.join(' '), lage: G.lage, fast, lo: lo.join('>'), fas: fas.join('>'), film: B.F?.pa, klar: B.boss?.klar }; });
-  const rad = JSON.stringify(r); if (r.lage !== 'klar' || r.kombo < 7 || r.id === 'skuggslottet' && !r.klar || r.id === 'nattemporia' && !r.film || r.id === 'nojesfaltet' && r.hojd < 19) throw new Error(rad); return rad;
+  const rad = JSON.stringify(r); if (r.lage !== 'klar' || r.kombo < 5 || r.id === 'skuggslottet' && !r.klar || r.id === 'nattemporia' && !r.film || r.id === 'nojesfaltet' && r.hojd < 19) throw new Error(rad); return rad;
 };

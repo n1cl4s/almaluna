@@ -6,6 +6,8 @@ export const tyngd = (vy, hall) => Math.abs(vy) < 3 && hall ? G * .56 : vy > 0 ?
 const DT = 1 / 120;
 // höjden efter T sekunder om man hoppar med farten v och håller in hopp
 const hojd = (v, T, spar) => { let y = 0; for (let t = 0; t < T; t += DT) { v = Math.max(v - tyngd(v, true) * DT, -17.5); y += v * DT; spar?.(t / T, y); } return y; };
+/** Hur hårt man ska skjuta iväg för att vara på höjden dy efter T sekunder. */
+export const kraft = (dy, T) => { let a = 0, b = 34, v = 0; for (let k = 0; k < 18; k++) { v = (a + b) / 2; if (hojd(v, T) < dy) a = v; else b = v; } return v; };
 // lås: på musikbanan ger banan tiden till taktslagen, och studsen väljer den lufttid som landar på ett slag
 export function sikte(x, y, n, lås) {
   let T = Math.min(1.40, Math.max(.70, (n.x - x) / 8.0)), m, v = 0;
