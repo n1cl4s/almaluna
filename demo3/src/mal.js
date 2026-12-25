@@ -3,28 +3,28 @@ const { min } = Math, NYCKEL = 'alma3d-mal';
 // luckor: [x0, x1, namn] – hela sträckan ska klaras i ett enda svep, utan att röra mark, studs eller lian på vägen.
 // kombo: antal hopp i takt (i Extreme Zone: studsar i rad utan att röra golvet)
 export const MAL = {
-  skolgard: { kombo: 25, poang: 50000, luckor: [[153.8, 169.4, 'Taksprånget'], [322.6, 337, 'Tunnelflyget'], [780.8, 801, 'Gungflygaren']] },
-  skatepark: { kombo: 12, poang: 25000, luckor: [[78, 82, 'Kantsprånget'], [95.6, 102.4, 'Lådhoppet'], [174.6, 179, 'Stora glappet']] },
-  planen: { kombo: 3, poang: 6000, luckor: [[26, 30.5, 'Saxsparken']] },
-  emporia: { kombo: 15, poang: 35000, luckor: [[15.8, 29.8, 'Busskursflyget'], [535.9, 549, 'Soffsurfaren'], [606.4, 619.6, 'Fontänhoppet']] },
-  cykel: { kombo: 15, poang: 50000, luckor: [[252.2, 259.4, 'Målflyget'], [392.2, 397.8, 'Bryggskuttet'], [438.2, 448.6, 'Dammflyget']] },
-  glass: { kombo: 8, poang: 20000, luckor: [[165.3, 170, 'Rånskuttet'], [196.3, 201, 'Våffelflyget'], [324.3, 332, 'Jätteskuttet']] },
-  bakverk: { kombo: 12, poang: 22000, luckor: [] },
-  sockervadd: { kombo: 12, poang: 25000, luckor: [[18.3, 21.2, 'Molnkliv'], [112.3, 115.2, 'Karusellhoppet'], [293.3, 296.8, 'Stormsprånget']] },
-  choklad: { kombo: 10, poang: 22000, luckor: [[131.4, 134.2, 'Bandhoppet'], [152.4, 155.2, 'Pralinsprånget'], [285.6, 288.4, 'Nötskuttet']] },
-  godis: { kombo: 12, poang: 20000, luckor: [[208, 212.8, 'Läskhoppet'], [325.2, 328.9, 'Kansprånget'], [349, 352.7, 'Polkaskuttet']] },
-  nojesfaltet: { kombo: 10, poang: 26000, luckor: [[225.6, 231.2, 'Spökglappet'], [251.6, 257.8, 'Toppglappet'], [278.6, 284.3, 'Sista glappet']] },
-  nattemporia: { kombo: 9, poang: 24000, luckor: [[20.6, 24.4, 'Guldhoppet'], [97.6, 104.6, 'Neonstarten'], [181.6, 188.2, 'Kronhoppet']] },
-  skuggslottet: { kombo: 9, poang: 26000, luckor: [[20.6, 24.4, 'Slottshoppet'], [104.6, 108.4, 'Bokhoppet'], [237.6, 241.6, 'Kristallhoppet']] },
-  morkskogen: { kombo: 12, poang: 24000, luckor: [[20.3, 23.6, 'Träsksprånget'], [292.8, 296.4, 'Skuggsprånget']] },
-  skuggstaden: { kombo: 12, poang: 25000, luckor: [[30.8, 38.8, 'Neonhoppet'], [127.6, 135.4, 'Taklöparen'], [287.2, 291.8, 'Skuggfintan']] },
-  konsert: { kombo: 20, poang: 60000, luckor: [[31.2, 38.6, 'Cymbalsprånget'], [140.8, 148.6, 'Publikdyket'], [209.4, 217, 'Discoflyget']] },
-  xzone: { kombo: 5, poang: 10000, luckor: [[46, 57, 'Gropflyget'], [119, 128, 'Skumskuttet'], [360, 373, 'Monstergropen']] },
-  lysskog: { kombo: 20, poang: 60000, luckor: [[203, 217, 'Lianhoppet'], [224.7, 243.4, 'Träskflygaren'], [663.2, 686, 'Vågbrytaren']] },
-  klockgrotta: { kombo: 15, poang: 40000, luckor: [[72, 86, 'Droppdansen'], [130.2, 145, 'Syrasprånget'], [198.8, 214.2, 'Tonhoppet']] },
-  molnriket: { kombo: 12, poang: 30000, luckor: [[50.2, 59.8, 'Molnhoppet'], [231.6, 243.6, 'Lakansprånget'], [741, 751.4, 'Åsksprånget']] },
-  svamptrippen: { kombo: 6, poang: 18000, luckor: [[144.8, 153.6, 'Andetaget'], [198.4, 208.2, 'Hattsprånget'], [261, 289.4, 'Sporsvävet']] },
-  mansjo: { kombo: 6, poang: 6000, luckor: [[17.5, 27.5, 'Grodhoppet'], [50.5, 60.5, 'Näckrosspranget'], [309.4, 325, 'Manethoppet']] },
+  skolgard: { kombo: 25, poang: 40500, luckor: [[153.8, 169.4, 'Taksprånget'], [322.6, 337, 'Tunnelflyget'], [780.8, 801, 'Gungflygaren']] },
+  skatepark: { kombo: 12, poang: 9500, luckor: [[78, 82, 'Kantsprånget'], [95.6, 102.4, 'Lådhoppet'], [174.6, 179, 'Stora glappet']] },
+  planen: { kombo: 3, poang: 1000, luckor: [[26, 30.5, 'Saxsparken']] },
+  emporia: { kombo: 15, poang: 14500, luckor: [[15.8, 29.8, 'Busskursflyget'], [535.9, 549, 'Soffsurfaren'], [606.4, 619.6, 'Fontänhoppet']] },
+  cykel: { kombo: 15, poang: 14500, luckor: [[252.2, 259.4, 'Målflyget'], [392.2, 397.8, 'Bryggskuttet'], [438.2, 448.6, 'Dammflyget']] },
+  glass: { kombo: 8, poang: 4000, luckor: [[165.3, 170, 'Rånskuttet'], [196.3, 201, 'Våffelflyget'], [324.3, 332, 'Jätteskuttet']] },
+  bakverk: { kombo: 12, poang: 9500, luckor: [] },
+  sockervadd: { kombo: 12, poang: 9500, luckor: [[18.3, 21.2, 'Molnkliv'], [112.3, 115.2, 'Karusellhoppet'], [293.3, 296.8, 'Stormsprånget']] },
+  choklad: { kombo: 10, poang: 6500, luckor: [[131.4, 134.2, 'Bandhoppet'], [152.4, 155.2, 'Pralinsprånget'], [285.6, 288.4, 'Nötskuttet']] },
+  godis: { kombo: 12, poang: 9500, luckor: [[208, 212.8, 'Läskhoppet'], [325.2, 328.9, 'Kansprånget'], [349, 352.7, 'Polkaskuttet']] },
+  nojesfaltet: { kombo: 10, poang: 6500, luckor: [[225.6, 231.2, 'Spökglappet'], [251.6, 257.8, 'Toppglappet'], [278.6, 284.3, 'Sista glappet']] },
+  nattemporia: { kombo: 9, poang: 5500, luckor: [[20.6, 24.4, 'Guldhoppet'], [97.6, 104.6, 'Neonstarten'], [181.6, 188.2, 'Kronhoppet']] },
+  skuggslottet: { kombo: 9, poang: 5500, luckor: [[20.6, 24.4, 'Slottshoppet'], [104.6, 108.4, 'Bokhoppet'], [237.6, 241.6, 'Kristallhoppet']] },
+  morkskogen: { kombo: 12, poang: 9500, luckor: [[20.3, 23.6, 'Träsksprånget'], [292.8, 296.4, 'Skuggsprånget']] },
+  skuggstaden: { kombo: 12, poang: 9500, luckor: [[30.8, 38.8, 'Neonhoppet'], [127.6, 135.4, 'Taklöparen'], [287.2, 291.8, 'Skuggfintan']] },
+  konsert: { kombo: 20, poang: 26000, luckor: [[31.2, 38.6, 'Cymbalsprånget'], [140.8, 148.6, 'Publikdyket'], [209.4, 217, 'Discoflyget']] },
+  xzone: { kombo: 5, poang: 1500, luckor: [[46, 57, 'Gropflyget'], [119, 128, 'Skumskuttet'], [360, 373, 'Monstergropen']] },
+  lysskog: { kombo: 20, poang: 26000, luckor: [[203, 217, 'Lianhoppet'], [224.7, 243.4, 'Träskflygaren'], [663.2, 686, 'Vågbrytaren']] },
+  klockgrotta: { kombo: 15, poang: 14500, luckor: [[72, 86, 'Droppdansen'], [130.2, 145, 'Syrasprånget'], [198.8, 214.2, 'Tonhoppet']] },
+  molnriket: { kombo: 12, poang: 9500, luckor: [[50.2, 59.8, 'Molnhoppet'], [231.6, 243.6, 'Lakansprånget'], [741, 751.4, 'Åsksprånget']] },
+  svamptrippen: { kombo: 6, poang: 2500, luckor: [[144.8, 153.6, 'Andetaget'], [198.4, 208.2, 'Hattsprånget'], [261, 289.4, 'Sporsvävet']] },
+  mansjo: { kombo: 6, poang: 2500, luckor: [[17.5, 27.5, 'Grodhoppet'], [50.5, 60.5, 'Näckrosspranget'], [309.4, 325, 'Manethoppet']] },
 };
 const las = () => { try { return JSON.parse(localStorage.getItem(NYCKEL) || '{}'); } catch { return {}; } };
 export const hamta = id => ({ o: 0, k: 0, p: 0, l: [], ...las()[id] });
@@ -50,7 +50,7 @@ export function mal(c) {
     // körs varje bildruta. kontakt: flickan rör mark, studs, lian, vatten eller vagn
     steg(S, kontakt) {
       if (!m) return; if (S.dod > 0) { fran = null; return; } if (kontakt) { fran = S.x; return; } if (fran === null) return;
-      m.luckor.forEach(([a, b, namn], i) => { if (fran > a || S.x < b || S.tagenLucka === i + id) return; S.tagenLucka = i + id; fran = null; c.poang(500); const ny = !har.l.includes(i); if (ny) { har.l = [...har.l, i].sort(); spara(); nya.add('lucka'); } c.visa(ny ? `${namn}!  ${min(har.l.length, m.luckor.length)}/${m.luckor.length}` : `${namn}!  +500`); c.fest(); });
+      m.luckor.forEach(([a, b, namn], i) => { if (fran > a || S.x < b || S.tagenLucka === i + id) return; S.tagenLucka = i + id; fran = null; c.poang(500); const ny = !har.l.includes(i); if (ny) { har.l = [...har.l, i].sort(); spara(); nya.add('lucka'); } c.visa(ny ? `${namn}!  ${min(har.l.length, m.luckor.length)}/${m.luckor.length}` : `${namn}!`); c.fest(); });
     },
   };
 }
