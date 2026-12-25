@@ -11,3 +11,5 @@ const starta = () => BANOR.some(b => b.id === valdBana()) ? import('./main.js') 
 if (sessionStorage.getItem('alma3d-direkt') || navigator.webdriver) starta(); // tillbaka från en bana, eller ett test
 else { let tryckt = false; const ta = () => { tryckt = true; }, ruta = document.getElementById('start'); ruta.addEventListener('pointerdown', ta); addEventListener('keydown', ta);
   setTimeout(() => starta().then(() => { ruta.removeEventListener('pointerdown', ta); removeEventListener('keydown', ta); if (tryckt) ruta.dispatchEvent(new PointerEvent('pointerdown')); }), 80); }
+// på hemskärmen och utan internet: se sw.js. Bara där spelet ligger på riktigt, inte i förhandsvisningar
+if ('serviceWorker' in navigator && /(^|\.)github\.io$|^localhost$/.test(location.hostname) && self === top) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

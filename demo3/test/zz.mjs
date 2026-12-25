@@ -1,0 +1,1 @@
+export default async ({p})=>{await p.waitForFunction('window.SPEL&&SPEL.S',null,{timeout:90000});return p.evaluate(()=>{const b=SPEL.bana,o=[];let a=null;for(let x=0;x<(b.slut||500);x+=.5){const y=b.mark(x);if(a&&Math.abs(a[1]-y)<.03&&y>-1)a[2]=x;else{if(a&&a[2]-a[0]>12)o.push(a.map(v=>+v.toFixed(1)).join(' '));a=y>-1?[x,y,x]:null}}return [b.slut,b.mål?.x,b.klocka?.x,o]})}
