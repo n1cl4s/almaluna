@@ -1,10 +1,10 @@
 // Ruset: spelar man bra vaknar världen steg för steg, och till slut kommer några sekunder då allt öppnar sig. Finns på banor med rus: true.
 // 1 fokus (bakgrunden tonas ner, nästa studs lyser), 2 musiken växer, 3 världen andas i takt, 4 ruset, och sedan en mjuk landning.
-// Bilden görs i sista steget i film.js och rör bara bakgrunden: flickorna och det man studsar på är alltid skarpt och stilla.
+// Bilden görs i sista steget i film.js och rör bara bakgrunden: flickorna och det man studsar på är alltid skarpt och stilla, och inget sken får ligga på flickorna.
 // Inget blinkar: allt glider långsammare än en gång i sekunden. Lugna effekter (i pausen, eller telefonens inställning för mindre rörelse) tar bort vågorna och mönstren.
 import * as T from 'three'; import { FX } from './kvalitet.js';
-// Hur mycket av det som syns: ruset ska kännas i musiken och i ljuset, inte ta över bilden. SVAG gäller världen som andas, RUSIG själva ruset, SPARV ljusspåren efter flickorna
-const SVAG = .22, RUSIG = .20, SPARV = .5, { min, max, sin, exp, PI } = Math, NYCKEL = 'alma3d-lugn', STEG = [.22, .48, .74, 1], TOPP = 9, LAND = 2.6, clamp = (v, a = 0, b = 1) => max(a, min(b, v)), ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+// Hur mycket av det som syns: ruset ska kännas i musiken och i ljuset, inte ta över bilden. SVAG gäller världen som andas, RUSIG själva ruset
+const SVAG = .22, RUSIG = .20, { min, max, sin, exp, PI } = Math, NYCKEL = 'alma3d-lugn', STEG = [.22, .48, .74, 1], TOPP = 9, LAND = 2.6, clamp = (v, a = 0, b = 1) => max(a, min(b, v)), ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 /** Uniformerna som film.js läser. x: fokus, y: andning, z: rus. */
 export const RUS = { uRus: { value: new T.Vector3() }, uRusP: { value: 0 }, uRusL: { value: 0 }, uRusF: { value: new T.Vector4(1, 1, 1, 0) }, uRusM: { value: new T.Vector2(1, 1) } };
 // varje värld har sitt eget rus: [färg, hur mycket den tar över, hur mycket färgerna vrids, hur starka mönstren är]
@@ -12,24 +12,19 @@ const ART = { godis: ['#ffffff', 0, 1, 1], verk: ['#ffc46a', .62, .10, 0], drom:
 let lugn = (() => { try { const v = localStorage.getItem(NYCKEL); if (v !== null) return v === '1'; } catch { /* låst */ } return matchMedia('(prefers-reduced-motion: reduce)').matches; })();
 RUS.uRusL.value = lugn ? 1 : 0;
 export const arLugn = () => lugn, vaxlaLugn = () => { lugn = !lugn; RUS.uRusL.value = lugn ? 1 : 0; try { localStorage.setItem(NYCKEL, lugn ? '1' : '0'); } catch { /* låst */ } return lugn; };
-const FARG = { alma: ['#4ac8ff', '#7affd8'], luna: ['#ff6ac8', '#ffc84a'] }, N = 34;
 export function rus({ scen, ljud, P }) {
   let art = null; const u = RUS.uRus.value; let e = 0, topp = 0, land = 0, vila = 0, pa = false, fas = 0, slag = 0;
-  // ljusspåren efter flickorna: band som bleknar bakåt och glider i färg
-  const spar = {}; for (const vem of ['alma', 'luna']) { const g = new T.BufferGeometry(), I = []; g.setAttribute('position', new T.BufferAttribute(new Float32Array(N * 6), 3)); g.setAttribute('k', new T.BufferAttribute(new Float32Array(N * 4), 2)); for (let i = 0; i < N - 1; i++) I.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); g.setIndex(I); for (let i = 0; i < N; i++) for (const s of [0, 1]) g.attributes.k.setXY(i * 2 + s, i / (N - 1), s);
-    const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { a: { value: 0 }, z: { value: 0 }, p: RUS.uRusP, c1: { value: new T.Color(FARG[vem][0]) }, c2: { value: new T.Color(FARG[vem][1]) } }, vertexShader: 'attribute vec2 k; varying vec2 q; void main(){ q = k; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 q; uniform float a, z, p; uniform vec3 c1, c2; void main(){ float b = 1. - abs(q.y * 2. - 1.); vec3 r = .5 + .5 * cos(6.2832 * (q.x * 1.1 - p * .10 + q.y * .25) + vec3(0., 2.1, 4.2)); vec3 c = mix(mix(c1, c2, q.x), r, z * .75); gl_FragColor = vec4(c * a * pow(1. - q.x, 1.5) * (.55 * b + 1.5 * smoothstep(.5, 1., b)) * smoothstep(0., .10, q.x), 1.); }' });
-    const o = new T.Mesh(g, m); o.frustumCulled = false; o.visible = false; o.userData.lager = FX; o.layers.set(FX); o.renderOrder = 5; scen.add(o); spar[vem] = { o, g, m, H: [] }; }
   // skenet runt nästa studs
   const sken = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { a: { value: 0 }, z: { value: 0 }, p: RUS.uRusP }, vertexShader: 'varying vec2 q; void main(){ q = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 q; uniform float a, z, p; void main(){ float l = length(q); vec3 r = .5 + .5 * cos(6.2832 * (atan(q.y, q.x) / 6.2832 + p * .08) + vec3(0., 2.1, 4.2)); gl_FragColor = vec4(mix(vec3(1., .88, .55), r, z * .7) * a * (exp(-l * l * 5.) * .7 + .5 * smoothstep(.16, .0, abs(l - .62))) * smoothstep(1., .7, l), 1.); }' })); sken.frustumCulled = false; sken.visible = false; sken.userData.lager = FX; sken.layers.set(FX); sken.renderOrder = 4; scen.add(sken);
   const niva = () => topp > 0 ? 4 : STEG.filter(q => e >= q).length;
   return {
     get e() { return e; }, get topp() { return topp; }, get niva() { return niva(); }, satt(v, t = 0) { e = v; topp = t; },
-    nolla() { e = topp = land = vila = 0; u.set(0, 0, 0); for (const q in spar) { spar[q].H.length = 0; spar[q].o.visible = false; } sken.visible = false; ljud.rus(0); },
+    nolla() { e = topp = land = vila = 0; u.set(0, 0, 0); sken.visible = false; ljud.rus(0); },
     // en perfekt studs fyller på, mer ju längre kombon är
     perfekt(n) { if (!pa || topp > 0) return; vila = 0; e = min(1, e + (land > 0 ? .03 : .075 + min(n, 10) * .006)); if (e >= 1) { topp = TOPP; ljud.virvel(); return true; } },
     // en träff eller ett fall tar ett steg, aldrig allt
     traff() { if (!pa) return; if (topp > 0) { topp = 0; land = LAND; e = STEG[1]; } else { const i = niva(); e = i > 1 ? STEG[i - 2] : 0; } },
-    steg(dt, { pa: p, art: ny, spelar, pos, FL, borta, sikte }) {
+    steg(dt, { pa: p, art: ny, spelar, pos, sikte }) {
       if (ny !== art) { art = ny; const [f, k, v, m] = ART[ny] || ART.godis, c = new T.Color(f); RUS.uRusF.value.set(c.r, c.g, c.b, k); RUS.uRusM.value.set(v, m); }
       pa = p; if (!pa && u.x + u.y + u.z < .002) { if (u.x) this.nolla(); return; } vila += dt;
       if (!pa) { e = topp = 0; } else if (spelar && topp > 0) { topp -= dt; if (topp <= 0) { topp = 0; land = LAND; e = STEG[1]; } } else if (spelar && vila > 4) e = max(0, e - dt * .035); land = max(0, land - dt);
@@ -37,7 +32,6 @@ export function rus({ scen, ljud, P }) {
       // fasen följer takten, men mjukt: ett varv på åtta slag
       if (pos !== undefined) { const d = pos - slag; slag = pos; if (d > 0 && d < 1) fas += d; else fas += dt * 2; } else fas += dt * 2; RUS.uRusP.value = fas;
       ljud.rus(spelar ? topp > 0 ? 4 : niva() : 0);
-      for (const vem in spar) { const s = spar[vem], f = FL[vem].pos, a = borta[vem] ? 0 : SPARV * (z ? 1 : ss(STEG[0], .95, e) * .7) * (lugn ? 0 : 1); s.o.visible = a > .02; if (!s.o.visible) { s.H.length = 0; continue; } const y = f.y + .85, h = s.H[0]; if (h && Math.hypot(f.x - h[0], y - h[1]) > 4) s.H.length = 0; if (!h || Math.hypot(f.x - h[0], y - h[1]) > .16) { s.H.unshift([f.x, y]); if (s.H.length > N) s.H.pop(); } const A = s.g.attributes.position; for (let i = 0; i < N; i++) { const q = i ? s.H[min(i, s.H.length) - 1] : [f.x, y], w = (.36 + .12 * sin(i * .45 - fas * PI * .5)) * (1 - i / N * .55) * (.7 + .5 * u.z), v = s.H[min(i + 1, s.H.length - 1)] || q, k = Math.hypot(q[0] - v[0], q[1] - v[1]) || 1, nx = -(q[1] - v[1]) / k * w, ny = (q[0] - v[0]) / k * w || w; A.setXYZ(i * 2, q[0] - nx, q[1] - ny, -.34); A.setXYZ(i * 2 + 1, q[0] + nx, q[1] + ny, -.34); } A.needsUpdate = true; s.m.uniforms.a.value = a; s.m.uniforms.z.value = u.z; }
       const n = spelar && sikte && sikte.n.typ !== 'mal' ? sikte.n : null, m = sken.material.uniforms; m.a.value = mj(m.a.value, n ? u.x * .55 + u.z * .25 : 0, n ? 7 : 5); m.z.value = u.z; sken.visible = m.a.value > .01; if (n) sken.position.set(n.p?.cx ?? n.x, (n.p?.yAt?.(n.x) ?? n.y) - .15, -.9); sken.scale.setScalar(5.2 + .5 * sin(fas * PI));
     },
     // kameran drar sig sakta utåt och gungar lite

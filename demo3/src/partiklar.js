@@ -16,7 +16,8 @@ export class Partiklar {
   damm(x, y, n, v = 1, f = '#e8d9b8') { for (let i = 0; i < n; i++) { const q = i % 2 ? 1 : -1; this.ny({ x: x + q * R() * .15, y: y + .06, z: .2 + R() * .5, vx: q * (1 + R() * 2.4) * v, vy: (.3 + R() * 1.1) * v, dr: 4.5, s: .14 + R() * .16, vs: .55 * v, a: .62, T: .34 + R() * .28, f }); } }
   puff(x, y, vx, f = '#e8d9b8') { this.ny({ x, y: y + .05, z: .1 + R() * .4, vx: vx + (R() - .5), vy: .4 + R() * .7, dr: 4, s: .10 + R() * .08, vs: .45, a: .5, T: .3 + R() * .2, f }); }
   gnistor(x, y, n, f = '#ffe27a', v = 3.2) { for (let i = 0; i < n; i++) { const a = i / n * PI * 2 + R() * .5, u = v * (.5 + R() * .7); this.ny({ x, y, z: .4, vx: cos(a) * u, vy: sin(a) * u, dr: 4, s: .22 + R() * .18, vs: -.25, k: 1, T: .35 + R() * .25, f, rot: R() }); } }
-  ring(x, y, f = '#fff4b8', s = .5, vs = 4) { this.ny({ x, y, z: .35, s, vs, k: 3, a: .75, T: .26, f }); }
+  // ringen ligger bakom flickorna, så att den aldrig lyser över dem
+  ring(x, y, f = '#fff4b8', s = .5, vs = 4) { this.ny({ x, y, z: -.75, s, vs, k: 3, a: .75, T: .26, f }); }
   plask(x, y) { for (let i = 0; i < 34; i++) { const a = PI * (.15 + R() * .7), u = 3 + R() * 6; this.ny({ x: x + (R() - .5) * .6, y, z: .2 + R() * 1.2, vx: cos(a) * u * .7, vy: sin(a) * u, g: 17, s: .07 + R() * .13, k: 4, T: .8 + R() * .3, f: ['#8fe0ea', '#c8f4f7', '#5fc2d4'][i % 3] }); } this.ring(x, y + .1, '#d8fbff', .8, 7); }
   konfetti(x, y, n) { for (let i = 0; i < n; i++) { const a = PI * (.2 + R() * .6), u = 5 + R() * 8; this.ny({ x: x + (R() - .5) * 2, y, z: (R() - .5) * 3, vx: cos(a) * u, vy: sin(a) * u, g: 8, dr: 1.4, s: .13 + R() * .10, k: 5, rot: R() * 6, vr: (R() - .5) * 14, T: 2.4 + R() * 1.4, f: ['#ff5a6e', '#ffc93c', '#5ac8fa', '#7ddc5a', '#ff8fd0', '#ffffff'][i % 6] }); } }
   // löv och pollen som alltid svävar runt kameran

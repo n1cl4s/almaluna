@@ -15,12 +15,12 @@ export function spoke({ scen, data, KAN }) {
   return {
     get tid() { return t; }, get text() { return text; }, get har() { return !!nu; }, get figur() { return f; }, nolla,
     bana(ny) { id = ny; nolla(); nu = UTAN.includes(ny) ? null : las(ny); if (nu && !f) skapa(nu.luna ? 'luna' : 'alma'); if (f) { f.mesh.visible = f.hm.visible = false; f.nyHar = true; } },
-    steg(dt, S, spelar, kx) {
+    steg(dt, S, spelar, kx, FL) {
       if (UTAN.includes(id)) return; if (spelar && !klar) { t += dt; while (L.length / 3 < t * HZ && L.length < 3 * HZ * 900) { L.push(round(S.x * SKALA), round(clamp(S.y, -1600, 1600) * SKALA), (S.mark ? 1 : 0) | (S.dir < 0 ? 2 : 0) | (S.vem === 'luna' ? 4 : 0) | (S.glid ? 8 : 0) | (S.rutsch ? 16 : 0)); luna += S.vem === 'luna' ? 1 : -1; } }
       if (!f) return; if (!nu || !spelar) { f.mesh.visible = f.hm.visible = false; return; }
       const D = nu.d, n = D.length / 3, q = t * HZ, i = min(n - 2, floor(q)); if (i < 0) return; const j = i * 3, e = clamp(q - i), hopp = abs(D[j + 3] - D[j]) > 3 * SKALA, x = (hopp ? D[j] : D[j] + (D[j + 3] - D[j]) * e) / SKALA, y = (D[j + 1] + (hopp ? 0 : D[j + 4] - D[j + 1]) * e) / SKALA, fl = D[j + 2], vx = hopp ? 0 : (D[j + 3] - D[j]) / SKALA * HZ, vy = hopp ? 0 : (D[j + 4] - D[j + 1]) / SKALA * HZ;
-      // nära en själv bleknar den, så att man aldrig tar fel på vem man är
-      const nara = hypot(x - S.x, y - S.y), vill = q >= n - 1 || hopp ? 0 : clamp((nara - .5) / 2.2) * .85, syns = abs(x - kx) < 17; al += (vill - al) * (1 - Math.exp(-6 * dt)); u.a.value = al; f.mesh.visible = f.hm.visible = syns && al > .02; if (!syns) { f.nyHar = true; return; }
+      // nära någon av tjejerna syns den inte alls, för då ser det ut som om de själva lyser
+      const nara = min(hypot(x - FL.alma.pos.x, y - FL.alma.pos.y), hypot(x - FL.luna.pos.x, y - FL.luna.pos.y)), vill = q >= n - 1 || hopp ? 0 : clamp((nara - 2.6) / 2) * .85, syns = abs(x - kx) < 17; al += (vill - al) * (1 - Math.exp(-6 * dt)); u.a.value = al; f.mesh.visible = f.hm.visible = syns && al > .02; if (!syns) { f.nyHar = true; return; }
       f.pos.set(x, y, -.55); f.uppdatera(dt, { skala: 1, mark: !!(fl & 1), vx: abs(vx), vy, max: KAN.alma.max, dir: fl & 2 ? -1 : 1, glid: false, rutsch: !!(fl & 16), lut: 0, volt: 0 });
     },
     // i mål: var det snabbare än förut sparas varvet
