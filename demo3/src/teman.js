@@ -112,6 +112,8 @@ TEMAN.glass = { ...TEMAN.godis, fog: '#8fdcff', sol: '#fff6e4', fyll: '#8fc8ff',
 TEMAN.sockervadd = { ...TEMAN.godis, fog: '#ffc0c8', sol: '#ffe0b8', fyll: '#b8a0ff', shaft: '#ffd8b0', partikel: { f: ['#ff9cc8', '#ffffff', '#8ad0ff'], pol: '#ffffff' } };
 // Bakverken: mintgrön morgon och gräddvitt
 TEMAN.bakverk = { ...TEMAN.godis, fog: '#d8f0e4', sol: '#fff0cc', fyll: '#c8e4ff', shaft: '#fff4d8', partikel: { f: ['#ffffff', '#fff0d8', '#ffd0dc'], pol: '#ffffff' } };
+// Mörkskogen: turkos natt med magenta och glöd
+TEMAN.morkskogen = { ...TEMAN.godis, fog: '#1a4a5a', sol: '#b8e8ff', fyll: '#8a7aff', shaft: '#7affe0', partikel: { f: ['#3af0d0', '#ffb53a', '#8a6aff'], pol: '#c8fff0' } };
 
 // ---- filmbildens färger ----
 // Varje tema har ett film-block. Det som inte står där tas ur STANDARD. Färgerna är linjära [r, g, b] och får gå över 1.
@@ -148,6 +150,7 @@ const FILM = {
   choklad: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { pa: 0 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } }, // inne i fabriken
   glass: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.74, .90, 1], styrka: .20 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
   bakverk: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .88, .66], styrka: .24 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
+  morkskogen: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.35, 1, .85], styrka: .16 }, bloom: { troskel: .6, styrka: .06 }, vinjett: { styrka: .5, farg: [.20, .30, .50] }, grade: { gronTillRod: 0 } },
   sockervadd: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .72, .50], styrka: .30 }, bloom: { styrka: .026 }, grade: { gronTillRod: 0 } },
   pirat: { dis: { fjarr: [.87, .39, .19], sol: [1.25, .62, .24] }, stral: { farg: [1, .48, .16] }, grade: { gronTillRod: 0 } },
   sno: { dis: { fjarr: [.40, .58, .85], sol: [.70, .90, 1.05] }, lov: { pa: 0 }, stral: { farg: [.58, .84, 1], styrka: .3 }, grade: { gronTillRod: 0 } },

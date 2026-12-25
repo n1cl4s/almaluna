@@ -12,6 +12,7 @@ export const MAL = {
   sockervadd: { kombo: 12, poang: 25000, luckor: [[18.3, 21.2, 'Molnkliv'], [112.3, 115.2, 'Karusellhoppet'], [293.3, 296.8, 'Stormsprånget']] },
   choklad: { kombo: 10, poang: 22000, luckor: [[131.4, 134.2, 'Bandhoppet'], [152.4, 155.2, 'Pralinsprånget'], [285.6, 288.4, 'Nötskuttet']] },
   godis: { kombo: 12, poang: 20000, luckor: [[208, 212.8, 'Läskhoppet'], [325.2, 328.9, 'Kansprånget'], [349, 352.7, 'Polkaskuttet']] },
+  morkskogen: { kombo: 12, poang: 24000, luckor: [[20.3, 23.6, 'Träsksprånget'], [292.8, 296.4, 'Skuggsprånget']] },
   skuggstaden: { kombo: 12, poang: 25000, luckor: [[30.8, 38.8, 'Neonhoppet'], [127.6, 135.4, 'Taklöparen'], [287.2, 291.8, 'Skuggfintan']] },
   konsert: { kombo: 20, poang: 40000, luckor: [[31.2, 38.6, 'Cymbalsprånget'], [140.8, 148.6, 'Publikdyket'], [209.4, 217, 'Discoflyget']] },
   xzone: { kombo: 5, poang: 10000, luckor: [[46, 57, 'Gropflyget'], [119, 128, 'Skumskuttet'], [360, 373, 'Monstergropen']] },

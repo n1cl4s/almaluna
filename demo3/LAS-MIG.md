@@ -174,6 +174,8 @@ Kartan finns i två delar i `src/karta.js`: Malmö och drömlandet (`src/kartdro
 
 Tredje kartan (`src/kartmard.js`, direkt med `#mardkarta`). Hålet efter Konserten leder dit, och en ring bredvid Konserten på drömkartan. `BYGGDA` säger hur många av banorna som finns, resten av öarna är låsta.
 
+Bana 2 är Mörkskogen (`src/morkskog.js`): en jakt genom en djungel. `vrid(x)` på en bana svänger kameran runt tjejerna, så att de springer mot den. Djuret (`SK`) håller sig nära men tar bara den som stannar. Lampan vid `LAMPA` avslöjar vad det var. Prov: `node test/kor.mjs morkskog morkskogen`.
+
 Bana 1 är Staden upp och ner (`src/skuggstad.js`). Portalerna vänder världen genom att spegla bilden i höjdled, så golvet i de delarna är byggt som ett tak. Serietidningsstilen (raster, bubblor och konturer) ligger i `SERIE` och `kontur`. Tar energin slut fortsätter man från senaste portalen.
 
 ## Godislandet

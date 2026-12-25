@@ -1,8 +1,8 @@
 // Mardrömsvärldens karta: fem öar i serietidningens färger över ett mörkt hav av bubblor. Hit kommer man genom hålet efter Konserten.
 import * as T from 'three'; import { Bygg, laga, sakMaterial, tid, GLSL } from './bygge.js'; import { broar, bron } from './kartdrom.js';
 const { sin, cos, PI, abs, max, hypot, floor } = Math;
-// bara den första banan är byggd. De andra platserna syns, men är låsta tills de finns
-export const BANOR_HAR = ['skuggstaden', 'morkskogen', 'nojesfaltet', 'nattemporia', 'skuggslottet'], BYGGDA = 1;
+// de två första banorna är byggda. De andra platserna syns, men är låsta tills de finns
+export const BANOR_HAR = ['skuggstaden', 'morkskogen', 'nojesfaltet', 'nattemporia', 'skuggslottet'], BYGGDA = 2;
 export const OAR = [[-15, 5.4], [-3.6, 7.8], [8.8, 5.4], [12.4, -5.6], [-2, -5.6]], HEM = [-21.4, 4.6];
 export const BLOBBAR = [...OAR.map(([x, z], i) => [x, z - .7, i === 4 ? 5.2 : 4.35, i === 4 ? 4.2 : 3.9]), [HEM[0] + .3, HEM[1] + .1, 2.7, 2.5]];
 export const PORTAR = { ...Object.fromEntries(BANOR_HAR.map((k, i) => [k, [OAR[i][0], OAR[i][1] + .7]])), hem: HEM };
