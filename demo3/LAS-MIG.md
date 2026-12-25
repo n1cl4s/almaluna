@@ -86,7 +86,11 @@ Materialet (`src/figurmaterial.js`) har två nivåer. Telefonen får mjukt ljus 
 - Landningar (`src/landning.js`): varje bana har sitt underlag (trä, mossa, sten, vatten, socker, vadd, plåt) med eget ljud (`land` och `steg` i `src/ljud.js`) och eget stänk.
 - Fiender går i bitar (`src/bitar.js`, `krossa` i `src/main.js`). Bollar är inga fiender och studsar bara iväg.
 - Ljuset: `starkare` i `src/teman.js` höjer kontrasten lika mycket på alla banor. `src/prickar.js` har eldflugorna, pollenet och ljuskäglorna, med färg per bana.
-- Suddig förgrund (`src/forgrund.js`) är på prov på Skolgården. Fler banor läggs till i `F`. Den tonar undan framför flickorna.
+- Suddig förgrund (`src/forgrund.js`) är på prov på Skolgården. Fler banor läggs till i `F`. Den tonar undan framför flickorna, och löven blir mindre när kameran går nära så att de aldrig täcker bilden.
+- **Flickorna ska synas mot bakgrunden** (`BAK` i `src/teman.js`, `uBakF` i `src/film.js`): bakom dem drar sig bakgrunden mjukt mot en mellanton, så att både Lunas svarta tröja och de vita byxorna syns. Inget sken läggs på dem själva. Tredje talet är ljuskanten på kläderna, och är det negativt blir vita kläder mörkare mot kanten i stället.
+- **Platsens egna ljud** (`src/plats.js`): ett svagt underlag och små händelser per bana i `PLATS`. En bana kan byta plats på vägen med `ljudplats: x => 'namn'`.
+- **Ljud från rätt håll**: skriv `ljud.vid(x).pang()` i stället för `ljud.pang()` när ljudet hör till något på banan. Fiender på väg hit hörs med `ljud.narmar`. `ljud.sank(v, l)` sänker musiken en stund vid stora ögonblick. Prov: `node test/kor.mjs plats skolgard`.
+- **Fotspår** (`src/fotspar.js`): på Bakverken, Glassberget, Sockervaddsmolnen och Molnriket, med färg per bana i `F`. De försvinner efter `KVAR` sekunder.
 - Zoomen (`src/zoom.js`): Safari på iPhone kan zooma hela sidan med två tummar. Det stoppas, och har det ändå hänt läggs sidan tillbaka.
 - Vardagen är lugn och topparna stora: vanliga hopp och landningar skakar inte, men höga fall, perfekta studsar, systerkast och träffar gör det. Håll isär dem när nya effekter läggs till.
 - Kameran (`narbild` i `src/main.js`) går nära när man står lugnt utan fara, och backar direkt när man springer. Figurerna ritas 1,2 gånger större än sin kropp i spelet, utom när de hänger eller cyklar (`kam.stor`).
@@ -114,7 +118,7 @@ På kartan flyttas tjejerna till närmaste fria ruta om de hamnar där det inte 
 
 - Banorna i Malmö hänger ihop utan avbrott. Hålen leder till nästa världs karta.
 - I de andra världarna kommer man till kartan efter varje bana, och där byggs bron till nästa (`VIDARE` i `src/main.js`, `NYBRO` i `src/karta.js`).
-- Startbilden visas bara när man startar spelet. Mellan kartan och en bana visas `#ladd`: världens färg, en boll och ett paraply som studsar.
+- Startbilden är en stillbild (`src/start.webp`) som fyller hela skärmen, med loggan (`src/logga.webp`) och vit text ovanpå. Loggan ritas i 3D med `verktyg/logga/logga.py` och `efter.py`, och bilden görs bred med `startbild.py`. Den visas bara när man startar spelet. Mellan kartan och en bana visas `#ladd`: världens färg, en boll och ett paraply som studsar.
 
 ## Mål, luckor och bildkvalitet
 
