@@ -183,6 +183,7 @@ const LU = { luft: 1 }, KRAV = {
   glass: { nat: 8, farg: ['#fff1c4', '#35d6a4'], portar: [[41, 'luna'], [127.5, 'alma'], [363, 'luna']] },
   sockervadd: { nat: 10, farg: ['#fff0d2', '#ff7fb8'], portar: [[106.5, 'luna'], [193, 'alma'], [265.5, 'luna']] },
   bakverk: { nat: 10, farg: ['#fff3dc', '#f0364e'], portar: [[90, 'luna', { y: 8.3, h: 7 }], [115.5, 'alma', { y: 17, h: 8 }], [184, 'luna', { y: 29.5, h: 6 }], [207, 'alma', { y: 42.7, h: 8 }]] },
+  svamptrippen: { nat: 0 }, // inget nät här, men hoppen får samma hjälp att landa
   konsert: { nat: 12, farg: ['#2a1a5e', '#2fd8ff'], portar: [[35, 'luna'], [102.8, 'alma'], [153.2, 'luna', LU], [212.5, 'alma']] },
   skuggstaden: { nat: 15, farg: ['#120c34', '#ffcc1f'], portar: [[35, 'luna'], [131.5, 'alma', { vand: 1 }], [241.6, 'luna', LU], [276, 'alma', LU], [404, 'luna', { vand: 1 }]] },
   morkskogen: { nat: 18, farg: ['#14403a', '#3af0d0'], portar: [[58.5, 'luna', LU], [108.6, 'alma'], [186, 'luna'], [303.5, 'alma', LU], [364, 'luna']] },

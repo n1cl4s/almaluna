@@ -268,4 +268,5 @@ Ingen bana ska gå att klara genom att bara hålla åt höger. `KRAV` i `src/ban
 - **`portar`**: systerportar (`src/systerport.js`). `[x, vem]`, och `{ luft: 1 }` om den hänger mellan två studsar. Vartannat Luna och Alma, så att man måste byta.
 - En studs i rätt tid når alltid nästa hylla (`hylla`), och tajmingen är snällare precis efter ett återkast (`snall`). Därför går det inte att köra fast.
 - Plattor som försvinner: sätt `flyktig` om ingen ska kastas tillbaka dit, eller använd `vantar` så att den väntar in dem.
+- Banor utan mark under sig (Molnriket): `U.mark` måste vara startmolnets höjd vid starten, annars börjar man under banan när man kommer från kartan.
 - Prov: `node test/kor.mjs krav <bana>` spelar först som någon som bara håller åt höger (får inte klara banan) och sedan som en ovan spelare (ska klara den). `FRO=2` ger en annan ovan spelare.
