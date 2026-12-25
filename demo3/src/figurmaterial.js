@@ -78,7 +78,7 @@ const ansikte = (c, A) => `float ax = abs(q.x), sx = q.x < 0. ? -1. : 1., fr = s
 
 // Ett enda material per flicka: hud, tyg, hår, skor, ögon och mun ritas i samma ljus som banan.
 export function figurMaterial(vem, data, ar, slinga = false) {
-  const c = UTSEENDE[vem], D = data.D, full = KVAL.niva === 'full', m = full ? new T.MeshPhysicalMaterial({ roughness: .7, metalness: 0, sheen: 1, sheenRoughness: .6 }) : new T.MeshStandardMaterial({ roughness: .7, metalness: 0 }), LA = D.up + D.fo, u = { ...sol, uMun: ar.uMun, uOga: ar.uOga, uTroja: ar.uTroja, uAnd: ar.uAnd, uTrojT: { value: trojtext(vem === 'alma' ? 'ALMA' : 'LUNA', vem === 'alma' ? '9' : '10') } };
+  const c = UTSEENDE[vem], D = data.D, full = !!KVAL.figur, m = full ? new T.MeshPhysicalMaterial({ roughness: .7, metalness: 0, sheen: 1, sheenRoughness: .6 }) : new T.MeshStandardMaterial({ roughness: .7, metalness: 0 }), LA = D.up + D.fo, u = { ...sol, uMun: ar.uMun, uOga: ar.uOga, uTroja: ar.uTroja, uAnd: ar.uAnd, uTrojT: { value: trojtext(vem === 'alma' ? 'ALMA' : 'LUNA', vem === 'alma' ? '9' : '10') } };
   m.onBeforeCompile = s => { s.uniforms.uKantL = kantljus.uKantL; s.uniforms.uKantF = kant.uKantF; s.uniforms.uKantT = kant.uKantT;
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${slinga ? 'attribute vec4 lo; varying vec4 vLo;' : 'attribute vec4 fx; uniform float uAnd;'} varying vec3 vB; varying vec2 vFx;`)
