@@ -1,5 +1,5 @@
 // Äventyrsbanorna: Skolgården + sex egna världar. Varje bana har sin egen form, sina hinder och sin dekor.
-import * as T from 'three'; import { Bygg, laga } from './bygge.js'; import { byggBana } from './bana.js'; const PI = Math.PI, { sin, cos, abs } = Math; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { trad } from './trad.js'; import { pirat } from './pirat.js'; import { xzone } from './xzone.js'; import { djungel } from './gruva.js'; import { emporia } from './resa.js'; import { skog } from './skog.js'; import { mansjo } from './mansjo.js'; import { klockgrotta } from './grotta.js'; import { molnriket } from './moln.js'; import { svamptrippen } from './svamp.js'; import { skateparken } from './skatepark.js'; import { cykelturen } from './cykel.js'; import { konserten } from './konsert.js'; import { skuggstaden } from './skuggstad.js'; import { godisdalen } from './godis.js'; import { chokladfabriken } from './choklad.js'; import { glassberget } from './glass.js'; import { sockervaddsmolnen } from './sockervadd.js'; import { bakverken } from './bakverk.js'; import { morkskogen } from './morkskog.js';
+import * as T from 'three'; import { Bygg, laga } from './bygge.js'; import { byggBana } from './bana.js'; const PI = Math.PI, { sin, cos, abs } = Math; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { trad } from './trad.js'; import { pirat } from './pirat.js'; import { xzone } from './xzone.js'; import { djungel } from './gruva.js'; import { emporia } from './resa.js'; import { skog } from './skog.js'; import { mansjo } from './mansjo.js'; import { klockgrotta } from './grotta.js'; import { molnriket } from './moln.js'; import { svamptrippen } from './svamp.js'; import { skateparken } from './skatepark.js'; import { cykelturen } from './cykel.js'; import { konserten } from './konsert.js'; import { skuggstaden } from './skuggstad.js'; import { godisdalen } from './godis.js'; import { chokladfabriken } from './choklad.js'; import { glassberget } from './glass.js'; import { sockervaddsmolnen } from './sockervadd.js'; import { bakverken } from './bakverk.js'; import { morkskogen } from './morkskog.js'; import { stund } from './stund.js';
 
 // ---- små dekorsnickerier som återanvänds ----
 function glödsvamp(v, x, z, s = 1, f1 = '#e8457a', lys = '#ff8ad8') { const y = v.markYZ(x, z), B = v.b(x); B.ror(.15 * s, .25 * s, 1.5 * s, '#ffe6d8', 0, laga(x, y + .75 * s, z, 0, 0, (v.r() - .5) * .18), 12); B.lagg(new T.SphereGeometry(1.05 * s, 20, 10, 0, PI * 2, 0, PI * .56).scale(1, .6, .85), f1, 0, laga(x, y + 1.35 * s, z)); for (let i = 0; i < 8; i++) { const az = i * 2.4, el = .35 + .45 * ((i * 3) % 4) / 3, cx = cos(az) * cos(el), cy = sin(el), cz = sin(az) * cos(el); B.klot(s * (.09 + .05 * (i % 3)), '#fff0fa', 0, laga(x + cx * 1.02 * s, y + 1.35 * s + cy * .6 * s, z + cz * .85 * s), 1); } v.glöd(x, y + 1.55 * s, z + .7, 2.0 * s, lys); }
@@ -144,7 +144,7 @@ function drom(scen) {
 
 // rus: true slår på ruset (src/rus.js), och världen bestämmer hur det ser ut
 const ALLA = [
-  { id: 'skolgard', rus: true, namn: 'Skolgården', färg: '#62c845', bygg: scen => byggBana(scen), tema: TEMAN.skolgard, vidare: 'skatepark' },
+  { id: 'skolgard', rus: true, namn: 'Skolgården', färg: '#62c845', bygg: scen => stund(scen, byggBana(scen), 'skolgard'), tema: TEMAN.skolgard, vidare: 'skatepark' },
   { id: 'djungel', namn: 'Djungelruinerna', färg: '#27b9ee', bygg: scen => djungel(scen), tema: TEMAN.djungel },
   { id: 'pirat', namn: 'Pirathavet', färg: '#ff9a5a', bygg: scen => pirat(scen), tema: TEMAN.pirat },
   { id: 'sno', namn: 'Snötopparna', färg: '#7ab4ff', bygg: scen => sno(scen), tema: TEMAN.sno },
@@ -161,12 +161,12 @@ const ALLA = [
   { id: 'skatepark', rus: true, namn: 'Skateparken', färg: '#25d0e0', bygg: scen => skateparken(scen), tema: TEMAN.skatepark, vidare: 'emporia' },
   { id: 'cykel', namn: 'Cykelturen', färg: '#8ccbee', bygg: scen => cykelturen(scen), tema: TEMAN.cykel, vidare: 'xzone' },
   { id: 'konsert', namn: 'Konserten', färg: '#ff3f9a', bygg: scen => konserten(scen), tema: TEMAN.konsert, vidare: 'skuggstaden' },
-  { id: 'godis', namn: 'Lösgodisdalen', färg: '#ff5a8a', bygg: scen => godisdalen(scen), tema: TEMAN.godis, vidare: 'choklad' },
-  { id: 'choklad', rus: 'choklad', namn: 'Chokladfabriken', färg: '#c8763a', bygg: scen => chokladfabriken(scen), tema: TEMAN.choklad, vidare: 'glass' },
-  { id: 'glass', rus: true, namn: 'Glassberget', färg: '#4ab8ff', bygg: scen => glassberget(scen), tema: TEMAN.glass, vidare: 'sockervadd' },
+  { id: 'godis', namn: 'Lösgodisdalen', färg: '#ff5a8a', bygg: scen => stund(scen, godisdalen(scen), 'godis'), tema: TEMAN.godis, vidare: 'choklad' },
+  { id: 'choklad', rus: 'choklad', namn: 'Chokladfabriken', färg: '#c8763a', bygg: scen => stund(scen, chokladfabriken(scen), 'choklad'), tema: TEMAN.choklad, vidare: 'glass' },
+  { id: 'glass', rus: true, namn: 'Glassberget', färg: '#4ab8ff', bygg: scen => stund(scen, glassberget(scen), 'glass'), tema: TEMAN.glass, vidare: 'sockervadd' },
   { id: 'sockervadd', rus: 'sockervadd', namn: 'Sockervaddsmolnen', färg: '#ff8ac8', bygg: scen => sockervaddsmolnen(scen), tema: TEMAN.sockervadd, vidare: 'bakverk' },
   { id: 'bakverk', rus: 'choklad', namn: 'Bakverken', färg: '#ff9ab8', bygg: scen => bakverken(scen), tema: TEMAN.bakverk, vidare: 'lysskog' },
-  { id: 'skuggstaden', rus: true, namn: 'Staden upp och ner', färg: '#e0263a', bygg: scen => skuggstaden(scen), tema: TEMAN.skuggstad, vidare: 'morkskogen' },
+  { id: 'skuggstaden', rus: true, namn: 'Staden upp och ner', färg: '#e0263a', bygg: scen => stund(scen, skuggstaden(scen), 'skuggstaden'), tema: TEMAN.skuggstad, vidare: 'morkskogen' },
   { id: 'morkskogen', rus: true, namn: 'Mörkskogen', färg: '#3af0d0', bygg: scen => morkskogen(scen), tema: TEMAN.morkskogen },
   { id: 'emporia', namn: 'Emporia', färg: '#e2a83e', bygg: scen => emporia(scen), tema: TEMAN.emporia, vidare: 'cykel' },
 ];

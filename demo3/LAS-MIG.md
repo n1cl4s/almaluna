@@ -80,6 +80,7 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 - Vardagen är lugn och topparna stora: vanliga hopp och landningar skakar inte, men höga fall, perfekta studsar, systerkast och träffar gör det. Håll isär dem när nya effekter läggs till.
 - Kameran (`narbild` i `src/main.js`) går nära när man står lugnt utan fara, och backar direkt när man springer. Figurerna ritas 1,2 gånger större än sin kropp i spelet, utom när de hänger eller cyklar (`kam.stor`).
 - Systrarnas egna konster (`egen` i `src/spelare.js`): bytknappen en andra gång i luften. Alma dyker rakt ner och studsar högre på det hon träffar, Luna får en vindpuff uppåt. En gång per lufttur.
+- Det stora ögonblicket (`src/stund.js`): en knapp nära målet, och sedan växer något stort upp, en bit per taktslag. `stund(scen, bana, id)` läggs runt banan i `src/banor.js`, och bitarna för varje bana ligger i `SCENER`. Prov: `node test/kor.mjs stund glass`.
 - Stjärnvägen (`src/stjarnvag.js`): var tionde perfekta studs i en kombo tänder sex stjärnor ovanför banan. Bara perfekta studsar bär dit. Prov: `node test/kor.mjs stjarnvag sockervadd`.
 - Tummen: `src/tumme.js`. Vibrationer: `src/hand.js` (bara Android). Prov: `node test/kor.mjs kansla skolgard`.
 - Proven körs med `node test/kor.mjs robot` och `node test/kor.mjs rok` (kräver playwright).
