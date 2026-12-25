@@ -122,7 +122,7 @@ Katten Lo är den röda tråden, och den berättas utan ord (`src/lo.js`, `SCENE
 1. **Skolgården**: Lo springer före, jagar en ljusprick och ramlar ner i en portal.
 2. **Extreme Zone**: tjejerna ramlar igenom på samma sätt.
 3. **Konserten**, sist i Drömlandet: de ser Lo precis framför målet, men han ramlar vidare till Mardrömsvärlden.
-4. **Skuggslottet**, sista banan i Mardrömsvärlden: där sitter han i en bur hos Skuggkungen. I slutet av Nattemporia ser man kungen flyga iväg med buren. När Lo är fri blir kungen liten, och alla tre lyfts hem till Malmös karta (`NER` och `upp` i `main.js`).
+4. **Skuggslottet**, sista banan i Mardrömsvärlden: där sitter han i en bur hos Skuggkungen. I slutet av Nattemporia ser man kungen flyga iväg med buren. När Lo är fri blir kungen liten, och alla tre lyfts upp till Hemresan (`upp` i `main.js`), som slutar på Malmös karta (`NER`).
 
 Lo är gjord efter en film av den riktiga katten: gräddvit bengal med bruna moln, randiga ben, randig panna och mörk ringad svans. Formen skulpteras sist i `verktyg/forma.js`, pälsen och rörelserna finns i `src/katt.js`. Står han still ser han sig om, nosar i marken, tittar upp och slingrar med svansen.
 
@@ -209,6 +209,10 @@ Värld 2, bana 6 (`src/konsert.js`). Varje studs landar på ett taktslag i låte
 ## Drömlandets karta
 
 Kartan finns i två delar i `src/karta.js`: Malmö och drömlandet (`src/kartdrom.js`, sex svävande öar). `alma3d-varld` i webbläsarens lagring säger vilken som visas, och `#dromkarta` öppnar drömlandet direkt. Hålet efter Godislandet leder dit. En ö låses upp när banan före är klar, och då växer bron dit fram.
+
+## Hemresan
+
+`src/hemresa.js` (`#hemresan`) är slutet på berättelsen och kommer efter Skuggslottet. Det är mest film (`film: true` i `banor.js` gömmer poäng och mätare): upp ur hålet på Extreme Zone, tåget hem i soluppgången och Lo i korgen. Håller man hopp på tåget går det 2,4 gånger fortare. `lilaTag` i `taget.js` bygger tåget, både här och på vägen till Emporia. När Skuggslottet är klarat följer Lo med på alla kartor (`LO` i `karta.js`). Prov: `node test/kor.mjs hemresa skuggslottet`.
 
 ## Mardrömsvärlden
 

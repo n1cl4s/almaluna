@@ -13,6 +13,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #slojd{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 44%,#0000 44%,#0a10347a 100%)}
 #hud{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left));right:max(18px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;pointer-events:none;opacity:0;transform:translateY(-14px);transition:opacity .5s,transform .5s}
 .spelar #hud{opacity:1;transform:none}
+.filmbana #stj,.filmbana #ord,.filmbana #power,.filmbana #kombo,.filmbana #tid{display:none!important}
 .bricka{display:flex;align-items:center;gap:7px;color:#fff;font-weight:800;font-size:26px;font-variant-numeric:tabular-nums;filter:drop-shadow(0 2px 3px #17305088)}
 .bricka svg{width:34px;height:34px;transition:transform .16s cubic-bezier(.3,1.9,.5,1)}.bricka.pop svg{transform:scale(1.35) rotate(14deg)}
 #app svg{width:29px;height:29px;opacity:.62;filter:grayscale(1) brightness(2.2);transition:all .4s}#kombo{position:fixed;left:50%;top:max(12%,64px);transform:translate(-50%,0) scale(.6);font-weight:900;font-size:clamp(24px,5vh,44px);color:#fff;text-shadow:0 3px 0 #e0487c,0 6px 14px #20305a88;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s cubic-bezier(.3,1.9,.5,1);z-index:5;white-space:nowrap}#kombo.pa{opacity:1;transform:translate(-50%,-12px) scale(1)}#kombo.stor{color:#ffe14a;text-shadow:0 3px 0 #b83a10,0 6px 16px #20305a99}
