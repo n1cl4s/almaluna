@@ -57,15 +57,15 @@ export function hund(v, a0, a1, mål) {
     const fort = min(1.35, 1 + (b.max - b.hp) * .12);
     // inne i arenan är man instängd tills hunden är besegrad
     if (b.st !== 'vanta' && !b.klar && S.dod <= 0) { laas = true; if (S.x < a0 + .4) { S.x = a0 + .4; S.vx = max(0, S.vx); } if (S.x > a1 - .4) { S.x = a1 - .4; S.vx = min(0, S.vx); } }
-    if (b.st === 'vanta') { if (S.x > a0 + 2.5 && S.dod <= 0) { ga('vral'); mot(); c.skak(.5); c.ljud.pang(); } }
+    if (b.st === 'vanta') { if (S.x > a0 + 2.5 && S.dod <= 0) { ga('vral'); mot(); c.skak(.5); c.ljud.vid(b.x).pang(); } }
     else if (b.st === 'vral') { if (b.t < .9) mot(); if (b.t > 1.25) ga('jaga'); }
     else if (b.st === 'jaga') {
       if (abs(S.x - mid) > 1.2 && b.hgt <= 0) mot();
       const sp = (b.hgt > 0 ? 8.4 : 4.6) * fort; b.x += b.dir * sp * dt; b.ph += dt * 9 * fort;
-      if (b.hgt > 0 || b.vy > 0) { b.hgt += b.vy * dt; b.vy -= 26 * dt; if (b.hgt <= 0) { b.hgt = 0; b.vy = 0; b.hopp++; c.skak(.22); c.ljud.land?.(1, true); c.P.damm?.(b.x, v.mark(b.x), 8, 1); if (b.hopp % 3 === 0) { ga('skall'); c.ljud.pang(); } } }
+      if (b.hgt > 0 || b.vy > 0) { b.hgt += b.vy * dt; b.vy -= 26 * dt; if (b.hgt <= 0) { b.hgt = 0; b.vy = 0; b.hopp++; c.skak(.22); c.ljud.vid(b.x).land(1, true); c.P.damm?.(b.x, v.mark(b.x), 8, 1); if (b.hopp % 3 === 0) { ga('skall'); c.ljud.vid(b.x).pang(); } } }
       else if ((b.nasta -= dt) <= 0) { b.vy = 9.6; b.hgt = .01; b.nasta = .95 / fort; }
     }
-    else if (b.st === 'skall') { mot(); if (b.t > 1 / Math.sqrt(fort)) { if (fas() >= 2) { nyVag(b.x + b.dir * 1.6, b.dir); if (fas() >= 3) nyVag(b.x - b.dir * 1.6, -b.dir); c.skak(.4); c.ljud.pang(); } ga('jaga'); } }
+    else if (b.st === 'skall') { mot(); if (b.t > 1 / Math.sqrt(fort)) { if (fas() >= 2) { nyVag(b.x + b.dir * 1.6, b.dir); if (fas() >= 3) nyVag(b.x - b.dir * 1.6, -b.dir); c.skak(.4); c.ljud.vid(b.x).pang(); } ga('jaga'); } }
     else if (b.st === 'yr') { b.hgt = max(0, b.hgt - dt * 6); if (b.t > 1.5) { b.inv = .45; mot(); ga('jaga'); } }
     else if (b.st === 'dod') { b.dod += dt; g.rotation.z = min(PI, b.dod * 4) * -b.dir; g.position.y += dt * (3 - b.dod * 9); if (b.dod > 1.1) g.visible = false; laas = false; }
     if (b.inv > 0) b.inv -= dt;
