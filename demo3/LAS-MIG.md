@@ -121,7 +121,7 @@ Katten Lo är den röda tråden, och den berättas utan ord (`src/lo.js`, `SCENE
 
 1. **Skolgården**: Lo springer före, jagar en ljusprick och ramlar ner i en portal.
 2. **Extreme Zone**: tjejerna ramlar igenom på samma sätt.
-3. **Konserten**, sist i Drömlandet: de ser Lo bakom målet, men han ramlar vidare till Mardrömsvärlden.
+3. **Konserten**, sist i Drömlandet: de ser Lo precis framför målet, men han ramlar vidare till Mardrömsvärlden.
 4. **Skuggslottet**, sista banan i Mardrömsvärlden: där hittar de honom. Banan är inte byggd än.
 
 Lo är gjord efter en film av den riktiga katten: gräddvit bengal med bruna moln, randiga ben, randig panna och mörk ringad svans. Formen skulpteras sist i `verktyg/forma.js`, pälsen och rörelserna finns i `src/katt.js`. Står han still ser han sig om, nosar i marken, tittar upp och slingrar med svansen.

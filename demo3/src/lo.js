@@ -3,7 +3,7 @@
 import * as T from 'three';
 const { sin, abs, max, min, exp, sign, random } = Math, mjuk = (a, b, k, dt) => a + (b - a) * (1 - exp(-k * dt)), ss = (a, b, x) => { const t = max(0, min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** platser: där han väntar. vid: hur långt tjejerna ska ha kommit när han försvinner. hal: portalens x */
-const SCENER = { skolgard: { platser: [13, 24.5, 39.5, 63.5, 77, 97, 119, 141, 160.2, 175.5, 196], vid: 189.5, hal: 206.6, prick: 1 }, konsert: { platser: [234.2], vid: 224.6, hal: 234.2 } };
+const SCENER = { skolgard: { platser: [13, 24.5, 39.5, 63.5, 77, 97, 119, 141, 160.2, 175.5, 196], vid: 189.5, hal: 206.6, prick: 1 }, konsert: { platser: [228.4], vid: 220.6, hal: 228.4 } };
 export const harLo = id => !!SCENER[id];
 export function loHistoria({ lo, scen, P, ljud, halet, mark, saktare }) {
   const HAL = new T.Mesh(halet.geometry, halet.material); HAL.visible = false; HAL.renderOrder = 1; scen.add(HAL); const PR = new T.Mesh(new T.SphereGeometry(.075, 14, 10), new T.MeshBasicMaterial({ color: '#c8fff2', fog: false })); PR.visible = false; scen.add(PR);
