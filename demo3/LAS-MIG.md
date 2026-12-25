@@ -122,7 +122,7 @@ Katten Lo är den röda tråden, och den berättas utan ord (`src/lo.js`, `SCENE
 1. **Skolgården**: Lo springer före, jagar en ljusprick och ramlar ner i en portal.
 2. **Extreme Zone**: tjejerna ramlar igenom på samma sätt.
 3. **Konserten**, sist i Drömlandet: de ser Lo precis framför målet, men han ramlar vidare till Mardrömsvärlden.
-4. **Skuggslottet**, sista banan i Mardrömsvärlden: där hittar de honom. Banan är inte byggd än.
+4. **Skuggslottet**, sista banan i Mardrömsvärlden: där sitter han i en bur hos Skuggkungen. I slutet av Nattemporia ser man kungen flyga iväg med buren. När Lo är fri blir kungen liten, och alla tre lyfts hem till Malmös karta (`NER` och `upp` i `main.js`).
 
 Lo är gjord efter en film av den riktiga katten: gräddvit bengal med bruna moln, randiga ben, randig panna och mörk ringad svans. Formen skulpteras sist i `verktyg/forma.js`, pälsen och rörelserna finns i `src/katt.js`. Står han still ser han sig om, nosar i marken, tittar upp och slingrar med svansen.
 
@@ -211,6 +211,14 @@ Värld 2, bana 6 (`src/konsert.js`). Varje studs landar på ett taktslag i låte
 Kartan finns i två delar i `src/karta.js`: Malmö och drömlandet (`src/kartdrom.js`, sex svävande öar). `alma3d-varld` i webbläsarens lagring säger vilken som visas, och `#dromkarta` öppnar drömlandet direkt. Hålet efter Godislandet leder dit. En ö låses upp när banan före är klar, och då växer bron dit fram.
 
 ## Mardrömsvärlden
+
+De tre sista banorna delar `src/mardkit.js` (himmel, golv, studsnoder, takt, återstarter). `src/skuggkung.js` är kungen och buren.
+
+- **Nöjesfältet** (`src/nojesfalt.js`): karusellhästar i takt, åktur i berg- och dalbana (`SP` är spåret, `GLAPP` och `BOM` hindren) och ett pariserhjul som bär en över toppen.
+- **Nattemporia** (`src/nattemporia.js`): neonbokstäver som bara bär när de lyser, ljuskronor, nattvakter med ficklampor, hiss till taket.
+- **Skuggslottet** (`src/skuggslott.js`): böcker som blir en trappa, pendlar, och bossen. Kungen faller i takt och skickar vågor man hoppar över. När han är yr och platt studsar man på honom, tre gånger. Runda två glider han som en pöl, runda tre faller kristaller. Dör man behåller man träffarna.
+
+Prov: `node test/kor.mjs mardslut nojesfaltet|nattemporia|skuggslottet` spelar banan från början till slut.
 
 Tredje kartan (`src/kartmard.js`, direkt med `#mardkarta`). Hålet efter Konserten leder dit, och en ring bredvid Konserten på drömkartan. `BYGGDA` säger hur många av banorna som finns, resten av öarna är låsta.
 

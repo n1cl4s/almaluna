@@ -116,6 +116,12 @@ TEMAN.bakverk = { ...TEMAN.godis, fog: '#d8f0e4', sol: '#fff0cc', fyll: '#c8e4ff
 TEMAN.planen = { ...TEMAN.skatepark };
 // Mörkskogen: turkos natt med magenta och glöd
 TEMAN.morkskogen = { ...TEMAN.godis, fog: '#1a4a5a', sol: '#b8e8ff', fyll: '#8a7aff', shaft: '#7affe0', partikel: { f: ['#3af0d0', '#ffb53a', '#8a6aff'], pol: '#c8fff0' } };
+// Nöjesfältet: magenta natt med glödlampor
+TEMAN.nojesfaltet = { ...TEMAN.godis, fog: '#5a1a4a', sol: '#ffd0b0', fyll: '#c07aff', shaft: '#ff9ac0', partikel: { f: ['#ffc02a', '#ff5a8a', '#5ad0ff'], pol: '#ffe0f0' } };
+// Nattemporia: guld och bärnsten i mörkret
+TEMAN.nattemporia = { ...TEMAN.godis, fog: '#3a2018', sol: '#ffd8a0', fyll: '#ff9a5a', shaft: '#ffc87a', partikel: { f: ['#ffb83a', '#3ae0e0', '#ff5aa0'], pol: '#fff0d0' } };
+// Skuggslottet: lila kväll, och när Lo är fri blir det morgon
+TEMAN.skuggslottet = { ...TEMAN.godis, fog: '#1e1040', sol: '#d8c8ff', fyll: '#8a5aff', shaft: '#c8a0ff', partikel: { f: ['#c8a0ff', '#ff9ae0', '#8ad8ff'], pol: '#f0e0ff' } };
 
 // ---- filmbildens färger ----
 // Varje tema har ett film-block. Det som inte står där tas ur STANDARD. Färgerna är linjära [r, g, b] och får gå över 1.
@@ -153,6 +159,9 @@ const FILM = {
   choklad: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { pa: 0 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } }, // inne i fabriken
   glass: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.74, .90, 1], styrka: .20 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
   bakverk: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .88, .66], styrka: .24 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
+  nojesfaltet: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .6, .8], styrka: .10 }, bloom: { troskel: .6, styrka: .07 }, vinjett: { styrka: .5, farg: [.34, .16, .42] }, grade: { gronTillRod: 0 } },
+  nattemporia: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .78, .4], styrka: .10 }, bloom: { troskel: .6, styrka: .07 }, vinjett: { styrka: .55, farg: [.26, .16, .22] }, grade: { gronTillRod: 0 } },
+  skuggslottet: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.72, .56, 1], styrka: .10 }, bloom: { troskel: .6, styrka: .07 }, vinjett: { styrka: .5, farg: [.20, .16, .40] }, grade: { gronTillRod: 0 } },
   morkskogen: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.35, 1, .85], styrka: .16 }, bloom: { troskel: .6, styrka: .06 }, vinjett: { styrka: .5, farg: [.20, .30, .50] }, grade: { gronTillRod: 0 } },
   sockervadd: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .72, .50], styrka: .30 }, bloom: { styrka: .026 }, grade: { gronTillRod: 0 } },
   pirat: { dis: { fjarr: [.87, .39, .19], sol: [1.25, .62, .24] }, stral: { farg: [1, .48, .16] }, grade: { gronTillRod: 0 } },

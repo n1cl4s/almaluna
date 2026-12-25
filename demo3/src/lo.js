@@ -3,15 +3,16 @@
 import * as T from 'three';
 const { sin, abs, max, min, exp, sign, random } = Math, mjuk = (a, b, k, dt) => a + (b - a) * (1 - exp(-k * dt)), ss = (a, b, x) => { const t = max(0, min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** platser: där han väntar. vid: hur långt tjejerna ska ha kommit när han försvinner. hal: portalens x */
-const SCENER = { skolgard: { platser: [13, 24.5, 39.5, 63.5, 77, 97, 119, 141, 160.2, 175.5, 196], vid: 189.5, hal: 206.6, prick: 1 }, konsert: { platser: [228.4], vid: 220.6, hal: 228.4 } };
+const SCENER = { skolgard: { platser: [13, 24.5, 39.5, 63.5, 77, 97, 119, 141, 160.2, 175.5, 196], vid: 189.5, hal: 206.6, prick: 1 }, konsert: { platser: [228.4], vid: 220.6, hal: 228.4 }, nattemporia: { platser: [], styrd: 1 }, skuggslottet: { platser: [], styrd: 1 } };
 export const harLo = id => !!SCENER[id];
-export function loHistoria({ lo, scen, P, ljud, halet, mark, saktare }) {
+// styrd: banan bestämmer själv var Lo är, genom bana.loNu() som ger { x, y, z, vx, dir, luft, skala, vrid } eller null
+export function loHistoria({ bana, lo, scen, P, ljud, halet, mark, saktare }) {
   const HAL = new T.Mesh(halet.geometry, halet.material); HAL.visible = false; HAL.renderOrder = 1; scen.add(HAL); const PR = new T.Mesh(new T.SphereGeometry(.075, 14, 10), new T.MeshBasicMaterial({ color: '#c8fff2', fog: false })); PR.visible = false; scen.add(PR);
   const jama = () => { ljud.jama(); lo.jama(); };
   const L = { x: 3, y: 0, vx: 0, vy: 0, dir: 1, luft: 0, jam: 0, lage: 'borta', T: 0 }; let D = null;
   return { L, lo, get borta() { return L.lage === 'borta'; },
-    borja(id) { D = SCENER[id] || null; const x = D ? id === 'skolgard' ? 3 : D.platser[0] : 0; Object.assign(L, { x, y: D ? mark(x) : 0, vx: 0, vy: 0, dir: id === 'skolgard' ? 1 : -1, luft: 0, jam: 0, lage: D ? 'vantar' : 'borta', T: 0 }); HAL.visible = PR.visible = false; lo.rot.visible = !!D; lo.rot.scale.setScalar(1.7); lo.rot.rotation.z = 0; },
-    steg(dt, t, S, spelar) { if (!D || L.lage === 'borta' && !HAL.visible) return; L.T += dt;
+    borja(id) { D = SCENER[id] || null; const x = D && !D.styrd ? id === 'skolgard' ? 3 : D.platser[0] : 0; Object.assign(L, { x, y: D ? mark(x) : 0, vx: 0, vy: 0, dir: id === 'skolgard' ? 1 : -1, luft: 0, jam: 0, lage: D ? 'vantar' : 'borta', T: 0 }); HAL.visible = PR.visible = false; lo.rot.visible = !!D && !D.styrd; lo.rot.scale.setScalar(1.7); lo.rot.rotation.z = 0; },
+    steg(dt, t, S, spelar) { if (D?.styrd) { const q = bana.loNu?.(); lo.rot.visible = !!q; L.lage = q ? 'styrd' : 'borta'; if (!q) return; L.x = q.x; L.y = q.y; L.luft = q.luft ? 1 : 0; lo.pos.set(q.x, q.y, q.z ?? -.6); lo.rot.scale.setScalar(1.7 * (q.skala || 1)); if (q.jama) jama(); lo.uppdatera(dt, q.vx || 0, q.dir || 1, L.luft, q.vy || 0); if (q.vrid !== undefined) lo.rot.rotation.y = q.vrid; return; } if (!D || L.lage === 'borta' && !HAL.visible) return; L.T += dt;
       if (L.lage === 'vantar') { const i = D.platser.findIndex(p => p > S.x + 3.2), mal = i < 0 ? D.platser.at(-1) : D.platser[i], d = mal - L.x; if (abs(d) > .25) { if (!L.jam) { L.jam = 1; if (abs(L.x - S.x) < 9 && spelar) jama(); } L.dir = sign(d); L.vx = mjuk(L.vx, L.dir * 9.5, 5, dt); } else { L.jam = 0; L.vx = mjuk(L.vx, 0, 18, dt); if (D.platser.length === 1) L.dir = -1; }
         if (spelar && S.x > D.vid) { L.lage = 'jagar'; L.T = 0; if (D.prick && (L.x < S.x + 3 || L.x > S.x + 12)) L.x = S.x + 5; jama(); HAL.position.set(D.hal, mark(D.hal) + .04, -.95); HAL.scale.set(.001, 1, .001); HAL.visible = true; PR.visible = !!D.prick; } }
       else if (L.lage === 'jagar') { const kvar = D.hal - 1.7 - L.x; L.dir = 1; L.vx = D.prick ? mjuk(L.vx, 11, 6, dt) : 0; if (D.prick ? kvar < 0 : L.T > .75) { L.lage = 'hoppar'; L.T = 0; L.vy = D.prick ? 5.2 : 6.2; L.vx = D.prick ? 3.4 : 0; jama(); saktare(); } }
