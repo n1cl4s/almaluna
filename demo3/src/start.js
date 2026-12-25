@@ -1,5 +1,5 @@
 // Startar kartan, eller den bana som står efter # i adressen. Båda ligger i samma fil men bara den ena körs.
-import { valdBana } from './adress.js';
+import './dev.js'; import { valdBana } from './adress.js';
 import { BANOR } from './banor.js';
 import { intro } from './intro.js';
 import './ljud.js'; // redan ett tryck på introfilmen väcker spelets ljud
