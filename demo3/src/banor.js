@@ -169,11 +169,11 @@ const ALLA = [
   { id: 'bakverk', rus: 'choklad', namn: 'Bakverken', färg: '#ff9ab8', bygg: scen => bakverken(scen), tema: TEMAN.bakverk, vidare: 'lysskog' },
   { id: 'skuggstaden', rus: true, namn: 'Staden upp och ner', färg: '#e0263a', bygg: scen => stund(scen, skuggstaden(scen), 'skuggstaden'), tema: TEMAN.skuggstad, vidare: 'morkskogen' },
   { id: 'morkskogen', rus: true, namn: 'Mörkskogen', färg: '#3af0d0', bygg: scen => morkskogen(scen), tema: TEMAN.morkskogen, vidare: 'nojesfaltet' },
-  { id: 'nojesfaltet', rus: true, namn: 'Nöjesfältet', färg: '#ff5a8a', bygg: scen => nojesfaltet(scen), tema: TEMAN.nojesfaltet, vidare: 'nattemporia' },
-  { id: 'nattemporia', rus: true, namn: 'Nattemporia', färg: '#ffb83a', bygg: scen => nattemporia(scen), tema: TEMAN.nattemporia, vidare: 'skuggslottet' },
+  { id: 'nojesfaltet', rus: true, namn: 'Nöjesfältet', färg: '#ff5a8a', bygg: scen => stund(scen, nojesfaltet(scen), 'nojesfaltet'), tema: TEMAN.nojesfaltet, vidare: 'nattemporia' },
+  { id: 'nattemporia', rus: true, namn: 'Nattemporia', färg: '#ffb83a', bygg: scen => stund(scen, nattemporia(scen), 'nattemporia'), tema: TEMAN.nattemporia, vidare: 'skuggslottet' },
   { id: 'skuggslottet', rus: true, namn: 'Skuggslottet', färg: '#8a4af0', bygg: scen => skuggslottet(scen), tema: TEMAN.skuggslottet, vidare: 'hemresan' },
   { id: 'hemresan', film: true, namn: 'Hemresan', färg: '#8886dc', bygg: scen => hemresan(scen), tema: TEMAN.hemresan },
-  { id: 'emporia', namn: 'Emporia', färg: '#e2a83e', bygg: scen => emporia(scen), tema: TEMAN.emporia, vidare: 'cykel' },
+  { id: 'emporia', namn: 'Emporia', färg: '#e2a83e', bygg: scen => stund(scen, emporia(scen), 'emporia'), tema: TEMAN.emporia, vidare: 'cykel' },
 ];
 // Krav: `nat` = så mycket kraft det kostar att missa och fångas av nätet (då slungas man tillbaka dit man var).
 // Godislandet är snällt, sedan blir det svårare och svårare. Ingen bana ska gå att klara genom att bara hålla åt höger: node test/kor.mjs krav
