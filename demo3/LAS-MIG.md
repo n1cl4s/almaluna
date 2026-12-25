@@ -92,18 +92,22 @@ Materialet (`src/figurmaterial.js`) har två nivåer. Telefonen får mjukt ljus 
 - Kameran (`narbild` i `src/main.js`) går nära när man står lugnt utan fara, och backar direkt när man springer. Figurerna ritas 1,2 gånger större än sin kropp i spelet, utom när de hänger eller cyklar (`kam.stor`).
 - Systrarnas egna konster (`egen` i `src/spelare.js`): bytknappen en andra gång i luften. Alma dyker rakt ner och studsar högre på det hon träffar, Luna får en vindpuff uppåt. En gång per lufttur.
 - Det stora ögonblicket (`src/stund.js`): en knapp nära målet, och sedan växer något stort upp, en bit per taktslag. `stund(scen, bana, id)` läggs runt banan i `src/banor.js`, och bitarna för varje bana ligger i `SCENER`. Prov: `node test/kor.mjs stund glass`.
-- Tummen: `src/tumme.js`. Vibrationer: `src/hand.js` (bara Android). Prov: `node test/kor.mjs kansla skolgard`.
+- Tummen: `src/tumme.js`. Pilen man trycker på gäller alltid, och att tummen rullar vänder aldrig: det krävs ett snabbt drag eller att man kommer över till den andra pilen. Ett nytt tryck gäller även om telefonen glömde säga att det förra släpptes. Vibrationer: `src/hand.js` (bara Android). Prov: `node test/kor.mjs kansla skolgard`.
 - Proven körs med `node test/kor.mjs robot` och `node test/kor.mjs rok` (kräver playwright).
 
 ## Hjärtan och kraft
 
 - `src/energi.js`: varje tjej har egen kraft och egna hjärtan. Båda syns hela tiden, den man spelar är störst. Man börjar varje bana med två hjärtan (`HSTART`) och kan ha högst sex (`HMAX`).
 - **Fyra hjärtan att hämta per bana** läggs ut av `byggHj` i `src/main.js`, på platser där det annars ligger en stjärna, så att de alltid går att nå. En bana kan bestämma själv med `bana.hjartan = [[x, y], …]`. Den man spelar just då får hjärtat.
+- **Hundra samlade ger ett nytt liv**: räknaren uppe till vänster visar det man samlar (stjärnor, mynt, ljus), aldrig hoppoängen, och hjärtat bredvid fylls på. Vid 100 (`LIV` i `src/main.js`) blir det ett hjärta till, eller så kommer systern tillbaka om hon är borta. Räknaren följer med mellan banorna (`alma3d-samlat`), men börjar man om en bana gäller det man hade när den började. Prov: `node test/kor.mjs liv skolgard`.
+- **Två glaslådor per bana** (`LADOR`): missar man den första står den andra en bra bit längre fram. Är båda slut visar systerns ruta en stjärna, och då är det bara ett nytt liv som hämtar henne.
 - **Svimma**: när kraften är slut vinglar hon och lägger sig ner (`svimma` i `src/poser.js`). Med hjärtan kvar vaknar hon med full kraft. Annars tar systern över tills glaslådan är krossad, och då kommer hon tillbaka med ett hjärta. Är båda slut börjar banan om.
 
 ## Hinder och vem man är
 
 Inget hinder får kräva en viss tjej eller att man står still och väntar. Ringarna i Klockgrottan och Molnriket går igång när man springer över dem, vem man än är: gongen öppnar porten, kristallerna växer till en väg och snurran startar vinden. Tunna moln löses upp under båda, och vinden bär båda så länge man håller in hopp. Undantaget är Svamptrippen, där bytet är själva spelidén. Vid taggportarna i Den lysande skogen kommer de skuggdjur man sprungit förbi fram till porten (`kalla` i `src/skogsliv.js`), så att man aldrig behöver leta sig tillbaka.
+
+På kartan flyttas tjejerna till närmaste fria ruta om de hamnar där det inte går att gå (`friPlats` och `losgor` i `src/karta.js`).
 
 ## Vägen mellan banorna
 

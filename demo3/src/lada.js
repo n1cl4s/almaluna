@@ -19,7 +19,7 @@ export function glaslada(scen) {
   const S = Array.from({ length: 46 }, () => { const o = new T.Mesh(sg, sm); o.visible = false; scen.add(o); return { o, v: new T.Vector3(), r: new T.Vector3() }; });
   let tid = 0;
   return {
-    g, x: 0, y: 0, z: -.3,
+    g, x: 0, y: 0, z: -.3, pa: false,
     stall(x, y) { this.x = x; this.y = y; g.position.set(x, y, this.z); },
     kross() {
       g.visible = false; tid = 1.4; sm.opacity = .85;
