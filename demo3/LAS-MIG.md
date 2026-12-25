@@ -59,11 +59,13 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 - **Studs på faror** (`parad` i `src/main.js`): trycker man Hopp i luften strax före en träff studsar man på faran. `S.bash` talar om det för den som träffade. Nattmalens frön och spottarnas kulor går i retur.
 - **Livet mellan systrarna** (`src/systrar.js`): Alma jonglerar och Luna sjunger när de stannar, hand i hand i lugna partier (`bana.lugn`), pekar på gömda rum, vinglar vid kanter, miner och slutdans.
 - **Gömda rum** (`src/gomda.js`): fyra nattglim per drömbana. De man hittat sparas i `alma3d-gomda` och bor vid banans början.
-- **Vatten**: allt djupt vatten går att simma i. Har vattnet `gift` simmar man på ytan och tappar tio procent i sekunden (`energi.GIFT`).
+- **Vatten**: allt djupt vatten går att simma i. Är det djupare än 1,9 m dyker hon och simmar under ytan (`dyksteg` i `src/spelare.js`), med samma rörelser som i Månsjön. Hopp nära ytan tar henne ut igen. Slemmet i Den lysande skogen och Klockgrottan är genomskinligt (`slemMaterial` i `src/bygge.js`, `slem: [ljus, mörk]` till `Varld`). Har vattnet `gift` tappar man tio procent i sekunden (`energi.GIFT`).
 
 ## Figurernas utseende och rörelser
 
 `verktyg/forma.js` skulpterar kropp, ansikte, hår och kläder (`npm run form`). Färgerna står i `UTSEENDE` i `src/figurmaterial.js` och de lösa hårslingorna byggs i `byggHar` i `src/flicka.js`. Danserna är nyckelposer (`DANSA`, `DANSL`) och gesterna när de står stilla ligger i `GEST`, allt i `src/poser.js`. Alla fotbollar kommer ur `src/fotboll.js`.
+
+Materialet (`src/figurmaterial.js`) har två nivåer. Telefonen får mjukt ljus i huden, våta ögon där reflexen följer solen, strån i håret och kantljus på skuggsidan. På `full` tillkommer vävda tyger, lyster i tyget, ljus genom näsa och fingrar och djup i ögat (`#ifdef FULL`). Rösterna Wee och Mums ligger i `src/wee.bin` och `src/mums.bin` och spelas av `ljud.rost`.
 
 - Ansiktena målas i `ansikte` i `src/figurmaterial.js`, direkt på huvudets form, så att ögon, fransar, bryn och mun är skarpa på alla avstånd. Måtten står i `ANS`. Båda ler med stängd mun. Blicken flyttar sig i små ögonkast och är inte låst mot kameran, så att de inte stirrar. Blick, blinkning, bryn och leende styrs av `uOga` och `uMun` från `flicka.js`.
 - Andningen räknas ut i `andas` i `flicka.js`. `puls` stiger när de springer och hoppar och sjunker på några sekunder, och styr hur fort och djupt de andas och om munnen är öppen. `and` (0 tomma lungor, 1 fulla) lyfter axlar, bröst och huvud, och `uAnd` vidgar bröstkorgen i `figurmaterial.js`. De börjar inte leka förrän de har hämtat andan (`systrar.js`).
@@ -93,6 +95,18 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 - Tummen: `src/tumme.js`. Vibrationer: `src/hand.js` (bara Android). Prov: `node test/kor.mjs kansla skolgard`.
 - Proven körs med `node test/kor.mjs robot` och `node test/kor.mjs rok` (kräver playwright).
 
+## Hjärtan och kraft
+
+- `src/energi.js`: varje tjej har egen kraft och egna hjärtan. Båda syns hela tiden, den man spelar är störst. Man börjar varje bana med två hjärtan (`HSTART`) och kan ha högst sex (`HMAX`).
+- **Fyra hjärtan att hämta per bana** läggs ut av `byggHj` i `src/main.js`, på platser där det annars ligger en stjärna, så att de alltid går att nå. En bana kan bestämma själv med `bana.hjartan = [[x, y], …]`. Den man spelar just då får hjärtat.
+- **Svimma**: när kraften är slut vinglar hon och lägger sig ner (`svimma` i `src/poser.js`). Med hjärtan kvar vaknar hon med full kraft. Annars tar systern över tills glaslådan är krossad, och då kommer hon tillbaka med ett hjärta. Är båda slut börjar banan om.
+
+## Vägen mellan banorna
+
+- Banorna i Malmö hänger ihop utan avbrott. Hålen leder till nästa världs karta.
+- I de andra världarna kommer man till kartan efter varje bana, och där byggs bron till nästa (`VIDARE` i `src/main.js`, `NYBRO` i `src/karta.js`).
+- Startbilden visas bara när man startar spelet. Mellan kartan och en bana visas `#ladd`: världens färg, en boll och ett paraply som studsar.
+
 ## Mål, luckor och bildkvalitet
 
 - **Mål** (`src/mal.js`): fyra per bana, i tabellen `MAL`: ordet, en kombo, tre luckor och en poäng. De sparas i webbläsaren (`alma3d-mal`) och visas i pausen, i slutet och på kartan.
@@ -100,6 +114,7 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 - **Poäng** (`src/poang.js`): samma logik som i Tony Hawk's Pro Skater 2 men med en tiondel så stora tal, så en kombo värd en miljon där är värd 100 000 här. Varje trick har en baspoäng (en studs 10 till 50, mer ju längre och högre hoppet är), baspoängen läggs ihop och varje trick höjer multiplikatorn ett steg. Samma trick igen är värt 100, 75, 50, 25 och sedan 10 procent, och byter man syster räknas det som ett nytt trick. När kombon landar blir det summan gånger antalet trick. Blir man träffad är allt borta. I banorna: `q.poang(n, 'namn')` är ett trick, `q.poang(n)` under hundra läggs bara på summan. Prov: `SPEL.PO`.
 - **Kartan**: banor man klarat ligger kvar som portaler (`PORT` i `src/karta.js`).
 - **Bildkvaliteten** (`src/kvalitet.js`) väljs av spelet, aldrig av spelaren. Mobilen får `latt`: lika skarp som `full` men utan kontaktskuggor och bakgrundsoskärpa. Räcker inte bildtakten sänks först skärpan, sedan ritas skuggorna varannan bild, och sist går `sank()` ner ett steg. `?film=av|latt|full` finns bara för prov.
+- **Skärpan**: banan ritas i färre punkter än skärmen har (`pr`), och filmens sista steg räknar fram skärmens egna punkter (`skarp` i `src/film.js`). Varje kant följs i sin riktning och det som är nära vässas en aning. `SPEL.pr = 1.4` provar en lägre upplösning.
 - **Grafiken görs klar i förväg** (`src/forvarm.js`): hela banan ritas en gång bakom startbilden, även det dolda, så att shaders och bilder inte skapas mitt i spelet. Nästa bana görs klar lite i taget medan resultatet visas. Shaders måste göras klara mot filmens yta (`kompilera` i `src/film.js`), annars görs de om.
 - **Tappad grafik**: tar telefonen tillbaka grafiken pausas spelet och fortsätter när den är åter. Kommer den inte inom 2,5 sekunder laddas samma bana om, högst en gång per 20 sekunder.
 - **Tjejernas skuggor** ritas från en enklare form (`src/skugglod.js`). Själva figurerna är oförändrade.
@@ -163,9 +178,9 @@ Bubblor (`saga`) används bara för instruktioner, till exempel "Tryck på hopp 
 
 ## Fotbollsplanen
 
-`src/fotbollsplan.js` (`#planen`), en kort bana mellan Skateparken och tåget. Först till tre mål. Hoppknappen skjuter när man har bollen (kort tryck lågt, håll in högt), bytknappen passar till systern och man blir hon, och hoppar man på en hög boll nickar man. Målvakten hoppar i takt med musiken från det andra målet, och då kommer också försvararna. Efter tre mål öppnas grinden i målet och där är banans mål. Går det lång tid utan mål blir det lättare (`M.sen`).
+`src/fotbollsplan.js` (`#planen`) ligger direkt efter Skateparken. `planBygge` bygger planen och allt runt den, och Skateparken bygger samma sak i sin bortre ände (`PLANX`). De rullar fram till grinden, hoppar av och går in: bilden av den ena banan tonas över den andra (`tonaOver` i `src/main.js`), så att bytet inte syns.
 
-Banan kopplas till `main.js` med `passar`, `passa`, `medspelare` (var systern står) och `akt` (sparkpose och jubel). `src/bollplan.js` ritar det gula gallret, bågarna, konstgräset, husen och gräset framför, och Skateparken använder samma plan i bakgrunden. Prov: `node test/kor.mjs planen planen`.
+Det är straffar mot en vanlig målvakt, och ingen annan är på planen. Tjejerna får två skott var och måste göra ett mål var. Missar någon båda tappar hon ett hjärta och de börjar om. Pilarna siktar, håller man in hopp stiger siktet, och släpper man går skottet. Målvakten går efter siktet men ser det lite för sent (`MVSEN`), och hon når olika långt beroende på höjd (`nar`). Det går alltså att lura henne. Siffrorna står överst i filen. Prov som visar hur ofta olika skott går in: `NIVA=av node test/kor.mjs planen planen`.
 
 Målningarna i Extreme Zone ritas i `src/graffiti.js`, och rummens färger ligger i `RUM` i `src/xzone.js`.
 
