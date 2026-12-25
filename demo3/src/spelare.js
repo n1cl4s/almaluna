@@ -23,9 +23,12 @@ export class Spelare {
   get fonster() { return this.snall ? .30 : SMAL + (PERFEKT - SMAL) * Math.exp(-this.kedja / SVAR); }
   // perfekt timing: hopp precis vid nedslaget. Varje i rad ger lite högre hopp (bara på banor med rytm)
   itid() { return !!this.b.rytm && !this.spam && this.buf > 0 && this.buffert - this.buf <= this.fonster; }
-  perfekt() { const ny = ++this.kedja > this.topp; if (ny) this.topp = this.kedja; const a = this.vem === 'alma' ? 'luna' : 'alma'; this.slit[this.vem] = min(1, this.slit[this.vem] + ORK); this.slit[a] = max(0, this.slit[a] - VILAR); this.sikta(true); this.h.perfekt?.(this, this.kedja, ny); }
+  /** namn och bas: vad tricket heter och är värt, se poang.js. Utan namn är det en vanlig studs, bas 0 är inget trick alls */
+  perfekt(namn, bas) { const ny = ++this.kedja > this.topp; if (ny) this.topp = this.kedja; const a = this.vem === 'alma' ? 'luna' : 'alma'; this.slit[this.vem] = min(1, this.slit[this.vem] + ORK); this.slit[a] = max(0, this.slit[a] - VILAR); this.sikta(true); this.h.perfekt?.(this, this.kedja, ny, namn, bas); }
   // kombon är slut och räknas in, som när man landar ett trick
-  inkassera() { const n = this.topp; this.topp = this.kedja = 0; if (n >= 3) this.h.inkassera?.(this, n); }
+  inkassera() { const n = this.topp; this.topp = this.kedja = 0; if (n) this.h.inkassera?.(this, n); }
+  // kombon tappas: man ramlade innan den landade
+  tappa() { this.topp = this.kedja = 0; }
   // studsvägen: sikta på nästa studshinder. Perfekt studs ger rätt kraft och lite högre toppfart, men styra och träffa gör man själv
   sikta(perfekt, minst = 2) {
     this.sikte = null; const V = this.b.studsvag; if (!V || this.y > 30 && !this.b.torn || this.vx < -1) return;

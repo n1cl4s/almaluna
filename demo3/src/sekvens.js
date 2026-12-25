@@ -12,7 +12,7 @@ export function sekvenser(c) {
     { id: 'jakt', x0: 929, x1: 1002, d: .6, upp: .3, ton: 3, lager: 2, mal: 1, rakna: z => { if (S.x > 999 && !z.miss) z.n = 1; }, visa: z => z.miss ? '🚜 ✗' : z.n ? '🚜 ✓' : '🚜 ♥' },
   ];
   const el = document.getElementById('sek'); let nu = null, text = '';
-  const belona = (id, x, y) => { c.poang(500); c.visa(`${MARKEN[id][0]} ${MARKEN[id][1]}!  +500`); ljud.apple(); P.konfetti(x, y + 1, 50); nya.add(id); har[id] = 1; spar('alma3d-marken', har); };
+  const belona = (id, x, y) => { c.poang(500); c.visa(`${MARKEN[id][0]} ${MARKEN[id][1]}!`); ljud.apple(); P.konfetti(x, y + 1, 50); nya.add(id); har[id] = 1; spar('alma3d-marken', har); };
   // gömda guldstjärnor
   const gm = new T.MeshStandardMaterial({ color: '#ffd23f', emissive: '#c98a00', emissiveIntensity: .7, metalness: .6, roughness: .3 }), form = new T.Shape(); for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, R = i % 2 ? .24 : .55; form[i ? 'lineTo' : 'moveTo'](Math.cos(a) * R, Math.sin(a) * R); }
   const sg = new T.ExtrudeGeometry(form, { depth: .14, bevelThickness: .04, bevelSize: .04, bevelSegments: 2 }).center(), guld = (bana.hemliga || []).map(([x, y]) => { const o = new T.Mesh(sg, gm); o.position.set(x, y, -.1); scen.add(o); return { x, y, o, tagen: false }; });
@@ -25,7 +25,7 @@ export function sekvenser(c) {
     traff() { if (nu && nu.id === 'jakt') nu.miss = true; },
     stamp(h) { if (nu && nu.id === 'boll' && h.x > nu.x0 && h.x < nu.x1 && !nu.tagna?.has(h)) { (nu.tagna ||= new Set()).add(h); nu.n++; } },
     steg(dt, t, spelar) {
-      for (const g of guld) { if (g.tagen) continue; g.o.rotation.y = t * 2; g.o.position.y = g.y + .12 * sin(t * 3 + g.x); if (spelar && abs(S.x - g.x) < .8 && g.y > S.y - .4 && g.y < S.y + 2.1) { g.tagen = true; g.o.visible = false; c.poang(300); c.visa('Gömma hittad!  +300'); ljud.apple(); P.gnistor(g.x, g.y, 26, '#ffe27a', 6); if (guld.every(q => q.tagen)) belona('guld', g.x, g.y); } }
+      for (const g of guld) { if (g.tagen) continue; g.o.rotation.y = t * 2; g.o.position.y = g.y + .12 * sin(t * 3 + g.x); if (spelar && abs(S.x - g.x) < .8 && g.y > S.y - .4 && g.y < S.y + 2.1) { g.tagen = true; g.o.visible = false; c.poang(300); c.visa('Gömma hittad!'); ljud.apple(); P.gnistor(g.x, g.y, 26, '#ffe27a', 6); if (guld.every(q => q.tagen)) belona('guld', g.x, g.y); } }
       const z = spelar && S.y < 30 ? Z.find(q => S.x > q.x0 && S.x < q.x1) || null : null;
       if (z !== nu) { nu = z; if (z) { z.tagna = null; if (!z.klar) { z.n = 0; z.miss = false; z.start?.(z); c.visa(`${MARKEN[z.id][1]}!`); } } ljud.zon(z ? z.ton : 0); }
       api.kam = nu ? { d: nu.d, upp: nu.upp } : { d: 0, upp: 0 }; api.lager = nu ? nu.lager : 0;

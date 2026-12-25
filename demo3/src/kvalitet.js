@@ -2,9 +2,9 @@
 // Spelaren väljer aldrig något: spelet tar det enheten klarar. 'full' = allt, 'latt' = mobilens bild, lika skarp men utan de dyra delarna, 'av' = sista utvägen.
 // För prov går det att tvinga med ?film=av|latt|full i adressen (?film = full, ?film=0 och ?enkel = av).
 const NIVAER = {
-  av: { film: false, latt: false, ao: false, dof: false, stralSteg: 0, stralDel: 0, bloomNiva: 0, msaa: 0, skuggKarta: 1024, pxTak: 1.45e6, dukStorlek: 1024, tat: false },
-  latt: { film: true, latt: true, ao: false, dof: false, stralSteg: 20, stralDel: 4, bloomNiva: 3, msaa: 4, skuggKarta: 1536, pxTak: 1.45e6, dukStorlek: 2048, tat: false },
-  full: { film: true, latt: false, ao: true, dof: true, stralSteg: 40, stralDel: 3, bloomNiva: 5, msaa: 4, skuggKarta: 1536, pxTak: 1.45e6, dukStorlek: 2048, tat: true },
+  av: { film: false, latt: false, ao: false, dof: false, stralSteg: 0, stralDel: 0, bloomNiva: 0, msaa: 0, skuggKarta: 1024, pxTak: 1.45e6, utTak: 1.45e6, dukStorlek: 1024, tat: false },
+  latt: { film: true, latt: true, ao: false, dof: false, stralSteg: 20, stralDel: 4, bloomNiva: 3, msaa: 4, skuggKarta: 1536, pxTak: 1.45e6, utTak: 3.1e6, dukStorlek: 2048, tat: false },
+  full: { film: true, latt: false, ao: true, dof: true, stralSteg: 40, stralDel: 3, bloomNiva: 5, msaa: 4, skuggKarta: 1536, pxTak: 2.1e6, utTak: 3.8e6, dukStorlek: 2048, tat: true },
 }, STEG = ['av', 'latt', 'full'];
 const SANKT = 'alma3d-sankt'; // nivån spelet fått sänka till under det här besöket
 /** Kameralagret för allt genomskinligt i spelplanet (sken, ljusfrön, maneter, partiklar). Filmen ritar det efter oskärpan, se film.js. */
