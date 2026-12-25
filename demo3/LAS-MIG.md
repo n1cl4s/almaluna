@@ -101,6 +101,10 @@ Materialet (`src/figurmaterial.js`) har två nivåer. Telefonen får mjukt ljus 
 - **Fyra hjärtan att hämta per bana** läggs ut av `byggHj` i `src/main.js`, på platser där det annars ligger en stjärna, så att de alltid går att nå. En bana kan bestämma själv med `bana.hjartan = [[x, y], …]`. Den man spelar just då får hjärtat.
 - **Svimma**: när kraften är slut vinglar hon och lägger sig ner (`svimma` i `src/poser.js`). Med hjärtan kvar vaknar hon med full kraft. Annars tar systern över tills glaslådan är krossad, och då kommer hon tillbaka med ett hjärta. Är båda slut börjar banan om.
 
+## Hinder och vem man är
+
+Inget hinder får kräva en viss tjej eller att man står still och väntar. Ringarna i Klockgrottan och Molnriket går igång när man springer över dem, vem man än är: gongen öppnar porten, kristallerna växer till en väg och snurran startar vinden. Tunna moln löses upp under båda, och vinden bär båda så länge man håller in hopp. Undantaget är Svamptrippen, där bytet är själva spelidén. Vid taggportarna i Den lysande skogen kommer de skuggdjur man sprungit förbi fram till porten (`kalla` i `src/skogsliv.js`), så att man aldrig behöver leta sig tillbaka.
+
 ## Vägen mellan banorna
 
 - Banorna i Malmö hänger ihop utan avbrott. Hålen leder till nästa världs karta.
@@ -114,7 +118,7 @@ Materialet (`src/figurmaterial.js`) har två nivåer. Telefonen får mjukt ljus 
 - **Poäng** (`src/poang.js`): samma logik som i Tony Hawk's Pro Skater 2 men med en tiondel så stora tal, så en kombo värd en miljon där är värd 100 000 här. Varje trick har en baspoäng (en studs 10 till 50, mer ju längre och högre hoppet är), baspoängen läggs ihop och varje trick höjer multiplikatorn ett steg. Samma trick igen är värt 100, 75, 50, 25 och sedan 10 procent, och byter man syster räknas det som ett nytt trick. När kombon landar blir det summan gånger antalet trick. Blir man träffad är allt borta. I banorna: `q.poang(n, 'namn')` är ett trick, `q.poang(n)` under hundra läggs bara på summan. Prov: `SPEL.PO`.
 - **Kartan**: banor man klarat ligger kvar som portaler (`PORT` i `src/karta.js`).
 - **Bildkvaliteten** (`src/kvalitet.js`) väljs av spelet, aldrig av spelaren. Mobilen får `latt`: lika skarp som `full` men utan kontaktskuggor och bakgrundsoskärpa. Räcker inte bildtakten sänks först skärpan, sedan ritas skuggorna varannan bild, och sist går `sank()` ner ett steg. `?film=av|latt|full` finns bara för prov.
-- **Skärpan**: banan ritas i färre punkter än skärmen har (`pr`), och filmens sista steg räknar fram skärmens egna punkter (`skarp` i `src/film.js`). Varje kant följs i sin riktning och det som är nära vässas en aning. `SPEL.pr = 1.4` provar en lägre upplösning.
+- **Skärpan**: banan ritas i färre punkter än skärmen har (`pr`), och filmens sista steg räknar fram skärmens egna punkter (`skarp` i `src/film.js`). Varje kant följs i sin riktning och det som är nära vässas en aning. `SPEL.pr = 1.4` provar en lägre upplösning. Jämna ytor hoppar över den dyra uträkningen. Vad enheten orkar sparas under besöket (`alma3d-takt`), så att nästa bana börjar där den förra slutade.
 - **Grafiken görs klar i förväg** (`src/forvarm.js`): hela banan ritas en gång bakom startbilden, även det dolda, så att shaders och bilder inte skapas mitt i spelet. Nästa bana görs klar lite i taget medan resultatet visas. Shaders måste göras klara mot filmens yta (`kompilera` i `src/film.js`), annars görs de om.
 - **Tappad grafik**: tar telefonen tillbaka grafiken pausas spelet och fortsätter när den är åter. Kommer den inte inom 2,5 sekunder laddas samma bana om, högst en gång per 20 sekunder.
 - **Tjejernas skuggor** ritas från en enklare form (`src/skugglod.js`). Själva figurerna är oförändrade.

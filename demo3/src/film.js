@@ -61,7 +61,10 @@ export function film(R, scen, cam, SOL, ljus, tjejer, niva) {
     void lut(inout vec2 d, inout float len, float w, float a, float b, float c, float e, float g){ float dc = g - c, cb = c - b; d.x += (g - b) * w; float lx = clamp(abs(g - b) / max(max(abs(dc), abs(cb)), 1e-4), 0., 1.); len += lx * lx * w; dc = e - c; cb = c - a; d.y += (e - a) * w; float ly = clamp(abs(e - a) / max(max(abs(dc), abs(cb)), 1e-4), 0., 1.); len += ly * ly * w; }
     vec3 skarp(vec2 uv){ vec2 pp = uv / px - .5, f = fract(pp), o = (floor(pp) + .5) * px; vec3 t[12]; vec2 k[12]; float l[12];
       k[0] = vec2(0., -1.); k[1] = vec2(1., -1.); k[2] = vec2(-1., 0.); k[3] = vec2(0.); k[4] = vec2(1., 0.); k[5] = vec2(2., 0.); k[6] = vec2(-1., 1.); k[7] = vec2(0., 1.); k[8] = vec2(1.); k[9] = vec2(2., 1.); k[10] = vec2(0., 2.); k[11] = vec2(1., 2.);
-      for (int i = 0; i < 12; i++) { t[i] = tr(o + k[i] * px); l[i] = tl(t[i]); }
+      t[3] = tr(o); t[4] = tr(o + vec2(px.x, 0.)); t[7] = tr(o + vec2(0., px.y)); t[8] = tr(o + px); l[3] = tl(t[3]); l[4] = tl(t[4]); l[7] = tl(t[7]); l[8] = tl(t[8]);
+      // jämna ytor som himmel och mark behöver bara en vanlig mjuk förstoring. Det sparar det mesta av arbetet
+      float lo = min(min(l[3], l[4]), min(l[7], l[8])), hi = max(max(l[3], l[4]), max(l[7], l[8])); if (hi - lo < .022 + hi * .018) { vec3 c = mix(mix(t[3], t[4], f.x), mix(t[7], t[8], f.x), f.y); return c / (1. - min(max(c.r, max(c.g, c.b)), .985)); }
+      for (int i = 0; i < 12; i++) { if (i == 3 || i == 4 || i == 7 || i == 8) continue; t[i] = tr(o + k[i] * px); l[i] = tl(t[i]); }
       vec2 d = vec2(0.); float len = 0.; lut(d, len, (1. - f.x) * (1. - f.y), l[0], l[2], l[3], l[7], l[4]); lut(d, len, f.x * (1. - f.y), l[1], l[3], l[4], l[8], l[5]); lut(d, len, (1. - f.x) * f.y, l[3], l[6], l[7], l[10], l[8]); lut(d, len, f.x * f.y, l[4], l[7], l[8], l[11], l[9]);
       float r = dot(d, d); d = r < 3e-5 ? vec2(1., 0.) : d * inversesqrt(r); len *= .5; len *= len; float st = 1. / max(abs(d.x), abs(d.y)); vec2 l2 = vec2(1. + (st - 1.) * len, 1. - .5 * len); float lob = .5 - .29 * len, clp = 1. / lob;
       vec3 c = vec3(0.), mn = min(min(t[3], t[4]), min(t[7], t[8])), mx = max(max(t[3], t[4]), max(t[7], t[8])); float w = 0.;
