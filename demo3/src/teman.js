@@ -110,6 +110,8 @@ TEMAN.choklad = { ...TEMAN.godis, fog: '#ffd9a8', sol: '#fff0d4', fyll: '#fff0dc
 TEMAN.glass = { ...TEMAN.godis, fog: '#8fdcff', sol: '#fff6e4', fyll: '#8fc8ff', shaft: '#dff4ff', partikel: { f: ['#ffffff', '#ff8ab0', '#8ae0ff'], pol: '#ffffff' } };
 // Sockervaddsmolnen: kvällssol, rosa och lila
 TEMAN.sockervadd = { ...TEMAN.godis, fog: '#ffc0c8', sol: '#ffe0b8', fyll: '#b8a0ff', shaft: '#ffd8b0', partikel: { f: ['#ff9cc8', '#ffffff', '#8ad0ff'], pol: '#ffffff' } };
+// Bakverken: mintgrön morgon och gräddvitt
+TEMAN.bakverk = { ...TEMAN.godis, fog: '#d8f0e4', sol: '#fff0cc', fyll: '#c8e4ff', shaft: '#fff4d8', partikel: { f: ['#ffffff', '#fff0d8', '#ffd0dc'], pol: '#ffffff' } };
 
 // ---- filmbildens färger ----
 // Varje tema har ett film-block. Det som inte står där tas ur STANDARD. Färgerna är linjära [r, g, b] och får gå över 1.
@@ -145,6 +147,7 @@ const FILM = {
   godis: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .87, .58] }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
   choklad: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { pa: 0 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } }, // inne i fabriken
   glass: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.74, .90, 1], styrka: .20 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
+  bakverk: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .88, .66], styrka: .24 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
   sockervadd: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .72, .50], styrka: .30 }, bloom: { styrka: .026 }, grade: { gronTillRod: 0 } },
   pirat: { dis: { fjarr: [.87, .39, .19], sol: [1.25, .62, .24] }, stral: { farg: [1, .48, .16] }, grade: { gronTillRod: 0 } },
   sno: { dis: { fjarr: [.40, .58, .85], sol: [.70, .90, 1.05] }, lov: { pa: 0 }, stral: { farg: [.58, .84, 1], styrka: .3 }, grade: { gronTillRod: 0 } },

@@ -79,6 +79,8 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 - Hopplogiken (`src/spelare.js`): mellan två studsar får man hoppa en gång från marken. Hoppar man två gånger i rad från marken räknas kombon in och tar slut (`frånMarken`). Ju längre kombo, desto snävare tajming: `fonster` går från `PERFEKT` till `SMAL` vid `SVAR` studsar.
 - Vardagen är lugn och topparna stora: vanliga hopp och landningar skakar inte, men höga fall, perfekta studsar, systerkast och träffar gör det. Håll isär dem när nya effekter läggs till.
 - Kameran (`narbild` i `src/main.js`) går nära när man står lugnt utan fara, och backar direkt när man springer. Figurerna ritas 1,2 gånger större än sin kropp i spelet, utom när de hänger eller cyklar (`kam.stor`).
+- Systrarnas egna konster (`egen` i `src/spelare.js`): bytknappen en andra gång i luften. Alma dyker rakt ner och studsar högre på det hon träffar, Luna får en vindpuff uppåt. En gång per lufttur.
+- Stjärnvägen (`src/stjarnvag.js`): var tionde perfekta studs i en kombo tänder sex stjärnor ovanför banan. Bara perfekta studsar bär dit. Prov: `node test/kor.mjs stjarnvag sockervadd`.
 - Tummen: `src/tumme.js`. Vibrationer: `src/hand.js` (bara Android). Prov: `node test/kor.mjs kansla skolgard`.
 - Proven körs med `node test/kor.mjs robot` och `node test/kor.mjs rok` (kräver playwright).
 
@@ -188,7 +190,9 @@ Bana 2 är Chokladfabriken (`src/choklad.js`): praliner över chokladfloden, rul
 
 Bana 3 är Glassberget (`src/glass.js`): studsa på glass, hal is med rullande kulor, mjukglass som växer när man står på den (`VAX`) och utför i backen. Backens form är punkterna i `PKT`, där `'g'` är ett gupp som skjuter iväg dem. `ak` styr farten (höger gasar, vänster bromsar). I isgrottan skakar istapparna (`TAPP`) innan de faller. Jättekulan (`JATTE`) växer på vägen och landar i struten vid målet. Tar energin slut fortsätter man från toppen eller från grottans ingång.
 
-Bana 4 är Sockervaddsmolnen (`src/sockervadd.js`): ett tivoli i molnen, också på takt. Studsarna ligger 7 m isär, för det är så långt en perfekt studs bär. Karusellhästarna (`HAST`) går upp och ner på fyra slag, vaddmaskinen (`spinn`) kastar iväg dem längst om man trycker vid pilen, och som vaddboll (`rulla`) studsar de av sig själva. Sockerstormen (`STORM`) håller lagom avstånd efter dem och blir en sockervadd på pinnen vid målet. Faller man tar ett stort moln emot. Prov: `node test/kor.mjs sockervadd sockervadd`. Bakverken är flyttade till bana 5.
+Bana 5 är Bakverken (`src/bakverk.js`): en klättring runt en jättetårta. Banan går åt höger, men väggen är en cylinder som vrids med kameran (`KAKA`), så det känns som ett torn. `torn: true` på banan låter den vara högre än 30 m. Vägen upp byggs av listorna `NODER`, `HYLLOR` och `HISS` högst upp i filen. Grädden (`C`) är både skyddsnät och jägare. Prov: `node test/kor.mjs bakverk bakverk`.
+
+Bana 4 är Sockervaddsmolnen (`src/sockervadd.js`): ett tivoli i molnen, också på takt. Studsarna ligger 7 m isär, för det är så långt en perfekt studs bär. Karusellhästarna (`HAST`) går upp och ner på fyra slag, vaddmaskinen (`spinn`) kastar iväg dem längst om man trycker vid pilen, och som vaddboll (`rulla`) studsar de av sig själva. Sockerstormen (`STORM`) håller lagom avstånd efter dem och blir en sockervadd på pinnen vid målet. Faller man tar ett stort moln emot. Prov: `node test/kor.mjs sockervadd sockervadd`. 
 
 - **Spöket** (`src/spoke.js`): det snabbaste varvet på varje bana sparas och springer bredvid nästa gång som en flicka av ljus. Tiden visas i mål. Cykelturen och Emporia är undantagna. Prov: `node test/kor.mjs spoke sockervadd`.
 - **Sparningen**: världen och banan sparas när en bana börjar (`sparaPlats`), och banan räknas som klarad redan i mål (`sparaMal`), så att man kan stänga av när som helst.
