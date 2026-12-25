@@ -146,6 +146,11 @@ export const ljud = {
   // kombon räknas in: poängen tickar upp och kassan plingar
   inkassera(n) { this.sp(t => { const L = stege(t, 64), m = min(n, 16), d = .036; smack(t, .22); for (let i = 0; i < m; i++) ton(f(L[i]), t + .06 + i * d, .035, .055, 'square', ut); const e = t + .1 + m * d; [6, 7, 9].forEach((q, i) => marimba(L[q], e + i * .05, .17, .5)); ton(f(L[9]), e, .7, .05, 'triangle'); ton(f(L[11]), e + .05, .7, .035, 'sine'); bongo(e, 220, .24); if (n >= 10) publik(e, 1.1, .10); }); },
   // kombon tappad: skivan stannar
+  // svimma: en mjuk vissling som sjunker ihop och en dämpad duns när hon lägger sig. vakna: tre ljusa toner uppåt
+  svimma() { this.sp(t => { ton(720, t, .75, .07, 'triangle', ut, 250); ton(726, t, .75, .05, 'sine', klangTill, 250); sus(t + .74, .16, .12, 420, 160, .8); ton(120, t + .74, .22, .16, 'sine', ut, 58); [0, 1, 2].forEach(i => marimba(91 - i * 2, t + 1.0 + i * .15, .05, .5)); }); },
+  vakna() { this.sp(t => { const L = stege(t, 67); [0, 2, 4, 7].forEach((q, i) => marimba(L[q], t + i * .07, .17, .5)); ton(f(L[7] + 12), t + .26, .7, .05, 'sine', klangTill); }); },
+  // hjärtat: två hjärtslag och en varm klang
+  hjarta() { this.sp(t => { const L = stege(t, 60); ton(92, t, .16, .30, 'sine', ut, 52); ton(92, t + .17, .20, .24, 'sine', ut, 50); [0, 2, 4].forEach((q, i) => { ton(f(L[q] + 12), t + .20 + i * .05, 1.1, .055, 'sine', klangTill); marimba(L[q] + 12, t + .20 + i * .05, .15, .6); }); ton(f(L[7] + 12), t + .38, 1.3, .06, 'sine', klangTill); }); },
   tappad() { this.sp(t => { ton(330, t, .45, .10, 'sawtooth', ut, 42); sus(t, .4, .10, 2400, 180, 1.4); bongo(t + .1, 95, .3); }); },
   tickar(brattom) { this.sp(t => { bongo(t, brattom ? 620 : 480, .13); marimba(brattom ? 91 : 86, t, .05, .1); }); },
   // fröken pratar: mjuka stavelser utan ord
