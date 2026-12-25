@@ -65,12 +65,12 @@ export function konserten(scen) {
   { const B = b(0); for (let i = 0; i < 9; i++) B.ror(.42, .46, 9, i % 2 ? '#7a1238' : '#94183f', 0, laga(-7.4 + i * .74, 4.4, -2.4 + .16 * sin(i * 2.1)), 12); for (const [x, y, w, h] of [[2.4, 0, 1.4, 1.0], [3.7, 0, 1.0, 1.3], [2.5, 1.0, 1.0, .7]]) B.lada(w, h, 1.0, '#262a38', 4, laga(x, y + h / 2, -2.4), .05).lada(w + .02, .06, 1.02, '#c8ced8', 4, laga(x, y + h - .1, -2.4), .01); }
 
   v.port(231, 0, '#ffd23f', '#ff3f9a'); const U = v.slut(); U.mark = v.mark; for (const n of studsvag) if (n.y === undefined) n.y = n.p.y0;
-  let pos = 0, E = 0, sag = 0, hej = 0, sistT = 0, fest = 0; const KF = new T.Color(), A1 = new T.Color('#ffe6da'), F1 = new T.Color(), DM = new T.Color('#0a0618'), c3 = new T.Color(); const logg = U.logg = [];
+  let pos = 0, E = 0, hej = 0, sistT = 0, fest = 0; const KF = new T.Color(), A1 = new T.Color('#ffe6da'), F1 = new T.Color(), DM = new T.Color('#0a0618'), c3 = new T.Color(); const logg = U.logg = [];
   // tiden till de kommande taktslagen, så att en studs kan landa exakt på ett av dem
   U.takt = () => { const u = pos - floor(pos); return [(1 - u) * S - .045, S]; }; // .045: bilderna mellan nedslag och ljud
   return Object.assign(U, { rytm: true, hogt: true, fron: true, golvF: '#1a1430', studsvag, minK: 3.5, maxK: SLUT - 4, slut: 231, maxX: SLUT, lugn: () => false, oro: () => 0, sjunger() {}, inne: () => true, nu: () => [pos, E],
     ljus: () => { const s = exp(-(pos - floor(pos)) * 3.2); F1.set(NEON[floor(pos / 4) % 6]).lerp(c3.set('#b8a8ff'), .45); return { sol: 1.75 + .2 * s * E, fyll: 1.5 + .5 * s * (.3 + E), env: 1.0, solF: KF.copy(A1), fyllF: F1, dimma: DM }; },
-    vy: () => ({ d: -.5, upp: .3 }), ater() { hej = sag = fest = 0; E = 0; },
+    vy: () => ({ d: -.5, upp: .3 }), ater() { hej = fest = 0; E = 0; },
     tillbaka(P) { Object.assign(P, { x: clamp(P.trygg, 1, SLUT - 6), y: 0, vx: 0, vy: 0, p: null, mark: true, dod: 0, kedja: 0, topp: 0, sikte: null, sistNod: null }); },
     steg(dt, t, P, q) { const k = q.ljud.takten?.(); if (k && k.bpm === BPM) { const d = k.pos - pos; pos = abs(d) > 1 ? k.pos : pos + d; } else pos += dt / S; B0.value = pos; const u = pos - floor(pos), slag = exp(-u * 3.2);
       E = mjuk(E, fest ? 1 : clamp(P.kedja / 14), P.kedja ? 1.6 : .8, dt); E0.value = E; L0.value.y += dt; for (const o of FOLJ) o.position.x = q.kx; for (const f of RORL) f(dt);
@@ -80,5 +80,5 @@ export function konserten(scen) {
       for (const n of TA) if (n.slog) { n.slog = 0; L0.value.set(n.x, 0); logg.push([n.x, pos, P.kedja]); q.ljud.klockton?.(n.skala, .75); q.P.gnistor(n.x, .6, 8, NEON[floor(n.x) % 6], 4); }
       if (HAV.dv > 3) { HAV.dv = 0; q.P.konfetti(P.x, .2, 14); q.ljud.heja?.(); } HAV.dip = 0;
       const niv = P.kedja >= 12 ? 3 : P.kedja >= 8 ? 2 : P.kedja >= 4 ? 1 : 0; if (niv > sistT) { q.ljud.heja?.(); q.P.konfetti(P.x + 2, P.y + 2.5, 26 * niv); } sistT = niv; hej += dt;
-      const saga = [[1.5, 'Hör du? De ropar på oss!', 'alma'], [11, 'Känn takten!', 'luna'], [64, 'Wow, ett jättepiano!', 'alma'], [141, 'Publiken bär oss!', 'luna'], [205, 'Upp på discokulan!', 'alma']]; if (q.spelar && hej > .8 && sag < saga.length && P.x > saga[sag][0]) { q.saga(saga[sag][1], 2, saga[sag][2]); q.ljud.prat(6); sag++; } if (P.x > 219 && !fest) { fest = 1; q.P.konfetti(222, 7, 120); q.P.konfetti(216, 6, 80); q.ljud.heja?.(); } } });
+      if (P.x > 219 && !fest) { fest = 1; q.P.konfetti(222, 7, 120); q.P.konfetti(216, 6, 80); q.ljud.heja?.(); } } });
 }

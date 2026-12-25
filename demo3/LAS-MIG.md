@@ -111,6 +111,10 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 - **Farofärgen** är giftgrön.
 - **Ståposen** heter `HJALTE` i `src/poser.js`, och vinden i håret (`vi`) sitter i `src/flicka.js`. Efter `VANTA` sekunder (`src/systrar.js`) börjar de med boll och sång.
 
+## Pratbubblor
+
+Bubblor (`saga`) används bara för instruktioner, till exempel "Tryck på hopp för att skjuta!". Inget småprat och inga kommentarer om det man redan ser.
+
 ## Skateparken
 
 `src/skatepark.js`. Den kommer efter Skolgården och är byggd efter foton av den riktiga parken: en plan yta av ljus betong, låga pyramider, räcken med röda stolpar, lådor med röd kant och kvartsramper längs bortre sidan. Inga målningar, ingen publik på läktare. Betongen byter färg med `BET`.

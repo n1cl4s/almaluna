@@ -102,7 +102,7 @@ export function godisdalen(scen) {
 
   const HOPP = []; LASK.forEach(([a, c], k) => { for (let i = 0; i < (k ? 5 : 4); i++) { const B = new Bygg(900 + k * 9 + i), F = new Bygg(950); const f = ['#ffc21a', '#ff6a1f', '#8fd01f', '#ff4a72', '#ffe04a'][i]; fiskB(B, laga(0, 0, 0), f); F.klot(.09, '#2a1430', 0, laga(.98, .14, .33), 1); const g = new T.Group(); nat(B.geo(), GEL, g); nat(F.geo(), sm, g, false); scen.add(g); HOPP.push({ g, x: a + 3 + i * (c - a - 7) / (k ? 4 : 3), z: -3.4 - (i % 3) * 1.5, f: i * 1.3 + k, T: 2.6 + (i % 3) * .5, i: 0 }); } });
   v.port(404, 0, '#ff5a8a', '#ffe27a'); const U = v.slut(); U.mark = v.mark; U.hot = [];
-  let c = null, sag = 0, hej = 0, bub = 0, bT = 0, slut2 = 0; const DM = new T.Color('#ffd8d0'), S1 = new T.Color('#fff2dc'), F1 = new T.Color('#d89aff');
+  let c = null, hej = 0, bub = 0, bT = 0, slut2 = 0; const DM = new T.Color('#ffd8d0'), S1 = new T.Color('#fff2dc'), F1 = new T.Color('#d89aff');
   const small = S => { bub = 0; BU.visible = false; c?.P.gnistor(S.x, S.y + .8, 30, '#ff9ac8', 7); c?.P.ring(S.x, S.y + .8, '#ffd0e6', .5, 11); c?.ljud.hopp(true); };
   // inne i bubblan: håll in hopp för att stiga, släpp för att sjunka
   const flyg = (S, d) => { bT += d; S.vx = mjuk(S.vx, 7.4, 2.5, d); S.vy = mjuk(S.vy, S.hall ? 4.6 : -3.4, 3.2, d); S.x += S.vx * d; S.y += S.vy * d; if (S.y < .35) { S.y = .35; S.vy = max(1.2, -S.vy * .5); } if (S.y > 8.6) { S.y = 8.6; S.vy = min(0, S.vy); } S.dir = 1; S.mark = false; S.p = null; S.glid = false; S.buf = 0; S.trygg = S.x;
@@ -112,7 +112,7 @@ export function godisdalen(scen) {
   return Object.assign(U, { rytm: true, rus: true, nu: () => pos, hogt: true, fron: true, golvF: '#7ad89a', studsvag, minK: 3.5, maxK: SLUT - 4, slut: 404, maxX: SLUT, lugn: () => false, oro: () => 0, sjunger() {}, inne: () => true,
     ljus: () => ({ sol: 3.5, fyll: .62, env: .50, solF: S1, fyllF: F1, dimma: DM }),
     vy: x => { const u = ss(BUBB[0], BUBB[0] + 5, x) * (1 - ss(BUBB[1], BUBB[1] + 6, x)), k = ss(KANA[0] - 4, KANA[0] + 4, x) * (1 - ss(KANA[1] - 6, KANA[1], x)); return { d: .1 + 1.4 * u + .6 * k, upp: .4 - .9 * k }; },
-    ater() { sag = hej = bub = slut2 = 0; BU.visible = false; },
+    ater() { hej = bub = slut2 = 0; BU.visible = false; },
     tillbaka(P) { Object.assign(P, { x: clamp(P.trygg, 1, SLUT - 6), y: 0, vx: 0, vy: 0, p: null, mark: true, dod: 0, kedja: 0, topp: 0, sikte: null, sistNod: null }); bub = 0; BU.visible = false; },
     steg(dt, t, P, q) { c = q; const k = q.ljud.takten?.(); if (k && k.bpm === BPM) { const d = k.pos - pos; pos = abs(d) > 1 ? k.pos : pos + d; } else pos += dt / S; const slag = exp(-(pos - floor(pos)) * 3.2), gung = sin(pos * PI); // slag: ett på taktslaget, gung: vänster och höger varannat slag
       for (const { n, i, bas } of HISS) { const y = lyft(pos, i); n.p.vy = n.y + y - n.p.y0; n.p.y0 = n.y + y; n.g.position.y = bas + y; }
@@ -121,9 +121,9 @@ export function godisdalen(scen) {
       for (const s of SPRUT) if (s.dv > 3) { s.dv = 0; q.P.gnistor(P.x, -.6, 30, '#ffb83a', 8); q.P.gnistor(P.x, -.6, 14, '#ffffff', 6); q.ljud.plask(); } for (const s of SPRUT) s.dip = 0;
       for (const o of HOPP) { if (abs(o.x - q.kx) > 26) { o.g.visible = false; continue; } const u = ((t + o.f) % o.T) / o.T, s = u * o.T / 1.25; o.g.visible = s < 1; if (s < 1) { o.g.position.set(o.x - 1.7 + 3.4 * s, -1.7 + 4.2 * 4 * s * (1 - s) * .8, o.z); o.g.rotation.z = 1.15 - 2.3 * s; o.ner = 0; } else if (!o.ner) { o.ner = 1; q.P.gnistor(o.x + 1.7, -.7, 10, '#ffd06a', 4); } }
       for (const o of SURA) { o.g.position.y = o.y + .45 * sin(t * 1.3 + o.f); o.g.rotation.z = .25 * sin(t * 2 + o.f); }
-      if (!bub && q.spelar && P.mark && P.x > BUBB[0] && P.x < BUBB[0] + 6) { bub = 1; bT = 0; P.vy = 3; P.styr = d => flyg(P, d); q.ljud.virvel?.(); q.saga('Vi flyger i en bubbla!', 1.8, 'luna'); q.ljud.prat(7); }
+      if (!bub && q.spelar && P.mark && P.x > BUBB[0] && P.x < BUBB[0] + 6) { bub = 1; bT = 0; P.vy = 3; P.styr = d => flyg(P, d); q.ljud.virvel?.(); }
       if (!P.styr && q.spelar && P.y < 1.2 && P.vy < 1 && P.x > RADD - 1.2 && P.x < 294) { Object.assign(P, { mark: false, p: null, vy: 23.5, vx: P.x > 289 ? 5.4 : 7.6, dir: 1, sikte: null, trygg: RADD - 3 }); q.ljud.pang(); q.P.konfetti(P.x, .8, 40); q.P.gnistor(P.x, .6, 34, '#ffd23a', 9); q.skak(.4); }
       if (bub) { const f = q.FL[P.vem === 'alma' ? 'luna' : 'alma'].pos, X = (P.x + f.x) / 2, Y = (P.y + f.y) / 2 + .8; BU.visible = true; BU.position.set(X, Y, 0); BU.scale.setScalar(1.62 * ss(0, .5, bT) * (1 + .03 * sin(t * 6))); if (Math.random() < dt * 8) q.P.ny({ x: X - 1.4, y: Y - .6 + Math.random(), z: .3, vx: -.6, vy: .5, dr: .3, s: .16, a: .7, T: 1, f: '#ffc0dc' }); } else P.styr = null;
       if (P.rutsch && P.p && Math.random() < dt * 30) q.P.ny({ x: P.x - .3, y: P.y + .1, z: .3, vx: -2, vy: 1.5, g: 5, dr: .8, s: .10, a: 1, T: .5, f: Math.random() < .5 ? '#ffffff' : '#ff9ab4' });
-      hej += dt; const saga = [[1.5, 'Det luktar socker!', 'alma'], [14, 'Marken är av godis!', 'luna'], [56, 'Fruktläsk!', 'alma'], [211, 'Knallgodis!', 'luna'], [299, 'En kana av polkagris!', 'alma']]; if (q.spelar && !bub && hej > .8 && sag < saga.length && P.x > saga[sag][0]) { q.saga(saga[sag][1], 1.9, saga[sag][2]); q.ljud.prat(6); sag++; } } });
+      hej += dt; } });
 }

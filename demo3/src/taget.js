@@ -95,9 +95,9 @@ export function resan(tag, S) {
     else if (R.lage === 'kommer') { R.x = mix(BORT, X1, dampa(clamp(R.t / 3.6))); if (R.t >= 3.6) { ny('oppnar'); c.ljud.dorrar(); } }
     else if (R.lage === 'oppnar') { R.dorr = ss(0, .6, R.t); if (R.t > .5 && S0.x > X1 - 2.4 && S0.mark && S0.dod <= 0) { ny('kliver'); S0.fast = 1; } }
     else if (R.lage === 'kliver') { const d = X1 - S0.x; if (abs(d) > .12) { S0.vx = clamp(d * 5, -4.6, 4.6) || 0; if (abs(S0.vx) < 1.2) S0.vx = 1.2 * Math.sign(d); S0.x += S0.vx * dt; S0.dir = Math.sign(d); R.t = 0; } else { S0.x = X1; S0.vx = 0; S0.dir = 1; S0.z = -3.6 * ss(.05, .75, R.t); if (R.t > 1.0) { ny('stanger'); c.ljud.dorrar(); } } }
-    else if (R.lage === 'stanger') { R.dorr = 1 - ss(.15, .75, R.t); if (R.t > .95) { ny('aker'); c.ljud.tagsignal(); c.saga('Till Emporia!', 2.2, 'luna'); } }
+    else if (R.lage === 'stanger') { R.dorr = 1 - ss(.15, .75, R.t); if (R.t > .95) { ny('aker'); c.ljud.tagsignal(); } }
     else if (R.lage === 'aker') { R.x = X1 + plats(min(R.t, TT)); dunk -= abs(R.x - fx); if (dunk < 0) { dunk = 13; c.ljud.skarv(clamp((R.x - fx) / max(dt, .004) / FART, .2, 1)); } if (R.t >= TT) { R.x = X2; ny('framme'); c.ljud.dorrar(); } }
-    else if (R.lage === 'framme') { R.dorr = ss(.1, .7, R.t); if (R.t > .55) { S0.z = -3.6 * (1 - ss(.55, 1.25, R.t)); } if (R.t > 1.25) { S0.fast = 0; S0.z = 0; S0.trygg = X2; ny('star'); c.saga('Hyllie! Nu är vi framme!', 2.0, 'alma'); } }
+    else if (R.lage === 'framme') { R.dorr = ss(.1, .7, R.t); if (R.t > .55) { S0.z = -3.6 * (1 - ss(.55, 1.25, R.t)); } if (R.t > 1.25) { S0.fast = 0; S0.z = 0; S0.trygg = X2; ny('star'); } }
     else if (R.lage === 'star') { if (R.t > 2.2) { R.dorr = 1 - ss(2.2, 2.8, R.t); } if (R.t > 3.2) { ny('gar'); } }
     else if (R.lage === 'gar') { R.x = X2 + 3.2 * R.t * R.t; if (R.x > 430) ny('borta'); }
     R.fart = (R.x - fx) / max(dt, .004); const g = tag.g; g.visible = R.lage !== 'borta' && abs(R.x - v.KX) < 75; g.position.x = R.x; g.position.y = abs(R.fart) > 3 ? .018 * sin(R.x * 1.9) + .012 * sin(t * 23) : 0;
