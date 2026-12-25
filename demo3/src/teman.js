@@ -137,6 +137,7 @@ export const STANDARD = {
   grade: { skugga: [.86, .96, 1.20], ljus: [1.05, 1.0, .93], exp: 1.30, kurva: .38, gronTillRod: .20 },
   bloom: { troskel: .75, styrka: .055 },
   vinjett: { styrka: .34, farg: [0, 0, 0] },
+  bak: { farg: [.2, .2, .2], styrka: 0 }, // mellantonen bakom flickorna, så att de syns mot bakgrunden. Sätts per bana i BAK
   over: {}, // temavärden som läggs in av anpassaTeman i kvalitet.js
 };
 // morgonljuset på skolan är gjort för filmbilden. Emporiabanan börjar utanför skolan och har samma ljus
@@ -177,6 +178,11 @@ const FILM = {
 // Starkare ljus: djupare och färgstarkare skuggor, varmare högdagrar, tydligare solstrålar och mer glöd, lika mycket på varje bana
 const starkare = f => { const G = { ...STANDARD.grade, ...f.grade }, B = { ...STANDARD.bloom, ...f.bloom }, V = { ...STANDARD.stral, ...f.stral }, W = { ...STANDARD.vinjett, ...f.vinjett }; return { ...f, grade: { ...G, skugga: G.skugga.map((v, i) => v * [.84, .86, .93][i]), ljus: G.ljus.map((v, i) => v * [1.10, 1.075, 1.03][i]), kurva: G.kurva + .12 }, bloom: { ...B, styrka: Math.max(.040, B.styrka * 1.45), troskel: B.troskel * .94 }, stral: { ...V, styrka: V.styrka * 1.5 }, vinjett: { ...W, styrka: W.styrka + .05 } }; };
 for (const id in FILM) { const t = TEMAN[id], f = TEMAN[id].film = starkare(FILM[id]); t.solI *= 1.16; t.fyllI *= .84; if (f.over?.solI) f.over = { ...f.over, solI: f.over.solI * 1.12 }; }
+
+// Mellantonen bakom flickorna (film.js): [färg], hur mycket, och hur stark ljuskanten på kläderna är. Banor som saknas syns de redan bra på
+const BAK = { konsert: [[.20, .075, .27], .46, .5], nattemporia: [[.34, .17, .10], .52, .5], nojesfaltet: [[.30, .10, .36], .42, .45], skuggslottet: [[.17, .12, .42], .40, .45], morkskogen: [[.06, .25, .25], .38, .35], klockgrotta: [[.09, .18, .40], .36, .4], lysskog: [[.07, .26, .28], .34, .3], mansjo: [[.08, .20, .36], .30, .3], skuggstad: [[.17, .10, .34], .26, .35],
+  bakverk: [[.40, .20, .09], .52, -.85], sockervadd: [[.46, .13, .30], .44, -.85], svamptrippen: [[.10, .30, .36], .36, -.6], emporia: [[.30, .22, .16], .26, -.6], molnriket: [[.18, .30, .55], .26, -.6], glass: [[.20, .34, .52], .22, -.6] };
+for (const id in BAK) { const [farg, styrka, kant] = BAK[id]; TEMAN[id].film = { ...TEMAN[id].film, bak: { farg, styrka } }; TEMAN[id].kant = kant; }
 
 // Varifrån solen lyser, och var den syns på himlen.
 export const solen = tema => ({ ljus: [-.62, .60, .50], himmel: tema.film?.solHimmel || STANDARD.solHimmel });

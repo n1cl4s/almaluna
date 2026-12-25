@@ -7,7 +7,7 @@ const UTSEENDE = {
 };
 export const sol = { uSol: { value: new T.Vector3(.5, .7, .5).normalize() } }, kantljus = { uKantL: { value: new T.Vector3() } }; // kantljus runt flickorna, tänds i vatten och mörker så att de syns
 // färgen på det tunna motljuset längs kanten; Den lysande skogen byter den för varje del
-export const KANT_FARG = [.58, .50, .36], kant = { uKantF: { value: new T.Color(...KANT_FARG) } }; // samma för figurer, byggen och mark
+export const KANT_FARG = [.58, .50, .36], kant = { uKantF: { value: new T.Color(...KANT_FARG) }, uKantT: { value: 0 } }; // samma för figurer, byggen och mark
 
 // Mönster på kläderna, ritade i skarpa kanter direkt i materialet
 const topp = {
@@ -79,13 +79,13 @@ const ansikte = (c, A) => `float ax = abs(q.x), sx = q.x < 0. ? -1. : 1., fr = s
 // Ett enda material per flicka: hud, tyg, hår, skor, ögon och mun ritas i samma ljus som banan.
 export function figurMaterial(vem, data, ar, slinga = false) {
   const c = UTSEENDE[vem], D = data.D, full = KVAL.niva === 'full', m = full ? new T.MeshPhysicalMaterial({ roughness: .7, metalness: 0, sheen: 1, sheenRoughness: .6 }) : new T.MeshStandardMaterial({ roughness: .7, metalness: 0 }), LA = D.up + D.fo, u = { ...sol, uMun: ar.uMun, uOga: ar.uOga, uTroja: ar.uTroja, uAnd: ar.uAnd, uTrojT: { value: trojtext(vem === 'alma' ? 'ALMA' : 'LUNA', vem === 'alma' ? '9' : '10') } };
-  m.onBeforeCompile = s => { s.uniforms.uKantL = kantljus.uKantL; s.uniforms.uKantF = kant.uKantF;
+  m.onBeforeCompile = s => { s.uniforms.uKantL = kantljus.uKantL; s.uniforms.uKantF = kant.uKantF; s.uniforms.uKantT = kant.uKantT;
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${slinga ? 'attribute vec4 lo; varying vec4 vLo;' : 'attribute vec4 fx; uniform float uAnd;'} varying vec3 vB; varying vec2 vFx;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvB = position; ${slinga ? 'vLo = lo; vFx = vec2(mix(.70, 1., smoothstep(0., .4, lo.y)) * lo.z, 7.);' : `vFx = vec2(fx.x / 255., fx.y); if (fx.y > 1.5 && (fx.y < 2.5 || fx.y > 7.5)) { // bröstkorgen vidgas när de andas in, magen lite mindre
         float ab = (exp(-pow((position.y - ${f4(D.chest + (D.shY - D.chest) * .42)}) / .098, 2.)) + .42 * exp(-pow((position.y - ${f4(D.spine)}) / .060, 2.))) * (1. - smoothstep(${f4(D.shX * .72)}, ${f4(D.shX * 1.15)}, abs(position.x))) * uAnd; transformed += vec3(position.x * .13, .006, position.z * (position.z > 0. ? .27 : .10)) * ab; }`}`);
     s.fragmentShader = (full ? '#define FULL\n' : '') + s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vB; varying vec2 vFx; ${slinga ? 'varying vec4 vLo;' : ''} uniform vec3 uSol, uKantL, uKantF; uniform vec4 uMun, uOga; uniform float uTroja; uniform sampler2D uTrojT; float aoF, harF, hudF, tygF, glansF, tunnF, harS; vec3 ogaT, ogaB, ogaV, ogaL;
+      varying vec3 vB; varying vec2 vFx; ${slinga ? 'varying vec4 vLo;' : ''} uniform vec3 uSol, uKantL, uKantF; uniform vec4 uMun, uOga; uniform float uTroja, uKantT; uniform sampler2D uTrojT; float aoF, harF, hudF, tygF, glansF, tunnF, harS; vec3 ogaT, ogaB, ogaV, ogaL;
       float h21(vec2 p){ uvec2 q = uvec2(ivec2(p + 4096.5)); uint n = q.x * 1597334673u ^ q.y * 3812015801u; n = (n ^ (n >> 15u)) * 2246822519u; n ^= n >> 13u; return float(n & 0xffffffu) / 16777216.; }
       float brus(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
       float kant(float a, float b, float x){ float w = fwidth(x) * .8 + .0004; return smoothstep(a - w, a + w, x) * (1. - smoothstep(b - w, b + w, x)); }`)
@@ -127,7 +127,8 @@ export function figurMaterial(vem, data, ar, slinga = false) {
 #endif
         }
 #endif
-        float rim = pow(1. - nv, 3.2) * smoothstep(-.3, .7, dot(Nv, UPv) + .3) * aoF; reflectedLight.indirectDiffuse += rim * (min(uKantF, vec3(.7)) * (hudF * .30 + harF * .30 + tygF * .07 + .05) * smoothstep(-.35, .55, .25 - nl) + tygF * diffuseColor.rgb * .22); /* svagt: annars ser det ut som en vit kontur */
+        float rim = pow(1. - nv, 3.2) * smoothstep(-.3, .7, dot(Nv, UPv) + .3) * aoF; reflectedLight.indirectDiffuse += rim * (min(uKantF, vec3(.7)) * (hudF * .30 + harF * .30 + tygF * (.07 + max(0., uKantT)) + .05) * smoothstep(-.35, .55, .25 - nl) + tygF * diffuseColor.rgb * .22); /* svagt: annars ser det ut som en vit kontur */
+        if (uKantT < 0.) { float mk = 1. + uKantT * tygF * pow(1. - nv, 1.7); reflectedLight.indirectDiffuse *= mk; reflectedLight.directDiffuse *= mk; } /* ljusa banor: vita kläder blir mörkare mot kanten i stället */
         if (harF > .5) { vec3 Tn = normalize(-UPv + Nv * dot(UPv, Nv) + 1e-4), H = normalize(Lv + Vv); float s1 = dot(normalize(Tn + Nv * (.13 + harS * .20)), H), s2 = dot(normalize(Tn - Nv * (.10 - harS * .30)), H), g1 = pow(max(0., 1. - s1 * s1), 80.), g2 = pow(max(0., 1. - s2 * s2), 18.) * (1. + 1.1 * harS); reflectedLight.directSpecular *= .35; reflectedLight.directSpecular += (vec3(1., .96, .92) * g1 * .13 + ${C(c.hairHi)} * (g1 * .45 + g2 * .80)) * smoothstep(-.35, .6, nl) * mix(.35, 1., aoF); }`);
   };
   if (slinga) m.alphaToCoverage = true;
