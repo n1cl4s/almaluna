@@ -1,7 +1,7 @@
 // Bakverken, godislandets femte bana: man klättrar varv efter varv runt en jättetårta medan vispgrädden stiger underifrån.
 // Banan går åt höger som vanligt, men väggen bakom är en cylinder som vrids med kameran (x = R * vinkel). Därför känns det som att springa runt ett torn.
 // Delarna: fikabordet, tårtbottnarna, brödrosten, bullhjulen, plåthissarna, gräddjakten och toppen med ljusen och körsbäret.
-import * as T from 'three'; import { Bygg, laga, slump, tid, GLSL } from './bygge.js'; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { bana as flykt } from './studsvag.js'; import { MUSIK } from './musik.js';
+import * as T from 'three'; import { Bygg, laga, slump, tid, GLSL } from './bygge.js'; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { bana as flykt } from './studsvag.js'; import { vispen } from './vispen.js'; import { MUSIK } from './musik.js';
 const { sin, cos, PI, abs, min, max, floor, exp, random } = Math, mjuk = (a, b, k, dt) => a + (b - a) * (1 - exp(-k * dt)), clamp = (v, a = 0, b = 1) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const R = 13.5, VAGG = -2.9, BPM = MUSIK.bakverk.bpm, S = 60 / BPM, VIT = '#ffffff', GR = '#fff3dc', JORD = '#f0364e', MINT = '#8fe3c0', MARS = '#9fd86a', KANEL = '#a85a2a', DEG = '#f2cd94', CHOK = '#5a2c18', ROSA = '#ff9ab8', GUL = '#ffd25a';
 
@@ -87,14 +87,14 @@ export function bakverken(scen) {
   const VISP = new T.Group(); { const B = new Bygg(83); for (let k = 0; k < 7; k++) { const a = k / 7 * PI; let p = null; for (let i = 0; i <= 18; i++) { const t = i / 18 * PI, q = [cos(a) * sin(t) * 1.9, -cos(t) * 2.7 + 2.7, sin(a) * sin(t) * 1.9], s = [q[0], q[1], q[2]]; if (p) B.mellan(p, s, .07, .07, '#dfe4ec', 4, 6); p = s; } } B.ror(.36, .5, 1.1, '#c8ccd4', 4, laga(0, 5.7, 0), 18).ror(.55, .42, 5, '#e8404e', 4, laga(0, 8.6, 0), 20); nat(B.geo(), sm, VISP); VISP.rotation.z = .16; VISP.visible = false; scen.add(VISP); }
   const natp = v.platta({ x0: 20.2, x1: X1 + .4, y: C, typ: 'studs', studs: 20 });
 
-  v.port(X1 + 58, TOPP, GUL, '#ffffff'); const U = v.slut(); U.mark = v.mark; U.hot = [];
+  const PORT = v.port(X1 + 58, TOPP, GUL, '#ffffff'), BOSS = vispen(v, scen, sm, { x: X1 + 43, y: TOPP, a: X1 + 34, b: X1 + 52.5, mal: PORT }), strid = () => BOSS.vaken && !BOSS.klar; const U = v.slut(); U.boss = BOSS; U.strid = strid; U.mark = v.mark; U.hot = [];
   let c = null, sag = 0, hej = 0, langst = 0, pos = 0, jakt = 0, jT = 0, slapp = 0; const D1 = new T.Color('#d8f0e4'), D2 = new T.Color('#8a86d8'), DM = new T.Color(), S1 = new T.Color('#fff0cc'), S2 = new T.Color('#ffd0b0'), SF = new T.Color(), FF = new T.Color('#c8e4ff');
   const puff = (x, y, n, f, k = 1) => { for (let i = 0; i < n; i++) { const a = random() * 6.283; c?.P.ny({ x: x + cos(a) * .6, y: y + random() * .2, z: .4 + random() * .6, vx: cos(a) * 3.4 * k, vy: 2 + random() * 3.4 * k, g: 9, dr: .8, s: .16 + random() * .22, a: 1, T: .7, f }); } };
   const hyllaFore = x => HYLLOR.filter(q => q[0] + 1 < x).at(-1) || [2, 18, 0];
   U.takt = () => { const u = pos - floor(pos); return [(1 - u) * S - .045, S]; };
-  return Object.assign(U, { rytm: true, torn: true, nu: () => pos, hogt: true, fron: true, golvF: '#ffe8d0', studsvag, minK: 3.5, maxK: SLUT + 2, slut: X1 + 58, maxX: SLUT + 12, NODER, HYLLOR, PLAT, grad: () => C, lugn: () => false, oro: () => jakt === 1 ? .7 : 0, sjunger() {}, inne: () => true,
+  return Object.assign(U, { rytm: true, torn: true, nu: () => pos, hogt: true, fron: true, golvF: '#ffe8d0', studsvag, minK: 3.5, maxK: SLUT + 2, slut: X1 + 58, maxX: SLUT + 12, NODER, HYLLOR, PLAT, grad: () => C, lugn: () => false, oro: () => jakt === 1 || strid() ? .7 : 0, sjunger() {}, inne: () => true,
     ljus: () => { const h = uH.value; return { sol: mix(3.3, 2.9, h), fyll: mix(.78, .95, h), env: .52, solF: SF.copy(S1).lerp(S2, h), fyllF: FF, dimma: DM.copy(D1).lerp(D2, h) }; },
-    vy: x => { const j = jakt === 1 ? 1 : 0, f = ss(X1 + 10, X1 + 20, x) * (1 - ss(X1 + 40, X1 + 50, x)); return { d: 1.0 + .9 * j + 1.4 * f, upp: .5 + .5 * j + .9 * f }; },
+    vy: x => { const j = jakt === 1 ? 1 : 0, f = ss(X1 + 10, X1 + 20, x) * (1 - ss(X1 + 40, X1 + 50, x)); const B = strid() ? 1 : 0; return { d: 1.0 + .9 * j + 1.4 * f + 3.6 * B, upp: .5 + .5 * j + .9 * f + 1.5 * B }; },
     ater() { sag = hej = langst = jakt = jT = kors = 0; C = -7; VISP.visible = false; },
     fortsatt(P) { if (langst < 30) return false; const h = hyllaFore(langst); jakt = P.x > X1 ? 2 : 0; C = h[2] - 7; Object.assign(P, { x: h[0] + 1.2, y: h[2], vx: 0, vy: 0, mark: true, dod: 0, p: v.plattor.find(q => q.typ === 'sten' && abs(q.x0 - h[0]) < .1) || null, kedja: 0, topp: 0, trygg: h[0] + 1.2, sikte: null, sistNod: null, styr: null }); return true; },
     tillbaka(P) { const h = hyllaFore(P.x), X = h[0] + 1.2; C = min(C, h[2] - 7); Object.assign(P, { x: X, y: h[2], vx: 0, vy: 0, mark: true, dod: 0, p: v.plattor.find(q => q.typ === 'sten' && abs(q.x0 - h[0]) < .1) || null, kedja: 0, topp: 0, trygg: X, sikte: null, sistNod: null, styr: null }); },
