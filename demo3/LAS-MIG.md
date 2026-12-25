@@ -115,6 +115,17 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 
 `#dev` sist i adressen, eller fem snabba tryck på tassräknaren på kartan, slår av och på det (`src/dev.js`). Alla banor är öppna, och knappen DEV på kartan visar en lista där man startar vilken bana som helst eller byter karta. Framsteg, mål, mynt, gömda nattglim och spöken sparas inte så länge det är på.
 
+## Berättelsen: Lo
+
+Katten Lo är den röda tråden, och den berättas utan ord (`src/lo.js`, `SCENER`).
+
+1. **Skolgården**: Lo springer före, jagar en ljusprick och ramlar ner i en portal.
+2. **Extreme Zone**: tjejerna ramlar igenom på samma sätt.
+3. **Konserten**, sist i Drömlandet: de ser Lo bakom målet, men han ramlar vidare till Mardrömsvärlden.
+4. **Skuggslottet**, sista banan i Mardrömsvärlden: där hittar de honom. Banan är inte byggd än.
+
+Djuret i Mörkskogen är skuggan av en liten mus, inte en katt, så att ingen tror att de hittat Lo för tidigt. Prov: `node test/kor.mjs lo skolgard`.
+
 ## Klockorna i första världen
 
 Första världen har ingen boss, den går på tid. Tiderna står i `TIDER` i `src/klockan.js`.

@@ -155,6 +155,8 @@ export const ljud = {
   fladder() { this.sp(t => { for (let i = 0; i < 9; i++) sus(t + i * .055, .05, .05, 1500 + random() * 900, 700, 1); }); },
   motor(v) { this.sp(t => { ton(62 + random() * 9, t, .13, .10 * v, 'sawtooth', ut, 48); sus(t, .1, .05 * v, 900, 500, .8); }); },
   krasch() { this.sp(t => { sus(t, .7, .3, 1800, 180, .5, 'lowpass'); ton(90, t, .5, .2, 'sawtooth', ut, 30); }); },
+  pip() { this.sp(t => { for (const d of [0, .14, .24]) ton(2100 + d * 1500, t + d, .09, .05, 'sine', ut, 2900); }); },
+  lagfall() { this.sp(t => { sus(t, .8, .14, 2600, 300, 1.4); ton(900, t, .75, .06, 'triangle', ut, 140); }); },
   jama() { this.sp(t => { const o = ton(620, t, .34, .07, 'sawtooth', ut, 480); o.frequency.cancelScheduledValues(t); o.frequency.setValueAtTime(520, t); o.frequency.linearRampToValueAtTime(860, t + .12); o.frequency.linearRampToValueAtTime(560, t + .34); }); },
   pang() { this.sp(t => { bongo(t, 150, .42); bongo(t + .05, 105, .30); sus(t, .09, .13, 1500, 420, .8); ton(520, t + .03, .20, .07, 'triangle', ut, 150); marimba(60, t, .16); }); }, kluck() { this.sp(t => { sus(t, .07, .06, 1200, 500, 1.2); ton(420 + random() * 200, t, .06, .03, 'sine', ut, 780); }); },
   // hjulen mot betongen, och metallen när man glider på räcket

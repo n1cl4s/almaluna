@@ -1,4 +1,4 @@
-// Mörkskogen: går den att klara med och utan perfekta studsar, hinner djuret aldrig ta den som springer, och blir det en kattunge?   node test/kor.mjs morkskog morkskogen
+// Mörkskogen: går den att klara med och utan perfekta studsar, hinner djuret aldrig ta den som springer, och blir det en mus?   node test/kor.mjs morkskog morkskogen
 export default async ({ p }) => {
   await p.waitForFunction('window.SPEL && SPEL.S', null, { timeout: 90000 });
   const r = await p.evaluate(() => { const G = SPEL, S = G.S; G.hand = true; const spela = perfekt => { if (G.lage !== 'spel') G.borja(); G.igen(); S.styr = null; let T = 0, kombo = 0, skador = 0, nara = 99, fast = null, vatten = 0, uv = 0, djur = 0; const sist = [0, 0], J = G.bana.SK, var_ = [], vx = []; G.ned.h = 1;
