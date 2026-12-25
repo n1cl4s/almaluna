@@ -1,5 +1,5 @@
 // Startar kartan, eller den bana som står efter # i adressen. Båda ligger i samma fil men bara den ena körs.
-import './dev.js'; import { valdBana } from './adress.js';
+import './utmaning.js'; import './dev.js'; import { valdBana } from './adress.js';
 import { BANOR } from './banor.js';
 import './ljud.js'; // redan det första trycket väcker spelets ljud
 // Från kartan till en bana laddas sidan inte om: då skulle webbläsaren tysta ljudet tills man trycker igen.

@@ -1,7 +1,7 @@
 // Utvecklarläget: alla banor går att starta från kartan, och inget man gör sparas som framsteg.
 // Slås av och på med #dev sist i adressen, eller med fem snabba tryck på tassräknaren på kartan.
 import { settBana, valdBana } from './adress.js';
-const NYCKEL = 'alma3d-dev', SPARAS_EJ = /^alma3d-(framsteg|mal|kassa|gomda|spoke)/;
+const NYCKEL = 'alma3d-dev', SPARAS_EJ = /^alma3d-(framsteg|mal|kassa|gomda|spoke|dagens)/;
 export const vaxlaDev = () => { try { if (localStorage.getItem(NYCKEL)) localStorage.removeItem(NYCKEL); else localStorage.setItem(NYCKEL, '1'); } catch { /* lagringen är låst */ } };
 if (valdBana() === 'dev') { vaxlaDev(); settBana('karta'); }
 export const DEV = !!localStorage.getItem(NYCKEL);
