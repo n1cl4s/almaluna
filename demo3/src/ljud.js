@@ -127,6 +127,10 @@ export const ljud = {
   hage(i) { this.sp(t => { const n = [60, 62, 64, 65, 67, 69, 71, 72, 74][i]; marimba(n + 12, t, .22, .4); marimba(n, t, .16, .4); bongo(t, 240 + i * 22, .14); }); },
   // studs: djup trumma och en visselpipa som glider uppåt
   studs(k) { this.sp(t => { bongo(t, 130, .34); ton(260, t + .02, .30, .085, 'triangle', ut, 620 + 420 * k); ton(520, t + .02, .26, .03, 'sine', ut, 1240 + 840 * k); marimba(79, t + .26, .10); }); },
+  // nätet: ett mjukt djupt plums och ett glid tillbaka upp. Lite snopet men aldrig argt
+  fangad() { this.sp(t => { ton(170, t, .22, .20, 'sine', ut, 70); sus(t, .18, .12, 700, 260, .8); ton(240, t + .14, .42, .07, 'triangle', ut, 560); const L = stege(t, 60); [2, 1, 0].forEach((q, i) => marimba(L[q], t + .10 + i * .09, .10)); }); },
+  // systerporten: öppnar sig med en liten treklang, eller knuffar vänligt tillbaka
+  port(ja, luna) { this.sp(t => { if (ja) { const L = stege(t, luna ? 74 : 67); [0, 2, 4].forEach((q, i) => { marimba(L[q], t + i * .05, .15); ton(f(L[q]), t + i * .05, .6, .04, 'sine', klangTill); }); } else { ton(150, t, .16, .16, 'triangle', ut, 95); ton(300, t, .10, .06, 'sine', ut, 190); } }); },
   plask() { this.sp(t => { sus(t, .5, .28, 1600, 350, .7); [0, .07, .16, .24].forEach(d => ton(500 + random() * 500, t + d, .09, .05, 'sine', ut, 1300)); }); },
   byt() { this.sp(t => { bongo(t, 280, .18); bongo(t + .08, 380, .18); marimba(74, t, .12); marimba(81, t + .08, .13); }); },
   // perfekt studs: smällen när en bräda slår i marken, ett kort metallskrap och ett steg högre ackord för varje i rad
