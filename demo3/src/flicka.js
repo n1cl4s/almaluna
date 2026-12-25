@@ -8,7 +8,7 @@ const CS = [...Array(8)].map((_, j) => cos(j / 8 * TAU)), SN = [...Array(8)].map
 
 export class Flicka {
   constructor(vem, data, scen) {
-    this.vem = vem; this.A = vem === 'alma'; this.d = data; const D = this.D = data.D, B = this.B = data.B; this.uMun = { value: new T.Vector4(1, 0, 1, 0) }; this.uTroja = { value: 0 }; this.scen = scen;
+    this.vem = vem; this.A = vem === 'alma'; this.d = data; const D = this.D = data.D, B = this.B = data.B; this.uMun = { value: new T.Vector4(1, 0, 1, 0) }; this.uOga = { value: new T.Vector4(0, 0, 1, 0) }; this.uTroja = { value: 0 }; this.scen = scen;
     const names = Object.keys(B), bones = this.bones = names.map(() => { const b = new T.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; return b; });
     this.J = Object.fromEntries(names.map(n => [n, V(...data.J[n])])); this.P = names.map(() => V()); this.Q = names.map(() => new T.Quaternion());
     this.mesh = new T.SkinnedMesh(data.g, figurMaterial(vem, data, this)); this.mesh.bind(new T.Skeleton(bones, names.map(n => new T.Matrix4().makeTranslation(...data.J[n].map(v => -v)))), new T.Matrix4());
@@ -125,7 +125,7 @@ export class Flicka {
     const { P, Q, B, J, D } = this, g = k => c[ix[k]], Lg = this.leg, rel = (b, p) => P[B[b]].subVectors(J[b], J[p]).applyQuaternion(Q[B[p]]).add(P[B[p]]), rot = (b, p, x, y, z) => Q[B[b]].copy(Q[B[p]]).multiply(q1.setFromEuler(eu.set(x, y, z)));
     P[B.hips].set(J.hips.x + g('hx'), J.hips.y + g('hy'), J.hips.z + g('hz')); Q[B.hips].setFromEuler(eu.set(g('hp'), g('hw'), g('hr')));
     rel('spine', 'hips'); rot('spine', 'hips', g('sp'), g('sw'), g('sr')); rel('chest', 'spine'); rot('chest', 'spine', g('cp'), g('cw'), g('cr'));
-    const cam = s.kryp ? 0 : (s.titta ?? .35), hy = clamp(-this.yaw * cam, -.75, .75) - g('hw') - g('sw') - g('cw') + g('hdw') + this.look[0] * .35, hp = g('hdp') - (g('hp') + g('sp') + g('cp')) * .88 + this.look[1] * .3;
+    const cam = this.cam = s.kryp ? 0 : (s.titta ?? .35), hy = clamp(-this.yaw * cam, -.75, .75) - g('hw') - g('sw') - g('cw') + g('hdw') + this.look[0] * .35, hp = g('hdp') - (g('hp') + g('sp') + g('cp')) * .88 + this.look[1] * .3;
     rel('neck', 'chest'); rot('neck', 'chest', hp * .4 + g('nk'), hy * .4, g('hdr') * .3); rel('head', 'neck'); rot('head', 'neck', hp * .6, hy * .6, g('hdr') * .7);
     for (const E of ['L', 'R']) {
       const q = E === 'L' ? 1 : -1, f = 'f' + E, a = 'a' + E, el = 'e' + E, n = k => B[k + E];
@@ -135,8 +135,7 @@ export class Flicka {
       // armar
       const ax = rel('arm' + E, 'chest'), hd = V(g(a + 'x'), g(a + 'y'), g(a + 'z')).multiplyScalar(this.arm).applyQuaternion(Q[B.chest]).add(ax); if (s.hand && s.hand.sida === E && s.hand.k > .01) { const h = s.hand, p = h.p.clone().applyMatrix4(m1.copy(this.root).invert()); if (h.peka) p.sub(ax).normalize().multiplyScalar(this.arm * .97).add(ax); hd.lerp(p, h.k); } const ep = V(g(el + 'x'), g(el + 'y'), g(el + 'z')).applyQuaternion(Q[B.chest]), vz = r => q1.setFromAxisAngle(t3.set(0, 0, 1), r);
       this.ik(ax, hd, D.up, D.fo, ep, n('arm'), n('fore'), n('hand'), V(q * sin(D.A), -cos(D.A), 0), V(0, 0, -1)); Q[n('hand')].copy(Q[n('fore')]).multiply(vz(-q * (.12 + g('w' + E)))); rel('fing' + E, 'hand' + E); Q[n('fing')].copy(Q[n('hand')]).multiply(vz(-q * g('cu' + E)));
-      // ögon, ögonlock och bryn
-      rel('eye' + E, 'head'); rot('eye' + E, 'head', this.look[1] * .35, clamp(this.look[0] * .5 - this.yaw * (1 - cam) * .20, -.28, .28), 0); rel('lid' + E, 'head'); rot('lid' + E, 'head', -mix(this.lid, .62, this.bl), 0, 0); rel('brow' + E, 'head').add(t1.set(0, this.brow * .008, 0).applyQuaternion(Q[B.head])); rot('brow' + E, 'head', 0, 0, -q * (.20 + this.brow * .08));
+      for (const e of ['eye', 'lid', 'brow']) { rel(e + E, 'head'); Q[n(e)].copy(Q[B.head]); }
     }
     // tygets fåll och luvan: fjädrar som släpar efter rörelsen
     const v = t1.copy(this.vel).applyAxisAngle(t2.set(0, 1, 0), -this.yaw), vf = clamp(v.z / 8, -1.2, 1.2), vu = clamp(v.y / 9, -1.3, 1.3), fl = sin(this.t * 19) * .05 * abs(vf) + sin(this.t * 27) * .04 * abs(vu), ned = max(0, -vu);
@@ -153,10 +152,11 @@ export class Flicka {
     if (s.mark && this.varMark === false) this.blink = min(this.blink, .16); this.varMark = !!s.mark; // blinka efter landningen
     this.stilla = s.mark && abs(s.vx) < .3 ? (this.stilla || 0) + dt : 0;
     this.blink -= dt; if (this.blink < 0) this.blink = 1.6 + Math.random() * 3.4; this.bl = this.blink < .16 ? sin(this.blink / .16 * PI) : 0;
-    // samma lugna min hela tiden, med stängd mun och ett litet leende. Det som lever är blicken, blinkningarna och en liten rörelse i brynen
+    // Alma skrattar, Luna ler med stängd mun, och båda ler mer när de hoppar och firar. Det som lever är blicken, blinkningarna och en liten rörelse i brynen
     let blick = s.blick; if (this.stilla > 3 && !blick) { const c = (this.stilla - 3) % 6; if (c > 2.6 && c < 4.6) blick = [c < 3.6 ? .5 : -.5, .05]; }
     const e = 1 - exp(-dt * 9), lo = blick || s.siktblick || [0, 0], br = s.min === 'radd' || s.min === 'oj' ? .7 : s.min === 'fokus' ? .1 : .4, lid = s.ihop ? 1.0 : s.skadad ? .7 : 2.1;
-    this.brow += (br - this.brow) * e; this.lid += (lid - this.lid) * e; this.le = (this.le ?? 1) + ((s.jubel || s.glad || s.min === 'glad' || !s.mark && s.vy > 1 ? 1.7 : 1) - (this.le ?? 1)) * e; /* större leende i hopp och fest */ this.uMun.value.set(this.le, 0, 1 + (this.le - 1) * .16, 0); this.look[0] += (lo[0] - this.look[0]) * e * .6; this.look[1] += (lo[1] - this.look[1]) * e * .6;
+    this.brow += (br - this.brow) * e; this.lid += (lid - this.lid) * e; this.le = (this.le ?? 1) + ((s.jubel || s.glad || s.min === 'glad' || !s.mark && s.vy > 1 ? 1.7 : 1) - (this.le ?? 1)) * e; /* större leende i hopp och fest */ { const u = (this.le - 1) / .7; this.uMun.value.set(1 + u * .25, this.A ? .62 + .38 * u : 0, 1 + u * .12, 0); } /* Alma skrattar med tänderna, Luna ler med stängd mun */ this.look[0] += (lo[0] - this.look[0]) * e * .6; this.look[1] += (lo[1] - this.look[1]) * e * .6;
+    const vrid = clamp(this.look[0] * .5 - this.yaw * (1 - (this.cam ?? 0)) * .20, -.28, .28), oppen = clamp(this.lid / 1.9, .35, 1); this.uOga.value.set(sin(vrid) * .042, -sin(this.look[1] * .35) * .042, oppen * (1 - this.bl), this.brow - .4);
   }
   syns(v) { this.mesh.visible = this.hm.visible = v; }
 }

@@ -65,7 +65,7 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 
 `verktyg/forma.js` skulpterar kropp, ansikte, hår och kläder (`npm run form`). Färgerna står i `UTSEENDE` i `src/figurmaterial.js` och de lösa hårslingorna byggs i `byggHar` i `src/flicka.js`. Danserna är nyckelposer (`DANSA`, `DANSL`) och gesterna när de står stilla ligger i `GEST`, allt i `src/poser.js`. Alla fotbollar kommer ur `src/fotboll.js`.
 
-- Ansiktena har **en enda min**: stängd mun med ett litet leende (`ansikte` i `flicka.js`). Det som rör sig är blinkningar, blick och lite bryn.
+- Ansiktena målas i `ansikte` i `src/figurmaterial.js`, direkt på huvudets form, så att ögon, fransar, bryn och mun är skarpa på alla avstånd. Måtten står i `ANS`. Alma skrattar med tänderna och Luna ler med stängd mun, som på startbilden. Blick, blinkning, bryn och leende styrs av `uOga` och `uMun` från `flicka.js`.
 - Förebilden är `src/start.png`: mandelformade bruna ögon, böjda bryn, mittbena och ett par slingor som ramar in ansiktet (`fram: 1` i `flicka.js`, hålls alltid borta från själva ansiktet). Alma är nästan svart i håret, Luna brun med karamelltoppar.
 - Ögonspringans mått står på två ställen som måste vara lika: `oU`/`oN` i `verktyg/forma.js` och `OGA` i `figurmaterial.js`. Irisens storlek är `IRIS`.
 - Jämför med förebilden i fotostudion: `node verktyg/bygg.js studio` och `window.STUDIO`.
