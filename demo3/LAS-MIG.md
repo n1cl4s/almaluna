@@ -319,6 +319,16 @@ Ingen bana ska gå att klara genom att bara hålla åt höger. `KRAV` i `src/ban
 
 `src/konsert.js` har två låtar. Efter `EXTRA` byter musiken till `konsert2` (samma tempo, annars tappar studsarna takten), färgerna blir varma (`uV`) och banan fortsätter med hjärtgitarren, plektrumen, mikrofonerna som guppar (`ly`) och trappan till stjärnan (`FINAL`). De tre publikhaven står i `GROP`. Lo väntar vid slutet (`SCENER` i `src/lo.js`).
 
+## Dela, tävla och spela ihop
+
+- **Delning:** `delning.jpg` och og-taggarna i `src/sida.html` styr hur länken ser ut i en chatt. Adressen står utskriven där, så flyttas spelet måste den ändras.
+- **Hemskärmen:** `manifest.webmanifest`, `ikon-*.png` och `sw.js`. Finns det nät hämtas alltid den nya sidan, annars används den sparade. Körs bara på github.io och localhost. Test: `/demo3/` över http, stäng av nätet, ladda om.
+- **Utmana en kompis** (`utmaning.js`): spöket packas i länken (`?u=bana.data`, ett till två tusen tecken). Knappen sitter på kartans kort. Test: `node test/kor.mjs lank godis`.
+- **Dagens utmaning** (`dagens.js`): en bana man klarat och ett mål, lika hela dagen. 40 till 100 mynt beroende på dagar i rad. Test: `karta5 skolgard`.
+- **Fotoläge** (`foto.js`): i pausen. Miner och poser står överst i filen. Test: `duofoto skolgard`.
+- **Två spelare** (`duo.js`): i pausen. Den som är längst fram är spelets `S`, den andra har en egen `Spelare`. I vagnar, vatten, svingar och på cykeln följer hon med som vanligt. Bara ledaren tar skada och träffar bossar. Test: `duo glass`.
+- **Vispen** (`vispen.js`): bossen på Bakverken. Test: `vispen bakverk`.
+
 ## Att göra senare
 
 - Mynten: i dag kan man samla samma mynt igen genom att spela om banan.

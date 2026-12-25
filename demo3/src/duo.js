@@ -8,7 +8,7 @@ export function duo({ $, bana, S, H, hamta, borta, FL, P, ljud, bytt, spelar }) 
   const kr = new Proxy({ hopp(s) { FL[s.vem].hopp(); ljud.hopp(s.vem === 'luna'); P.damm(s.x, s.y, 4, .5); }, studs(s, p) { FL[s.vem].studs(); if (p?.klang) p.klang(s); else ljud.studs((p?.studs || 14) / 19); P.ring(s.x, s.y + .1, '#dff6ff', .35, 3.4); }, slag(s) { s.dod = s.dod || .5; }, plask(s, y) { P.plask(s.x, y); ljud.plask(); }, steg(s) { H.steg(s); } }, { get: (o, k) => k in o ? o[k] : tyst, set: (o, k, v) => { o[k] = v; return true; } });
   const S2 = new Spelare(bana, kr);
   const intill = () => { S2.ater(); Object.assign(S2, { x: S.x - S.dir * .7, y: S.y, vx: S.vx * .5, vy: 0, dir: S.dir, mark: S.mark, p: S.p, dod: 0, trygg: S.trygg, buf: 0, kedja: 0, topp: 0, glid: false, las: 0, styr: null }); };
-  const fast = () => !!(S.fast || S.vagn || S.kanon || S.hang || S.skate || S.simma || S.styr || S.kontakt || S.fangad || S.flyT > 0 || S.dod > 0 || bana.simmar || bana.epik || borta.alma || borta.luna);
+  const fast = () => !!(S.fast || S.vagn || S.kanon || S.hang || S.skate || S.simma || S.styrd || S.kontakt || S.fangad || S.flyT > 0 || S.dod > 0 || bana.simmar || bana.epik || borta.alma || borta.luna);
   const leda = () => { for (const f of FALT) { const q = S[f]; S[f] = S2[f]; S2[f] = q; } const v = S.vem; S.vem = S2.vem; S2.vem = v; S.sikte = S2.sikte = null; bytt(); };
   const tryck = vem => { if (!pa || !spelar()) return; if (vem === S.vem) S.tryck(); else if (egen) S2.tryck(); }, slapp = vem => { if (vem === S.vem) S.slapp(); else S2.slapp(); };
   // ---- knapparna: varsin sida av skärmen ----
