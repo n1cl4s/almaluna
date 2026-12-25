@@ -12,7 +12,7 @@ En fristående bana. `index.html` är hela spelet i en fil och fungerar utan nä
 | `src/fran_demo.js` | Skolhus, klätternät, lådor, däckgunga, flagga, boll och bokstäver från `demo/` |
 | `src/resa.js` | Emporiabanan: ut från skolan, stationen, tåget, torget och köpcentret i en och samma värld |
 | `src/taget.js` | Stationerna, landskapet, tåget och själva åkturen (`resan`) |
-| `src/arena.js` | Malmö Arena, foajén, shoppen och Hyllie Boulevard |
+| `src/arena.js` | Malmö Arena, foajn, shoppen och Hyllie Boulevard |
 | `src/troja.js` | Matchtröjan: motivet och vilka som äger den (`alma3d-troja`) |
 | `src/emporia.js` | Torget, fasaden, våningarna, Stadium, Normal, hindren och takterrassen |
 | `src/emporiabilder.js` | Butiksfronter, golv och hyllor som målas i koden, hämtade från `demo/emporia` |
@@ -78,9 +78,8 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 - Ny kombonivå: `milstolpe()` i `src/main.js` saktar tiden 0,35 s, knuffar kameran och tänder kanten. Den gör inget under en vaken boss eller ett fall.
 - Farofärg: allt som gör ont är lila och magenta i Den lysande skogen, och rött och orange i Månsjön. Inget ofarligt ska ha de färgerna.
 - Hopplogiken (`src/spelare.js`): mellan två studsar får man hoppa en gång från marken. Hoppar man två gånger i rad från marken räknas kombon in och tar slut (`frånMarken`), och det gör den också när man missar ett tryck (`miss`).
-- Tröttheten, som i Tony Hawk 2: varje perfekt studs tar `ORK` av krafterna hos den som hoppar (`S.tr`, `S.trott`). `trotta` gör studsen lägre och upp till `KORT` meter kortare, men farten framåt är alltid densamma så att det flyter. På musikbanor (`takt`) krymper bara längden, så att studsarna landar på slaget. Tajmingen (`fonster`) krymper från `PERFEKT` mot `SMAL`. Systern vilar, så ett systerkast ger nya krafter. Svetten, flåset och den pulserande bytknappen visar det utan ord. Prov: `node test/kor.mjs kombosvar sockervadd` spelar som nybörjare, vanlig, duktig och perfekt.
-- Inget får stoppa flytet i en kombo: ingen slow motion och inget stopp vid perfekta studsar.
-- Hemliga stjärnspår (`src/stjarnspar.js`): tre per bana, valda av `valjSpar` ur `studsvag`. Bara ett glimt avslöjar dem. Tre perfekta studsar i rad tar spåret. Hittade spår sparas i `alma3d-stjarnspar` och syns i målraden. De ersätter den stora Stjärnvägen.
+- Tröttheten, som i Tony Hawk 2: varje perfekt studs tar `ORK` av krafterna hos den som hoppar (`S.slit`, `S.trott`). `trotta` gör studsen lägre och upp till `KORT` meter kortare, men farten framåt är alltid densamma så att det flyter. På musikbanor (`takt`) krymper bara längden, så att studsarna landar på slaget. Tajmingen (`fonster`) krymper från `PERFEKT` mot `SMAL`. Systern vilar, så ett systerkast ger nya krafter. Svetten, flåset och den pulserande bytknappen visar det utan ord. Prov: `node test/kor.mjs kombosvar sockervadd` spelar som nybörjare, vanlig, duktig och perfekt.
+- Inget får stoppa flytet i en kombo: ingen slow motion och inget stopp vid perfekta studsar. Hjälpen att landa (`hjalp`) styr mjukt och får aldrig bromsa in ett hopp. En perfekt studs landar där den siktar, och ligger nästa studs för nära siktar den på den efter.
 - Kameran håller alltid flickorna i bild (`iBild` i `src/main.js`), även när Luna svävar högt. Prov: `node test/kor.mjs ibild skolgard`.
 - Landningar (`src/landning.js`): varje bana har sitt underlag (trä, mossa, sten, vatten, socker, vadd, plåt) med eget ljud (`land` och `steg` i `src/ljud.js`) och eget stänk.
 - Fiender går i bitar (`src/bitar.js`, `krossa` i `src/main.js`). Bollar är inga fiender och studsar bara iväg.
@@ -143,7 +142,7 @@ Första världen har ingen boss, den går på tid. Tiderna står i `TIDER` i `sr
 
 - **Skolgården**: hinna till skolan (`skoltid`).
 - **Skateparken, Fotbollsplanen och perrongen**: hinna till tåget. Samma klocka följer med mellan banorna. Är tiden ute står tåget inne och går mitt framför dem, och nästa kommer strax (`miss` i `src/taget.js`).
-- **Cykelturen**: hinna till Entré innan det stänger. Jalusin sänks sista halvminuten men släpper alltid in dem.
+- **Cykelturen**: hinna till Entr innan det stänger. Jalusin sänks sista halvminuten men släpper alltid in dem.
 - **Extreme Zone**: mitt i banan ropar de ut att det stänger om en minut (`stangning` i `src/xzone.js`). Klockan går fortare ju längre man kommer, så ingen hinner. Lamporna släcks i tre steg, de sista metrarna är mörka och sedan öppnar sig hålet.
 
 Hinner man får man 10 poäng per sekund som är kvar. Ett utrop visas med `q.utrop(text)`. Prov: `node test/kor.mjs tider xzone`.
@@ -209,7 +208,7 @@ Från Emporias tak hoppar systrarna med paraplyet. `hoppar` på banan säger var
 
 ## Cykelturen
 
-Värld 1, bana 4 (`src/cykel.js`), från Hyllie till Värnhem: först till fots över bilar, bänkar och träd, sedan på cykel förbi stadion och genom parken till köpcentret. Där går man in i entréhallen (`entrehall` i `src/gang.js`) och åker rulltrappan till andra våningen, där Extreme Zone ligger. Hoppknappen hoppar och gör en volt i luften, bakåt bromsar.
+Värld 1, bana 4 (`src/cykel.js`), från Hyllie till Värnhem: först till fots över bilar, bänkar och träd, sedan på cykel förbi stadion och genom parken till köpcentret. Där går man in i entrhallen (`entrehall` i `src/gang.js`) och åker rulltrappan till andra våningen, där Extreme Zone ligger. Hoppknappen hoppar och gör en volt i luften, bakåt bromsar.
 
 ## Konserten
 
@@ -243,7 +242,7 @@ Bana 1 är Staden upp och ner (`src/skuggstad.js`). Portalerna vänder världen 
 
 Ordningen på världarna är Malmö, Godislandet, Drömlandet, Mardrömsvärlden. Godislandets karta (`src/kartgodis.js`, direkt med `#godiskarta`) har fem öar, och `BYGGDA` säger hur många banor som finns. Den sista byggda banan leder vidare till Drömlandet. När nästa bana är klar: ge den förra `vidare` till den nya i `banor.js`, öka `BYGGDA` och flytta `NATT_HAL`.
 
-Bana 1 är Lösgodisdalen (`src/godis.js`): studsa på godis, flyg i en bubbla (håll in hopp för att stiga) och åk polkagriskana. Missar man klättringen skjuter en matta av knallgodis upp dem till kanan.
+Bana 1 är Lösgodisdalen (`src/godis.js`): studsa på godis och gelbjörnar (`nalle`) och åk polkagriskana. Missar man klättringen skjuter en matta av knallgodis upp dem till kanan.
 
 Bana 1, Lösgodisdalen (`src/godis.js`), är en rytmbana: `takt()` ger spelaren musikens klocka, så att perfekta studsar landar på ett taktslag. Missar man takten studsar man som vanligt. `studston` i `src/ljud.js` spelar en ton ur ackordet för varje studs, och `HISS` är de två bitarna i trappan som stiger och sjunker med musiken. Prov: `node test/kor.mjs godistakt godis`.
 
@@ -267,6 +266,29 @@ Bana 4 är Sockervaddsmolnen (`src/sockervadd.js`): ett tivoli i molnen, också 
 ## Ljud på mobil
 
 Spelets ljud går genom Web Audio, som iPhone tystar när telefonen står på ljudlöst, fast en film ändå hörs. Därför sätts `navigator.audioSession.type = 'playback'` i `ljud.start`. Ljudet väcks vid varje tryck så länge det inte spelar (`vack` i `src/ljud.js`). `intro.mp4` ska ligga runt −21 LUFS, som spelets musik: volymen på en film kan inte ändras från koden på iPhone.
+
+## Krav
+
+Ingen bana ska gå att klara genom att bara hålla åt höger. `KRAV` i `src/banor.js`: `nat` är vad det kostar att missa. Skyddsnätet (en bred studsyta under banan) slungar tillbaka dem till det de senast stod på (`fanga` och `aterkast` i `src/spelare.js`). Finns inget `nat` fungerar nätet som en trampolin.
+
+- Det ska vara skicklighet som avgör, aldrig vilken syster man råkar vara. Portar som bara släppte igenom den ena systern fanns ett kort tag och togs bort igen.
+- En studs i rätt tid når alltid nästa hylla (`hylla`), och tajmingen är snällare precis efter ett återkast (`snall`). Därför går det inte att köra fast.
+- Nätet får aldrig kasta tillbaka någon till ett ställe som ligger i nätet (`narmastMark`). Annars fastnar man, som i grädden i Bakverken. Prov: `node test/kor.mjs gradde bakverk`.
+- Plattor som försvinner: sätt `flyktig` om ingen ska kastas tillbaka dit, eller använd `vantar` så att den väntar in dem.
+- Banor utan mark under sig (Molnriket): `U.mark` måste vara startmolnets höjd vid starten, annars börjar man under banan när man kommer från kartan.
+- Prov: `node test/kor.mjs krav <bana>` spelar först som någon som bara håller åt höger (får inte klara banan) och sedan som en ovan spelare (ska klara den). `FRO=2` ger en annan ovan spelare.
+
+## Spänst
+
+`SPANST` i `src/studsvag.js` ger hopp som på riktigt fast väldigt spänstiga: hårt avstamp, en ren kastbåge utan häng i toppen, och `kontakt` sekunder då det man landar på trycks ihop innan det skjuter iväg en (`tryckNer` och `fjadra` i `src/spelare.js`). Hopp räknas hela vägen tills det släpper. En bana slår på det med `spanst: SPANST` och ska då skicka med `SPANST` till `flykt`, så att stjärnorna ligger längs den nya bågen. Sätt `p.mjuk` på en studs för att den ska ge efter mer. Än så länge bara i Lösgodisdalen.
+
+## Medaljer och bollar
+
+`src/pris.js`. Guld kräver tre saker: tre fjärdedelar av stjärnorna, hela ordet, och tempo (en kombo på 60 % av banans kombomål, eller en bra tid). Två av tre ger silver. Märkena under medaljen visar vilka som är klara. Antalet guldmedaljer låser upp fotbollar och matchande paraplyer (`SET`), alltid i samma ordning och aldrig på slump. Man väljer på kartan med medaljknappen. Rutornas färg delas av alla bollar (`fargaBoll` i `src/fotboll.js`).
+
+## Konsertens extranummer
+
+`src/konsert.js` har två låtar. Efter `EXTRA` byter musiken till `konsert2` (samma tempo, annars tappar studsarna takten), färgerna blir varma (`uV`) och banan fortsätter med hjärtgitarren, plektrumen, mikrofonerna som guppar (`ly`) och trappan till stjärnan (`FINAL`). De tre publikhaven står i `GROP`. Lo väntar vid slutet (`SCENER` i `src/lo.js`).
 
 ## Att göra senare
 

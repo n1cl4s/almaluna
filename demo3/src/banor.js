@@ -175,6 +175,23 @@ const ALLA = [
   { id: 'hemresan', film: true, namn: 'Hemresan', färg: '#8886dc', bygg: scen => hemresan(scen), tema: TEMAN.hemresan },
   { id: 'emporia', namn: 'Emporia', färg: '#e2a83e', bygg: scen => emporia(scen), tema: TEMAN.emporia, vidare: 'cykel' },
 ];
+// Krav: `nat` = så mycket kraft det kostar att missa och fångas av nätet (då slungas man tillbaka dit man var).
+// Godislandet är snällt, sedan blir det svårare och svårare. Ingen bana ska gå att klara genom att bara hålla åt höger: node test/kor.mjs krav
+const KRAV = {
+  godis: { nat: 5 },
+  choklad: { nat: 8 },
+  glass: { nat: 8 },
+  sockervadd: { nat: 10 },
+  bakverk: { nat: 10 },
+  svamptrippen: { nat: 0 }, // inget nät här, men hoppen får samma hjälp att landa
+  konsert: { nat: 12 },
+  skuggstaden: { nat: 15 },
+  morkskogen: { nat: 18 },
+  nojesfaltet: { nat: 20 },
+  nattemporia: { nat: 20 },
+  skuggslottet: { nat: 22 },
+};
+for (const b of ALLA) { const K = KRAV[b.id], bygg = b.bygg; if (K) b.bygg = scen => { const L = bygg(scen); if (K.nat !== undefined) L.nat = K.nat; return L; }; }
 // Gömda banor: koden ligger kvar, men de går inte att nå. Ta bort ett namn här för att få tillbaka banan.
 const GOMDA = ['djungel', 'pirat', 'sno', 'oken', 'klock', 'drom', 'trad'];
 export const BANOR = ALLA.filter(b => !GOMDA.includes(b.id));

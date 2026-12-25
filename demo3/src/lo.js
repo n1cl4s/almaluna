@@ -3,7 +3,7 @@
 import * as T from 'three';
 const { sin, abs, max, min, exp, sign, random } = Math, mjuk = (a, b, k, dt) => a + (b - a) * (1 - exp(-k * dt)), ss = (a, b, x) => { const t = max(0, min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** platser: där han väntar. vid: hur långt tjejerna ska ha kommit när han försvinner. hal: portalens x */
-const SCENER = { skolgard: { platser: [13, 24.5, 39.5, 63.5, 77, 97, 119, 141, 160.2, 175.5, 196], vid: 189.5, hal: 206.6, prick: 1 }, konsert: { platser: [228.4], vid: 220.6, hal: 228.4 }, nattemporia: { platser: [], styrd: 1 }, skuggslottet: { platser: [], styrd: 1 }, hemresan: { platser: [], styrd: 1 } };
+const SCENER = { skolgard: { platser: [13, 24.5, 39.5, 63.5, 77, 97, 119, 141, 160.2, 175.5, 196], vid: 189.5, hal: 206.6, prick: 1 }, konsert: { platser: [440.4], vid: 432.6, hal: 440.4 }, nattemporia: { platser: [], styrd: 1 }, skuggslottet: { platser: [], styrd: 1 }, hemresan: { platser: [], styrd: 1 } };
 export const harLo = id => !!SCENER[id];
 // styrd: banan bestämmer själv var Lo är, genom bana.loNu() som ger { x, y, z, vx, dir, luft, skala, vrid } eller null
 export function loHistoria({ bana, lo, scen, P, ljud, halet, mark, saktare }) {

@@ -1,5 +1,4 @@
 // Fyra mål per bana: stava ordet, en kombo, tre namngivna luckor och en poäng att slå. De sparas, så man kan ta ett i taget.
-import { hittade, SPAR } from './stjarnspar.js';
 const { min } = Math, NYCKEL = 'alma3d-mal';
 // luckor: [x0, x1, namn] – hela sträckan ska klaras i ett enda svep, utan att röra mark, studs eller lian på vägen.
 // kombo: antal hopp i takt (i Extreme Zone: studsar i rad utan att röra golvet)
@@ -19,7 +18,7 @@ export const MAL = {
   skuggslottet: { kombo: 7, poang: 26000, luckor: [[20.6, 24.4, 'Slottshoppet'], [104.6, 108.4, 'Bokhoppet'], [237.6, 241.6, 'Kristallhoppet']] },
   morkskogen: { kombo: 9, poang: 24000, luckor: [[20.3, 23.6, 'Träsksprånget'], [292.8, 296.4, 'Skuggsprånget']] },
   skuggstaden: { kombo: 9, poang: 25000, luckor: [[30.8, 38.8, 'Neonhoppet'], [127.6, 135.4, 'Taklöparen'], [287.2, 291.8, 'Skuggfintan']] },
-  konsert: { kombo: 12, poang: 40000, luckor: [[31.2, 38.6, 'Cymbalsprånget'], [140.8, 148.6, 'Publikdyket'], [209.4, 217, 'Discoflyget']] },
+  konsert: { kombo: 12, poang: 60000, luckor: [[31.2, 38.6, 'Cymbalsprånget'], [140.8, 148.6, 'Publikdyket'], [209.4, 217, 'Discoflyget']] },
   xzone: { kombo: 5, poang: 10000, luckor: [[46, 57, 'Gropflyget'], [119, 128, 'Skumskuttet'], [360, 373, 'Monstergropen']] },
   lysskog: { kombo: 12, poang: 60000, luckor: [[203, 217, 'Lianhoppet'], [224.7, 243.4, 'Träskflygaren'], [663.2, 686, 'Vågbrytaren']] },
   klockgrotta: { kombo: 10, poang: 40000, luckor: [[72, 86, 'Droppdansen'], [130.2, 145, 'Syrasprånget'], [198.8, 214.2, 'Tonhoppet']] },
@@ -34,21 +33,20 @@ const IKON = {
   ord: `<svg ${S0}><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 17l4-10 4 10M9.500 13.500h5"/></svg>`,
   kombo: `<svg ${S0}><path d="M12 2.500c1 4 6 6 6 11.500a6 6 0 01-12 0c0-2.500 1.500-4 2.500-5 .3 1.800 1 2.700 2 3C10 8.500 10.500 5 12 2.500z"/></svg>`,
   lucka: `<svg ${S0}><path d="M2 20h5M17 20h5M4.500 16C6 5 18 5 19.500 15M16 12l3.500 3.500L22 11.500"/></svg>`,
-  spar: `<svg ${S0}><path d="M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/></svg>`,
   poang: `<svg ${S0}><path d="M7 3h10v6a5 5 0 01-10 0zM7 5H3.500c0 3.500 1.500 5 3.800 5M17 5h3.500c0 3.500-1.500 5-3.800 5M12 14v4M8 21h8"/></svg>`,
 };
 const tal = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
 /** Målraden som visas i pausen, i slutet och på kartan. nya: de mål som togs nyss */
-export const malRad = (id, ord = 'ALMA', nya = null) => { const m = MAL[id]; if (!m) return ''; const h = hamta(id), rad = [['ord', h.o, ord], ['kombo', h.k, m.kombo], ['lucka', h.l.length >= m.luckor.length, `${h.l.length}/${m.luckor.length}`], ['poang', h.p, tal(m.poang)]], sp = hittade(id); /* de hemliga stjärnspåren syns först när man hittat ett */ if (sp.length) rad.push(['spar', sp.length >= SPAR, `${sp.length}/${SPAR}`]); return `<span class="malrad">${rad.map(([k, har, t]) => `<em class="${har ? 'har' : ''}${nya?.has(k) ? ' ny' : ''}">${IKON[k]}${t}</em>`).join('')}</span>`; };
+export const malRad = (id, ord = 'ALMA', nya = null) => { const m = MAL[id]; if (!m) return ''; const h = hamta(id), rad = [['ord', h.o, ord], ['kombo', h.k, m.kombo], ['lucka', h.l.length >= m.luckor.length, `${h.l.length}/${m.luckor.length}`], ['poang', h.p, tal(m.poang)]]; return `<span class="malrad">${rad.map(([k, har, t]) => `<em class="${har ? 'har' : ''}${nya?.has(k) ? ' ny' : ''}">${IKON[k]}${t}</em>`).join('')}</span>`; };
 
 // c: { visa(text), fest(x, y), poang(n) }
 export function mal(c) {
-  let id = '', m = null, har = null, fran = null; const nya = new Set();
+  let id = '', m = null, har = null, fran = null, bast = 0; const nya = new Set();
   const spara = () => { try { const a = las(); a[id] = har; localStorage.setItem(NYCKEL, JSON.stringify(a)); } catch {} };
   const klar = (nyckel, falt, text) => { if (!m || har[falt]) return; har[falt] = 1; spara(); nya.add(nyckel); if (text) { c.visa(text); c.fest(); } };
   return {
-    bana(b) { id = b; m = MAL[b]; har = hamta(b); fran = null; nya.clear(); }, nolla() { fran = null; nya.clear(); },
-    ord() { klar('ord', 'o'); }, kombo(n) { if (m && n >= m.kombo) klar('kombo', 'k', `Kombomålet! ×${n}`); }, slut(p) { if (m && p >= m.poang) klar('poang', 'p'); }, nya,
+    bana(b) { id = b; m = MAL[b]; har = hamta(b); fran = null; nya.clear(); bast = 0; }, nolla() { fran = null; nya.clear(); bast = 0; }, get bast() { return bast; },
+    ord() { klar('ord', 'o'); }, kombo(n) { if (n > bast) bast = n; if (m && n >= m.kombo) klar('kombo', 'k', `Kombomålet! ×${n}`); }, slut(p) { if (m && p >= m.poang) klar('poang', 'p'); }, nya,
     // körs varje bildruta. kontakt: flickan rör mark, studs, lian, vatten eller vagn
     steg(S, kontakt) {
       if (!m) return; if (S.dod > 0) { fran = null; return; } if (kontakt) { fran = S.x; return; } if (fran === null) return;
