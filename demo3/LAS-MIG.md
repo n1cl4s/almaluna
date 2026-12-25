@@ -118,7 +118,7 @@ På kartan flyttas tjejerna till närmaste fria ruta om de hamnar där det inte 
 
 - Banorna i Malmö hänger ihop utan avbrott. Hålen leder till nästa världs karta.
 - I de andra världarna kommer man till kartan efter varje bana, och där byggs bron till nästa (`VIDARE` i `src/main.js`, `NYBRO` i `src/karta.js`).
-- Startbilden är en stillbild (`src/start.webp`) som fyller hela skärmen, med loggan (`src/logga.webp`) och vit text ovanpå. Loggan ritas med `verktyg/logga/logga.py` (lutande seriebokstäver, färgerna i `FARG`), och bilden görs bred med `startbild.py`. Den visas bara när man startar spelet. Mellan kartan och en bana visas `#ladd`: världens färg, en boll och ett paraply som studsar.
+- Startbilden är en stillbild (`src/start.webp`) som fyller hela skärmen, med loggan (`src/logga.webp`) och vit text ovanpå. Loggan ritas med `verktyg/logga/logga.py` (lutande seriebokstäver, färgerna i `FARG`), och bilden är Alma, Luna och bollen utklippta framför en riktig bild av Skolgården i kvällssol. Den visas bara när man startar spelet. Mellan kartan och en bana visas `#ladd`: världens färg, en boll och ett paraply som studsar.
 
 ## Mål, luckor och bildkvalitet
 
