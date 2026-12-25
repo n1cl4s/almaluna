@@ -113,18 +113,25 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 
 ## Skateparken
 
-Målningarna ritas i `src/graffiti.js`, som också gör väggmålningarna och publiken i Extreme Zone. Extreme Zone har fem rum med egna färger (`RUM` i `src/xzone.js`).
+`src/skatepark.js`. Den kommer efter Skolgården och är byggd efter foton av den riktiga parken: en plan yta av ljus betong, låga pyramider, räcken med röda stolpar, lådor med röd kant och kvartsramper längs bortre sidan. Inga målningar, ingen publik på läktare. Betongen byter färg med `BET`.
 
-`src/skatepark.js`. Den kommer mellan Skolgården och Emporia.
-
-- **Marken** är listan `BIT`: `[x0, y0, x1, y1, form]`. `s` är en mjuk kulle, `u` en ramp som blir brantare, `n` en nerfart och `l` rakt. Slutar en bit högre än nästa börjar blir det en kant att flyga från.
-- **`LADOR`, `RACKEN` och `TAK`**: lådor, räcken att glida på och tak som bara bär den som kommer uppifrån.
-- **`akning`** är åkningen: fart ur backarna, luft över kanter, trick, räcken och finalbowlen (`FI`), där man far rakt upp och ner igen.
+- **Åkspåret** är listan `BIT`: `[x0, y0, x1, y1, form]`. `s` är en mjuk kulle, `u` en ramp som blir brantare, `n` en nerfart och `l` rakt. Slutar en bit högre än nästa börjar blir det en kant att flyga från.
+- **`hojd(x, z)`** är hela ytans form: kullarna i spåret sluttar av åt båda hållen, och `VALL` är kvartsramperna längst bak.
+- **`LADOR` och `RACKEN`**: lådor och räcken att glida på.
+- **`akning`** är åkningen: fart ur backarna, luft över kanter, trick, räcken och finalen (`FI`) mellan två kvartsramper, där man far rakt upp och ner igen.
 - **Poserna** `skata` och `sparka` finns i `poser.js`. `S.skate` säger hur brädan lutar och snurrar.
+
+## Fotbollsplanen
+
+`src/fotbollsplan.js` (`#planen`), en kort bana mellan Skateparken och tåget. Först till tre mål. Hoppknappen skjuter när man har bollen (kort tryck lågt, håll in högt), bytknappen passar till systern och man blir hon, och hoppar man på en hög boll nickar man. Målvakten hoppar i takt med musiken från det andra målet, och då kommer också försvararna. Efter tre mål öppnas grinden i målet och där är banans mål. Går det lång tid utan mål blir det lättare (`M.sen`).
+
+Banan kopplas till `main.js` med `passar`, `passa`, `medspelare` (var systern står) och `akt` (sparkpose och jubel). `src/bollplan.js` ritar det gula gallret, bågarna, konstgräset, husen och gräset framför, och Skateparken använder samma plan i bakgrunden. Prov: `node test/kor.mjs planen planen`.
+
+Målningarna i Extreme Zone ritas i `src/graffiti.js`, och rummens färger ligger i `RUM` i `src/xzone.js`.
 
 ## Sömlösa byten
 
-Skolgården, Skateparken och Emporia hänger ihop utan toning. Det gör även Cykelturen och Extreme Zone, genom köpcentrets gång (`galleri`). `src/gang.js` bygger skolkorridoren och gångtunneln, och samma passage finns i slutet av en bana och i början av nästa. När passagen fyller bilden byter `somlost` i `main.js` bana. Kamera, fart, hår, avstånd och ljus följer med.
+Skolgården, Skateparken, Fotbollsplanen och Emporia hänger ihop utan toning. Det gör även Cykelturen och Extreme Zone, genom köpcentrets gång (`galleri`). `src/gang.js` bygger skolkorridoren och gångtunneln, och samma passage finns i slutet av en bana och i början av nästa. När passagen fyller bilden byter `somlost` i `main.js` bana. Kamera, fart, hår, avstånd och ljus följer med.
 
 - Mönstret upprepas var sjätte meter, så flytten mellan banorna måste vara en jämn multipel av sex.
 - Passagens färger är målade i förväg och påverkas inte av banans ljus.
