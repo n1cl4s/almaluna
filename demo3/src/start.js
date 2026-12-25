@@ -6,8 +6,8 @@ import './ljud.js'; // redan ett tryck på introfilmen väcker spelets ljud
 // Från kartan till en bana laddas sidan inte om: då skulle webbläsaren tysta ljudet tills man trycker igen.
 const noder = () => [...document.body.childNodes].filter(n => n.nodeName !== 'SCRIPT'), rent = noder().map(n => n.cloneNode(true)), klass = document.body.className;
 const film = intro(); // efter att sidans noder sparats ovan, så att filmen inte följer med till nästa bana
-// startbilden hinner visas innan banan byggs
-const tillBanan = () => { noder().forEach(n => n.remove()); document.body.prepend(...rent); document.body.className = klass; requestAnimationFrame(() => setTimeout(() => import('./main.js').catch(() => location.reload()))); };
+// medan banan byggs visas laddbilden (#ladd), inte startbilden: den hör bara till starten
+const tillBanan = () => { const v = (() => { try { return localStorage.getItem('alma3d-varld') || 'verk'; } catch { return 'verk'; } })(), h = document.documentElement.classList; h.remove('faller', 'drom', 'godis', 'mard', 'v-verk', 'v-godis', 'v-drom', 'v-mard'); h.add('direkt', 'v-' + v); noder().forEach(n => n.remove()); document.body.prepend(...rent); document.body.className = klass; requestAnimationFrame(() => setTimeout(() => import('./main.js').catch(() => location.reload()))); };
 const starta = () => BANOR.some(b => b.id === valdBana()) ? import('./main.js') : import('./karta.js').then(k => k.vidStart(tillBanan));
 // ett tryck medan spelet byggs bakom startbilden sparas och räknas när det är klart
 film.then(visad => { if (!visad) return starta(); let tryckt = false; const ta = () => { tryckt = true; }, ruta = document.getElementById('start'); ruta.addEventListener('pointerdown', ta); addEventListener('keydown', ta);
