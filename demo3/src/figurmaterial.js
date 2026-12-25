@@ -1,4 +1,4 @@
-import * as T from 'three'; import { trojtext } from './troja.js';
+import * as T from 'three'; import { trojtext } from './troja.js'; import { K as KVAL } from './kvalitet.js';
 const C = h => { const c = new T.Color(h); return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; };
 const f4 = v => { const s = v.toFixed(4); return s; };
 const UTSEENDE = {
@@ -41,20 +41,26 @@ const ANS = { alma: { W: .0375, up: .0238, ner: .0172, iris: .0218, bryn: .1855,
 // uOga: blick x, blick y, hur öppet ögat är (0..1), bryn upp. uMun: leende, öppen mun, bredd
 const ansikte = (c, A) => `float ax = abs(q.x), sx = q.x < 0. ? -1. : 1., fr = smoothstep(.0, .045, q.z), px = max(fwidth(q.x), fwidth(q.y)) * .75 + .00025; vec3 hy = col, varm = ${C(c.blush)};
   // rosiga kinder och näsa, varmare haka
-  col = mix(col, varm, .62 * fr * exp(-(pow((ax - .071) / .034, 2.) + pow((q.y - .100) / .023, 2.)))); col = mix(col, varm, .50 * fr * exp(-(pow(q.x / .019, 2.) + pow((q.y - .106) / .014, 2.)))); col = mix(col, varm, .16 * fr * exp(-pow(length(vec2(q.x, q.y - .040)) / .030, 2.)));
+  col = mix(col, varm, .54 * fr * exp(-(pow((ax - .071) / .040, 2.) + pow((q.y - .100) / .027, 2.)))); col = mix(col, varm, .50 * fr * exp(-(pow(q.x / .019, 2.) + pow((q.y - .106) / .014, 2.)))); col = mix(col, varm, .16 * fr * exp(-pow(length(vec2(q.x, q.y - .040)) / .030, 2.)));
   col = mix(col, hy * vec3(1.16, 1.10, 1.06), .55 * fr * exp(-(pow((q.x - .003) / .0065, 2.) + pow((q.y - .1105) / .0050, 2.)))); col = mix(col, hy * vec3(.66, .42, .36), .50 * fr * exp(-(pow((ax - .0075) / .0042, 2.) + pow((q.y - .0965) / .0026, 2.))));
+  glansF += fr * (.09 * exp(-(pow((ax - .071) / .042, 2.) + pow((q.y - .100) / .030, 2.))) - .10 * exp(-(pow(q.x / .016, 2.) + pow((q.y - .108) / .014, 2.))) - .07 * exp(-(pow(q.x / .060, 2.) + pow((q.y - .215) / .030, 2.))) - .05 * exp(-(pow((ax - .061) / .045, 2.) + pow((q.y - .150) / .030, 2.))));
   // ---- ögonen: mandelform med tjock mjuk linje upptill som svänger ut i en flärp ----
   float ox = ax - .0610, W = ${f4(A.W)}, s = ox / W, oy = q.y - .1430 - .13 * ox, sc = clamp(1. - s * s, 0., 1.), op = uOga.z, hu = pow(sc, .60) * (1. - .10 * s), hn = pow(sc, .72) * (1. + .16 * s);
   float nere = -${f4(A.ner)} * hn * mix(.62, 1., op), uppe = mix(nere, ${f4(A.up)} * hu, op), in_ = smoothstep(1. + px / W, 1. - px / W, abs(s)), oppet = smoothstep(-px, px, uppe - oy) * smoothstep(-px, px, oy - nere) * in_;
   // skugga i ögonhålan, ögonlock och veck
   col = mix(col, hy * vec3(.66, .43, .42), .50 * fr * exp(-(pow((ax - .058) / .034, 2.) + pow((q.y - .1640 - .10 * ox) / .0110, 2.)))); { float v = oy - ${f4(A.up)} * hu * .98 - .0105 * (1. - .35 * s * s); col = mix(col, hy * vec3(.46, .26, .24), .55 * fr * exp(-pow(v / .0016, 2.)) * smoothstep(1.02, .72, abs(s))); }
   col = mix(col, hy * vec3(.70, .47, .45), .42 * fr * in_ * exp(-pow((nere - oy - .0030) / .0030, 2.)) * step(oy, nere));
-  if (oppet > .001) { vec2 p = vec2(q.x - sx * .0592 - uOga.x, q.y - .1452 - uOga.y); float R = ${f4(A.iris)}, r = length(p), an = atan(p.y, p.x), st = brus(vec2(an * 9., r * 260.)) * .6 + brus(vec2(an * 23., r * 420.)) * .4;
-    vec3 vi = mix(vec3(.97, .955, .94), vec3(.74, .62, .62), smoothstep(.50, 1.02, abs(s)) * .75); vec3 ir = ${C(c.iris)} * (.78 + .55 * st) * mix(2.9, .85, smoothstep(-R * .9, R * .55, p.y)); ir = mix(ir, ${C(c.iris2)}, .60 * smoothstep(R * .40, R * .72, r) * smoothstep(R * .25, -R * .75, p.y)); ir *= 1. - .85 * smoothstep(R * .76, R * .98, r);
-    vec3 og = mix(ir, vi, smoothstep(R - px, R + px, r)); og = mix(vec3(.010, .007, .007), og, smoothstep(R * .43 - px, R * .43 + px, r)); og *= mix(1., .42, smoothstep(.0105, .0010, uppe - oy)); og *= mix(.84, 1., smoothstep(.0, .0030, oy - nere));
+  if (oppet > .001) { vec2 p = vec2(q.x - sx * .0592 - uOga.x, q.y - .1452 - uOga.y); float R = ${f4(A.iris)}; vec2 p0 = p;
+#ifdef FULL
+    if (length(p) < R) p -= vec2(dot(ogaV, ogaT), dot(ogaV, ogaB)) * R * .10 * (1. - length(p) / R); /* regnbågshinnan ligger en bit in, som under glas */
+#endif
+    float r = length(p), an = atan(p.y, p.x), st = brus(vec2(an * 9., r * 260.)) * .6 + brus(vec2(an * 23., r * 420.)) * .4;
+    vec3 vi = mix(vec3(.93, .912, .885), vec3(.78, .64, .62), smoothstep(.45, 1.02, abs(s)) * .75); vi = mix(vi, vec3(.80, .46, .44), smoothstep(-.80, -.97, s) * .7); /* inte helt vitt, och rosa innerst */ vec3 ir = ${C(c.iris)} * (.78 + .55 * st) * mix(2.9, .85, smoothstep(-R * .9, R * .55, p.y)); ir = mix(ir, ${C(c.iris2)}, .60 * smoothstep(R * .40, R * .72, r) * smoothstep(R * .25, -R * .75, p.y)); ir = mix(ir, vec3(.020, .015, .021), .80 * smoothstep(R * .70, R * .99, r));
+    vec3 og = mix(ir, vi, smoothstep(R - px, R + px, r)); og = mix(vec3(.010, .007, .007), og, smoothstep(R * .43 - px, R * .43 + px, r)); og *= mix(1., .40, smoothstep(.0135, .0004, uppe - oy)); og *= mix(.84, 1., smoothstep(.0, .0030, oy - nere));
     // ljuset i ögonen: en stor reflex uppe och en liten mitt emot
-    float l1 = 1. - smoothstep(R * .16 - px, R * .16 + px, length((p - R * vec2(.30, .30)) * vec2(1., .88))), l2 = 1. - smoothstep(R * .085 - px, R * .085 + px, length(p + R * vec2(.36, .34)));
-    col = mix(col, og, oppet); gl = (og * vec3(.20, .17, .14) + vec3(1.05) * l1 + vec3(.75) * l2 + ${C(c.iris2)} * .16 * smoothstep(R, R * .5, r) * smoothstep(0., -R, p.y)) * oppet * op; hudF = mix(1., 0., oppet); glansF = mix(glansF, .98, oppet); }
+    vec2 hc = vec2(dot(ogaL, ogaT), dot(ogaL, ogaB)) * .42 + vec2(0., .16); hc *= min(1., .50 / max(length(hc), .001)); hc.y = max(hc.y, .12); /* den stora följer solen */ float hd = length((p0 - R * hc) * vec2(1., .88)), l1 = 1. - smoothstep(R * .165 - px, R * .165 + px, hd) + .18 * exp(-pow(hd / (R * .30), 2.)), l2 = 1. - smoothstep(R * .085 - px, R * .085 + px, length(p0 + R * hc * 1.15));
+    float vat = exp(-pow((oy - nere - .0013) / (.0007 + px * .45), 2.)) * smoothstep(.98, .55, abs(s)); og += vec3(.90, .80, .78) * .30 * vat; /* fukten längs undre ögonlocket */
+    col = mix(col, og, oppet); gl = (og * vec3(.20, .17, .14) + vec3(1.05) * l1 + vec3(.70) * l2 + vec3(.16) * vat + ${C(c.iris2)} * .16 * smoothstep(R, R * .5, r) * smoothstep(0., -R, p.y)) * oppet * op; hudF = mix(1., 0., oppet); glansF = mix(glansF, .98, oppet); }
   { float tj = mix(.0024, .0058, smoothstep(-.95, .75, s)) * mix(.72, 1., op), li = smoothstep(-px, px, oy - uppe + .0012) * smoothstep(px, -px, oy - uppe - tj) * smoothstep(1.06, .98, abs(s)); vec2 a = vec2(W * .74, mix(nere, ${f4(A.up)} * .52, op) + .0022), b = vec2(W * 1.20, .0135 * mix(.1, 1., op) + .0010), pp = vec2(ox, oy), ab = b - a; float t = clamp(dot(pp - a, ab) / dot(ab, ab), 0., 1.), fl = length(pp - a - ab * t - vec2(0., -.0040 * sin(t * 3.14))) - mix(.0040, .0008, t); li = max(li, smoothstep(px, -px, fl));
     float un = exp(-pow((oy - nere + .0004) / (.0009 + px * .5), 2.)) * smoothstep(-.6, .7, s) * smoothstep(1.04, .96, abs(s)) * .55; col = mix(col, vec3(.020, .011, .012), max(li, un) * step(.0, q.z)); gl *= 1. - li; hudF *= 1. - li; }
   // ---- brynen: tjocka innerst, mjuk båge och smal spets ----
@@ -72,38 +78,58 @@ const ansikte = (c, A) => `float ax = abs(q.x), sx = q.x < 0. ? -1. : 1., fr = s
 
 // Ett enda material per flicka: hud, tyg, hår, skor, ögon och mun ritas i samma ljus som banan.
 export function figurMaterial(vem, data, ar, slinga = false) {
-  const c = UTSEENDE[vem], D = data.D, m = new T.MeshStandardMaterial({ roughness: .7, metalness: 0 }), u = { ...sol, uMun: ar.uMun, uOga: ar.uOga, uTroja: ar.uTroja, uAnd: ar.uAnd, uTrojT: { value: trojtext(vem === 'alma' ? 'ALMA' : 'LUNA', vem === 'alma' ? '9' : '10') } };
+  const c = UTSEENDE[vem], D = data.D, full = KVAL.niva === 'full', m = full ? new T.MeshPhysicalMaterial({ roughness: .7, metalness: 0, sheen: 1, sheenRoughness: .6 }) : new T.MeshStandardMaterial({ roughness: .7, metalness: 0 }), LA = D.up + D.fo, u = { ...sol, uMun: ar.uMun, uOga: ar.uOga, uTroja: ar.uTroja, uAnd: ar.uAnd, uTrojT: { value: trojtext(vem === 'alma' ? 'ALMA' : 'LUNA', vem === 'alma' ? '9' : '10') } };
   m.onBeforeCompile = s => { s.uniforms.uKantL = kantljus.uKantL; s.uniforms.uKantF = kant.uKantF;
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${slinga ? 'attribute vec4 lo; varying vec4 vLo;' : 'attribute vec4 fx; uniform float uAnd;'} varying vec3 vB; varying vec2 vFx;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvB = position; ${slinga ? 'vLo = lo; vFx = vec2(mix(.70, 1., smoothstep(0., .4, lo.y)) * lo.z, 7.);' : `vFx = vec2(fx.x / 255., fx.y); if (fx.y > 1.5 && (fx.y < 2.5 || fx.y > 7.5)) { // bröstkorgen vidgas när de andas in, magen lite mindre
         float ab = (exp(-pow((position.y - ${f4(D.chest + (D.shY - D.chest) * .42)}) / .098, 2.)) + .42 * exp(-pow((position.y - ${f4(D.spine)}) / .060, 2.))) * (1. - smoothstep(${f4(D.shX * .72)}, ${f4(D.shX * 1.15)}, abs(position.x))) * uAnd; transformed += vec3(position.x * .13, .006, position.z * (position.z > 0. ? .27 : .10)) * ab; }`}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vB; varying vec2 vFx; ${slinga ? 'varying vec4 vLo;' : ''} uniform vec3 uSol, uKantL, uKantF; uniform vec4 uMun, uOga; uniform float uTroja; uniform sampler2D uTrojT; float aoF, harF, hudF, tygF, glansF;
+    s.fragmentShader = (full ? '#define FULL\n' : '') + s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vB; varying vec2 vFx; ${slinga ? 'varying vec4 vLo;' : ''} uniform vec3 uSol, uKantL, uKantF; uniform vec4 uMun, uOga; uniform float uTroja; uniform sampler2D uTrojT; float aoF, harF, hudF, tygF, glansF, tunnF, harS; vec3 ogaT, ogaB, ogaV, ogaL;
       float h21(vec2 p){ uvec2 q = uvec2(ivec2(p + 4096.5)); uint n = q.x * 1597334673u ^ q.y * 3812015801u; n = (n ^ (n >> 15u)) * 2246822519u; n ^= n >> 13u; return float(n & 0xffffffu) / 16777216.; }
       float brus(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
       float kant(float a, float b, float x){ float w = fwidth(x) * .8 + .0004; return smoothstep(a - w, a + w, x) * (1. - smoothstep(b - w, b + w, x)); }`)
       .replace('#include <color_fragment>', `
-      int k = int(vFx.y + .5); aoF = clamp(vFx.x, .001, 1.); harF = 0.; hudF = 0.; tygF = 0.; glansF = .7; vec3 col = vec3(1.), gl = vec3(0.); vec3 q = vB - vec3(0., ${f4(data.hy)}, 0.);
-      ${slinga ? `harF = 1.; glansF = .42; float gr = brus(vec2(vLo.x * 22., vLo.y * 1.6)) * .7 + brus(vec2(vLo.x * 61., vLo.y * 3.)) * .3; gr = smoothstep(.15, .85, gr); col = mix(${C(c.hair)} * mix(.80, 1.26, gr), ${C(c.hairHi)}, pow(gr, 4.) * .30 + ${vem === 'luna' ? '.36 * smoothstep(.40, 1., vLo.y)' : '.16 * smoothstep(.5, 1., vLo.y)'}); col *= 1. - .50 * smoothstep(.66, 1., abs(vLo.w)) * smoothstep(1., .7, vLo.y); /* mjuk skåra mellan lockarna */ ` : `
-      if (k <= 1) { hudF = 1.; glansF = .46; col = ${C(c.skin)}; if (k == 0) { ${ansikte(c, ANS[vem])} } else if (uTroja > .5) { ${matchtroja(vem, D)} } }
-      else if (k == 2) { tygF = 1.; glansF = .86; if (uTroja > .5) { ${matchtroja(vem, D)} } else { ${topp[vem](D)} } }
-      else if (k == 3) { tygF = 1.; glansF = .9; col = ${C(c.pants)}; ${byx[vem](D)} }
+      int k = int(vFx.y + .5); aoF = clamp(vFx.x, .001, 1.); harF = 0.; hudF = 0.; tygF = 0.; glansF = .7; tunnF = 0.; harS = 0.; vec3 col = vec3(1.), gl = vec3(0.); vec3 q = vB - vec3(0., ${f4(data.hy)}, 0.);
+      ${slinga ? '' : `{ /* ögats egna riktningar, så att reflexen kan följa solen */ vec3 n0 = normalize(vNormal), a = dFdx(-vViewPosition), b = dFdy(-vViewPosition), a2 = cross(n0, a), b2 = cross(b, n0); vec2 s0 = dFdx(vB.xy), s1 = dFdy(vB.xy); ogaT = b2 * s0.x + a2 * s1.x; ogaB = b2 * s0.y + a2 * s1.y; float l = inversesqrt(max(max(dot(ogaT, ogaT), dot(ogaB, ogaB)), 1e-20)); ogaT *= l; ogaB *= l; ogaV = normalize(vViewPosition); ogaL = normalize((viewMatrix * vec4(uSol, 0.)).xyz); }`}
+      ${slinga ? `harF = 1.; glansF = .42; float fin = 1. - smoothstep(.25, .8, fwidth(vLo.x) * 90.), str = brus(vec2(vLo.x * 90., vLo.y * 2.)); harS = (brus(vec2(vLo.x * 34., vLo.y * 1.2)) - .5) * .7 + (str - .5) * .5 * fin; float gr = brus(vec2(vLo.x * 22., vLo.y * 1.6)) * .6 + brus(vec2(vLo.x * 61., vLo.y * 3.)) * .25 + mix(.5, str, fin) * .15; gr = smoothstep(.15, .85, gr);
+        diffuseColor.a = smoothstep(0., .22, brus(vec2(vLo.x * 30., floor(vLo.x) * 7.)) * .8 + .2 - smoothstep(.70, 1.03, vLo.y) * .92); /* topparna delar sig i tunna strån */ col = mix(${C(c.hair)} * mix(.80, 1.26, gr), ${C(c.hairHi)}, pow(gr, 4.) * .30 + ${vem === 'luna' ? '.36 * smoothstep(.40, 1., vLo.y)' : '.16 * smoothstep(.5, 1., vLo.y)'}); col *= 1. - .50 * smoothstep(.66, 1., abs(vLo.w)) * smoothstep(1., .7, vLo.y); /* mjuk skåra mellan lockarna */ ` : `
+      if (k <= 1) { hudF = 1.; glansF = .47; col = ${C(c.skin)}; { float ta = dot(vB - vec3(sign(vB.x) * ${f4(D.shX)}, ${f4(D.shY)}, 0.), vec3(sign(vB.x) * ${f4(Math.sin(D.A))}, ${f4(-Math.cos(D.A))}, 0.)); tunnF = k == 0 ? .65 * exp(-(pow(q.x / .014, 2.) + pow((q.y - .106) / .012, 2.))) * step(0., q.z) : .7 * smoothstep(${f4(LA + .02)}, ${f4(LA + .06)}, ta) * step(${f4(D.shX)}, abs(vB.x)); } if (k == 0) { ${ansikte(c, ANS[vem])} } else if (uTroja > .5) { ${matchtroja(vem, D)} } }
+      else if (k == 2) { tygF = 1.; glansF = ${vem === 'alma' ? '.64' : '.90'}; if (uTroja > .5) { ${matchtroja(vem, D)} } else { ${topp[vem](D)} } }
+      else if (k == 3) { tygF = 1.; glansF = ${vem === 'alma' ? '.70' : '.82'}; col = ${C(c.pants)}; ${byx[vem](D)} }
       else if (k == 4) { tygF = 1.; glansF = .92; col = ${C(c.sock)} * (.93 + .07 * step(.5, fract(vB.y * 160.))); }
       else if (k == 5) { glansF = .55; col = ${C(c.shoe)}; ${sko[vem]} }
       else if (k == 6) { glansF = .6; col = mix(${C(c.sole)}, ${C(vem === 'luna' ? '#1b1c22' : '#e9e9ee')}, kant(.0185, .0225, vB.y)) * mix(.75, 1., smoothstep(.0, .006, vB.y)); }
-      else if (k == 7) { harF = 1.; glansF = .42; float hx = q.x - ${f4(data.partX)}, ha = atan(q.z + .02, .05 + abs(hx) + max(0., .31 - q.y) * .75), gr = smoothstep(.15, .85, brus(vec2(ha * 22., 1.))), sk = .5 - .5 * sin(ha * 11. + (hx > 0. ? 1.3 : 0.)); col = mix(${C(c.hair)} * mix(.80, 1.26, gr), ${C(c.hairHi)}, pow(gr, 4.) * .30); col *= 1. - .62 * pow(sk, 14.) * smoothstep(.015, .06, abs(hx) + max(0., .31 - q.y)); col *= 1. - .55 * exp(-pow(hx / .0045, 2.)) * smoothstep(.22, .28, q.y); } // svepande skåror från mittbenan
+      else if (k == 7) { harF = 1.; glansF = .42; harS = (brus(vec2(atan(q.z + .02, q.x) * 30., 2.)) - .5) * .7; float hx = q.x - ${f4(data.partX)}, ha = atan(q.z + .02, .05 + abs(hx) + max(0., .31 - q.y) * .75), gr = smoothstep(.15, .85, brus(vec2(ha * 22., 1.))), sk = .5 - .5 * sin(ha * 11. + (hx > 0. ? 1.3 : 0.)); col = mix(${C(c.hair)} * mix(.80, 1.26, gr), ${C(c.hairHi)}, pow(gr, 4.) * .30); col *= 1. - .62 * pow(sk, 14.) * smoothstep(.015, .06, abs(hx) + max(0., .31 - q.y)); col *= 1. - .55 * exp(-pow(hx / .0045, 2.)) * smoothstep(.22, .28, q.y); } // svepande skåror från mittbenan
       else { col = ${C(c.lace)}; tygF = 1.; if (uTroja > .5 && vB.y > ${f4(D.hipY)}) col = ${C('#1a1b1f')}; }`}
       diffuseColor.rgb = col;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = glansF;').replace('#include <opaque_fragment>', 'outgoingLight = vec3(outgoingLight.r > 0. ? min(outgoingLight.r, 20.) : 0., outgoingLight.g > 0. ? min(outgoingLight.g, 20.) : 0., outgoingLight.b > 0. ? min(outgoingLight.b, 20.) : 0.);\n#include <opaque_fragment>')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += gl; if (uKantL.x + uKantL.z > .001) { float kr = 1. - max(0., dot(normalize(normal), normalize(vViewPosition))); totalEmissiveRadiance += uKantL * (kr * kr * 1.1 + .07) + diffuseColor.rgb * uKantL.z * .45; }')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += gl; if (uKantL.x + uKantL.z > .001) { float kr = 1. - max(0., dot(normalize(normal), normalize(vViewPosition))); totalEmissiveRadiance += uKantL * (kr * kr * kr * .42 * (1. - .75 * harF) + .05) + diffuseColor.rgb * uKantL.z * .45; }') /* svagt under vatten: en stark kant blir vit och taggig */
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+#ifdef FULL
+        if (tygF > .5) { vec3 yn = abs(cross(dFdx(vB), dFdy(vB))); vec2 vq = yn.z > max(yn.x, yn.y) ? vB.xy : yn.x > yn.y ? vB.zy : vB.xz; vq *= k == 2 ? ${vem === 'alma' ? '180.' : '120.'} : 160.; float vf = 1. - smoothstep(.3, .75, max(fwidth(vq.x), fwidth(vq.y)));
+          if (vf > .01) { float h = k == 2 ? ${vem === 'alma' ? 'abs(sin(3.14159 * (vq.x + .5 * abs(fract(vq.y) - .5)))) * .7 + .3 * abs(sin(3.14159 * vq.y))' : 'brus(vq * 1.4) * .7 + brus(vq * 3.1) * .3'} : .5 + .5 * sin(6.2832 * (vq.x + vq.y)); h *= .0011 * vf; vec3 a = dFdx(-vViewPosition), b = dFdy(-vViewPosition), r1 = cross(b, normal), r2 = cross(normal, a); float dt = dot(a, r1); normal = normalize(abs(dt) * normal - sign(dt) * (dFdx(h) * r1 + dFdy(h) * r2)); } }
+#endif`)
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+#ifdef FULL
+        { float si = hudF * .7 + tygF * .5 + (1. - hudF) * (1. - tygF); material.specularColor *= si; material.specularColorBlended *= si; material.specularF90 *= mix(1., si, .6);
+          material.sheenColor = tygF * ${vem === 'alma' ? '(k == 2 ? vec3(.30) : k == 3 ? vec3(.20) : vec3(.34))' : '(k == 2 ? vec3(.17, .17, .22) : vec3(.28))'}; material.sheenRoughness = k == 2 ? ${vem === 'alma' ? '.45' : '.60'} : .75; }
+#endif`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         vec3 Nv = normalize(normal), Vv = normalize(vViewPosition), Lv = normalize((viewMatrix * vec4(uSol, 0.)).xyz), UPv = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); float nv = max(dot(Nv, Vv), 0.), nl = dot(Nv, Lv);
         reflectedLight.indirectDiffuse *= mix(vec3(aoF), pow(vec3(aoF), vec3(.55, .85, 1.)), hudF); reflectedLight.indirectSpecular *= aoF; reflectedLight.directDiffuse *= mix(.55, 1., aoF);
         reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(.20, .145, .11) * (hudF + (glansF < .15 ? 1.3 : 0.)) * smoothstep(-.1, .8, nv); reflectedLight.indirectDiffuse += harF * vec3(.045, .06, .085) * pow(1. - nv, 3.) * smoothstep(-.2, .5, dot(Nv, UPv)) * aoF;
-        reflectedLight.directDiffuse += hudF * diffuseColor.rgb * vec3(.22, .06, .03) * smoothstep(-.45, .12, nl) * (1. - smoothstep(.12, .6, nl)) * mix(.5, 1., aoF);
-        float rim = pow(1. - nv, 3.2) * smoothstep(-.3, .7, dot(Nv, UPv) + .3) * aoF; reflectedLight.indirectDiffuse += rim * (min(uKantF, vec3(.6)) * (hudF * .26 + harF * .12 + .05) + tygF * diffuseColor.rgb * .25); /* svagt: annars ser det ut som en vit kontur */
-        if (harF > .5) { vec3 Tn = normalize(-UPv + Nv * dot(UPv, Nv) + 1e-4), H = normalize(Lv + Vv); float s1 = dot(normalize(Tn + Nv * .18), H), s2 = dot(normalize(Tn - Nv * .12), H), g1 = pow(max(0., 1. - s1 * s1), 38.), g2 = pow(max(0., 1. - s2 * s2), 12.); reflectedLight.directSpecular *= .35; reflectedLight.directSpecular += ${C(c.hairHi)} * (g1 * .75 + g2 * .28) * smoothstep(-.35, .6, nl) * mix(.35, 1., aoF); }`);
+        reflectedLight.directDiffuse += hudF * diffuseColor.rgb * vec3(.14, .04, .02) * smoothstep(-.45, .12, nl) * (1. - smoothstep(.12, .6, nl)) * mix(.5, 1., aoF);
+#if NUM_DIR_LIGHTS > 0
+        { vec3 sl = directionalLights[0].color * RECIPROCAL_PI; float nlw = clamp((nl + .35) / 1.35, 0., 1.); /* ljuset kryper runt kanten i huden, rött längst bort */ reflectedLight.directDiffuse += hudF * diffuseColor.rgb * sl * max(0., nlw - max(nl, 0.)) * vec3(.90, .42, .32) * ${full ? '1.05' : '.75'} * mix(.4, 1., aoF);
+#ifdef FULL
+          float bakl = clamp(dot(Vv, -Lv), 0., 1.); reflectedLight.directDiffuse += hudF * diffuseColor.rgb * sl * vec3(1., .28, .16) * pow(bakl, 4.) * tunnF * 2.4; reflectedLight.indirectDiffuse += harF * ${C(c.hairHi)} * sl * pow(bakl, 3.) * pow(1. - nv, 1.5) * 1.6;
+#endif
+        }
+#endif
+        float rim = pow(1. - nv, 3.2) * smoothstep(-.3, .7, dot(Nv, UPv) + .3) * aoF; reflectedLight.indirectDiffuse += rim * (min(uKantF, vec3(.7)) * (hudF * .30 + harF * .30 + tygF * .07 + .05) * smoothstep(-.35, .55, .25 - nl) + tygF * diffuseColor.rgb * .22); /* svagt: annars ser det ut som en vit kontur */
+        if (harF > .5) { vec3 Tn = normalize(-UPv + Nv * dot(UPv, Nv) + 1e-4), H = normalize(Lv + Vv); float s1 = dot(normalize(Tn + Nv * (.13 + harS * .20)), H), s2 = dot(normalize(Tn - Nv * (.10 - harS * .30)), H), g1 = pow(max(0., 1. - s1 * s1), 80.), g2 = pow(max(0., 1. - s2 * s2), 18.) * (1. + 1.1 * harS); reflectedLight.directSpecular *= .35; reflectedLight.directSpecular += (vec3(1., .96, .92) * g1 * .13 + ${C(c.hairHi)} * (g1 * .45 + g2 * .80)) * smoothstep(-.35, .6, nl) * mix(.35, 1., aoF); }`);
   };
-  m.customProgramCacheKey = () => vem + slinga; return m;
+  if (slinga) m.alphaToCoverage = true;
+  m.customProgramCacheKey = () => vem + slinga + full; return m;
 }

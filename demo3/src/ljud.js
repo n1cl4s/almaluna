@@ -1,4 +1,4 @@
-import { MUSIK } from './musik.js';
+import { MUSIK } from './musik.js'; import WEE from './wee.bin'; import MUMS from './mums.bin';
 // Allt ljud räknas fram i webbläsaren: knäppta strängar, visselmelodi och mjuka effekter.
 let tystad = false; let A, ut, mus, brusB, pa = true; const plock = new Map(), f = n => 440 * 2 ** ((n - 69) / 12), { sin, PI, random, exp, floor, max, min } = Math;
 const strang = n => { if (plock.has(n)) return plock.get(n); const sr = A.sampleRate, L = floor(sr * 1.3), b = A.createBuffer(1, L, sr), d = b.getChannelData(0), N = floor(sr / f(n)), r = new Float32Array(N); let q = 0; for (let i = 0; i < N; i++) { q += (random() * 2 - 1 - q) * .55; r[i] = q; } for (let i = 0, k = 0; i < L; i++) { const j = (k + 1) % N, v = r[k]; d[i] = v * min(1, (L - i) / 2000); r[k] = (v + r[j]) * .4975; k = j; } plock.set(n, b); return b; };
@@ -73,6 +73,7 @@ const takt = t => { if (M.sjo) return sjoTakt(t); const [del, li] = FORM[floor(t
   // kombolagren spelas alltid men hörs bara när niva() har dragit upp dem
   const s16 = TAKT / 16; for (let q = 0; q < 16; q++) { const T0 = t + q * s16; sus(T0, .035, q % 4 === 2 ? .10 : .05, 7200, 6000, 1, 'highpass', lager[0]); if (q % 4 === 2) ton(190, T0, .09, .16, 'triangle', lager[0], 90); if (q === 4 || q === 12) sus(T0, .12, .17, 1800, 1300, .8, 'bandpass', lager[0]); const n = ackord([0, 1, 2, 3, 4, 3, 2, 1][q % 8]) + 12; ton(f(n), T0, .13, .05, 'triangle', lager[1]); ton(f(n + 12), T0, .06, .015, 'sine', lager[1]); }
   tk++; };
+const ROST = []; let rostA = null;
 export const ljud = {
   // banan (eller kartan) väljer sitt tema; samma tema igen fortsätter där det var
   tema(id) { const ny = MUSIK[id] || MUSIK.skolgard; fas = 0; if (ny === M && tk) return; M = ny; tk = 0; ackord_ = []; takta(); if (A) nasta = A.currentTime + .15; },
@@ -129,6 +130,9 @@ export const ljud = {
   studs(k) { this.sp(t => { bongo(t, 130, .34); ton(260, t + .02, .30, .085, 'triangle', ut, 620 + 420 * k); ton(520, t + .02, .26, .03, 'sine', ut, 1240 + 840 * k); marimba(79, t + .26, .10); }); },
   // nätet: ett mjukt djupt plums och ett glid tillbaka upp. Lite snopet men aldrig argt
   fangad() { this.sp(t => { ton(170, t, .22, .20, 'sine', ut, 70); sus(t, .18, .12, 700, 260, .8); ton(240, t + .14, .42, .07, 'triangle', ut, 560); const L = stege(t, 60); [2, 1, 0].forEach((q, i) => marimba(L[q], t + .10 + i * .09, .10)); }); },
+  // rösterna från det första spelet: Alma säger Wee och Luna säger Mums. Ljusa och luftiga, tonen glider uppåt och musiken duckar en aning
+  rost(luna) { if (!A || !pa) return; const k = luna ? 1 : 0, sag = b => this.sp(t => { const s = A.createBufferSource(), luft = A.createBiquadFilter(), g = A.createGain(), rumG = A.createGain(), [fran, till] = luna ? [1.24, 1.34] : [1.12, 1.36]; s.buffer = b; s.playbackRate.setValueAtTime(fran, t); s.playbackRate.linearRampToValueAtTime(till, t + b.duration * .7); luft.type = 'highshelf'; luft.frequency.value = 3500; luft.gain.value = 6; g.gain.value = luna ? 1.15 : .85; rumG.gain.value = .3; s.connect(luft).connect(g).connect(ut); g.connect(rumG).connect(klangTill); s.start(t); const v = [.42, .5, .52][niva]; mus.gain.setTargetAtTime(v * .55, t, .04); mus.gain.setTargetAtTime(v, t + b.duration * .7, .18); });
+    if (rostA !== A) { rostA = A; ROST.length = 0; } if (ROST[k]) return sag(ROST[k]); const d = luna ? MUMS : WEE; A.decodeAudioData(d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength), b => { ROST[k] = b; sag(b); }, () => {}); },
   // spänst: ett mjukt gummiljud när godiset trycks ihop, och ett kraftigt "boing" utan visselpipa när det skjuter iväg
   tryckt(k) { this.sp(t => { ton(210, t, .11, .20 * k, 'sine', ut, 84); sus(t, .06, .10 * k, 520, 240, 1); }); },
   spanst(k) { this.sp(t => { ton(92, t, .20, .30, 'sine', ut, 260 + 150 * k); ton(184, t, .17, .09, 'triangle', ut, 560 + 300 * k); for (let i = 0; i < 3; i++) ton(250 + 110 * k, t + .07 + i * .048, .045, .06 / (i + 1), 'triangle', ut, 190 + 80 * k); sus(t, .16, .09, 420, 2600, 1.2); }); },
