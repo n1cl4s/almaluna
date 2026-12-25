@@ -117,8 +117,19 @@ export const ljud = {
   vaxla() { pa = !pa; if (A) ut.gain.setTargetAtTime(pa ? .9 : 0, A.currentTime, .05); return pa; }, tyst(v) { tystad = v; if (A) v ? A.suspend() : A.resume(); },
   sp(fn) { if (A && pa && A.state === 'running') fn(A.currentTime + .001); },
   hopp(luna) { this.sp(t => { sus(t, .20, .10, 500, 1900, 1.4); ton(luna ? 300 : 380, t, .16, .06, 'triangle', ut, luna ? 560 : 720); }); },
-  land(k, tra) { this.sp(t => { ton(tra ? 210 : 130, t, .12, .16 * k + .03, 'sine', ut, tra ? 110 : 60); sus(t, .10, .10 * k, tra ? 900 : 420, 240, .8); }); },
-  steg(tra, v = 1) { this.sp(t => { sus(t, .05, (tra ? .05 : .042) * v, tra ? 820 + random() * 300 : 1700 + random() * 700, tra ? 420 : 900, 1.6); if (tra) ton(190 + random() * 30, t, .05, .035 * v, 'sine', ut, 130); }); },
+  // landningen låter som det man landar på (landning.js). k är 0..1, hur hårt
+  land(k, u) { if (u === true) u = 'tra'; else if (!u) u = 'sten'; this.sp(t => { const p = .94 + random() * .12;
+    if (u === 'tra') { ton(196 * p, t, .11, .15 * k + .035, 'sine', ut, 118); ton(392 * p, t, .055, .07 * k + .012, 'triangle', ut, 300); sus(t, .035, .10 * k + .01, 1500, 700, 1.2); if (k > .5) ton(150, t + .045, .09, .05 * k, 'sine', ut, 100); }
+    else if (u === 'mossa') { ton(92 * p, t, .13, .15 * k + .02, 'sine', ut, 52); sus(t, .13, .10 * k + .012, 520, 190, .6, 'lowpass'); sus(t + .03, .16, .028 * k + .006, 3400, 1800, .9); }
+    else if (u === 'sten') { sus(t, .022, .16 * k + .02, 3000, 1500, .9); ton(128 * p, t, .09, .17 * k + .03, 'sine', ut, 58); ton(720 * p, t, .03, .04 * k, 'triangle', ut, 460); if (k > .35) for (const d of [.05, .085, .13]) sus(t + d + random() * .02, .014, .030 * k, 4200, 2800, 2); }
+    else if (u === 'vatten') { sus(t, .26, .15 * k + .03, 1500, 420, .8); [0, .06, .13].forEach(d => ton(520 + random() * 420, t + d, .07, .035, 'sine', ut, 1200)); }
+    else if (u === 'socker') { ton(150 * p, t, .08, .10 * k + .02, 'sine', ut, 80); for (const d of [0, .022, .05, .08]) sus(t + d + random() * .008, .024, .075 * k + .012, 5200 + random() * 1800, 3200, 1.4); }
+    else if (u === 'vadd') { sus(t, .22, .13 * k + .02, 380, 150, .5, 'lowpass'); ton(110 * p, t, .16, .09 * k + .015, 'sine', ut, 64); sus(t + .02, .20, .02 * k, 2200, 900, .7); }
+    else { ton(118, t, .09, .12 * k + .02, 'sine', ut, 62); [523, 787, 1190].forEach((q, i) => ton(q * p, t, .20 - i * .045, (.040 - i * .010) * (.4 + k), 'triangle')); sus(t, .02, .10 * k, 3600, 2200, 1.4); } }); },
+  steg(u, v = 1) { if (u === true) u = 'tra'; else if (!u) u = 'sten'; this.sp(t => { const q = random();
+    if (u === 'tra') { sus(t, .05, .05 * v, 820 + q * 300, 420, 1.6); ton(190 + q * 30, t, .05, .035 * v, 'sine', ut, 130); } else if (u === 'mossa') { sus(t, .07, .040 * v, 900 + q * 300, 340, .8); sus(t + .02, .05, .012 * v, 3600, 2200, 1); } else if (u === 'vatten') { sus(t, .10, .05 * v, 1300 + q * 400, 500, 1); } else if (u === 'socker') { sus(t, .02, .034 * v, 5200, 3600, 1.6); sus(t + .025, .02, .024 * v, 4600 + q * 1500, 3200, 1.6); } else if (u === 'vadd') sus(t, .10, .05 * v, 420, 180, .6, 'lowpass'); else if (u === 'plat') { sus(t, .03, .035 * v, 2400, 1300, 1.6); ton(620 + q * 60, t, .06, .012 * v, 'triangle'); } else sus(t, .05, .042 * v, 1700 + q * 700, 900, 1.6); }); },
+  // en fiende spricker: ett torrt knäck, skärvor som klirrar och ett klart pling
+  krossa() { this.sp(t => { smack(t, .30); ton(170, t, .14, .20, 'sine', ut, 55); [0, .035, .06, .10, .15, .21].forEach((d, i) => { sus(t + d, .022, .10 - i * .012, 3800 - i * 260, 2200, 2); ton(900 + random() * 900, t + d + .02, .06, .030, 'triangle', ut, 700); }); const L = stege(t, 76); marimba(L[2], t + .05, .16); marimba(L[4], t + .11, .14); }); },
   broms() { this.sp(t => sus(t, .20, .07, 1500, 700, 1.5)); },
   // stjärnor: träspel med en liten bongo under, högre och högre i pentatonik. Var femte i rad ger en hel löpning
   stjarna(n) { this.sp(t0 => { const t = rytm(t0), L = stege(t, 67), i = min(n, 10), m = L[i]; marimba(m, t, .20); marimba(L[i + (n % 2 ? 1 : 2)], t + .055, .17); bongo(t, n % 2 ? 330 : 250, .13); if (n % 5 === 4) { [0, 1, 2, 3, 4].forEach(q => marimba(L[i + q], t + .12 + q * .045, .13)); bongo(t + .12, 400, .12); bongo(t + .2, 300, .14); } }); },

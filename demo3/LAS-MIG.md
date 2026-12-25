@@ -77,12 +77,20 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 - Fart: efter en rutschkana, studs eller gunga behålls extra fart i `FART` sekunder (`src/spelare.js`), och ett hopp i hög fart går lite högre.
 - Ny kombonivå: `milstolpe()` i `src/main.js` saktar tiden 0,35 s, knuffar kameran och tänder kanten. Den gör inget under en vaken boss eller ett fall.
 - Farofärg: allt som gör ont är lila och magenta i Den lysande skogen, och rött och orange i Månsjön. Inget ofarligt ska ha de färgerna.
-- Hopplogiken (`src/spelare.js`): mellan två studsar får man hoppa en gång från marken. Hoppar man två gånger i rad från marken räknas kombon in och tar slut (`frånMarken`). Ju längre kombo, desto snävare tajming: `fonster` går från `PERFEKT` till `SMAL` vid `SVAR` studsar.
+- Hopplogiken (`src/spelare.js`): mellan två studsar får man hoppa en gång från marken. Hoppar man två gånger i rad från marken räknas kombon in och tar slut (`frånMarken`), och det gör den också när man missar ett tryck (`miss`).
+- Tröttheten, som i Tony Hawk 2: varje perfekt studs tar `ORK` av krafterna hos den som hoppar (`S.tr`, `S.trott`). `trotta` gör studsen lägre och upp till `KORT` meter kortare, men farten framåt är alltid densamma så att det flyter. På musikbanor (`takt`) krymper bara längden, så att studsarna landar på slaget. Tajmingen (`fonster`) krymper från `PERFEKT` mot `SMAL`. Systern vilar, så ett systerkast ger nya krafter. Svetten, flåset och den pulserande bytknappen visar det utan ord. Prov: `node test/kor.mjs kombosvar sockervadd` spelar som nybörjare, vanlig, duktig och perfekt.
+- Inget får stoppa flytet i en kombo: ingen slow motion och inget stopp vid perfekta studsar.
+- Hemliga stjärnspår (`src/stjarnspar.js`): tre per bana, valda av `valjSpar` ur `studsvag`. Bara ett glimt avslöjar dem. Tre perfekta studsar i rad tar spåret. Hittade spår sparas i `alma3d-stjarnspar` och syns i målraden. De ersätter den stora Stjärnvägen.
+- Kameran håller alltid flickorna i bild (`iBild` i `src/main.js`), även när Luna svävar högt. Prov: `node test/kor.mjs ibild skolgard`.
+- Landningar (`src/landning.js`): varje bana har sitt underlag (trä, mossa, sten, vatten, socker, vadd, plåt) med eget ljud (`land` och `steg` i `src/ljud.js`) och eget stänk.
+- Fiender går i bitar (`src/bitar.js`, `krossa` i `src/main.js`). Bollar är inga fiender och studsar bara iväg.
+- Ljuset: `starkare` i `src/teman.js` höjer kontrasten lika mycket på alla banor. `src/prickar.js` har eldflugorna, pollenet och ljuskäglorna, med färg per bana.
+- Suddig förgrund (`src/forgrund.js`) är på prov på Skolgården. Fler banor läggs till i `F`. Den tonar undan framför flickorna.
+- Zoomen (`src/zoom.js`): Safari på iPhone kan zooma hela sidan med två tummar. Det stoppas, och har det ändå hänt läggs sidan tillbaka.
 - Vardagen är lugn och topparna stora: vanliga hopp och landningar skakar inte, men höga fall, perfekta studsar, systerkast och träffar gör det. Håll isär dem när nya effekter läggs till.
 - Kameran (`narbild` i `src/main.js`) går nära när man står lugnt utan fara, och backar direkt när man springer. Figurerna ritas 1,2 gånger större än sin kropp i spelet, utom när de hänger eller cyklar (`kam.stor`).
 - Systrarnas egna konster (`egen` i `src/spelare.js`): bytknappen en andra gång i luften. Alma dyker rakt ner och studsar högre på det hon träffar, Luna får en vindpuff uppåt. En gång per lufttur.
 - Det stora ögonblicket (`src/stund.js`): en knapp nära målet, och sedan växer något stort upp, en bit per taktslag. `stund(scen, bana, id)` läggs runt banan i `src/banor.js`, och bitarna för varje bana ligger i `SCENER`. Prov: `node test/kor.mjs stund glass`.
-- Stjärnvägen (`src/stjarnvag.js`): var tionde perfekta studs i en kombo tänder sex stjärnor ovanför banan. Bara perfekta studsar bär dit. Prov: `node test/kor.mjs stjarnvag sockervadd`.
 - Tummen: `src/tumme.js`. Vibrationer: `src/hand.js` (bara Android). Prov: `node test/kor.mjs kansla skolgard`.
 - Proven körs med `node test/kor.mjs robot` och `node test/kor.mjs rok` (kräver playwright).
 
@@ -259,3 +267,8 @@ Bana 4 är Sockervaddsmolnen (`src/sockervadd.js`): ett tivoli i molnen, också 
 ## Ljud på mobil
 
 Spelets ljud går genom Web Audio, som iPhone tystar när telefonen står på ljudlöst, fast en film ändå hörs. Därför sätts `navigator.audioSession.type = 'playback'` i `ljud.start`. Ljudet väcks vid varje tryck så länge det inte spelar (`vack` i `src/ljud.js`). `intro.mp4` ska ligga runt −21 LUFS, som spelets musik: volymen på en film kan inte ändras från koden på iPhone.
+
+## Att göra senare
+
+- Mynten: i dag kan man samla samma mynt igen genom att spela om banan.
+- Mynten från bana 1 ska räcka till kläder och till tågbiljetten.

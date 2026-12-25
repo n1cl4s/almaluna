@@ -29,7 +29,7 @@ export function liv(v, scen, M, r, FG = {}) {
   // en hängande taggboll: rör den inte, hoppa över
   const hang = (x, y, topp) => { const f = ny('tagg', x, y, { r: .5, extra: { still: 1 } }); v.b(x).mellan([x, y, -.1], [x + .2, topp, -.5], .05, .09, '#1a2a44', 1, 6); return f; };
 
-  const slack = (f, S) => { f.dod = 1; f.dor = .35; c.ljud.pang(); c.ljud.hage(4 + floor(r() * 4)); for (const q of ['#8dfff0', '#ffffff', '#ffe27a']) c.P.gnistor(f.x, f.y, 10, q, 5); c.P.ring(f.x, f.y, '#c8fff8', .7, 8); c.skak(.25); c.poang(60); if (f.pool) { f.pool.position.set(f.x, f.y, -.7); f.lys = .01; } S.bash = 0; for (const b of blommor) if (abs(b.x - f.x) < 9) b.vak = 1;
+  const slack = (f, S) => { f.dod = 1; f.dor = c.krossa ? .001 : .35; c.ljud.hage(4 + floor(r() * 4)); c.krossa ? c.krossa({ x: f.x, y: f.y, r: f.r, vx: S.vx, farger: f.typ === 'tagg' ? [fg.t0, fg.t1, fg.t2] : f.typ === 'spott' ? [fg.s1, fg.s2, fg.sv2] : [fg.sv2, fg.ull, fg.sv], ljus: f.typ === 'tagg' ? fg.t2 : '#8dfff0', ogaF: f.typ === 'tagg' ? '#ffd27a' : fg.oga }) : c.ljud.pang(); for (const q of ['#8dfff0', '#ffe27a']) c.P.gnistor(f.x, f.y, 6, q, 4.5); c.skak(.25); c.poang(60); if (f.pool) { f.pool.position.set(f.x, f.y, -.7); f.lys = .01; } S.bash = 0; for (const b of blommor) if (abs(b.x - f.x) < 9) b.vak = 1;
     const gr = grupper[f.grupp]; if (gr) { const kvar = gr.filter(q => !q.dod).length, p = portar.find(q => q.id === f.grupp); if (p) { p.kvar = kvar; if (!kvar) { p.oppen = 1; c.ljud.dorrar?.(); c.ljud.ringer(.5); c.P.konfetti(p.x, p.y + 2, 30); } } } };
   const studs = (S, v0) => { S.studsa(v0); S.mark = false; S.p = null; S.hoppat = true; S.kant = 0; S.voltT = S.vem === 'luna' ? .6 : .4; c.FL[S.vem].studs(); };
   const fiSteg = (dt, t, S) => { for (const f of fi) {

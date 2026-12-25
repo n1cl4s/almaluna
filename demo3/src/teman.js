@@ -174,7 +174,9 @@ const FILM = {
   drom: { dis: { fjarr: [.06, .06, .30], sol: [1, .63, .75], styrka: .4 }, lov: { pa: 0 }, stral: { farg: [1, .63, .75], styrka: .3 }, bloom: { troskel: .55 }, grade: { gronTillRod: 0 } },
   trad: { grade: { gronTillRod: 0 } }, djungel: { grade: { gronTillRod: 0 } },
 };
-for (const id in FILM) TEMAN[id].film = FILM[id];
+// Starkare ljus: djupare och färgstarkare skuggor, varmare högdagrar, tydligare solstrålar och mer glöd, lika mycket på varje bana
+const starkare = f => { const G = { ...STANDARD.grade, ...f.grade }, B = { ...STANDARD.bloom, ...f.bloom }, V = { ...STANDARD.stral, ...f.stral }, W = { ...STANDARD.vinjett, ...f.vinjett }; return { ...f, grade: { ...G, skugga: G.skugga.map((v, i) => v * [.84, .86, .93][i]), ljus: G.ljus.map((v, i) => v * [1.10, 1.075, 1.03][i]), kurva: G.kurva + .12 }, bloom: { ...B, styrka: Math.max(.040, B.styrka * 1.45), troskel: B.troskel * .94 }, stral: { ...V, styrka: V.styrka * 1.5 }, vinjett: { ...W, styrka: W.styrka + .05 } }; };
+for (const id in FILM) { const t = TEMAN[id], f = TEMAN[id].film = starkare(FILM[id]); t.solI *= 1.16; t.fyllI *= .84; if (f.over?.solI) f.over = { ...f.over, solI: f.over.solI * 1.12 }; }
 
 // Varifrån solen lyser, och var den syns på himlen.
 export const solen = tema => ({ ljus: [-.62, .60, .50], himmel: tema.film?.solHimmel || STANDARD.solHimmel });

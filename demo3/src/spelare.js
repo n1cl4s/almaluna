@@ -34,7 +34,7 @@ export class Spelare {
   // En trött studs är lägre och kortare, men farten framåt är densamma: det är höjden som tar slut, aldrig flytet. Över stup och vatten når den precis till kanten, ända tills benen är helt slut.
   // Då måste systern ta över, eller så låter man bli att trycka: kombon räknas in och studsen blir vanlig igen
   trotta(g) { const b = this.b, n = g.n; let u = this.trott; if (!u) return; const dy = g.my - this.y, d = g.mx - this.x, stup = [.55, .7, .85].some(q => { const x = this.x + d * q; return b.mark(x) < min(this.y, g.my) - 2.6 || (b.vatten || []).some(w => x > w.x0 && x < w.x1); });
-    u = min(u, dy > 1 || n.typ === 'kana' ? .4 : n.sikt || n.h ? .75 : 1); g.u = u; g.kort = min(stup && u < .93 ? min(1.35, KORT * u) : KORT * u, d * .35); g.vy = max(kraft(dy, g.T * (1 - g.kort / d)), Math.sqrt(49 * (max(dy, 0) + .8))); }
+    u = min(u, dy > 1 || n.typ === 'kana' ? .4 : n.sikt || n.h ? .75 : 1); g.u = u; g.kort = min(stup && u < .93 ? min(1.35, KORT * u) : KORT * u, d * .35); /* på musikbanorna är det längden som krymper och inte tiden, så att varje studs fortfarande landar på taktslaget */ if (b.takt) { g.kort = min(g.kort, 1.3); return; } g.vy = max(kraft(dy, g.T * (1 - g.kort / d)), Math.sqrt(49 * (max(dy, 0) + .8))); }
   foljSikte(dt) {
     const g = this.sikte, n = g.n; g.t += dt; if (n.sikt) { const m = n.sikt(max(0, g.kvar)); g.mx = m[0]; g.my = m[1]; } else if (n.h) g.mx = n.h.x;
     g.kvar = tidKvar(this.vy, g.my - this.y, this.hall || g.perfekt && g.u < .5); if (this.mark && this.sedanLand > this.fonster || this.x > g.mx + 3 || n.h && n.h.borta || g.t > 3) this.sikte = null;
