@@ -1,4 +1,64 @@
-# Alma & Luna – så samarbetar vi (Claude + ChatGPT)
+# Alma & Luna – så jobbar vi
+
+**Läs det här först, i varje ny session.** Spelet är 3D-spelet i `demo3/`. Hur koden hänger ihop står i `demo3/LAS-MIG.md`: läs filtabellen och avsnittet om det du ska ändra, inte allt.
+
+## Ägarens regler
+
+**Så jobbar Claude**
+1. Claude ändrar, testar och lägger upp själv i det här projektet. Ägaren ska inte behöva klippa och klistra kod.
+2. Allt går direkt till `main`. Ägaren kan inte öppna filer eller grenar, så svara med en länk: `https://n1cl4s.github.io/almaluna/demo3/#<bana>`.
+3. Flera sessioner jobbar samtidigt. Hämta `main` när du börjar **och** precis innan du lägger upp. Vid krock behålls bådas arbete. Tvinga aldrig en push.
+4. Svara på svenska, kort och med svaret först. Han läser på telefonen. Säg ärligt vad som inte är testat (ljud, känsla, riktig telefon).
+5. Inga personuppgifter i filer eller commits. Inga foton på barnen och inga av hans förebildsbilder i repot. Inga riktiga namn på skolan eller platserna.
+
+**Så ska spelet vara**
+1. Lite text på skärmen. Texterna och pratbubblorna som finns är utvalda av ägaren. Lägg inte till nya utan att fråga.
+2. Tjejernas ansikten, hår och lugna min är godkända. Ändra inte formen på dem utan att han ber om det.
+3. Starka, tydliga godisfärger med kontrast. Inget sken som ligger på tjejerna.
+4. Rättvist men inte för lätt. Inget hinder får kräva en viss syster (utom i Svamptrippen).
+5. Inget som blinkar snabbt. Inga knep som gör barn beroende, till exempel slumpade belöningar.
+6. Inga fler skolbanor. Inget lakrits.
+7. Inga kopierade figurer, loggor eller klubbmärken. Matchtröjorna har lagens färger och mönster men inga märken, sponsorer eller tillverkares ränder.
+8. Nya klädfärger mäts mot bakgrunden på alla banor. Försvinner tjejen mot någon bana tas färgen bort.
+
+## Tänk som Unity
+
+Det här är vad Unitys granskningar har lärt oss. Gå igenom det innan du bygger, inte efteråt.
+
+**Bilden**
+- **Vad ska man titta på?** Tjejerna först, sedan vägen, sedan faran, sist bakgrunden. Bakgrunden är lugnare, disigare och har mindre kontrast än det man springer på.
+- **En färg betyder fara på varje bana**, och inget ofarligt får ha den. En annan färg betyder "använd mig". Se "Färg och ljus på alla banor" i `LAS-MIG.md`.
+- **Ta bort innan du lägger till.** Färre korn i luften, färre ansikten och färre effekter samtidigt gör nästan alltid bilden bättre.
+- **Ljuset visar vägen**: en varm ljuspöl på marken där man går, kallare runt om. Kantljus skiljer tjejerna från bakgrunden, på sidan bort från ljuset.
+- **Djup i lager**: mörk förgrund i kanten, skarp spelplan, dis bakom.
+- **Ytor ska kännas olika**: hud, tyg, hår och ögon har olika glans. Ögonvitan är inte helt vit, för då ser de ut som dockor.
+
+**Arbetssättet**
+- Börja med ett mål i en mening och en målbild. Jämför sida vid sida.
+- Skriv exakta värden och ställ in dem mot bilden. "Lite mjukare" går inte att testa.
+- Skriv ner vad som ska vara sant när det är klart, och kolla just det.
+- Säg vad som gäller på telefonen (`latt`, `mellan`) och vad som bara finns i `full`. Mät tiden per bild före och efter. En förbättring av utseendet får kosta högst ungefär en halv millisekund på telefonen.
+- Prova i tre ljus: dag, starkt motljus och under vatten. Prova också när kameran är som längst bort, för där flimrar fina mönster.
+- Skapa inga nya objekt i varje bild (det ger ryck). Räkna ut sådant som brus en gång och läs det ur en textur.
+
+**När ägaren klistrar in tips från Unity**
+1. Kolla varje punkt mot koden. Mycket kan redan vara gjort, och Unity ser mest bilder och text.
+2. Sortera i: redan gjort, värt att göra, passar inte (för tungt på telefonen eller mot reglerna ovan). Säg varför.
+3. Föreslå högst fem, de som märks mest när man spelar.
+4. Bygg dem han väljer, visa före och efter, och skriv in det som ska gälla framöver här eller i `LAS-MIG.md`.
+
+## Bygga, testa och lägga upp
+1. `git fetch && git merge origin/main`
+2. Ändra i `demo3/src/` och bygg: `cd demo3 && node verktyg/bygg.js`. Ändra aldrig `demo3/index.html` för hand. Krockar den: lös källfilerna och bygg om.
+3. `node test/kor.mjs <prov> <bana>`, till exempel `butik emporia`. Titta på bilder av det du ändrat.
+4. Ändras tjejernas form i `verktyg/forma.js`: kör sedan också `node verktyg/plagg.js`, annars passar inte kläderna.
+5. `git push origin HEAD:main`, och vänta tills GitHub Pages är klar innan du skickar länken.
+
+---
+
+# Gamla 2D-spelet, och samarbetet med ChatGPT
+
+Resten gäller `kalla/skolgarden.html` och ChatGPT:s grenar. Säger det emot reglerna ovan gäller reglerna ovan.
 
 Ett plattformsspel för två systrar: Alma (11) och Luna (14). De spelar på iPhone.
 
@@ -14,12 +74,12 @@ Ett plattformsspel för två systrar: Alma (11) och Luna (14). De spelar på iPh
   - Skript med Edge (`shott2`, `form`, `smak`, `ninja2`, `hopp`, `offline`) behöver Windows + Microsoft Edge.
 
 ## Regler
-1. **Jobba aldrig direkt i `main`.** Gör en egen gren (t.ex. `chatgpt/<vad>`) och en pull request. Claude läser och för in den.
+1. **ChatGPT jobbar aldrig direkt i `main`.** Gör en egen gren (t.ex. `chatgpt/<vad>`) och en pull request. Claude läser och för in den.
 2. **En ändring i taget**, liten och tydlig. Skriv i pull requesten vad som ändrats och hur det testats.
 3. **Läs inte hela `skolgarden.html` på en gång** – den har jättelånga base64-rader (bilder). Sök med grep.
 4. Inga hjälptexter i spelet. Inga snabba skor/dash. Tjejerna får inte se arga ut på startbilden.
 5. Inga personuppgifter i filer eller commits.
-6. Publicering (Claude-länk + GitHub Pages) görs bara när ägaren säger OK.
+6. ChatGPT publicerar inget själv. Claude lägger upp på `main` direkt.
 
 ## Bra uppgifter för ChatGPT
 - **Startbilder** till banor som saknar bild (lägg i `bilder/`, PNG, ange vilken bana).
