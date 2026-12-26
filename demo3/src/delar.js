@@ -9,7 +9,7 @@ const vag = (x, z) => sin(x * .11 + z * .07) * .5 + sin(x * .043 - z * .13 + 2) 
 export class Varld {
   constructor(scen, tema, o = {}) {
     this.tema = tema; this.scen = scen; this.o = o; this.plattor = []; this.rorliga = []; this.stjarnor = []; this.applen = []; this.hot = []; this.bokst = []; this.BB = new Map(); this.sm = sakMaterial(); this.r = slump(o.seed || 11);
-    this.minX = o.minX ?? -6; this.maxX = o.maxX ?? 150; this.har = o.har ?? true; this.malText = o.malText || 'Ban klar!';
+    this.minX = o.minX ?? -6; this.maxX = o.maxX ?? 150; this.har = o.har ?? true;
     this.land = kurva(o.land); this.botten = o.botten ?? -.32; this.vatten = (o.vatten || []).map(d => ({ djup: -.32, ...d })); this.djup = x => { let d = 0; for (const p of this.vatten) d = max(d, ss(p.x0 - .5, p.x0 + 1.1, x) * (1 - ss(p.x1 - 1.1, p.x1 + .5, x))); return d; };
     this.mark = x => mix(this.land(x), this.botten, this.djup(x)); this.markYZ = (x, z) => { const b = -z, l = this.land(x), d = this.djup(x) * (1 - ss(4.2, 7.5, b)); return mix(mix(l, this.botten, d), mix(l, 1 + .3 * vag(x, z), .6), ss(4, 16, b)) + ss(22, 70, b) * (5 + 4 * vag(x * .6, z)) - (o.sank ? o.sank(x, z) : 0); };
     const as = o.asfalt || []; this.asf = o.typ || (x => { let m = 0; for (const [a, b] of as) m = max(m, ss(a - 1, a + 1, x) * (1 - ss(b - 1, b + 1, x))); return m; });
@@ -129,7 +129,7 @@ export class Varld {
     for (const B of this.BB.values()) { const m = B.geo(); if (m.attributes.position.count) this.mesh(m, this.sm); }
     const fram = new T.MeshBasicMaterial({ color: 0xffffff }); fram.opacity = 1;
     sumMål(this);
-    return { tema: this.tema, mark: this.mark, markYZ: this.markYZ, land: this.land, plattor: this.plattor, stjarnor: this.stjarnor, applen: this.applen, hot: this.hot, bokst: this.bokst, hage: [], mål: this.mål, malText: this.malText, ord: this.ord || '', tunnel: { x0: 1e9, x1: -1e9, h: 0, fram }, vatten: this.vatten, slut: this.maxX, minX: this.minX, maxX: this.maxX, kattPos: this.kattPos || [], strålar: this.strålar || [], uppdatera: (t, dt, kx = 0) => { this.KX = kx; for (const f of this.rorliga) f(t, dt); } };
+    return { tema: this.tema, mark: this.mark, markYZ: this.markYZ, land: this.land, plattor: this.plattor, stjarnor: this.stjarnor, applen: this.applen, hot: this.hot, bokst: this.bokst, hage: [], mål: this.mål, ord: this.ord || '', tunnel: { x0: 1e9, x1: -1e9, h: 0, fram }, vatten: this.vatten, slut: this.maxX, minX: this.minX, maxX: this.maxX, kattPos: this.kattPos || [], strålar: this.strålar || [], uppdatera: (t, dt, kx = 0) => { this.KX = kx; for (const f of this.rorliga) f(t, dt); } };
   }
 }
 function sumMål(v) { if (!v.mål) { /* ingen port: ska inte hända */ } }

@@ -4,7 +4,7 @@ const { sin, cos, PI, abs, max, min, sign, atan, hypot } = Math, clamp = (v, a =
 
 export function djungel(scen) {
   const R = ritning(), { SP, KL, BJ, BU, RAS } = R, UT = R.slut.x, r = slump(8);
-  const v = new Varld(scen, TEMAN.djungel, { seed: 21, malText: 'Djungeln är erövrad!', minX: -6, maxX: UT + 60, skog: false, ridå: 12, botten: -.62,
+  const v = new Varld(scen, TEMAN.djungel, { seed: 21, minX: -6, maxX: UT + 60, skog: false, ridå: 12, botten: -.62,
     land: [[-40, 1.2], [-4, 0], [10, 0], [18, .3], [40, .4], [90, .2], [150, .5], [220, .3], [UT - 4, .5], [UT + 6, 1.2], [UT + 26, 1.2], [UT + 70, 1.2]],
     vatten: [{ x0: 38, x1: 70, y: -.08 }, { x0: 104, x1: 140, y: -.08 }, { x0: 178, x1: 214, y: -.08 }, { x0: UT - 32, x1: UT + 2, y: -.08 }], asfalt: [[0, 24], [UT + 4, UT + 56]] });
   const E = { kanoner: [], blommor: [], löv: [], fi: [], mynt: [], luftK: 0, tid: 0, mynten: 0, utanLjus: 1 }, trä = { f: '#e0a44c', f2: '#8a5628' }, sten = { f: '#e6cf96', f2: '#a8844a', mt: 5 };

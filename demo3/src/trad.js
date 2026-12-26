@@ -4,7 +4,7 @@ const { sin, cos, PI, abs, max, min, sqrt, hypot, atan2, sign } = Math, clamp = 
 const MITT = 30, TOPP = 60, stam = y => MITT + 1.1 * sin(y * .085), radie = y => 5.4 - 2.2 * ss(0, TOPP, y) + 3.4 * Math.exp(-max(0, y) / 2.6);
 
 export function trad(scen) {
-  const v = new Varld(scen, TEMAN.trad, { seed: 91, malText: 'Trädets krona är er!', minX: -6, maxX: 74, skog: false, ridå: 22, botten: -.6, land: [[-40, 1], [-4, 0], [16, .1], [24, .6], [60, .6], [100, 1]], asfalt: [] }), r = slump(5);
+  const v = new Varld(scen, TEMAN.trad, { seed: 91, minX: -6, maxX: 74, skog: false, ridå: 22, botten: -.6, land: [[-40, 1], [-4, 0], [16, .1], [24, .6], [60, .6], [100, 1]], asfalt: [] }), r = slump(5);
   const E = { kanoner: [], blommor: [], löv: [], fi: [], mynt: [], luftK: 0, tid: 0, mynten: 0 };
   v.ord = 'KRONA'; v.kattPos = [6, 12, 19]; v.strålar = [2, 9, 16, 22, 39];
   // ---- delar ----

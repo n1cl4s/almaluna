@@ -7,7 +7,7 @@ const { sin, cos, PI, abs, min, max, floor, exp } = Math, mjuk = (a, b, k, dt) =
 export function svamptrippen(scen) {
   const NX = 912, YB = .4, GAP = [[30, 46], [68, 97], [124, 163], [180, 214], [232, 322], [456, 804]];
   const LAND = [[-40, .6], [-4, 0], [14, .3], [30, 0], [46, .2], [58, .7], [68, .3], [97, .3], [112, .8], [124, .3], [163, .3], [171, .7], [180, .4], [214, .5], [224, .9], [232, .4], [322, .5], [340, .4], [372, .4], [430, .4], [444, .7], [456, .5], [804, .5], [830, 1.1], [858, .7], [884, YB], [946, YB], [980, .8]], lin = x => { let i = 1; while (i < LAND.length - 1 && LAND[i][0] < x) i++; const a = LAND[i - 1], b = LAND[i], t = clamp((x - a[0]) / (b[0] - a[0])); return a[1] + (b[1] - a[1]) * t * t * (3 - 2 * t); };
-  const v = new Varld(scen, TEMAN.svamptrippen, { seed: 211, malText: 'Alla färger är tillbaka!', minX: -8, maxX: 956, har: false, skog: false, ridå: 0, inne: true, moln: false, land: LAND }), r = slump(31), X0 = -90, X1 = 1060; v.mark = x => GAP.some(([a, b]) => x > a && x < b) ? -30 : lin(x); v.strålar = []; v.ord = 'SVAMP';
+  const v = new Varld(scen, TEMAN.svamptrippen, { seed: 211, minX: -8, maxX: 956, har: false, skog: false, ridå: 0, inne: true, moln: false, land: LAND }), r = slump(31), X0 = -90, X1 = 1060; v.mark = x => GAP.some(([a, b]) => x > a && x < b) ? -30 : lin(x); v.strålar = []; v.ord = 'SVAMP';
   const M = v.mark, L = liv(v, scen, x => lin(x), r, { sv: '#08080e', sv2: '#f4f4ff', ull: '#101018', oga: '#ffffff', sken: '#c8c8ff', t0: '#08080e', t1: '#ffffff', t2: '#e8e8ff', tsken: '#c8c8ff', s1: '#101018', s2: '#ffffff', s3: '#08080e', vinge: '#08080e' }), G = svampliv(v, scen, r, L, lin), { nat, studsvag, VP } = G, { jatte, knyte, blomma, studs, hylla, vagg, andas } = G;
 
   // ---- skogen bakom ----

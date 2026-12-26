@@ -13,7 +13,7 @@ const PAL = 'const vec3 MO = vec3(.082, .020, .007), LJ = vec3(.345, .130, .048)
 
 export function chokladfabriken(scen) {
   let LY = 0; const U0 = []; // lyfter kulisserna som står på vågens strand
-  const v = new Varld(scen, TEMAN.choklad, { seed: 151, malText: 'Mmm, choklad!', minX: -2, maxX: SLUT + 2, har: false, skog: false, ridå: 0, inne: true, moln: false, land: [[-40, 0], [600, 0]] }), b = x => { const B = v.b(x); B.M = LY ? laga(0, LY, 0) : null; return B; }, sm = v.sm, r = slump(91), HAL = [FLOD, KAR, KAR2]; v.strålar = []; v.mark = x => x >= VAG[0] && x < VAG[1] ? yta(x) : HAL.some(([a, c]) => x > a && x < c) ? -4 : 0;
+  const v = new Varld(scen, TEMAN.choklad, { seed: 151, minX: -2, maxX: SLUT + 2, har: false, skog: false, ridå: 0, inne: true, moln: false, land: [[-40, 0], [600, 0]] }), b = x => { const B = v.b(x); B.M = LY ? laga(0, LY, 0) : null; return B; }, sm = v.sm, r = slump(91), HAL = [FLOD, KAR, KAR2]; v.strålar = []; v.mark = x => x >= VAG[0] && x < VAG[1] ? yta(x) : HAL.some(([a, c]) => x > a && x < c) ? -4 : 0;
   const nat = (g, m, till = scen, sk = true) => { const o = new T.Mesh(g, m); o.castShadow = sk; o.receiveShadow = true; if (till === scen) o.position.y = LY; till.add(o); return o; }, FOLJ = [], un = { ...tid };
   const shader = (f, o = {}) => new T.ShaderMaterial({ fog: false, uniforms: { ...un }, vertexShader: VW, fragmentShader: `varying vec3 w; varying vec2 u; uniform float uT; ${GLSL} ${PAL} ${f}`, ...o });
   // blank choklad: nästan spegelblank, med varm kant

@@ -10,7 +10,7 @@ const RUM = [['#8e97ac', '#99a2b8', '#fffdf2', '#ffe9a0', '#ffe6d2', '#ccc6f4', 
 const NATT1 = new T.Color('#3a4a9a'), NATT2 = new T.Color('#070812'), GRONT = new T.Color('#2aff7a');
 export function xzone(scen) {
   const RIT = ritning(), GROP = RIT.G, igrop = x => GROP.some(([a, b]) => x > a && x < b), A0 = -6, A1 = RIT.slut + 24, MX = (A0 + A1) / 2, rum = x => max(0, min(4, floor(x / RIT.slut * 5)));
-  const v = new Varld(scen, TEMAN.xzone, { seed: 88, malText: 'Stängt!', minX: -6, maxX: RIT.slut + 6, har: false, inne: true, ridå: 0, land: [[-40, 0], [A1 + 40, 0]], vatten: [] });
+  const v = new Varld(scen, TEMAN.xzone, { seed: 88, minX: -6, maxX: RIT.slut + 6, har: false, inne: true, ridå: 0, land: [[-40, 0], [A1 + 40, 0]], vatten: [] });
   v.mark = x => igrop(x) ? -3 : 0; v.markYZ = () => 0; v.ord = 'ZONE'; v.kattPos = [9]; v.strålar = Array.from({ length: 14 }, (_, i) => 2 + i * RIT.slut / 14);
   const plan = (w, h, m, x, y, z, rx = 0) => { const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(x, y, z); o.rotation.x = rx; o.receiveShadow = true; scen.add(o); return o; }, mat = (map, o = {}) => new T.MeshStandardMaterial({ map, roughness: .75, ...o });
   // ---- golvet: ljusa mattor med sömmar, röd kant och mörk vaddering framtill ----

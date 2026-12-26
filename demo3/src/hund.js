@@ -42,7 +42,7 @@ export function hund(v, a0, a1, mål) {
   // porten är släckt tills hunden är besegrad
   const r0 = mål.ring.material, in0 = mål.g.children[1], av = () => { r0.emissiveIntensity = .04; r0.color.set('#6a6470'); in0.visible = false; }; av();
   const BRED = 3.4, HOJD = 2.9, MAX = 4;
-  const b = { x0: a0 + 10, g, hp: MAX, max: MAX, klar: false, vaken: 0, obero: 1, vaknar: 'GRRRR!', x: a1 - 5, dir: -1, hgt: 0, vy: 0, st: 'vanta', t: 0, ph: 0, nasta: .9, hopp: 0, cyk: 0, inv: 0, dod: 0 };
+  const b = { x0: a0 + 10, g, hp: MAX, max: MAX, klar: false, vaken: 0, obero: 1, x: a1 - 5, dir: -1, hgt: 0, vy: 0, st: 'vanta', t: 0, ph: 0, nasta: .9, hopp: 0, cyk: 0, inv: 0, dod: 0 };
   const fas = () => b.hp <= b.max / 3 ? 3 : b.hp <= b.max * 2 / 3 ? 2 : 1, ga = s => { b.st = s; b.t = 0; };
   b.ruta = () => { const y = v.mark(b.x) + b.hgt; return { x: b.x, hw: BRED / 2 + .1, lo: y + .3, hi: y + HOJD, topp: y + HOJD - .45 }; };
   b.traff = () => {
