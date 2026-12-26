@@ -99,7 +99,7 @@ if (!DROM) { const FG = new T.InstancedMesh(new T.BufferGeometry().setAttribute(
 // ---- figurer ----
 const data = laddaFigurer(), FL = { alma: new Flicka('alma', data.alma, scen), luna: new Flicka('luna', data.luna, scen) }, P = new Partiklar(scen); klaAlla(FL);
 // när Lo är räddad följer han med på alla kartor
-const LO = FRAM.skuggslottet ? new Katt(data.lo, scen) : null; if (LO) LO.rot.scale.setScalar(1.9);
+const LO = !DROM && FRAM.skuggslottet ? new Katt(data.lo, scen) : null; if (LO) LO.rot.scale.setScalar(1.9);
 const senast = localStorage.getItem('alma3d-bana'), hem = FALL ? [DPORT[DROMBANOR[0]][0] - 2.7, DPORT[DROMBANOR[0]][1] - .4] : PORT[senast] && !arLast(senast) && sessionStorage.getItem('alma3d-direkt') ? PORT[senast] : null, K = { x: hem ? hem[0] : PORT[NASTA][0] + (NASTA === 'skolgard' ? -4 : DROM ? -2.6 : 5), z: hem ? hem[1] + 1.2 : PORT[NASTA][1] + (DROM ? .4 : 1.4), vx: 0, vz: 0, yaw: .3, vem: KS.vem === 'luna' ? 'luna' : 'alma', mal: null, kort: null, steg: 0 }, spar = [], f2 = { x: K.x - 1, z: K.z - .3, yaw: .3, v: 0 }, f3 = { x: K.x + 1.1, z: K.z + .2, yaw: -.3, v: 0 }, kam = { x: K.x, z: K.z }; let lage = 'start', ut = false;
 const gnist = (x, y, z, n, F = ['#ffe27a', '#ff8ac2', '#7ad8ff', '#a6f07a']) => { for (let i = 0; i < n; i++) { const a = Math.random() * PI * 2, u = 1.2 + Math.random() * 2.6; P.ny({ x, y, z, vx: cos(a) * u, vz: sin(a) * u, vy: 2 + Math.random() * 3.4, g: 7, dr: 1, s: .22 + Math.random() * .2, vs: -.1, k: 1, T: .7 + Math.random() * .5, f: F[i % F.length] }); } };
 // hitta vägen runt vatten och hus: bredden först på ett rutnät, sedan rätas vägen ut

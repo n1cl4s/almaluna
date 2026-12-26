@@ -1,4 +1,4 @@
-// Mardrömsvärldens tre sista banor: en robot spelar dem från början till slut. I Skuggslottet besegras kungen och Lo blir fri.   node test/kor.mjs mardslut nojesfaltet|nattemporia|skuggslottet
+// Mardrömsvärldens två sista banor: en robot spelar dem från början till slut. I Skuggslottet besegras kungen och hålet upp till godisbutiken öppnas.   node test/kor.mjs mardslut nojesfaltet|skuggslottet
 export default async ({ p }) => {
   await p.waitForFunction('window.SPEL && SPEL.S', null, { timeout: 90000 });
   const r = await p.evaluate(() => { const G = SPEL, S = G.S, B = G.bana, id = location.hash.slice(1); G.hand = true; if (G.lage !== 'spel') G.borja(); G.igen(); S.styr = null; B.nat = undefined; /* roboten använder nätet som trampolin. Kraven provas i krav.mjs */ let T = 0, kombo = 0, uv = 0, fast = null, hojd = 0; const sist = [0, 0], blot = [], skada = [], fas = [], lo = [], tider = []; const GU = B.plattor.filter(q => q.typ === 'gunga'), BOM = [205.5, 226, 240, 252, 268.5, 279]; let mal = 1;
@@ -14,5 +14,5 @@ export default async ({ p }) => {
       if (B.H && B.H.pa < 2 && S.x > 343.2 && S.x < 344.5) return ga(0);
       ga(1); if (S.mark && (S.p ? S.x > S.p.x1 - .6 && !(B.HJ && S.x < 316) : B.mark(S.x + .8) < -1) ) hopp(); if (S.mark && B.HJ && S.x > 308.2 && S.x < 315.5) hopp(); });
     ga(0); S.slapp(); return { id, x: +S.x.toFixed(1), T: +T.toFixed(1), kombo, hojd: +hojd.toFixed(1), skada: skada.join(' '), blot: blot.join(' '), lage: G.lage, fast, lo: lo.join('>'), fas: fas.join('>'), film: B.F?.pa, klar: B.boss?.klar }; });
-  const rad = JSON.stringify(r); if (r.lage !== 'klar' || r.kombo < 5 || r.id === 'skuggslottet' && !r.klar || r.id === 'nattemporia' && !r.film || r.id === 'nojesfaltet' && r.hojd < 19) throw new Error(rad); return rad;
+  const rad = JSON.stringify(r); if (r.lage !== 'klar' || r.kombo < 5 || r.id === 'skuggslottet' && !r.klar || r.id === 'nojesfaltet' && r.hojd < 19) throw new Error(rad); return rad;
 };
