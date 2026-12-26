@@ -19,4 +19,8 @@ export const energi = { alma: 100, luna: 100, hjartan: { alma: HSTART, luna: HST
   vakna(vem) { this[vem] = 100; this.blink(vem, 'gott'); this.rita(vem); },
   // glaslådan hämtar tillbaka systern med full kraft och ett hjärta
   liv(q, vem) { this[q] = 100; this.hjartan[q] = Math.max(1, this.hjartan[q]); this.blink(q, 'gott'); this.rita(vem); },
+  /** Hur högt hon hoppar mot det vanliga: full kraft 5 % högre, runt mitten som vanligt, på rött 8 % lägre */
+  hojd(vem) { const v = this[vem], m = (a, b) => { const u = Math.min(1, Math.max(0, (v - a) / (b - a))); return u * u * (3 - 2 * u); }; return .92 + .08 * m(34, 60) + .05 * m(66, 95); },
+  /** Lite tillbaka för något modigt */
+  ge(vem, n) { if (this[vem] <= 0 || this[vem] >= 100) return false; this[vem] = Math.min(100, this[vem] + n); this.blink(vem, 'gott'); this.rita(vem); return true; },
   full(vem) { this.alma = this.luna = 100; this.hjartan.alma = this.hjartan.luna = HSTART; this.rita(vem); } };
