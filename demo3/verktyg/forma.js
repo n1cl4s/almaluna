@@ -103,7 +103,7 @@ export function figur(G, plagg) {
     const d = ad(q), S = sh(q), L = el(q), end = add(S, d, sleeveLen), al = p => (p[0] - S[0]) * d[0] + (p[1] - S[1]) * d[1];
     let sl = luna ? U(.018, cap(S, L, .055, .046), cap(L, add(S, d, sleeveLen - .045), .046, .048), cap(add(S, d, sleeveLen - .018), end, .034, .032)) : mv ? U(.02, cap(S, L, .050, .041), ell(add(L, d, .004), [.047, .050, .047]), cap(L, end, .041, .034)) : cap(S, add(end, d, .02), .050, .056);
     const s0 = sl; sl = p => { const t = al(p); return s0(p) + (luna ? .0046 * sin(t * 95 + p[2] * 40) * exp(-(((t - D.up) / .055) ** 2)) + .004 * sin(t * 120 + p[2] * 25) * exp(-(((t - sleeveLen + .06) / .035) ** 2)) : .003 * sin(p[2] * 60 + t * 20) * ss(.03, sleeveLen, t)); };
-    sl = And(.008, sl, p => al(p) - sleeveLen); const hol = cap(add(end, d, luna ? .014 : -.028) /* grunt hål: annars går det igenom den tunna mudden */, add(end, d, .1), lang ? .0235 : .038, lang ? .0235 : .040); sl = Sub(.006, sl, hol); top = U(luna ? .05 : .035, top, sl);
+    sl = And(.008, sl, p => al(p) - sleeveLen); const hol = cap(add(end, d, luna ? .014 : mv ? -.028 : .022) /* grunt hål: annars går det igenom den tunna mudden */, add(end, d, .1), lang ? .0235 : .038, lang ? .0235 : .040); sl = Sub(.006, sl, hol); top = U(luna ? .05 : .035, top, sl);
   }
   top = Sub(.012, top, cap([0, D.neck + .0, .004], [0, D.neck + .12, .01], luna ? .052 : .056, .09));
   top = Sub(.008, top, ell([0, hemY - .045, 0], luna ? [.108, .062, .078] : [.098, .060, .072]));
