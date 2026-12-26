@@ -505,3 +505,11 @@ Syskonen på Cykelturen ropar "heja heja" när de möts och en gång till när t
 - Står det bara fall på ett ställe: kolla först att spelaren där verkligen försöker hoppa. Två gånger var det provet som hade fel och inte banan.
 - Den kan inte bossar, simning eller pussel. Den fastnar i Bakverkens topp, Skuggslottets slut, Den lysande skogen, Månsjön, Klockgrottan, Molnriket (x 150), Svamptrippen och Ljusträdet. Där säger siffrorna bara något om vägen dit.
 - **Efter ett fall landar man en bit in** (`enBitIn`, `ANSATS` 2,8 m i `src/spelare.js`). På själva kanten gled den som höll åt höger rakt ut igen innan hon hann trycka.
+
+## Katten Lo
+
+- Formen ligger i `verktyg/forma.js` (en kropp och ett huvud). Lederna (`LEDER`, `SIDA`) i `src/katt.js` måste ligga mitt i benen, så ändra dem ihop. `vikter` räknar ut vilka leder varje punkt följer när spelet startar.
+- Tassarna bestämmer: `ben` räknar ut knän och armbågar från var foten står. Takten följer farten (`kliv`), så att tassarna inte glider. Upp till ungefär 1,5 går han, från 3,4 galopperar han (`G`).
+- **Inga morrhår, och inga streck på kinderna som ser ut som morrhår.** Användaren ville det.
+- Se på honom i studion: `LO({ fart, still, luft, vy, vrid }, [[kamera], [blick]], 1)`.
+- Prov: `node test/kor.mjs lo skolgard`, `node test/kor.mjs hemresa skuggslottet`.
