@@ -10,7 +10,7 @@ export const MUSIK = {
   // Månsjön har en egen vaggvisa med harpa, spelad av sjoTakt i ljud.js
   mansjo: { sjo: 1, bpm: 152, steg: 16 },
   // Frusna Månsjön: speldosa över en lätt skridskovals i tre (tolv steg), med is i klockorna. Trummorna kommer först i jakten
-  mansjois: tema({ bpm: 92, steg: 12, rot: 43, sving: 0, lead: ['klocka', 'flojt'], pad: 'strak', bas: 'x-----5-----', k: 'x-----------', s: '------o-----', h: '--x--x--x--x', p: '------------', arp: 1, rum: .5,
+  mansjois: tema({ bpm: 92, steg: 12, rot: 43, sving: 0, lead: ['klocka', 'flojt'], pad: 'strak', bas: 'x--x--5--7--', k: 'x-----x-----', s: '---o-----o--', h: '--x--x--x--x', p: 'x--x--x--x--', arp: 1, rum: .5,
     a: ['0m 8 3 7 0m 5m 7 0m', '0:31:3 3:27:2 5:26:1 6:24:5|0:27:3 3:32:3 6:36:5|0:34:3 3:31:2 5:27:1 6:31:5|0:35:3 3:31:3 6:26:5|0:31:3 3:36:2 5:39:1 6:36:5|0:36:3 3:32:3 6:29:5|0:31:3 3:35:3 6:38:5|0:36:10'],
     b: ['8 3 5m 7 8 3 7 0m', '0:39:3 3:36:3 6:32:5|0:34:3 3:39:3 6:43:5|0:41:3 3:36:3 6:32:5|0:38:3 3:35:3 6:31:5|0:36:3 3:39:3 6:44:5|0:43:3 3:39:3 6:34:5|0:38:3 3:41:3 6:35:5|0:36:10'] }),
   // Klockgrottan: nästan tyst. Djupa stråkar och enstaka plock, för melodin spelar flickorna själva på klockorna
