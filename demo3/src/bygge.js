@@ -10,6 +10,8 @@ export const tid = { uT: { value: 0 }, uVind: { value: 1 } };
 export const GLSL = `float h21(vec2 p){ uvec2 q = uvec2(ivec2(p + 4096.5)); uint n = q.x * 1597334673u ^ q.y * 3812015801u; n = (n ^ (n >> 15u)) * 2246822519u; n ^= n >> 13u; return float(n & 0xffffffu) / 16777216.; }
 float brus(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
 float fbm(vec2 p){ return brus(p) * .55 + brus(p * 2.1 + 7.) * .28 + brus(p * 4.3 + 3.) * .17; }`;
+// Lila betyder fara. basf drar lila och magenta i en bakgrund till banans grundfärg med samma ljushet; allt annat är orört
+export const BASF = ([r, g, b]) => `vec3 basf(vec3 c){ float m = max(max(c.r, c.b), .0001), p = smoothstep(.10, .42, (min(c.r, c.b * 1.15) - c.g) / m) * smoothstep(.16, .42, c.b / m); return mix(c, vec3(${[r, g, b].map(v => v.toFixed(3)).join()}) * dot(c, vec3(.36, .44, .20)), p); }`;
 const MUSTIG = `vec3 mustig(vec3 c){ float l = dot(c, vec3(.2126,.7152,.0722)); c = mix(vec3(l), c, 1.20); return c * (.92 + .13 * c); }`;
 const c3 = h => { const c = new T.Color(h); return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; };
 // Mjuk kantbelysning och varmt genomsken, samma för hela världen

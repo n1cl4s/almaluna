@@ -2,8 +2,8 @@ import * as T from 'three'; import { trojtext } from './troja.js'; import { K as
 const C = h => { const c = new T.Color(h); return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; };
 const f4 = v => { const s = v.toFixed(4); return s; };
 const UTSEENDE = {
-  alma: { skin: '#e0a27c', blush: '#d8604e', hair: '#130e0f', hairHi: '#3d3734', topp: '#6a4430', iris: '#5c3318', iris2: '#a8682c', brynL: '1.0', lip: '#cf7468', pants: '#17181d', sock: '#f6f6f3', shoe: '#17181d', sole: '#f4f5f8', lace: '#eef0f2' },
-  luna: { skin: '#dfa480', blush: '#d6624f', hair: '#28170f', hairHi: '#5e3c28', topp: '#5e3c28', iris: '#5a3216', iris2: '#a06228', brynL: '.9', lip: '#c87468', pants: '#74523b', sock: '#f6f6f3', shoe: '#17181d', sole: '#33363f', lace: '#fbfbfb' },
+  alma: { skin: '#e0a27c', blush: '#d8604e', hair: '#130e0f', hairHi: '#3d3734', topp: '#6a4430', iris: '#331a0c', iris2: '#5e3517', brynL: '1.0', lip: '#cf7468', pants: '#17181d', sock: '#f6f6f3', shoe: '#17181d', sole: '#f4f5f8', lace: '#eef0f2' },
+  luna: { skin: '#dfa480', blush: '#d6624f', hair: '#28170f', hairHi: '#5e3c28', topp: '#5e3c28', iris: '#331a0c', iris2: '#5c3417', brynL: '.9', lip: '#c87468', pants: '#74523b', sock: '#f6f6f3', shoe: '#17181d', sole: '#33363f', lace: '#fbfbfb' },
 };
 export const sol = { uSol: { value: new T.Vector3(.5, .7, .5).normalize() } }, kantljus = { uKantL: { value: new T.Vector3() } }; // kantljus runt flickorna, tänds i vatten och mörker så att de syns
 // färgen på det tunna motljuset längs kanten; Den lysande skogen byter den för varje del
