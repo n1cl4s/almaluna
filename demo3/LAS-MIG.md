@@ -197,9 +197,9 @@ Berättas nästan helt utan ord. Det enda som sägs är de tre replikerna sist (
 3. **Godislandet**: halvt verklighet och halvt dröm, en dröm man inte vill vakna ur.
 4. **Drömlandet**: mystiskt och vackert. **Mardrömslandet**: deras största rädslor. Mammas vissling (`mamma` i `src/ljud.js`) hörs när kungen är besegrad.
 5. **Skuggslottet**: Skuggkungen vaktar vägen hem. När han är besegrad blir han liten, tjejerna är snälla mot honom och gallret framför hålet i taket öppnas (`utvagen`).
-6. **Slutet** (`src/hemresa.js`, `#hemresan`): upp i samma godisbutik, ut genom Entrés dörrar, och där är mamma. Alla tre springer mot varandra, stannar och säger sina repliker, och sedan öppnas Malmös karta. Ingen kram: ägaren valde bort den. Musiken är `mote` i `src/ljud.js`.
+6. **Slutet** (`src/hemresa.js`, `#hemresan`): upp i samma godisbutik, ut genom Entrés dörrar, och där är mamma. Först en tyst närbild på mamma (`mimik`: oro, förvåning, leende), sedan springer alla tre och musiken släpper loss (`mote` i `src/ljud.js`). Mamma går ner på knä och de kramas, en dotter på var sida, medan solen går upp. Replikerna sägs mitt i kramen, och sedan öppnas Malmös karta. Kramen står i `src/kram.js`: händerna styrs mot punkter på den andras kropp (`hander` i `src/flicka.js`), så att de ligger rätt hur någon än rör sig. Prova den i fotostudion med `KRAM(k, slapp, kamera)` (`node verktyg/bygg.js studio`).
 
-**Mamma** skulpteras i `verktyg/forma.js` (`mamma`), målas i `figurmaterial.js` och har sina poser i `src/mamma.js`. Hon packas upp först i slutet. Prov: `godisbutik xzone`, `lo skolgard`, `hemresa skuggslottet`.
+**Mamma** skulpteras i `verktyg/forma.js` (`mamma`), målas i `figurmaterial.js` och har sina poser i `src/mamma.js`. Hon har en lång vinröd kappa utan knappar, ljus stickad tröja och svarta byxor. Hon packas upp först i slutet. Prov: `godisbutik xzone`, `lo skolgard`, `hemresa skuggslottet`.
 
 ## Klockorna i första världen
 
