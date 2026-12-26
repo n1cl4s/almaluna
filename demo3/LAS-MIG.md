@@ -417,6 +417,8 @@ Bruset i `tripp.js` (`n1`) läses ur en färdig bild (`uBrus`) i stället för a
 
 `node test/kor.mjs leta <bana>` springer, hoppar och svävar igenom en bana och skriver var något hackar, hoppar eller hamnar utanför bilden, med plats och vad figuren gjorde. Kör den på alla banor efter ändringar i styrning, kamera eller `folj`. Vagnar, dörrar och straffsparkar på Fotbollsplanen flyttar figurerna med flit och syns också i listan.
 
+Provet `medsyster skolgard|skatepark|cykel` och `lagetfotboll planen` kollar att systern följer med mellan banorna. `spara` måste alltid få en tid (`dt`), annars står hon stilla för gott.
+
 Systern följer ledarens väg med `cur`, som får stå mellan två lägen. Flytta den aldrig i hela steg per bild: då hackar hon.
 
 ## Att göra senare
