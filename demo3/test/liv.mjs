@@ -1,4 +1,4 @@
-// Hundra samlade ger ett nytt liv, och det finns bara två glaslådor per bana.   node test/kor.mjs liv skolgard
+// Hundra samlade ger ett nytt liv, och det finns bara två glaslådor per bana.   node test/kor.mjs liv lysskog
 const lika = (a, b, vad) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${vad}: fick ${JSON.stringify(a)}, väntade ${JSON.stringify(b)}`); };
 export default async ({ p }) => {
   await p.waitForFunction('window.SPEL && SPEL.S', null, { timeout: 90000 });

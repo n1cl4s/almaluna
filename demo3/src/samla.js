@@ -23,4 +23,5 @@ function fyll(s, mal, b) {
 export function samla(b, id) {
   if (b.samlad || !MAL[id] || !b.stjarnor?.length) return; b.samlad = 1; const n = b.stjarnor.length, mal = MAL[id];
   b.stjarnor = n > mal ? glesa(b.stjarnor, mal) : fyll(b.stjarnor, mal, b); b.kr = b.pengar ? max(1, round(n / b.stjarnor.length)) : 1; // färre mynt är värda mer, så att pengarna räcker till samma saker
+  if (b.fasta) b.stjarnor.push(...b.fasta); // det som alltid ska ligga kvar, till exempel mynten i klassrummet
 }
