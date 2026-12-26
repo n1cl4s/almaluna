@@ -3,9 +3,9 @@
 import * as T from 'three';
 const { sin, cos, PI, exp, max, min, abs } = Math, ss = (a, b, x) => { const t = max(0, min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Banorna där hon har luvan uppe hela tiden: kallt, mörkt eller läskigt */
-export const LUVBANOR = new Set(['glass', 'klockgrotta', 'morkskogen', 'skuggslottet']);
+export const LUVBANOR = new Set([]); // tom: luvan är nere överallt. Den satt uppe på glass, klockgrotta, morkskogen och skuggslottet
 /** Hur länge hon ska springa riktigt fort innan vinden tar luvan, och hur länge den sitter kvar när hon lugnat sig */
-export const LUV = { fart: 1.18, efter: .4, kvar: 3 };
+export const LUV = { fart: Infinity /* 1.18 fäller upp den när hon springer fort */, efter: .4, kvar: 3 };
 // en punkt på skalet: f går från nacken (0) till kanten runt ansiktet (1), a runt om (0 = rakt upp). Måtten räknas från hakan
 const yta = (f, a, ut) => { const w = f * 2.02, s = sin(w), c = cos(a), ner = ss(-.15, -.9, c), vik = (ner * .0035 * sin(a * 5 + f * 6) + .0035 * sin(f * 13 + a * 3)) * ss(.12, .5, f); // vecken
   const bak = exp(-(((f - .38) / .26) ** 2)) * (1 - (1 - ss(-.7, .3, c)) * ss(.05, .5, f)), rx = .174 - .020 * ner, ry = .194 + .074 * ss(.35, -.75, c), rz = .156 + .004 * bak; // tajt baktill: luvan trycker ihop håret mot huvudet
