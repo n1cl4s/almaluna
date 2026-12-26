@@ -3,7 +3,7 @@ const C = h => { const c = new T.Color(h); return `vec3(${c.r.toFixed(4)},${c.g.
 const f4 = v => { const s = v.toFixed(4); return s; };
 const UTSEENDE = {
   alma: { skin: '#e0a27c', blush: '#d8604e', hair: '#130e0f', hairHi: '#3d3734', topp: '#6a4430', iris: '#331a0c', iris2: '#5e3517', brynL: '1.0', lip: '#cf7468', pants: '#17181d', sock: '#f6f6f3', shoe: '#17181d', sole: '#f4f5f8', lace: '#eef0f2' },
-  luna: { skin: '#dfa480', blush: '#d6624f', hair: '#28170f', hairHi: '#5e3c28', topp: '#5e3c28', iris: '#331a0c', iris2: '#5c3417', brynL: '.9', lip: '#c87468', pants: '#24252c', sock: '#f6f6f3', shoe: '#17181d', sole: '#33363f', lace: '#fbfbfb' },
+  luna: { skin: '#dfa480', blush: '#d6624f', hair: '#28170f', hairHi: '#5e3c28', topp: '#5e3c28', iris: '#331a0c', iris2: '#5c3417', brynL: '.9', lip: '#c87468', pants: '#361e13', sock: '#f6f6f3', shoe: '#17181d', sole: '#33363f', lace: '#5a3826' },
 };
 UTSEENDE.malvakt = { ...UTSEENDE.alma, skin: '#e2a680', blush: '#d8705a', hair: '#2a180e', hairHi: '#6a4428', topp: '#6a4428', pants: '#1c2a44', sock: '#b8f02e', shoe: '#17181d' };
 // syskonen på Cykelturen (src/syskon.js)
@@ -21,7 +21,7 @@ const topp = {
     if (t > .012 && ax > ${f4(D.shX)}) { float e = ${f4(D.up * .66)}; col = bl; for (int i = -1; i < 2; i++) { float z = vB.z + float(i) * .0135; col = mix(col, sv, kant(-.0028, .0028, z) * step(t, e - .03) * step(${f4(D.shY - .07)}, vB.y)); } col = mix(col, vi, kant(e - .023, e - .016, t)); col = mix(col, sv, smoothstep(e - .0165, e - .0155, t)); }
     float nk = length(vec3(vB.x, vB.y - ${f4(D.neck - .012)}, vB.z)); col = mix(col, sv, 1. - smoothstep(.0715, .0735, nk));
     if (vB.z > 0.) { float em = length((vB.xy - vec2(.052, ${f4(D.chest + .055)})) * vec2(1., .85)); col = mix(col, ${C('#e8b94a')}, 1. - smoothstep(.0135, .0150, em)); col = mix(col, ${C('#4f9ad0')}, 1. - smoothstep(.0095, .0110, em)); } ${nr10(D, '#17181d', '#f6f6f3')}`,
-  luna: D => `col = ${C('#181820')}; col *= .92 + .16 * brus(vB.xy * 900.); col *= .88 + .26 * smoothstep(${f4(D.chest - .06)}, ${f4(D.shY + .04)}, vB.y); float rib = step(vB.y, ${f4(D.hipY + .004)}) * step(abs(vB.x), .2); col *= 1. - .35 * rib * step(.5, fract(atan(vB.x, vB.z) * 22.)); { vec3 ad = vec3(sign(vB.x) * ${f4(Math.sin(D.A))}, ${f4(-Math.cos(D.A))}, 0.), sp = vB - vec3(sign(vB.x) * ${f4(D.shX)}, ${f4(D.shY)}, 0.); float tt = dot(sp, ad); if (tt > ${f4(D.up + D.fo * .88)} && abs(vB.x) > ${f4(D.shX * 1.5)}) col *= 1.12 - .40 * step(.5, fract(atan(vB.z, dot(sp, vec3(ad.y, -ad.x, 0.))) * 5.)); } if (vB.z > 0.) { float fy = vB.y - ${f4(D.spine - .081)}, fx = .085 - max(0., fy - .045) * .55 - abs(vB.x), inn = step(0., fx) * step(0., fy) * step(fy, .112); col *= 1. + inn * (.10 + .9 * max(kant(.005, .0065, fx), kant(.1035, .105, fy))); }`,
+  luna: D => `col = ${C('#3d2215')}; col *= .92 + .16 * brus(vB.xy * 900.); col *= .88 + .26 * smoothstep(${f4(D.chest - .06)}, ${f4(D.shY + .04)}, vB.y); float rib = step(vB.y, ${f4(D.hipY + .004)}) * step(abs(vB.x), .2); col *= 1. - .35 * rib * step(.5, fract(atan(vB.x, vB.z) * 22.)); { vec3 ad = vec3(sign(vB.x) * ${f4(Math.sin(D.A))}, ${f4(-Math.cos(D.A))}, 0.), sp = vB - vec3(sign(vB.x) * ${f4(D.shX)}, ${f4(D.shY)}, 0.); float tt = dot(sp, ad); if (tt > ${f4(D.up + D.fo * .88)} && abs(vB.x) > ${f4(D.shX * 1.5)}) col *= 1.12 - .40 * step(.5, fract(atan(vB.z, dot(sp, vec3(ad.y, -ad.x, 0.))) * 5.)); } if (vB.z > 0.) { float fy = vB.y - ${f4(D.spine - .081)}, fx = .085 - max(0., fy - .045) * .55 - abs(vB.x), inn = step(0., fx) * step(0., fy) * step(fy, .112); col *= 1. + inn * (.10 + .9 * max(kant(.005, .0065, fx), kant(.1035, .105, fy))); }`,
 };
 // målvakten: marinblått med limegröna fält från axeln till armbågen, krage och en etta fram och bak
 topp.malvakt = D => `vec3 ma = ${C('#1c2a44')}, li = ${C('#b8f02e')}; col = ma * (.94 + .10 * brus(vB.xy * 700.)); vec3 ad = vec3(sign(vB.x) * ${f4(Math.sin(D.A))}, ${f4(-Math.cos(D.A))}, 0.), an = vec3(-sign(vB.x) * ${f4(Math.cos(D.A))}, ${f4(-Math.sin(D.A))}, 0.), sp = vB - vec3(sign(vB.x) * ${f4(D.shX)}, ${f4(D.shY)}, 0.); float t = dot(sp, ad);
@@ -155,7 +155,7 @@ export function figurMaterial(vem, data, ar, slinga = false) {
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
 #ifdef FULL
         { float si = hudF * .7 + tygF * .5 + (1. - hudF) * (1. - tygF); material.specularColor *= si; material.specularColorBlended *= si; material.specularF90 *= mix(1., si, .6);
-          material.sheenColor = tygF * ${vem === 'alma' ? '(k == 2 ? vec3(.30) : k == 3 ? vec3(.20) : vec3(.34))' : '(k == 2 ? vec3(.17, .17, .22) : vec3(.28))'}; material.sheenRoughness = k == 2 ? ${vem === 'alma' ? '.45' : '.60'} : .75; }
+          material.sheenColor = tygF * ${vem === 'alma' ? '(k == 2 ? vec3(.30) : k == 3 ? vec3(.20) : vec3(.34))' : '(k == 2 ? vec3(.21, .14, .10) : vec3(.20, .135, .10))'}; material.sheenRoughness = k == 2 ? ${vem === 'alma' ? '.45' : '.60'} : .75; }
 #endif`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         vec3 Nv = normalize(normal), Vv = normalize(vViewPosition), Lv = normalize((viewMatrix * vec4(uSol, 0.)).xyz), UPv = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); float nv = max(dot(Nv, Vv), 0.), nl = dot(Nv, Lv);

@@ -221,6 +221,13 @@ På Emporia går man in på Stadium (Alma) och New Yorker (Luna). Knappen kommer
 - Färgerna är mätta mot bakgrunden på alla banor. Beige, ljusgrått, lila och mellanblå jeans togs bort för att flickorna försvann. Brunt är rödbrunt av samma skäl.
 - Prov: `node test/kor.mjs butik emporia`.
 
+## Lunas luva och sprinten
+
+- Luna har mörkbrun hoodie, byxor och band, och svarta skor. Färgen är mätt på alla banor med `test/syns.mjs` och syns lika bra som svart.
+- `src/luva.js` är den uppfällda luvan, i samma tyg som hoodien. Den är uppe hela tiden på banorna i `LUVBANOR`, och åker annars upp när hon sprintat en stund (`LUV`) och ner igen när hon lugnat sig. Inte med mössa, keps eller t-shirt. Håret bak stoppas in och slingorna fram hänger ut.
+- `sprinta` i `poser.js` är löpningen i full fart, med riktig löpteknik. `VARV` är fotens väg genom ett varv. Lugnare fart använder `steget` som förut. Fotens fart mot marken stämmer med steglängden i `flicka.js`, så ändra dem ihop.
+- Prov: `node test/kor.mjs luva skolgard`.
+
 ## Pratbubblor
 
 Bubblor (`saga`) används bara för instruktioner, till exempel "Vinden! Fram med paraplyet!". Inget småprat och inga kommentarer om det man redan ser. Användaren har valt vilka som är kvar: Vart tog Lo vägen, Vinden, Göm dig bakom en vindsnurra, Byt i luften, I min värld finns inte väggen, Där är hennes färger, och på Cykelturen Titta, där är våra syskon och Hej Alma och Luna, vad duktiga ni är (`syskon.js`). Lägg inte till fler utan att fråga.
