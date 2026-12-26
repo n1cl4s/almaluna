@@ -385,6 +385,10 @@ Missade tryck visas inte med text: `Flicka.fel()` och `ljud.tock()` säger om de
 - Kristallerna i Klockgrottan ritas i ett svep per 50 meter (`kristaller` i `grotta.js`).
 - Bilder under vattnet: `IDS=mansjo@30:-5 node test/kor.mjs banfoto skolgard`. Tid per bild: `IDS=mansjo@30:-5 node test/kor.mjs fartbild skolgard`.
 
+## Översta raden
+
+Tjejernas kraft ligger till vänster, bokstäverna i mitten, och det man samlat, hjärtat som fylls, klockan och paus till höger. Allt ligger i `#hud` i `sida.html`. `node test/kor.mjs hud skolgard` kollar tre skärmbredder och säger till om något krockar eller hamnar utanför.
+
 ## Målvakten
 
 `src/malvakt.js` har poserna och `malvakt` i `verktyg/forma.js` formen: Almas kropp med kort rufsigt hår och handskar. Han räddar enligt `nar()` i `fotbollsplan.js`, så utseendet ändrar inte hur svårt det är. Bilder: `node test/kor.mjs malvakt planen`. Hur ofta det blir mål: `node test/kor.mjs planen planen`.
@@ -392,6 +396,13 @@ Missade tryck visas inte med text: `Flicka.fel()` och `ljud.tock()` säger om de
 ## Svamptrippen är lugn
 
 Allt målas med `skala()` i `src/tripp.js`. Skogen håller sig i de två första, svala skalorna. Den varma (`ACC = 1`, `acc: 1` i `trippM`) finns **bara på det man studsar på, står på eller följer**. `lugn` säger hur mycket av mönstret som är kvar. Högst ett ansikte i bild, och det sover tills tjejerna är nära (`sovande` i `svampliv.js`). Inga ansikten på blommor eller i bakgrunden, och inga ögon bakom flickornas huvuden. Bilder: `X=10,142:2.1,826 node test/kor.mjs designbild svamptrippen`, `BYT=1` för Lunas värld. På snigeln sitter de grensle (`grensla` i `poser.js`), test: `snigel svamptrippen`.
+
+## Fall och kanthäng
+
+- **Fall**: faller man ner i ett stup står kameran kvar (`overStup` i `main.js`), hon försvinner ut ur bild (`NER` i `spelare.js`), tappar **ett helt hjärta** (`tappaLiv`) och slungas upp dit hon senast stod. Man ska aldrig se var hon landar, som i Donkey Kong. Det gäller både banor med nät (`fanga`, `aterkast`) och banor som ropar `q.fall()` (Svamptrippen, Molnriket: `S.faller`, `kastUpp`). `nat` i `KRAV` säger bara att banan har ett nät; talet kostar inget längre. På sista hjärtat svimmar hon när hon är tillbaka, och systern tar över.
+- **Kanthäng**: når händerna precis kanten hänger hon kvar (`kantNara`, `grip`, `hangSteg` i `spelare.js`) med systern på ryggen. Framåt eller hopp klättrar upp, bakåt släpper. `GREPP` säger hur nära man måste vara. Bara fasta plattor och markkanter med tomt under, aldrig mitt i en perfekt studs och inte med två spelare i olika lägen. Posen heter `kanthang` i `poser.js`. **Händerna ska ligga på kanten**: `greppYta` i `main.js` mäter den synliga ytan en gång när hon får tag, och `s.kant` i `flicka.js` låser händerna där tills benen är uppe. Prov: `node test/kor.mjs kanthand svamptrippen` (skriver avståndet i meter).
+- Långt ner i ett stup är kanten en vägg: man lyfts inte längre upp av att hålla framåt.
+- Prov: `node test/kor.mjs fallkant svamptrippen` (`KANT=1` för en markkant) och `node test/kor.mjs hjartan godis`.
 
 ## Fokus i Svamptrippen
 
