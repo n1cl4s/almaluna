@@ -463,7 +463,20 @@ Provet `medsyster skolgard|skatepark|cykel` och `lagetfotboll planen` kollar att
 
 Systern följer ledarens väg med `cur`, som får stå mellan två lägen. Flytta den aldrig i hela steg per bild: då hackar hon.
 
-## Att göra senare
+## Mynten
 
-- Mynten: i dag kan man samla samma mynt igen genom att spela om banan.
-- Mynten från bana 1 ska räcka till kläder och till tågbiljetten.
+- **Varje mynt går att ta en gång** (`src/myntbok.js`, `alma3d-mynt`). Spelar man om banan är de tagna mynten av genomskinligt silver: de visar vägen men är inte värda något.
+- **Första gången man når ett mål på en bana** ger 10 mynt (`MALMYNT`, `src/mal.js`). I utvecklarläget sparas inget.
+- Prov: `node test/kor.mjs myntbok skolgard`.
+
+## Mjukt på och av i åkturerna
+
+- `GLID` i `src/main.js` för flickan i en båge på en halv sekund mellan marken och sätet, och `kam.ekU/ekD/ekK` lämnar över kameran under 0,8 sekunder. En ny åktur ska börja i flickans fart och lämna farten med ut (`fartT`), aldrig flytta henne i ett ryck.
+- Prov: `node test/kor.mjs akflyt karta` skriver fart och största språng när man kliver på och av. Roboten kommer inte av cykeln, så den får man känna på själv.
+
+## Svårighetskurvan
+
+- `node test/kor.mjs svarighet karta` låter samma ovana spelare köra banorna flera gånger och skriver tid, fall, träffar, omstarter och var det händer (`IDS=choklad,glass ANTAL=3 TID=260`).
+- Står det bara fall på ett ställe: kolla först att spelaren där verkligen försöker hoppa. Två gånger var det provet som hade fel och inte banan.
+- Den kan inte bossar, simning eller pussel. Den fastnar i Bakverkens topp, Skuggslottets slut, Den lysande skogen, Månsjön, Klockgrottan, Molnriket (x 150), Svamptrippen och Ljusträdet. Där säger siffrorna bara något om vägen dit.
+- **Efter ett fall landar man en bit in** (`enBitIn`, `ANSATS` 2,8 m i `src/spelare.js`). På själva kanten gled den som höll åt höger rakt ut igen innan hon hann trycka.
