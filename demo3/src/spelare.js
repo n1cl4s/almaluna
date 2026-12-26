@@ -14,6 +14,9 @@ const SMAL = .045, SVAR = 5.5;
 // Tröttheten, som i Tony Hawk 2: varje perfekt studs tar på krafterna hos den som hoppar, och hoppen blir kortare. Systern vilar så länge, så ett systerkast ger nya krafter.
 // KORT är hur många meter för kort den tröttaste studsen blir, ORK vad en studs kostar, VILAR vad den andra får tillbaka per studs, och HAMTA hur många sekunder det tar att hämta sig när kombon är slut.
 const ORK = .1, VILAR = .035, HAMTA = 2.2, KORT = 2.2, FRISK = .2;
+// Kanthäng: hinner händerna precis upp på kanten hänger hon kvar, och framåt (eller hopp) klättrar upp. KROPP är hur långt fötterna hänger under kanten,
+// GREPP hur mycket för lågt och hur långt utanför kanten hon får vara, VANTA hur länge hon hänger innan hon kan klättra och KLATTRA hur lång tid det tar
+const KROPP = 2.10, GREPP = [.26, 1.5, .42], VANTA = .26, KLATTRA = .46, NER = .46;
 export class Spelare {
   constructor(bana, h) { this.b = bana; this.h = h; this.vem = 'alma'; Object.assign(this, { x: .35, y: bana.mark(.35), vx: 0, vy: 0, dir: 1, mark: true, p: null, kant: 0, buf: 0, hall: false, glid: false, kryp: false, rutsch: false, broms: 0, volt: 0, voltT: 0, snurr: 0, dod: 0, trygg: .35, steg: 0, klar: false, hojd: 0, kedja: 0, sedanLand: 9, sedanStuds: 9, studsV: 0, sedanTryck: 9, spam: false, sikte: null, topp: 0, vilat: 0, markhopp: 0, slit: { alma: 0, luna: 0 } }); }
   get g() { return this.b.spanst || STD; }
@@ -87,17 +90,37 @@ export class Spelare {
     else if (m(this.x) > this.y - 1) this.stodPa = { p: null, x: this.x + (m(this.x + 2.2) < this.y - 1 ? -2.2 : m(this.x - 2.2) < this.y - 1 ? 2.2 : 0) }; else return;
     if (p?.typ !== 'gunga') this.stodFast = this.stodPa;
   }
+  // finns det en kant precis framför händerna? Bara fasta ställen, och bara när det är tomt under fötterna
+  kantNara(inp) {
+    const b = this.b; if (!this.kanHanga || this.hangVila > 0 || this.vy > 1.5 || this.dyk || this.skate || this.simma || this.vatten || this.las > 0 || b.simmar || this.sikte?.perfekt) return null; const d = sign(inp || (abs(this.vx) > 1 ? this.vx : 0)); if (!d || d * this.vx < -1) return null;
+    const ok = (e, topp) => topp - this.y > GREPP[0] && topp - this.y < GREPP[1] && (e - this.x) * d > -.12 && (e - this.x) * d < GREPP[2] && b.mark(e - d * .6) < topp - 2.3 && !(b.vaggar || []).some(w => e + d * .5 > w.x0 - .3 && e + d * .5 < w.x1 + .3 && topp < w.y - .3 && topp > (w.y0 ?? -9));
+    for (const p of b.plattor) { if (p.studs || p.rutsch || p.flyktig || p.stock || p.vantar !== undefined || p.typ === 'gunga' || p.x1 - p.x0 < 1.4 || abs(p.x0) > 1e4) continue; const e = d > 0 ? p.x0 : p.x1; if (abs(e - this.x) < 1 && ok(e, p.yAt(e)) && !b.plattor.some(q => q !== p && !q.studs && e - d * .6 > q.x0 && e - d * .6 < q.x1 && q.yAt(e - d * .6) < p.yAt(e) + .2 && q.yAt(e - d * .6) > p.yAt(e) - 2.3)) return { typ: 'kant', p, e, d }; }
+    let a = this.x - d * .15, c = this.x + d * GREPP[2]; if (b.mark(c) - b.mark(a) < 2.3) return null; for (let i = 0; i < 9; i++) { const m = (a + c) / 2; if (b.mark(c) - b.mark(m) > 2.3) a = m; else c = m; } return ok(c, b.mark(c + d * .3)) ? { typ: 'kant', p: null, e: c, d } : null;
+  }
+  grip(H) { this.inkassera(); Object.assign(this, { hang: H, arm: 0, vx: 0, vy: 0, mark: false, p: null, sikte: null, glid: false, dyk: 0, voltT: 0, volt: 0, hoppat: false, buf: 0, kant: 0, dir: H.d }); H.t = H.u = 0; H.fx = H.p ? H.e - (H.p.cx ?? H.p.x0) : 0; H.x = this.x; H.y = this.y; this.h.grip?.(this); }
+  hangSteg(dt, inp) {
+    const H = this.hang, p = H.p, slapp = () => { this.hang = null; this.hangVila = .4; this.arm = 0; this.vy = 0; }; H.t += dt; if (p && (!this.b.plattor.includes(p) || this.borta({ p }))) return slapp(); const e = p ? H.d > 0 ? p.x0 : p.x1 : H.e, topp = p ? p.yAt(e) : this.b.mark(e + H.d * .3), k = min(1, H.t / .09);
+    const x = e - H.d * .31, y = topp - KROPP; this.vx = this.vy = 0; this.mark = false; this.p = null; this.dir = H.d;
+    if (!H.u) { this.x = H.x + (x - H.x) * k; this.y = H.y + (y - H.y) * k; H.bak = inp && sign(inp) !== H.d ? (H.bak || 0) + dt : 0; if (H.bak > .14) { slapp(); this.vx = -H.d * 2; return; } if (H.t > VANTA && (sign(inp) === H.d || this.buf > 0)) { H.u = .001; this.buf = 0; this.h.klattra?.(this); } return; }
+    H.u = min(1, H.u + dt / KLATTRA); const ss = (a, b) => { const t = clamp((H.u - a) / (b - a)); return t * t * (3 - 2 * t); }; this.arm = H.u; this.y = y + KROPP * ss(0, .8); this.x = x + H.d * .81 * ss(.34, .95);
+    if (H.u >= 1) { this.hang = null; this.arm = 0; this.hangVila = .2; this.mark = true; this.p = p; this.y = p ? p.yAt(clamp(this.x, p.x0, p.x1)) : this.b.mark(this.x); this.vx = sign(inp) === H.d ? H.d * 3 : 0; this.markhopp = 0; this.sedanLand = 9; this.buf = 0; this.minnsFast(p); }
+  }
+  // Ett fall: hon försvinner ut ur bild (NER sekunder) och slungas sedan upp igen dit hon senast stod
   fanga(p) {
+    const ner = min(this.vy, -11), sid = this.vx * .5;
     let f = this.stodPa || this.narmastMark(p.y0); if (f.p && f.p.vantar !== undefined) f.p.vantar = 3; /* skyltar som slocknar håller sig tända tills man är tillbaka */ if (this.borta(f)) f = this.stodFast && !this.borta(this.stodFast) ? this.stodFast : this.narmastMark(p.y0); if (!f.p && this.b.mark(f.x) < max(-2.5, p.y0 + .3)) f = this.narmastMark(p.y0); const hojd = q => q.p ? q.p.yAt(clamp(q.x, q.p.x0, q.p.x1)) : this.b.mark(q.x);
     // plattan kan ha försvunnit eller dränkts sedan sist: ta då närmaste i studsvägen som går att nå
     if (f.p && (f.p.x1 - f.p.x0 > 1e3 || abs(f.p.x0) > 1e4 || hojd(f) < p.y0 + .4)) { const n = (this.b.studsvag || []).filter(q => q.p && q.p.studs && q.y > p.y0 + .6 && q.x < this.x + 6).at(-1); f = n ? { p: n.p, x: n.x } : this.narmastMark(p.y0); }
     // studsande mark räknas inte som något man stått på, så det senaste kan ligga långt bak: ta då det närmaste
     if (abs(f.x - this.x) > 18) { const n = this.narmastMark(p.y0); if (abs(n.x - this.x) < abs(f.x - this.x) - 6) f = n; }
     if (f.p && f.p.studs) f.x = (f.p.x0 + f.p.x1) / 2; const lang = abs(f.x - this.x); this.fangad = { f, t: 0, T: clamp(.55 + lang * .035, .6, 1.1), x: this.x, y: p.y0, hojd };
-    this.sikte = null; this.kontakt = null; this.topp = this.kedja = this.markhopp = this.slit.alma = this.slit.luna = 0; /* i nätet hinner de vila */ this.hoppat = this.glid = false; this.dyk = 0; this.vx = this.vy = 0; this.mark = false; this.p = null; this.buf = 0; this.voltT = 0; this.kastad = false; this.egenT = 0; this.sistNod = null; this.h.fangad?.(this, p);
+    this.sikte = null; this.kontakt = null; this.topp = this.kedja = this.markhopp = this.slit.alma = this.slit.luna = 0; /* i nätet hinner de vila */ this.hoppat = this.glid = false; this.dyk = 0; this.vx = this.vy = 0; this.mark = false; this.p = null; this.buf = 0; this.voltT = 0; this.kastad = false; this.egenT = 0; this.sistNod = null;
+    Object.assign(this.fangad, { ner: NER, sid, y0: p.y0, plan: p, T: this.fangad.T + .15 }); this.vy = ner; this.h.faller?.(this);
   }
+  /** Från ett fall som banan själv märkt: upp ur djupet (x, y) till där hon står nu */
+  kastUpp(x, y) { const f = { p: this.p, x: this.x }, m = this.b.mark, y1 = this.y; this.fangad = { f, t: 0, T: clamp(.72 + abs(f.x - x) * .03, .75, 1.35), x, y: min(y1 - 5, max(y, y1 - 9)), y0: -2.9, hojd: q => q.p ? q.p.yAt(clamp(q.x, q.p.x0, q.p.x1)) : m(q.x) }; Object.assign(this, { x, y: this.fangad.y, vy: 5, mark: false, p: null }); }
   aterkast(dt) {
-    const F = this.fangad; if (this.borta(F.f)) F.f = this.stodFast && !this.borta(this.stodFast) ? this.stodFast : this.narmastMark(F.y); const f = F.f; F.t += dt; const u = clamp((F.t - .10) / F.T), y1 = F.hojd(f) + .55, x1 = f.p && f.p.typ === 'gunga' ? (f.p.x0 + f.p.x1) / 2 : f.x, topp = max(F.y, y1) + 1.6, h = topp - (F.y + (y1 - F.y) * .5);
+    const F = this.fangad; if (F.ner > 0) { F.ner -= dt; this.vy = max(this.vy - 34 * dt, -24); this.y += this.vy * dt; this.x += F.sid * dt; this.mark = false; this.p = null; if (F.ner <= 0) { F.x = this.x; F.y = this.y; this.h.fangad?.(this, F.plan); } return; } if (this.borta(F.f)) F.f = this.stodFast && !this.borta(this.stodFast) ? this.stodFast : this.narmastMark(F.y0); const f = F.f; F.t += dt; const u = clamp((F.t - .10) / F.T), y1 = F.hojd(f) + .55, x1 = f.p && f.p.typ === 'gunga' ? (f.p.x0 + f.p.x1) / 2 : f.x, topp = max(F.y, y1) + 1.6, h = topp - (F.y + (y1 - F.y) * .5);
     this.dir = x1 < this.x - .05 ? -1 : this.dir; this.x = F.x + (x1 - F.x) * u; this.y = F.y + (y1 - F.y) * u + 4 * h * u * (1 - u) * .9; this.vx = 0; this.vy = u < .5 ? 5 : -5; this.volt = -u * 6.283; this.mark = false; this.p = null;
     if (u >= 1) { this.fangad = null; this.snall = f; /* snällare tajming tills man kommit vidare */ this.volt = 0; this.vy = -2; this.dir = 1; this.sedanTryck = 9; this.buf = 0; this.trygg = x1; }
   }
@@ -116,7 +139,7 @@ export class Spelare {
   // Alma tar ny fart när hon sprungit två sekunder i sträck. Vänder eller stannar hon börjar det om
   loptakt(dt, inp, K) { const pa = this.vem === 'alma' && inp && sign(inp) === sign(this.vx) && abs(this.vx) > K.max * .72 && !this.kryp && !this.vatten && !this.styrd && !this.skate && this.dod <= 0, q = this.p, mark = this.mark && (!q || q.typ !== 'gunga' && !q.studs && q.x1 - q.x0 > 6); /* bara på riktig mark: på små och rörliga plattformar är hoppen alltid lika långa */ if (this.mark && !mark || this.sedanStuds < .1) this.lopT = 0; this.lopT = pa ? (this.lopT || 0) + (mark ? dt : 0) : max(0, min(this.lopT || 0, 2.6) - dt * 9); this.sprint = clamp((this.lopT - 2) / .8); }
   steg1(dt, inp) {
-    const K = KAN[this.vem], b = this.b, tn = b.tunnel, x0 = this.x, yf = this.y; this.loptakt(dt, inp, K); if (this.dod > 0) { this.sikte = null; this.fangad = this.kontakt = null; return; } if (this.fangad) { this.aterkast(dt); return; } if (this.kontakt) { this.fjadra(dt); return; } this.sedanTryck += dt; this.luftT = (this.luftT ?? 9) + dt; this.fartT = max(0, (this.fartT || 0) - dt); if (this.sikte) this.foljSikte(dt); if (this.styrd = !!(this.styr && this.styr(dt, inp))) { this.buf -= dt; return; } if (this.las > 0) { this.las -= dt; inp = sign(this.vx); if (this.mark) this.las = 0; } const vatten = (b.vatten || []).find(d => this.x > d.x0 && this.x < d.x1 && this.y < d.y + .05) || null; this.vatten = vatten; const vdj = vatten ? vatten.y - b.mark(this.x) : 0, simma = vdj > .40; /* djupt vatten: hon dyker och simmar under ytan, annars kravlar hon */ const djupt = this.under = vdj > 1.9 && !b.skum; this.buf -= dt; this.kant = this.mark ? KANTTID : this.kant - dt; this.broms = max(0, this.broms - dt);
+    const K = KAN[this.vem], b = this.b, tn = b.tunnel, x0 = this.x, yf = this.y; this.loptakt(dt, inp, K); if (this.dod > 0) { this.sikte = null; this.fangad = this.kontakt = null; return; } if (this.fangad) { this.aterkast(dt); return; } if (this.kontakt) { this.fjadra(dt); return; } this.hangVila = max(0, (this.hangVila || 0) - dt); if (this.hang?.typ === 'kant') { this.sedanTryck += dt; this.hangSteg(dt, inp); return; } this.sedanTryck += dt; this.luftT = (this.luftT ?? 9) + dt; this.fartT = max(0, (this.fartT || 0) - dt); if (this.sikte) this.foljSikte(dt); if (this.styrd = !!(this.styr && this.styr(dt, inp))) { this.buf -= dt; return; } if (this.las > 0) { this.las -= dt; inp = sign(this.vx); if (this.mark) this.las = 0; } const vatten = (b.vatten || []).find(d => this.x > d.x0 && this.x < d.x1 && this.y < d.y + .05) || null; this.vatten = vatten; const vdj = vatten ? vatten.y - b.mark(this.x) : 0, simma = vdj > .40; /* djupt vatten: hon dyker och simmar under ytan, annars kravlar hon */ const djupt = this.under = vdj > 1.9 && !b.skum; this.buf -= dt; this.kant = this.mark ? KANTTID : this.kant - dt; this.broms = max(0, this.broms - dt);
     const iTunnel = this.x > tn.x0 - .22 && this.x < tn.x1 + .22 && this.y < this.b.mark(this.x) + tn.h - .3; this.kryp = iTunnel && this.vem === 'alma' && this.mark; this.rutsch = !!(this.mark && this.p && this.p.rutsch);
     const lut = this.lut();
     // ---- i sidled ----
@@ -141,6 +164,7 @@ export class Spelare {
       if (this.voltT > 0) { this.voltT -= dt; }
     } else { this.vy = 0; this.hoppY = this.y; }
     this.x = clamp(this.x + this.vx * dt, b.minX, b.maxX); this.y += (this.mark ? this.vy : (vyF + this.vy) / 2) * dt;
+    if (!this.mark) { const H = this.kantNara(inp); if (H) return this.grip(H); /* långt nere i ett stup är kanten en vägg, inte en hiss upp */ if (this.kanHanga && this.vy < 0 && b.mark(x0) < -2.5 && b.mark(this.x) - this.y > GREPP[1]) { this.x = x0; this.vx = 0; } }
     // stängsel och lanterniner går inte att springa igenom
     if (b.vaggar) for (const w of b.vaggar) if (this.x > w.x0 - .24 && this.x < w.x1 + .24 && this.y < w.y - .30 && this.y > (w.y0 ?? -9) && !(x0 > w.x0 - .23 && x0 < w.x1 + .23)) { this.x = x0 < w.x0 ? w.x0 - .24 : w.x1 + .24; this.vx = 0; }
     // tunnelns väggar

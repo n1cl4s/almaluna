@@ -1,4 +1,4 @@
-import * as T from 'three'; import { figurMaterial } from './figurmaterial.js'; import { K as KVAL } from './kvalitet.js'; import { skuggLod } from './skugglod.js'; import { svimma, trampa, skata, sparka, N, ix, clamp, mix, ss, pose, vila, spegla, spring, luft, sitta, krypa, glida, jubel, BROMSA, HUKAD, simma, dyk, kicka, sjung, vingla, kasta, dans, aka, grensla, hanga, ihop, rygg } from './poser.js';
+import * as T from 'three'; import { figurMaterial } from './figurmaterial.js'; import { K as KVAL } from './kvalitet.js'; import { skuggLod } from './skugglod.js'; import { svimma, trampa, skata, sparka, N, ix, clamp, mix, ss, pose, vila, spegla, spring, luft, sitta, krypa, glida, jubel, BROMSA, HUKAD, simma, dyk, kicka, sjung, vingla, kasta, dans, aka, grensla, kanthang, hanga, ihop, rygg } from './poser.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), { sin, cos, PI, max, min, abs, exp, sqrt } = Math, TAU = PI * 2;
 const t1 = V(), t2 = V(), t3 = V(), m1 = new T.Matrix4(), m2 = new T.Matrix4(), q1 = new T.Quaternion(), eu = new T.Euler(0, 0, 0, 'YXZ'), ETT = V(1, 1, 1);
 // Lånade vektorer: de räcker en bild och används om i nästa, så att inget skräp blir kvar att städa. Det som ska sparas till nästa bild måste vara en egen V()
@@ -122,6 +122,7 @@ export class Flicka {
     else if (s.akt && s.mark) { if (s.akt === 'boll') { m = kicka(s.bk, s.typ, this.t); snabb = 34; } else if (s.akt === 'sang') { m = sjung(this.t, s.munK); snabb = 9; } else if (s.akt === 'vingla') { m = vingla(this.t, s.kant); yaw = 1.05; snabb = 20; } else { m = dans(A, s.dT, s.sn); snabb = 20; } }
     else if (s.kryp) { this.ph += dt * fart / 1.15; m = krypa(this.leg, this.ph); yaw = 1.25; }
     else if (s.jubel) { m = jubel(A, this.t); yaw = .25; }
+    else if (s.hang === 'kant') { m = kanthang(s.arm || 0, this.t); yaw = 1.18; snabb = 26; }
     else if (s.hang) { m = hanga(this.A, s.arm || 0, s.hang === 'ring', this.t); yaw = 1.05; snabb = 20; }
     else if (s.rutsch) { m = s.grensle ? grensla(this.leg, this.t, this.A ? 0 : 2) : s.aker ? aka(this.leg, this.t, this.A ? 0 : 2) : sitta(this.leg); yaw = s.grensle ? 1.36 : s.aker ? 1.02 : 1.15; snabb = 12; }
     else if (s.glid) { m = glida(this.t); yaw = .95; }

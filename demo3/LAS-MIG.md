@@ -372,6 +372,13 @@ Missade tryck visas inte med text: `Flicka.fel()` och `ljud.tock()` säger om de
 
 Allt målas med `skala()` i `src/tripp.js`. Skogen håller sig i de två första, svala skalorna. Den varma (`ACC = 1`, `acc: 1` i `trippM`) finns **bara på det man studsar på, står på eller följer**. `lugn` säger hur mycket av mönstret som är kvar. Högst ett ansikte i bild, och det sover tills tjejerna är nära (`sovande` i `svampliv.js`). Inga ansikten på blommor eller i bakgrunden, och inga ögon bakom flickornas huvuden. Bilder: `X=10,142:2.1,826 node test/kor.mjs designbild svamptrippen`, `BYT=1` för Lunas värld. På snigeln sitter de grensle (`grensla` i `poser.js`), test: `snigel svamptrippen`.
 
+## Fall och kanthäng
+
+- **Fall**: faller man ner i ett stup står kameran kvar (`overStup` i `main.js`), hon försvinner ut ur bild (`NER` i `spelare.js`), tappar **ett helt hjärta** (`tappaLiv`) och slungas upp dit hon senast stod. Man ska aldrig se var hon landar, som i Donkey Kong. Det gäller både banor med nät (`fanga`, `aterkast`) och banor som ropar `q.fall()` (Svamptrippen, Molnriket: `S.faller`, `kastUpp`). `nat` i `KRAV` säger bara att banan har ett nät; talet kostar inget längre. På sista hjärtat svimmar hon när hon är tillbaka, och systern tar över.
+- **Kanthäng**: når händerna precis kanten hänger hon kvar (`kantNara`, `grip`, `hangSteg` i `spelare.js`) med systern på ryggen. Framåt eller hopp klättrar upp, bakåt släpper. `GREPP` säger hur nära man måste vara. Bara fasta plattor och markkanter med tomt under, aldrig mitt i en perfekt studs och inte med två spelare i olika lägen. Posen heter `kanthang` i `poser.js`.
+- Långt ner i ett stup är kanten en vägg: man lyfts inte längre upp av att hålla framåt.
+- Prov: `node test/kor.mjs fallkant svamptrippen` (`KANT=1` för en markkant) och `node test/kor.mjs hjartan godis`.
+
 ## Fokus i Svamptrippen
 
 `src/fokus.js`. När man landar gungar, vrids och glider hela bilden lite, och efter knappt sju sekunder ligger banan still (`HALL`, `LAGG`). Bilden ska alltid vara **skarp och ha banans egna färger**: en tidigare version med speglade ringar var för kladdig. Man kan springa hela tiden, och runt flickan är det nästan stilla. Sedan kommer korta, svagare inslag (`INSLAG`), en gång var per genomspelning: listan `[x, sekunder]` i `fokus([...])` i `svamp.js`, och ett när Svampdrottningen blir glad. Lugna effekter och bildnivån `av` stänger av det. Det flyttar bara var bilden hämtas, så lägg inte till fler läsningar per punkt. Prov: `NIVA=mellan node test/kor.mjs fokus svamptrippen`.
