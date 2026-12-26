@@ -142,7 +142,7 @@ På kartan flyttas tjejerna till närmaste fria ruta om de hamnar där det inte 
 - **Skärpan**: banan ritas i färre punkter än skärmen har (`pr`), och filmens sista steg räknar fram skärmens egna punkter (`skarp` i `src/film.js`). Varje kant följs i sin riktning och det som är nära vässas en aning. `SPEL.pr = 1.4` provar en lägre upplösning. Jämna ytor hoppar över den dyra uträkningen. Vad enheten orkar sparas under besöket (`alma3d-takt`), så att nästa bana börjar där den förra slutade.
 - **Grafiken görs klar i förväg** (`src/forvarm.js`): hela banan ritas en gång bakom startbilden, även det dolda, så att shaders och bilder inte skapas mitt i spelet. Nästa bana görs klar lite i taget medan resultatet visas. Shaders måste göras klara mot filmens yta (`kompilera` i `src/film.js`), annars görs de om.
 - **Inga ryck av grafiken** (`src/forvarm.js`): `skuggSmulor` gör klart alla varianter av skuggornas shader innan banan börjar, och `enOmgang` ser till att genomskinliga nät och tyg ritas i en omgång. Annars bygger three.js om materialet varje bild. Byts ett material mitt i spelet måste det ha `forceSinglePass: true` själv.
-- **Godislandets utseende** (`src/godismaterial.js`): himmel, sockervaddsmoln och kulisser målas en gång på en duk när banan byggs (`himmel`, `kuliss`, formerna i `FORM`), så att de är billiga att rita. `HIMMEL` har färgerna per bana, `solRikt` i `teman.js` säger varifrån solen lyser. Lakrits (`LAKRITS`, `LROD`) är fara och används bara på det som gör ont. Inget strössel i luften: konfetti bara vid kombo, mål, hemligheter och bossar.
+- **Godislandets utseende** (`src/godismaterial.js`): himmel, sockervaddsmoln och kulisser målas en gång på en duk när banan byggs (`himmel`, `kuliss`, formerna i `FORM`), så att de är billiga att rita. `HIMMEL` har färgerna per bana, `solRikt` i `teman.js` säger varifrån solen lyser. Mörkt blåbär med rött (`BLABAR`, `LROD`) är fara och används bara på det som gör ont. Lakrits finns inte i spelet. Inget strössel i luften: konfetti bara vid kombo, mål, hemligheter och bossar.
 - **Kartan**: trycker man Spela utan att stå i en ring går de själva till nästa banas ring (`gaTillNasta` i `src/karta.js`), och stjärnan hoppar. Ingen text.
 - **Tappad grafik**: tar telefonen tillbaka grafiken pausas spelet och fortsätter när den är åter. Kommer den inte inom 2,5 sekunder laddas samma bana om, högst en gång per 20 sekunder.
 - **Tjejernas skuggor** ritas från en enklare form (`src/skugglod.js`). Själva figurerna är oförändrade.
@@ -498,6 +498,27 @@ Syskonen på Cykelturen ropar "heja heja" när de möts och en gång till när t
 
 - `GLID` i `src/main.js` för flickan i en båge på en halv sekund mellan marken och sätet, och `kam.ekU/ekD/ekK` lämnar över kameran under 0,8 sekunder. En ny åktur ska börja i flickans fart och lämna farten med ut (`fartT`), aldrig flytta henne i ett ryck.
 - Prov: `node test/kor.mjs akflyt karta` skriver fart och största språng när man kliver på och av. Roboten kommer inte av cykeln, så den får man känna på själv.
+
+## En idé per bana
+
+Varje bana lär ut en enda sak, i fyra steg: den **visas** där inget kan hända, **byggs ut**, **vänds**, och **prövas** på riktigt. Stegen och idén står i `src/ide.js`, och `visas(id, x)` gör att ett fall i den trygga början inte kostar något hjärta. `node test/kor.mjs ide` kontrollerar varje bana: stegen ligger i ordning, inget farligt i början, mark under det första man studsar på, och att idén verkligen syns där.
+
+Genomgången visade samma fel på åtta banor: de första sextio metrarna var samma rad av tio studsmattor i ny färg, ofta rakt ut över ett stup, och banans egen idé kom först långt senare. Nu bär öppningen idén:
+
+| Bana | Idén | Vad som ändrades |
+|---|---|---|
+| Chokladfabriken | Chokladen rinner, och allt följer med | Pralinerna glider på en bäck på marken, driver åt samma håll på floden och till sist mot varandra |
+| Glassberget | Glassen växer | Det man studsar på växer för varje studs (tre steg, ger högre stjärnor). Kulorna på isen växer när de rullar och går i tu när de vänder |
+| Sockervaddsmolnen | På tivolit går allt runt | Vaddpinnarna går i ringar, först små över fasta moln, sedan större och åt olika håll |
+| Bakverken | Grädden stiger för den som väntar | Den andas långt under i början. Senare kryper den närmare den som står kvar och sjunker när man klättrar vidare |
+| Staden upp och ner | Världen vänds | En första liten vändning (`PROVA`) mitt på gatan, på platt mark, före de stora portalerna |
+| Mörkskogen | Det man lyser upp är inte farligt | En liten groda med jätteskugga först av allt. Knopparna lyser kvar, och ögonen bredvid somnar när det blir ljust |
+| Nöjesfältet | Allt sätter igång när man kommer | Stilla och släckt tills man är nära, sedan tänds det och börjar gå |
+| Skuggslottet | Slottet räcker fram det man behöver, om man vågar | Det man studsar på reser sig ur golvet och mörkret. De tre sista kommer först när man hoppat |
+
+Dimdjungeln, Mörkskogen, Nöjesfältet, Skuggslottet och Sockervaddsmolnen fick också mark under de tre första studsarna. Lösgodisdalen (allt är en studsmatta) och Konserten (varje studs är ett slag) hade redan rätt ordning.
+
+De sju drömbanorna och Malmö är inte ändrade. Drömbanorna är byggda som sju kapitel med var sin idé under ett gemensamt tema (ljus, vatten, ljud, vind, två världar), och det går inte att göra om till en enda idé utan att bygga om dem.
 
 ## Svårighetskurvan
 
