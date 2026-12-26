@@ -345,6 +345,10 @@ Missade tryck visas inte med text: `Flicka.fel()` och `ljud.tock()` säger om de
 
 `flicka.js` lånar sina tillfälliga vektorer med `L_()`. De gäller bara till nästa `uppdatera`. Det som ska sparas måste vara en egen `V()`.
 
+## Kanter och låg dimma
+
+`src/natur.js`, inspirerat av Ori. `kanter()` hänger mossa och rötter över hyllornas och markens framkant (kort framtill, så att huvudena syns under en hylla). `lagdimma()` lägger ett band av dis längs marken. Används i Den lysande skogen, där de närmaste träden också ligger i ljusare dis så att spelplanen är tydligast. Bilder: `X=70,266 node test/kor.mjs designbild lysskog`.
+
 ## Leta lösa trådar
 
 `node test/kor.mjs leta <bana>` springer, hoppar och svävar igenom en bana och skriver var något hackar, hoppar eller hamnar utanför bilden, med plats och vad figuren gjorde. Kör den på alla banor efter ändringar i styrning, kamera eller `folj`. Vagnar, dörrar och straffsparkar på Fotbollsplanen flyttar figurerna med flit och syns också i listan.
