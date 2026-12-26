@@ -131,6 +131,8 @@ På kartan flyttas tjejerna till närmaste fria ruta om de hamnar där det inte 
 - **Bildkvaliteten** (`src/kvalitet.js`) väljs av spelet, aldrig av spelaren. Datorn får `full` och telefonen `mellan`, som ser nästan likadan ut men bara är 4 till 13 % tyngre än `latt`: kontaktskuggor med hälften så många prov, och bakgrunden suddas i en fjärdedels storlek (`mBl` i `src/film.js`). Hackar det i `mellan` går spelet direkt ner till `latt` och minns det i ett dygn (`alma3d-orkar`). Telefoner som säger att de har 4 GB minne eller mindre börjar på `latt`. Räcker inte bildtakten där sänks först skärpan, sedan ritas skuggorna varannan bild, och sist går `sank()` ner ett steg. `?film=av|latt|mellan|full` finns bara för prov.
 - **Skärpan**: banan ritas i färre punkter än skärmen har (`pr`), och filmens sista steg räknar fram skärmens egna punkter (`skarp` i `src/film.js`). Varje kant följs i sin riktning och det som är nära vässas en aning. `SPEL.pr = 1.4` provar en lägre upplösning. Jämna ytor hoppar över den dyra uträkningen. Vad enheten orkar sparas under besöket (`alma3d-takt`), så att nästa bana börjar där den förra slutade.
 - **Grafiken görs klar i förväg** (`src/forvarm.js`): hela banan ritas en gång bakom startbilden, även det dolda, så att shaders och bilder inte skapas mitt i spelet. Nästa bana görs klar lite i taget medan resultatet visas. Shaders måste göras klara mot filmens yta (`kompilera` i `src/film.js`), annars görs de om.
+- **Inga ryck av grafiken** (`src/forvarm.js`): `skuggSmulor` gör klart alla varianter av skuggornas shader innan banan börjar, och `enOmgang` ser till att genomskinliga nät och tyg ritas i en omgång. Annars bygger three.js om materialet varje bild. Byts ett material mitt i spelet måste det ha `forceSinglePass: true` själv.
+- **Kartan**: trycker man Spela utan att stå i en ring går de själva till nästa banas ring (`gaTillNasta` i `src/karta.js`), och stjärnan hoppar. Ingen text.
 - **Tappad grafik**: tar telefonen tillbaka grafiken pausas spelet och fortsätter när den är åter. Kommer den inte inom 2,5 sekunder laddas samma bana om, högst en gång per 20 sekunder.
 - **Tjejernas skuggor** ritas från en enklare form (`src/skugglod.js`). Själva figurerna är oförändrade.
 - **Filmens färger** står i varje temas `film`-block sist i `src/teman.js`. Det som saknas tas ur `STANDARD`. `foljDimma: 1` låter diset följa banans dimma och ljus. En bana kan skicka med `film` i det som `ljus()` ger, till exempel `{ lov: { pa: 0 } }` inomhus. `film.over` är temafärger som läggs ovanpå temat.
@@ -178,7 +180,7 @@ Djuret i Mörkskogen är skuggan av en liten mus, inte en katt, så att ingen tr
 
 Första världen har ingen boss, den går på tid. Tiderna står i `TIDER` i `src/klockan.js`.
 
-- **Skolgården**: hinna till skolan (`skoltid`).
+- **Skolgården**: hinna till skolan (`skoltid`). 155 sekunder: att springa hela vägen utan att stanna tar ungefär 135. Under taken rullar däck och tunnor på marken, så att det lönar sig att studsa uppe på taken.
 - **Skateparken, Fotbollsplanen och perrongen**: hinna till tåget. Samma klocka följer med mellan banorna. Är tiden ute står tåget inne och går mitt framför dem, och nästa kommer strax (`miss` i `src/taget.js`).
 - **Cykelturen**: hinna till Entré innan det stänger. Jalusin sänks sista halvminuten men släpper alltid in dem.
 - **Extreme Zone**: mitt i banan ropar de ut att det stänger om en minut (`stangning` i `src/xzone.js`). Klockan går fortare ju längre man kommer, så ingen hinner. Lamporna släcks i tre steg, de sista metrarna är mörka och sedan öppnar sig hålet.
