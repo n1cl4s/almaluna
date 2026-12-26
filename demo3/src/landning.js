@@ -4,7 +4,7 @@ const { max, min, sin, cos, PI, round } = Math, R = Math.random;
 // per bana: [marken, det man står på i luften, det som heter 'sten' på banan]
 const BANA = { skolgard: ['asfalt', 'tra', 'asfalt'], skatepark: ['sten', 'tra', 'sten'], planen: ['mossa', 'tra', 'sten'], emporia: ['sten', 'tra', 'sten'], cykel: ['sten', 'plat', 'sten'], xzone: ['tra', 'tra', 'tra'],
   godis: ['socker', 'socker', 'socker'], choklad: ['sten', 'plat', 'tra'], glass: ['socker', 'socker', 'socker'], sockervadd: ['vadd', 'vadd', 'vadd'], bakverk: ['tra', 'vadd', 'vadd'],
-  lysskog: ['mossa', 'tra', 'tra'], mansjo: ['mossa', 'mossa', 'sten'], klockgrotta: ['sten', 'sten', 'sten'], molnriket: ['vadd', 'vadd', 'vadd'], svamptrippen: ['mossa', 'mossa', 'mossa'], konsert: ['tra', 'tra', 'tra'],
+  lysskog: ['mossa', 'tra', 'tra'], mansjo: ['mossa', 'mossa', 'sten'], klockgrotta: ['sten', 'sten', 'sten'], molnriket: ['vadd', 'vadd', 'vadd'], svamptrippen: ['mossa', 'mossa', 'mossa'], dimdjungel: ['mossa', 'mossa', 'sten'], konsert: ['tra', 'tra', 'tra'],
   skuggstaden: ['sten', 'plat', 'sten'], morkskogen: ['mossa', 'tra', 'tra'], nojesfaltet: ['tra', 'tra', 'tra'], nattemporia: ['sten', 'plat', 'sten'], skuggslottet: ['sten', 'sten', 'sten'], hemresan: ['mossa', 'tra', 'sten'] };
 /** Underlaget där hon står. asfalt(x) säger om skolgårdens mark är hård eller gräs. */
 export const underlag = (id, s, hard) => { if (s.vatten && !s.p) return 'vatten'; const b = BANA[id] || ['sten', 'tra', 'sten'], u = s.p ? s.p.typ === 'sten' ? b[2] : s.p.typ === 'gunga' && b[1] === 'sten' ? 'tra' : b[1] : b[0]; return u === 'asfalt' ? s.p || !hard || hard(s.x) ? 'sten' : 'mossa' : u; };

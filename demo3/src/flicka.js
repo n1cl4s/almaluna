@@ -39,6 +39,8 @@ export class Flicka {
     g.setAttribute('position', new T.BufferAttribute(this.hp, 3).setUsage(T.DynamicDrawUsage)); g.setAttribute('normal', new T.BufferAttribute(this.hn, 3).setUsage(T.DynamicDrawUsage)); g.setAttribute('lo', new T.BufferAttribute(lo, 4)); g.setIndex(idx);
     this.hm = new T.Mesh(g, figurMaterial(this.vem, this.d, this, true)); this.hm.material.side = T.DoubleSide; this.hm.frustumCulled = false; this.hm.castShadow = this.hm.receiveShadow = true; this.scen.add(this.hm); this.nyHar = true;
   }
+  /** Bildnivån sänktes under spel: byt till den lättare ytan på kropp och hår. */
+  nyttMaterial() { for (const [m, slinga] of [[this.mesh, false], [this.hm, true]]) { m.material.dispose(); m.material = figurMaterial(this.vem, this.d, this, slinga); if (slinga) m.material.side = T.DoubleSide; } }
   // flyttar henne och varje hårstrå lika långt, så att inget märks när världen byts runt henne
   flytta(dx, dy) { for (const q of [this.pos, this.last, this.hSist]) if (q) { q.x += dx; q.y += dy; } for (const l of this.locks) for (const q of [...l.p, ...l.o]) { q.x += dx; q.y += dy; } this.nyHar = false; }
   harSteg(dt, vind) {

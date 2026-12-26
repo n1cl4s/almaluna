@@ -24,6 +24,7 @@ export const MAL = {
   klockgrotta: { kombo: 10, poang: 6500, luckor: [[72, 86, 'Droppdansen'], [130.2, 145, 'Syrasprånget'], [198.8, 214.2, 'Tonhoppet']] },
   molnriket: { kombo: 9, poang: 5500, luckor: [[50.2, 59.8, 'Molnhoppet'], [231.6, 243.6, 'Lakansprånget'], [741, 751.4, 'Åsksprånget']] },
   svamptrippen: { kombo: 6, poang: 2500, luckor: [[144.8, 153.6, 'Andetaget'], [198.4, 208.2, 'Hattsprånget'], [261, 289.4, 'Sporsvävet']] },
+  dimdjungel: { kombo: 10, poang: 6000, luckor: [[45, 59, 'Trumvirveln'], [139, 153, 'Lianhoppet'], [343, 357, 'Tempelsprånget']] },
   mansjo: { kombo: 6, poang: 2500, luckor: [[17.5, 27.5, 'Grodhoppet'], [50.5, 60.5, 'Näckrosspranget'], [309.4, 325, 'Manethoppet']] },
 };
 const las = () => { try { return JSON.parse(localStorage.getItem(NYCKEL) || '{}'); } catch { return {}; } };

@@ -18,6 +18,7 @@ export const PLATS = {
   klockgrotta: { b: [['bandpass', 190, .8, .034, .05, .5]], h: [['droppe', 1.7, .050], ['vindil', 11, .024]] },
   molnriket: { b: [['bandpass', 620, .8, .030, .09, .7], ['bandpass', 1500, 1.4, .008, .13, .9]], h: [['vindil', 4.5, .036], ['fagel', 12, .020]] },
   svamptrippen: { b: [['bandpass', 520, 1.4, .014, .10, .7]], h: [['bubbla', 3, .024], ['klocka', 3.5, .015], ['groda', 9, .022]] },
+  dimdjungel: { b: [['bandpass', 420, .6, .022, .07, .5]], h: [['fagel', 3.5, .024], ['groda', 7, .022], ['lov', 4, .022]] },
   konsert: { b: [['bandpass', 760, .7, .016, .23, .45]], h: [['jubel', 7, .030]] },
   godis: { b: GODA, h: [['klocka', 3.2, .014], ['fagel', 6, .024], ['bubbla', 8, .018]] },
   choklad: { b: [['lowpass', 300, .7, .042, .9, .35]], h: [['pys', 4.2, .026], ['kugg', 2.1, .026], ['bubbla', 3.6, .028]] },
