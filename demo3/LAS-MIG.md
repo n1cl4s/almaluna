@@ -364,6 +364,14 @@ Missade tryck visas inte med text: `Flicka.fel()` och `ljud.tock()` säger om de
 - Konsertens ljus pulserar vartannat slag, så att inget blinkar oftare än två gånger i sekunden.
 - Bilder från alla banor: `UT=/tmp/fore node test/kor.mjs banfoto skolgard`. Hur stora tjejerna är i bild: `node test/kor.mjs kamera bakverk`.
 
+## Drömlandet och vattnet
+
+- **En farofärg per bana, och inget annat får ha den.** Lila på alla drömbanor utom Månsjön, där faran är röd och orange. Fiendernas färger står i standardpaletten i `skogsliv.js` eller i anropet `liv(...)`.
+- Luften är tom på drömbanorna (`tom` i `teman.js`, `tom` i `prickar.js`). Tjejerna har egen kantfärg (`rim` i `teman.js`, `uKantFig`), så att kanten kan vara guld utan att marken gulnar.
+- **Allt vatten delar samma våg**: `VAG`/`vagY`, `YTLINJE`, `LJUSNAT` och `KAUSTIK` i `bygge.js`. Rent vatten är blått, gift är lila (`slemMaterial`). Ljusnätet är en liten textur (`tid.uNat`) som räknas ut en gång. På `latt` finns inget ljusnät på botten.
+- Kristallerna i Klockgrottan ritas i ett svep per 50 meter (`kristaller` i `grotta.js`).
+- Bilder under vattnet: `IDS=mansjo@30:-5 node test/kor.mjs banfoto skolgard`. Tid per bild: `IDS=mansjo@30:-5 node test/kor.mjs fartbild skolgard`.
+
 ## Målvakten
 
 `src/malvakt.js` har poserna och `malvakt` i `verktyg/forma.js` formen: Almas kropp med kort rufsigt hår och handskar. Han räddar enligt `nar()` i `fotbollsplan.js`, så utseendet ändrar inte hur svårt det är. Bilder: `node test/kor.mjs malvakt planen`. Hur ofta det blir mål: `node test/kor.mjs planen planen`.
