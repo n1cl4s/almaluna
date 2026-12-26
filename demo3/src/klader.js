@@ -2,9 +2,9 @@
 // Mönstren ritas i figurernas material (src/figurmaterial.js), mössorna och kepsarna är egna former som sitter på huvudet.
 import * as T from 'three'; import { Bygg, laga, sakMaterial } from './bygge.js';
 const { sin, cos, PI, abs, max, min } = Math, mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = max(0, min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-// Färgerna är mätta mot bakgrunden på alla banor. Beige, ljusgrått, lila och mellanblå jeans är borttagna, för där försvann flickan mot någon bana. Brunt är rödbrunt av samma skäl.
-export const FARG = { svart: '#17181d', vit: '#f4f3ee', brun: '#7a3f22', bla: '#2456be', morkrod: '#7a1626', rosa: '#ff6fa8', rod: '#d8283c', gron: '#1f7a4c', gul: '#ffc93a', gra: '#858a94', ljusjeans: '#8ab4dc', morkjeans: '#2a4068', svartjeans: '#24252c' };
-const NAMN = { svart: 'svart', vit: 'vit', brun: 'brun', bla: 'blå', morkrod: 'mörkröd', rosa: 'rosa', rod: 'röd', gron: 'grön', gul: 'gul', gra: 'grå', ljusjeans: 'ljusblå', morkjeans: 'mörkblå', svartjeans: 'svart' };
+// Färgerna är mätta mot bakgrunden på alla banor. Beige, ljusgrått, lila, mellanblå och mörkblå jeans är borttagna, för där försvann flickan mot någon bana. Brunt är rödbrunt av samma skäl.
+export const FARG = { svart: '#17181d', vit: '#f4f3ee', brun: '#7a3f22', bla: '#2456be', morkrod: '#7a1626', rosa: '#ff6fa8', rod: '#d8283c', gron: '#1f7a4c', gul: '#ffc93a', gra: '#858a94', ljusjeans: '#8ab4dc', svartjeans: '#24252c' };
+const NAMN = { svart: 'svart', vit: 'vit', brun: 'brun', bla: 'blå', morkrod: 'mörkröd', rosa: 'rosa', rod: 'röd', gron: 'grön', gul: 'gul', gra: 'grå', ljusjeans: 'ljusblå', svartjeans: 'svart' };
 // form är plaggets form i src/klader.bin (utan form används kroppens egna), m mönstret: 1 enfärgad, 9 jeans, 10 blå och vinröda ränder, 11 himmelsblå, 12 gul och blå. s är trycket: 1 stjärna, 2 hjärta, 3 blixt
 // Matchtröjorna har lagens färger, men inga klubbmärken, sponsorer eller tillverkares ränder
 const TR = ['svart', 'vit', 'brun', 'bla', 'morkrod'], SN = ['svart', 'vit', 'morkrod', 'brun'];
@@ -19,7 +19,7 @@ export const PLAGG = {
   luna: {
     huvud: [{ id: 'mossa', typ: 'mossa', namn: 'Mössa', pris: 40, farger: ['svart', 'gra', 'rosa', 'morkrod', 'gron'] }, { id: 'oron', typ: 'mossa', oron: 1, namn: 'Mössa med öron', pris: 60, farger: ['svart', 'gra', 'rosa'] }, { id: 'keps', typ: 'keps', namn: 'Keps', pris: 40, farger: ['svart', 'vit', 'rosa', 'morkrod'] }],
     troja: [{ id: 'hoodie', namn: 'Stor hoodie', pris: 90, m: 1, farger: ['gra', 'vit', 'morkrod', 'rosa', 'gron'] }, { id: 'tshirt', form: 'tshirt', kort: 1, namn: 'Stor t-shirt', pris: 60, m: 1, farger: ['vit', 'svart', 'rosa', 'morkrod', 'gron'] }, { id: 'tryck', form: 'tshirt', kort: 1, namn: 'Stor t-shirt med tryck', pris: 80, m: 1, s: 3, farger: ['svart', 'vit', 'rosa', 'gron'] }],
-    byxor: [{ id: 'baggy', form: 'baggy', namn: 'Vida jeans', pris: 80, m: 9, farger: ['ljusjeans', 'morkjeans', 'svartjeans'] }, { id: 'raka', form: 'raka', namn: 'Raka jeans', pris: 60, m: 9, farger: ['ljusjeans', 'morkjeans', 'svartjeans'] }, { id: 'mjukis', namn: 'Mjukisbyxor', pris: 60, m: 1, farger: ['gra', 'vit', 'morkrod', 'rosa', 'gron'] }],
+    byxor: [{ id: 'baggy', form: 'baggy', namn: 'Vida jeans', pris: 80, m: 9, farger: ['ljusjeans', 'svartjeans'] }, { id: 'raka', form: 'raka', namn: 'Raka jeans', pris: 60, m: 9, farger: ['ljusjeans', 'svartjeans'] }, { id: 'mjukis', namn: 'Mjukisbyxor', pris: 60, m: 1, farger: ['gra', 'vit', 'morkrod', 'rosa', 'gron'] }],
     skor: [{ id: 'lag', namn: 'Sneakers med låg sula', pris: 60, farger: ['vit', 'rosa', 'morkrod'] }, { id: 'hog', form: 'hog', namn: 'Sneakers med hög sula', pris: 80, farger: ['svart', 'vit', 'rosa', 'morkrod'] }],
   },
 };
