@@ -7,7 +7,7 @@ const VW = 'varying vec3 w; varying vec2 u; void main(){ u = uv; w = (modelMatri
 const FARG = 'uniform float uV; vec3 neon0(float i){ return i < 1. ? vec3(1., .46, .04) : i < 2. ? vec3(1., .07, .30) : i < 3. ? vec3(1., .76, .42) : i < 4. ? vec3(.34, .08, 1.) : i < 5. ? vec3(1., .20, .02) : vec3(1., .10, .55); } vec3 neon(float i){ i = mod(floor(i), 6.); if (uV > .5) return neon0(i); return i < 1. ? vec3(1., .05, .32) : i < 2. ? vec3(.03, .68, 1.) : i < 3. ? vec3(1., .64, .04) : i < 4. ? vec3(.25, .10, 1.) : i < 5. ? vec3(.07, 1., .32) : vec3(1., .25, .03); }';
 
 export function konserten(scen) {
-  const v = new Varld(scen, TEMAN.konsert, { seed: 91, malText: 'Vilken konsert!', minX: -2, maxX: SLUT + 2, har: false, skog: false, ridå: 0, inne: true, moln: false, land: [[-40, 0], [700, 0]] }), b = x => v.b(x), sm = v.sm, r = slump(12); v.strålar = []; v.mark = x => GROP.some(([a, c]) => x > a && x < c) ? -4 : 0;
+  const v = new Varld(scen, TEMAN.konsert, { seed: 91, minX: -2, maxX: SLUT + 2, har: false, skog: false, ridå: 0, inne: true, moln: false, land: [[-40, 0], [700, 0]] }), b = x => v.b(x), sm = v.sm, r = slump(12); v.strålar = []; v.mark = x => GROP.some(([a, c]) => x > a && x < c) ? -4 : 0;
   const nat = (g, m, till = scen, sk = true) => { const o = new T.Mesh(g, m); o.castShadow = sk; o.receiveShadow = true; till.add(o); return o; }, B0 = { value: 0 }, E0 = { value: 0 }, L0 = { value: new T.Vector2(-99, 9) }, V0 = { value: 0 }, un = { ...tid, uB: B0, uE: E0, uL: L0, uV: V0 }, FOLJ = [], RORL = [];
   const shader = (f, extra = {}, o = {}) => new T.ShaderMaterial({ fog: false, uniforms: { ...un, ...extra }, vertexShader: VW, fragmentShader: `varying vec3 w; varying vec2 u; uniform float uT, uB, uE; uniform vec2 uL; ${GLSL} ${FARG} ${Object.keys(extra).map(k => extra[k].d).join(' ')} ${f}`, ...o });
 
@@ -100,7 +100,7 @@ export function konserten(scen) {
       const niv = P.kedja >= 12 ? 3 : P.kedja >= 8 ? 2 : P.kedja >= 4 ? 1 : 0; if (niv > sistT) { q.ljud.heja?.(); q.P.konfetti(P.x + 2, P.y + 2.5, 26 * niv); } sistT = niv; hej += dt;
       if (P.x > 219 && !fest) { fest = 1; q.P.konfetti(222, 7, 120); q.P.konfetti(216, 6, 80); q.ljud.heja?.(); }
       // publiken ropar in dem: ny låt och nya färger
-      if (q.spelar && P.x > EXTRA && !extra) { extra = .001; V0.value = 1; q.ljud.tema('konsert2'); q.ljud.heja?.(); q.visa('Extranummer!', true); for (const x of [-6, 0, 6]) q.P.konfetti(P.x + x, 7, 50); } if (extra) extra += dt;
+      if (q.spelar && P.x > EXTRA && !extra) { extra = .001; V0.value = 1; q.ljud.tema('konsert2'); q.ljud.heja?.(); for (const x of [-6, 0, 6]) q.P.konfetti(P.x + x, 7, 50); } if (extra) extra += dt;
       if (P.x > FINAL && fest < 2) { fest = 2; q.skak(.4); q.poang(1000); q.ljud.heja?.(); for (const x of [418, 426, 434]) q.P.konfetti(x, 7, 80); }
       // eldfontäner på slaget vid trappan och finalen
       if (P.x > 386) { if (floor(pos) !== eld) { eld = floor(pos); if (eld % 2 === 0) for (const x of [388.4, 408, 425, 435]) if (abs(x - q.kx) < 22) for (let i = 0; i < 16; i++) q.P.ny({ x: x + (Math.random() - .5) * .3, y: .1, z: -2.6, vx: (Math.random() - .5) * 1.2, vy: 7 + Math.random() * 5, g: 9, dr: .6, s: .30, vs: -.15, a: .9, T: .8, k: 1, f: i % 3 ? '#ffb03a' : '#ff5a8a' }); } } } });

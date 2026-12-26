@@ -12,7 +12,7 @@ float bubb(vec2 p, float m){ float d = 9.; vec2 id = floor(p); for (int i = -1; 
 const PRICK = 'radial-gradient(circle at 50% 50%, #ffcc1f 0 24%, transparent 26%) 0 0 / 15px 15px, radial-gradient(circle at 50% 50%, #ffcc1f 0 24%, transparent 26%) 7.5px 7.5px / 15px 15px, #e0263a', SVART = '#07060f';
 
 export function skuggstaden(scen) {
-  const v = new Varld(scen, TEMAN.skuggstad, { seed: 113, malText: 'Ni hittade ut!', minX: -2, maxX: SLUT + 2, har: false, skog: false, ridå: 0, inne: true, moln: false, land: [[-40, 0], [600, 0]] }), b = x => v.b(x), sm = v.sm, r = slump(31); v.strålar = []; v.mark = x => x > HAL[0] && x < HAL[1] ? -5 : 0;
+  const v = new Varld(scen, TEMAN.skuggstad, { seed: 113, minX: -2, maxX: SLUT + 2, har: false, skog: false, ridå: 0, inne: true, moln: false, land: [[-40, 0], [600, 0]] }), b = x => v.b(x), sm = v.sm, r = slump(31); v.strålar = []; v.mark = x => x > HAL[0] && x < HAL[1] ? -5 : 0;
   const nat = (g, m, till = scen, sk = true) => { const o = new T.Mesh(g, m); o.castShadow = sk; o.receiveShadow = true; till.add(o); return o; }, FOLJ = [], uSk = { value: -99 }, uVik = { value: 0 }, uRas = { value: 5 }, un = { ...tid, uSk, uVik, uRas };
   const shader = (f, extra = {}, o = {}) => new T.ShaderMaterial({ fog: false, uniforms: { ...un, ...extra }, vertexShader: VW, fragmentShader: `varying vec3 w; varying vec2 u; uniform float uT, uSk, uVik; ${GLSL} ${SERIE} ${Object.keys(extra).map(k => extra[k].d).join(' ')} ${f}`, ...o });
   const IN = [[PORTAL[0] - 8, PORTAL[1] + 8], [PORTAL[2] - 8, PORTAL[3] + 8]], inneX = `(step(${IN[0][0]}., w.x) * step(w.x, ${IN[0][1]}.) + step(${IN[1][0]}., w.x) * step(w.x, ${IN[1][1]}.))`;

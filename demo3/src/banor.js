@@ -35,7 +35,7 @@ function pyramid(v, x, z, half, h, f1 = '#c9823a', f2 = '#e0a452') { const B = v
 // 2. Pirathavet – bryggor över solnedgångens hav, flottar, repgungor från master, rullande tunnor och ett skepp i fjärran.
 // 3. Snötopparna – norrsken över fjället. Man klättrar hela vägen upp till toppen: gungor över isvaken, snöbollar, glidande isblock och istrappor.
 function sno(scen) {
-  const TM = TEMAN.sno, v = new Varld(scen, TM, { seed: 43, malText: 'Snötopparna är bestigna!', minX: -6, maxX: 146, skog: false, ridå: 0, botten: -.5,
+  const TM = TEMAN.sno, v = new Varld(scen, TM, { seed: 43, minX: -6, maxX: 146, skog: false, ridå: 0, botten: -.5,
     land: [[-40, 1.4], [-4, 0], [8, .2], [18, 1.2], [32, 1.0], [44, 1.8], [56, 1.4], [66, 2.4], [78, 2.0], [88, 3.2], [102, 3.0], [112, 4.2], [124, 4.9], [132, 5.8], [144, 6.6], [180, 6.6]],
     vatten: [{ x0: 24, x1: 32, y: -.06 }, { x0: 94, x1: 101, y: -.06 }], asfalt: [[0, 146]] });
   const M = x => v.mark(x), is = { f: '#d6ecff', f2: '#7fb0e0', mt: 4 };
@@ -62,7 +62,7 @@ function sno(scen) {
 }
 // 4. Öknens pyramider – sanddyner, oaser och till slut den stora trappstegspyramiden som man klättrar ända upp på.
 function oken(scen) {
-  const TM = TEMAN.oken, v = new Varld(scen, TM, { seed: 54, malText: 'Öknens tempel är öppnat!', minX: -6, maxX: 148, skog: false, ridå: 0, botten: -.6,
+  const TM = TEMAN.oken, v = new Varld(scen, TM, { seed: 54, minX: -6, maxX: 148, skog: false, ridå: 0, botten: -.6,
     land: [[-40, 1.0], [-4, 0], [14, .3], [28, 1.6], [42, .5], [56, .8], [66, .4], [78, 1.4], [92, .6], [104, 1.4], [116, .8], [124, .6], [148, .6], [180, .6]],
     vatten: [{ x0: 44, x1: 52, y: -.07 }, { x0: 83, x1: 90, y: -.07 }], asfalt: [[0, 148]] });
   const M = x => v.mark(x), sand = { f: '#f0cc86', f2: '#b8803e', mt: 5 }, y0 = .6;
@@ -91,7 +91,7 @@ function oken(scen) {
 }
 // 5. Klocktornet – natt över koppartak, hissar, pendelgungor, rullande kugghjul och klocktornet med sin stora urtavla.
 function klock(scen) {
-  const TM = TEMAN.klock, v = new Varld(scen, TM, { seed: 65, malText: 'Klockan har slagit!', minX: -6, maxX: 138,
+  const TM = TEMAN.klock, v = new Varld(scen, TM, { seed: 65, minX: -6, maxX: 138,
     land: [[-40, 1.2], [-4, 0], [14, .4], [26, 1.2], [40, .8], [54, 1.4], [68, 1.0], [82, 1.6], [96, 1.2], [110, 1.6], [122, 1.0], [138, .9], [182, .9]], vatten: [{ x0: 60, x1: 66, y: -.06 }], asfalt: [[0, 138]], botten: -.5 });
   const M = x => v.mark(x), koppar = { f: '#e8b04a', f2: '#8a5a22', mt: 4 };
   v.ord = 'KLOCK'; v.kattPos = [11, 24, 38, 56, 74, 92, 110, 128]; v.strålar = [8, 28, 48, 70, 92, 114];
@@ -114,7 +114,7 @@ function klock(scen) {
 }
 // 6. Drömmarnas dal – Rayman/Yooka-fantasi: glödsvampar som studsmattor, molnflak över lykt-sjöar, blomrankor och svävande öar i skymningen.
 function drom(scen) {
-  const TM = TEMAN.drom, v = new Varld(scen, TM, { seed: 77, malText: 'Drömmen är uppfylld!', minX: -6, maxX: 146, skog: false, ridå: 10, botten: -.95,
+  const TM = TEMAN.drom, v = new Varld(scen, TM, { seed: 77, minX: -6, maxX: 146, skog: false, ridå: 10, botten: -.95,
     land: [[-40, 1.2], [-4, 0], [12, .6], [24, 1.6], [36, .8], [48, 1.4], [60, .6], [72, 1.2], [84, .8], [96, 1.6], [108, 1.0], [120, 1.8], [132, 1.0], [146, .8], [180, .8]],
     vatten: [{ x0: 38, x1: 48, y: -.07 }, { x0: 86, x1: 95, y: -.07 }, { x0: 124, x1: 131, y: -.07 }], asfalt: [[0, 8], [52, 70], [100, 120]] });
   const M = x => v.mark(x), socker = { f: '#ffe0f4', f2: '#c88cff' }, moln = { f: '#ffe6fa', f2: '#e0a8ff', tjock: .34, z: 1.05 };

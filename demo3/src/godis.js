@@ -8,7 +8,7 @@ const VW = 'varying vec3 w; varying vec2 u; void main(){ u = uv; w = (modelMatri
 const PAST = 'vec3 matt(vec3 c, float l){ float g = dot(c, vec3(.30, .59, .11)); c = clamp(mix(vec3(g), c, 1.40), 0., 1.); c = mix(c, c * c * (3. - 2. * c), .65); return c * l; } vec3 past(float i){ i = mod(floor(i), 6.); return i < 1. ? vec3(1., .34, .54) : i < 2. ? vec3(1., .80, .12) : i < 3. ? vec3(.64, .84, .18) : i < 4. ? vec3(1., .52, .14) : i < 5. ? vec3(.96, .22, .30) : vec3(1., .68, .78); }';
 
 export function godisdalen(scen) {
-  const v = new Varld(scen, TEMAN.godis, { seed: 131, malText: 'Godissugen?', minX: -2, maxX: SLUT + 2, har: false, skog: false, ridå: 0, inne: true, moln: false, land: [[-40, 0], [600, 0]] }), b = x => v.b(x), sm = v.sm, r = slump(77); v.strålar = []; v.mark = x => LASK.some(([a, c]) => x > a && x < c) ? -4 : 0;
+  const v = new Varld(scen, TEMAN.godis, { seed: 131, minX: -2, maxX: SLUT + 2, har: false, skog: false, ridå: 0, inne: true, moln: false, land: [[-40, 0], [600, 0]] }), b = x => v.b(x), sm = v.sm, r = slump(77); v.strålar = []; v.mark = x => LASK.some(([a, c]) => x > a && x < c) ? -4 : 0;
   const nat = (g, m, till = scen, sk = true) => { const o = new T.Mesh(g, m); o.castShadow = sk; o.receiveShadow = true; till.add(o); return o; }, FOLJ = [], un = { ...tid };
   const shader = (f, extra = {}, o = {}) => new T.ShaderMaterial({ fog: false, uniforms: { ...un, ...extra }, vertexShader: VW, fragmentShader: `varying vec3 w; varying vec2 u; uniform float uT; ${GLSL} ${PAST} ${Object.keys(extra).map(k => extra[k].d).join(' ')} ${f}`, ...o });
   // gelé: lyser upp i kanterna som om ljuset går rakt igenom, med sockerkorn som glittrar

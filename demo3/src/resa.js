@@ -10,7 +10,7 @@ const VIT = '#f4f1ea', STAL = '#b4bcc0', MORK = '#2b3236', GUL = '#e0a63a', ROD 
 
 export function emporia(scen) {
   const spar = (x, z) => x < 251 && z < -2.75 && z > -6.4;
-  const v = new Varld(scen, { ...TEMAN.skolgard, löv: ['#4f8a34', '#7fa848', '#33663a', '#8fae50', '#6f9a3c', '#2f5a38'], fjärran: [[-160, 9, '#a9b7bd', '#c0c9cc', 4, 1.3], [-122, 6, '#8fa38f', '#a9b6a6', 2, 2.2]] }, { seed: 31, malText: 'Framme på taket!', minX: -6, maxX: V.slut + 6, markMax: 209, har: false, ridå: 33, land: [[-40, 0], [900, 0]], asfalt: [], typ: x => x < 13 ? 3 : x > 60 && x < 118 ? 3 : x > 118 ? 0 : 1, sank: (x, z) => spar(x, z) ? 1.05 : 0, utanGras: (x, z) => x < -2.6 || z < -1 && z > -8.6 || z > 0 && x > 62.5 && x < 101 });
+  const v = new Varld(scen, { ...TEMAN.skolgard, löv: ['#4f8a34', '#7fa848', '#33663a', '#8fae50', '#6f9a3c', '#2f5a38'], fjärran: [[-160, 9, '#a9b7bd', '#c0c9cc', 4, 1.3], [-122, 6, '#8fa38f', '#a9b6a6', 2, 2.2]] }, { seed: 31, minX: -6, maxX: V.slut + 6, markMax: 209, har: false, ridå: 33, land: [[-40, 0], [900, 0]], asfalt: [], typ: x => x < 13 ? 3 : x > 60 && x < 118 ? 3 : x > 118 ? 0 : 1, sank: (x, z) => spar(x, z) ? 1.05 : 0, utanGras: (x, z) => x < -2.6 || z < -1 && z > -8.6 || z > 0 && x > 62.5 && x < 101 });
   const bakY = v.markYZ, r = slump(5); v.mark = mark; v.markYZ = (x, z) => x > 250 ? mark(max(350, x)) : bakY(x, z); v.kattPos = []; v.strålar = [-60]; v.ord = 'EMPORIA';
   const b = x => v.b(x), sm = v.sm, mesh = (g, m, sk) => v.mesh(g, m, sk), studsvag = [], NOD = n => { studsvag.push(n); return n; }, vaggar = [], langt = x => abs(x - (v.KX ?? 0)) > 24;
   // ---- en sak som man kan studsa på: fjädrar när man landar och ligger i studsvägen ----

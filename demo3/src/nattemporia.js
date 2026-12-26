@@ -5,7 +5,7 @@ const { sin, cos, PI, abs, min, max, floor, random } = Math, TA = PI * 2, GULD =
 const LUFT = [[21, 84], [98, 164.5], [182, 246]], BOK = [...'EMPORIA'], X0 = 104, VAK = [[264, 5.2, 0], [285, 6.0, 2.1], [306, 5.4, 4.0]];
 
 export function nattemporia(scen) {
-  const Q = kit(scen, { id: 'nattemporia', seed: 733, malText: 'Han har tagit Lo!', LUFT, SLUT, cp: [2, 86, 170, 248, 324, 352], natF: '#ffd27a', golvF: '#5a4a3a', kantF: [2.0, 1.35, .6], mark: x => LUFT.some(([a, c]) => x > a && x < c) ? -5 : x > HX + 2.3 ? TAK : 0,
+  const Q = kit(scen, { id: 'nattemporia', seed: 733, LUFT, SLUT, cp: [2, 86, 170, 248, 324, 352], natF: '#ffd27a', golvF: '#5a4a3a', kantF: [2.0, 1.35, .6], mark: x => LUFT.some(([a, c]) => x > a && x < c) ? -5 : x > HX + 2.3 ? TAK : 0,
     golv: `vec2 q = vL.xz / 1.7; vec2 id = floor(q), f = fract(q) - .5; float s = mod(id.x + id.y, 2.), m = fbm(vL.xz * 1.6 + id * 9.), a = smoothstep(.035, .0, abs(m - .5)); vec3 c = mix(vec3(.045, .040, .055), vec3(.30, .23, .15), s) * (.8 + .4 * m); c = mix(c, c * 2.1 + .02, a * .5); c = mix(c, vec3(.02), smoothstep(.485, .495, max(abs(f.x), abs(f.y)))); if (vL.y > 10.) { c = mix(vec3(.05, .05, .08), vec3(.10, .09, .12), brus(vL.xz * 3.)); } if (vN0.y < .5) c = mix(vec3(.34, .20, .06), vec3(.03, .02, .05), smoothstep(-.35, -2.2, mod(vL.y + 9., 18.) - 9.)); diffuseColor.rgb = c; roughnessFactor = vN0.y > .5 ? .28 : .7;`,
     lapp(b, a, c, y, djup) { for (let x = a; x < c; x += 10) { const w = min(10, c - x); b(x).lada(w, .10, .14, GULD, 4, laga(x + w / 2, y - .02, djup ? 2.0 : 1.75), .03); } } });
   const { v, b, sm, nat, shader, K, nod, ror, lampa } = Q;

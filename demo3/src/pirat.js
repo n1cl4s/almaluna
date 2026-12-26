@@ -19,7 +19,7 @@ export const ritning = () => {
 };
 export function pirat(scen) {
   const R = ritning(), SL = R.slut, igrop = x => R.G.some(([a, b]) => x > a && x < b);
-  const v = new Varld(scen, TEMAN.pirat, { seed: 32, malText: 'Ni kom undan!', minX: -6, maxX: SL + 16, har: false, inne: true, ridå: 0, land: [[-40, 0], [SL + 60, 0]], vatten: [] });
+  const v = new Varld(scen, TEMAN.pirat, { seed: 32, minX: -6, maxX: SL + 16, har: false, inne: true, ridå: 0, land: [[-40, 0], [SL + 60, 0]], vatten: [] });
   v.mark = x => x < 9.5 ? 0 : x > SL ? .3 : -7; v.markYZ = () => 0; v.ord = 'PIRAT'; v.strålar = Array.from({ length: 12 }, (_, i) => 5 + i * SL / 12);
   const E = { kanoner: [], blommor: [], löv: [], fi: [], mynt: [], luftK: 0, tid: 0, mynten: 0, utanLjus: true }, skepp = [], tent = [], bollar = [], ringar = [], väg = [], mynt = (x, y) => E.mynt.push({ x, y });
   let tN = 0;

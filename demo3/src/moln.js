@@ -9,7 +9,7 @@ const molntavla = (sd, n, h, botten) => { const W = 2048, H = 1024, c = document
   L.sort((a, b) => a[1] - b[1]).forEach(q => boll(...q)); const t = new T.CanvasTexture(c); t.wrapS = T.RepeatWrapping; t.anisotropy = 4; return t; };
 
 export function molnriket(scen) {
-  OAR.length = 0; const NX = 955, YB = 2.4, v = new Varld(scen, TEMAN.molnriket, { seed: 173, malText: 'Himlen är vår!', minX: -8, maxX: 1000, har: false, skog: false, ridå: 0, inne: true, moln: false, land: [[-40, -30], [1100, -30]] }), r = slump(23), X0 = -110, X1 = 1130;
+  OAR.length = 0; const NX = 955, YB = 2.4, v = new Varld(scen, TEMAN.molnriket, { seed: 173, minX: -8, maxX: 1000, har: false, skog: false, ridå: 0, inne: true, moln: false, land: [[-40, -30], [1100, -30]] }), r = slump(23), X0 = -110, X1 = 1130;
   v.ord = 'VINDEN'; v.strålar = [6, 40, 78, 120, 168, 210]; const L = liv(v, scen, () => -30, r, { sv: '#3a3f56', sv2: '#50566e', ull: '#7a82a0', oga: FARA, sken: '#ffd23a', t0: '#2e3346', t1: FARA, t2: '#fff2a0', tsken: FARA, s1: '#5a6078', s2: FARA, s3: '#50566e', vinge: '#50566e' }), G = molnliv(v, scen, r, L.vaggar), studsvag = [], NOD = n => { if (n) studsvag.push(n); return n; }, B = G.moln;
 
   // ---- himlen: soluppgång, en stor sol och moln i lager som rör sig olika mycket ----
@@ -73,7 +73,7 @@ export function molnriket(scen) {
     steg(dt, t, S, q) { KY = q.ky - 1; KX_ = q.kx; SY = S.y; if (S.mark) BY = mjuk(BY, S.y, 6, dt); L.koppla(q); G.koppla(q); L.steg(dt, t, S); W.steg(dt, t, S); F.steg(dt, t, S); G.steg(dt, t, S); S.styr = (d, i) => W.styr(S, d, i); for (const [g, y] of OAR) g.position.y = y + .25 * sin(t * .7 + g.position.x);
       if (F.lage === 'vila' && q.spelar && S.dod <= 0 && S.x > NX - 15 && S.x < NX + 12 && S.y < 12) { F.borja(); vV.y = 40; } if (F.lage === 'vila') vV.y = -99; vH.y = F.lage === 'slut' && F.T > 1 ? -99 : 40; kV = mjuk(kV, strid() ? 1 : 0, 6, dt); kH = mjuk(kH, vH.y > 0 ? 1 : 0, 3, dt); dV.scale.set(1, max(.001, kV), 1); dV.visible = kV > .02; dH.scale.set(1, max(.001, kH), 1); dH.visible = kH > .02;
       if (hej && S.mark && hej < 9) { hej += dt; if (hej > 1.2) { hej = 10; } }
-      const saga = [[45, 'De tunna molnen bär bara mig!', 'alma'], [101, 'Vinden! Fram med paraplyet!', 'luna']]; if (q.spelar && sag < saga.length && S.x > saga[sag][0]) { if (S.x < saga[sag][0] + 14) { q.saga(saga[sag][1], 2, saga[sag][2]); q.ljud.prat(5); } sag++; }
+      const saga = [[101, 'Vinden! Fram med paraplyet!', 'luna']]; if (q.spelar && sag < saga.length && S.x > saga[sag][0]) { if (S.x < saga[sag][0] + 14) { q.saga(saga[sag][1], 2, saga[sag][2]); q.ljud.prat(5); } sag++; }
       if (S.dod > 0 || !q.spelar || S.vagn) return; if (S.mark && S.p && S.p.typ === 'sten' && !S.p.rutsch && S.p.x0 < 1e5 && !G.ML.some(m => m.p === S.p && m.tunn)) { const p = S.p; saf = { x: min(p.x1 - .6, max(p.x0 + .6, S.x)), y: 0, p }; saf.y = p.yAt(saf.x); if (saf.x > 805 && saf.x < 809) saf.x = 804; }
       if (S.vy < 0 && S.y < (saf ? saf.y : .8) - 9 && S.y < BY - 9 || S.y < -20) q.fall('#ffffff'); } });
 }

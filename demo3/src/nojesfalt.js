@@ -7,7 +7,7 @@ const SP = [[186, 1.2], [194, 5.6], [201, 6.0], [211, 1.0], [220, 4.2], [228, 4.
 const spar = x => { let i = 1; while (i < SP.length - 1 && SP[i][0] < x) i++; const a = SP[i - 1], b = SP[i], t = clamp((x - a[0]) / (b[0] - a[0])); return mix(a[1], b[1], t * t * (3 - 2 * t)); }, iGlapp = x => GLAPP.some(([a, c]) => x > a && x < c);
 
 export function nojesfaltet(scen) {
-  const Q = kit(scen, { id: 'nojesfaltet', seed: 611, malText: 'Vilken åktur!', LUFT, SLUT, cp: [2, 91.5, 170, 302, 350], natF: '#ff6ac8', golvF: '#6a3a6a', kantF: [2.0, .7, 1.7],
+  const Q = kit(scen, { id: 'nojesfaltet', seed: 611, LUFT, SLUT, cp: [2, 91.5, 170, 302, 350], natF: '#ff6ac8', golvF: '#6a3a6a', kantF: [2.0, .7, 1.7],
     golv: `vec2 q = vL.xz; float pl = floor(q.x / .42), k = brus(vec2(q.x * 2., q.y * 9.) + pl * 7.), h = h21(vec2(pl, 3.)); vec3 c = mix(vec3(.15, .055, .12), vec3(.25, .10, .15), h) * (.75 + .5 * k); c *= 1. - .6 * smoothstep(.045, .01, abs(fract(q.x / .42) - .5) > .46 ? 0. : 1.); c *= 1. - .55 * smoothstep(.46, .49, abs(fract(q.x / .42) - .5)); if (vN0.y < .5) { float s = step(.5, fract(vL.x / 1.3)); c = mix(mix(vec3(.50, .02, .07), vec3(.62, .50, .36), s), vec3(.03, .01, .05), smoothstep(-.7, -2.4, vL.y)); } diffuseColor.rgb = c;`,
     lapp(b, a, c, y, djup) { for (let x = a; x < c; x += 8) { const w = min(8, c - x), B = b(x); B.lada(w, .16, .22, GUL, 4, laga(x + w / 2, y - .02, djup ? 2.0 : 1.75), .05); } for (let x = a + .3; x < c; x += .62) Q.lampa(x, y - .30, djup ? 2.06 : 1.78, .07, [GUL, '#ff5a8a', '#5ad0ff'][floor(x / .62) % 3], x * .13); } });
   const { v, b, sm, nat, shader, un, K, nod, ror, lampa, r } = Q;

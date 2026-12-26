@@ -187,7 +187,9 @@ Hinner man får man 10 poäng per sekund som är kvar. Ett utrop visas med `q.ut
 
 ## Pratbubblor
 
-Bubblor (`saga`) används bara för instruktioner, till exempel "Tryck på hopp för att skjuta!". Inget småprat och inga kommentarer om det man redan ser.
+Bubblor (`saga`) används bara för instruktioner, till exempel "Vinden! Fram med paraplyet!". Inget småprat och inga kommentarer om det man redan ser. Användaren har valt vilka som är kvar: Vart tog Lo vägen, Vinden, Göm dig bakom en vindsnurra, Byt i luften, I min värld finns inte väggen och Där är hennes färger. Lägg inte till fler utan att fråga.
+
+Stora ord mitt på skärmen: bara kombonivåer, Perfekt, Studs, poäng, namn på glapp, klockan (skola, tåg, Entré), MÅL och Stolpe. "Iskallt!" kommer bara när man trillar i på Glassberget. Bossar, liv, dagens utmaning och banans slut visas med ljud och rörelse, utan text.
 
 ## Skateparken
 

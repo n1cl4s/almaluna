@@ -7,7 +7,7 @@ const NAFS = [97, 104, 111, 299, 306, 313];
 
 export function dimdjungel(scen) {
   const R0 = slump(734);
-  const Q = kit(scen, { id: 'dimdjungel', seed: 733, malText: 'Djungeln vaknar!', LUFT, SLUT, cp: [2, 89.5, 181.5, 291.5, 389.5], natF: '#c8fff0', golvF: '#4a9a7a', kantF: [1.5, 1.5, 1.1],
+  const Q = kit(scen, { id: 'dimdjungel', seed: 733, LUFT, SLUT, cp: [2, 89.5, 181.5, 291.5, 389.5], natF: '#c8fff0', golvF: '#4a9a7a', kantF: [1.5, 1.5, 1.1],
     golv: `vec2 q = vL.xz * 1.1 + vL.y; float n = fbm(q * 1.3), k = brus(q * 8.); vec3 c = mix(vec3(.035, .20, .11), vec3(.13, .40, .16), n) * (.75 + .45 * k); c = mix(c, vec3(.30, .22, .10), smoothstep(.62, .80, fbm(q * .6 + 7.)) * .6); if (vN0.y < .5) c = mix(vec3(.17, .11, .075), vec3(.05, .16, .10), fbm(vL.xy * 1.6)) * (.7 + .5 * k); diffuseColor.rgb = c; vec2 g = vL.xz * 1.9, id = floor(g); float h = h21(id); totalEmissiveRadiance += mix(vec3(.15, .85, .60), vec3(1., .72, .28), step(.6, h)) * step(.86, h) * step(.5, vN0.y) * smoothstep(.12, .02, length(fract(g) - .5)) * (.5 + .3 * sin(uT * 1.1 + h * 40.));`,
     lapp(b, a, c, y, djup) { const r = R0, z = djup ? 2.0 : 1.7; for (let x = a + .3; x < c; x += .8 + r() * .4) { b(x).klot(.42 + .25 * r(), BLAD[floor(r() * 4)], 0, laga(x, y - .32, z, 0, 0, 0, [1.4, .7, .7]), 2); if (r() < .4) b(x).mellan([x, y - .4, z + .2], [x + .2 * (r() - .5), y - 1.6 - r() * 1.6, z + .25], .05, .03, BLAD[2], 0, 5); } } });
   const { v, b, sm, nat, shader, K, nod, ror, NOD, LJ, r } = Q;
