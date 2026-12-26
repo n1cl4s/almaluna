@@ -117,7 +117,7 @@ Materialet (`src/figurmaterial.js`) har två nivåer. Telefonen får mjukt ljus 
 - **Bokstäverna på Skolgården**: första och sista ligger på vägen. Den andra ligger på en gren över lyktan vid x 316, den tredje i ett tomt klassrum: stanna framför den öppna dörren vid biblioteket (x 500). Prov: `node test/kor.mjs skolan skolgard`.
 - **Lika mycket att samla överallt** (`src/samla.js`): banorna lägger ut stjärnor som vanligt, och sedan glesas de ut eller fylls på till antalet i `MAL`, 110 till 200 per bana. Lägger man till en bana skriver man in den där. Där det är pengar blir färre mynt värda mer (`bana.kr`), så att tröjorna och biljetterna fortfarande går att köpa.
 - **Två glaslådor per bana** (`LADOR`): missar man den första står den andra en bra bit längre fram. Är båda slut visar systerns ruta en stjärna, och då är det bara ett nytt liv som hämtar henne.
-- **Glaslådan står alltid på marken** (`stallLada` i `main.js`), aldrig i luften, på något som rör sig eller mitt i en åktur. Åkturer anges med `ladfri: [[från, till]]` på banan, och då ställs lådan efteråt. Finns ingen mark ställs ingen låda. I Månsjön står den på botten. Prov: `node test/kor.mjs lador skolgard` går igenom alla banor.
+- **Glaslådan står alltid på marken** (`stallLada` i `main.js`), aldrig i luften, på något som rör sig eller mitt i en åktur. Åkturer anges med `ladfri: [[från, till]]` på banan, och då ställs lådan efteråt. Finns ingen mark ställs ingen låda. Molnriket är undantaget: där står den på stora moln som ligger still, uppräknade i `lador` i `moln.js`. I Månsjön står den på botten. Prov: `node test/kor.mjs lador skolgard` går igenom alla banor.
 - **Svimma**: när kraften är slut vinglar hon och lägger sig ner (`svimma` i `src/poser.js`). Med hjärtan kvar vaknar hon med full kraft. Annars tar systern över tills glaslådan är krossad, och då kommer hon tillbaka med ett hjärta. Är båda slut åker man till kartan och får börja om banan från början (`snabbtHem` i `main.js`). Sparplatserna (`fortsatt`) används därför inte längre.
 
 ## Hinder och vem man är
@@ -223,7 +223,7 @@ På Emporia går man in på Stadium (Alma) och New Yorker (Luna). Knappen kommer
 
 ## Pratbubblor
 
-Bubblor (`saga`) används bara för instruktioner, till exempel "Vinden! Fram med paraplyet!". Inget småprat och inga kommentarer om det man redan ser. Användaren har valt vilka som är kvar: Vart tog Lo vägen, Vinden, Göm dig bakom en vindsnurra, Byt i luften, I min värld finns inte väggen och Där är hennes färger. Lägg inte till fler utan att fråga.
+Bubblor (`saga`) används bara för instruktioner, till exempel "Vinden! Fram med paraplyet!". Inget småprat och inga kommentarer om det man redan ser. Användaren har valt vilka som är kvar: Vart tog Lo vägen, Vinden, Göm dig bakom en vindsnurra, Byt i luften, I min värld finns inte väggen, Där är hennes färger, och på Cykelturen Titta, där är våra syskon och Hej Alma och Luna, vad duktiga ni är (`syskon.js`). Lägg inte till fler utan att fråga.
 
 Stora ord mitt på skärmen: bara kombonivåer, Perfekt, Studs, poäng, namn på glapp, klockan (skola, tåg, Entré), MÅL och Stolpe. "Iskallt!" kommer bara när man trillar i på Glassberget. Bossar, liv, dagens utmaning och banans slut visas med ljud och rörelse, utan text.
 
@@ -286,7 +286,7 @@ Från Emporias tak hoppar systrarna med paraplyet. `hoppar` på banan säger var
 
 Värld 1, bana 4 (`src/cykel.js`), från Hyllie till Värnhem: först till fots över bilar, bänkar och träd, sedan på cykel förbi stadion och genom parken till köpcentret. Där går man in i entréhallen (`entrehall` i `src/gang.js`) och åker rulltrappan till andra våningen, där Extreme Zone ligger. Hoppknappen hoppar och gör en volt i luften, bakåt bromsar.
 
-**Syskonen vid cyklarna** (`src/syskon.js`, x 101 till 104): två tvillingar och en lillebror väntar, vinkar, hoppar av glädje när de möts och vinkar hejdå. De skulpteras av `verktyg/syskon.js` med samma former som Alma och Luna (`barn` i `verktyg/forma.js`) och packas i `src/syskon.bin`, som packas upp när banan laddas. Kläderna ritas i `src/figurmaterial.js`. Inga namn i spelet eller koden, bara `tvilling1`, `tvilling2` och `lillebror`, och inga foton i repot. Tvillingen med rosett har en bred sammetsscarf som täcker hjässan.
+**Syskonen vid cyklarna** (`src/syskon.js`, x 101 till 104): två tvillingar och en lillebror väntar och vinkar. När Alma och Luna kommer fram stannar de till ett par sekunder (`mote`, ett hopp avslutar det) medan syskonen hoppar av glädje och säger hej. Sedan vinkar de hejdå. De skulpteras av `verktyg/syskon.js` med samma former som Alma och Luna (`barn` i `verktyg/forma.js`) och packas i `src/syskon.bin`, som packas upp när banan laddas. Kläderna ritas i `src/figurmaterial.js`. Inga namn i spelet eller koden, bara `tvilling1`, `tvilling2` och `lillebror`, och inga foton i repot. Tvillingarna har samma ansikte och samma långa hår som Luna (`byggHar`, kortare). `tvilling2` har rött hårband med rosett och håller i nyckelpigeballongen (`ballong` i `syskon.js`), som följer handen med en fjäder.
 
 **Bygget vid stadion** (x 200 till 302): stadion byggs om och cykelvägen går rakt igenom. `STALL` är ställningen man cyklar på (den ingår i `golv`), `STOR` det stora man ska hoppa över (grushögen, containern, skopan). Det står kvar när man kör in i det: en smäll, och sedan studsar man över, så ingen kan fastna. `GRAV` är grävmaskinen, `topp` skopans överkant, som går upp och ner på fyra sekunder. Rampen räcker alltid om man trycker i kanten. Skylten på stadion säger bara STADION, och maskinerna har inga märken. Prov: `node test/kor.mjs bygget cykel`.
 
@@ -463,7 +463,20 @@ Provet `medsyster skolgard|skatepark|cykel` och `lagetfotboll planen` kollar att
 
 Systern följer ledarens väg med `cur`, som får stå mellan två lägen. Flytta den aldrig i hela steg per bild: då hackar hon.
 
-## Att göra senare
+## Mynten
 
-- Mynten: i dag kan man samla samma mynt igen genom att spela om banan.
-- Mynten från bana 1 ska räcka till kläder och till tågbiljetten.
+- **Varje mynt går att ta en gång** (`src/myntbok.js`, `alma3d-mynt`). Spelar man om banan är de tagna mynten av genomskinligt silver: de visar vägen men är inte värda något.
+- **Första gången man når ett mål på en bana** ger 10 mynt (`MALMYNT`, `src/mal.js`). I utvecklarläget sparas inget.
+- Prov: `node test/kor.mjs myntbok skolgard`.
+
+## Mjukt på och av i åkturerna
+
+- `GLID` i `src/main.js` för flickan i en båge på en halv sekund mellan marken och sätet, och `kam.ekU/ekD/ekK` lämnar över kameran under 0,8 sekunder. En ny åktur ska börja i flickans fart och lämna farten med ut (`fartT`), aldrig flytta henne i ett ryck.
+- Prov: `node test/kor.mjs akflyt karta` skriver fart och största språng när man kliver på och av. Roboten kommer inte av cykeln, så den får man känna på själv.
+
+## Svårighetskurvan
+
+- `node test/kor.mjs svarighet karta` låter samma ovana spelare köra banorna flera gånger och skriver tid, fall, träffar, omstarter och var det händer (`IDS=choklad,glass ANTAL=3 TID=260`).
+- Står det bara fall på ett ställe: kolla först att spelaren där verkligen försöker hoppa. Två gånger var det provet som hade fel och inte banan.
+- Den kan inte bossar, simning eller pussel. Den fastnar i Bakverkens topp, Skuggslottets slut, Den lysande skogen, Månsjön, Klockgrottan, Molnriket (x 150), Svamptrippen och Ljusträdet. Där säger siffrorna bara något om vägen dit.
+- **Efter ett fall landar man en bit in** (`enBitIn`, `ANSATS` 2,8 m i `src/spelare.js`). På själva kanten gled den som höll åt höger rakt ut igen innan hon hann trycka.
