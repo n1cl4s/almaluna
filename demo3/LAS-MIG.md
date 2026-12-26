@@ -13,7 +13,10 @@ En fristående bana. `index.html` är hela spelet i en fil och fungerar utan nä
 | `src/resa.js` | Emporiabanan: ut från skolan, stationen, tåget, torget och köpcentret i en och samma värld |
 | `src/taget.js` | Stationerna, landskapet, tåget och själva åkturen (`resan`) |
 | `src/arena.js` | Malmö Arena, foajén, shoppen och Hyllie Boulevard |
-| `src/troja.js` | Matchtröjan: motivet och vilka som äger den (`alma3d-troja`) |
+| `src/klader.js` | Garderoben: vilka plagg som finns, färger, priser och vad som är köpt (`alma3d-klader`), plus mössor och kepsar |
+| `src/kladform.js` | Sätter ihop plaggens former (`src/klader.bin`) med figurens kropp |
+| `src/butiker.js` | Stadium och New Yorker på Emporia: rummen, provningen och köpet |
+| `verktyg/plagg.js` | Skulpterar plaggen och skriver `src/klader.bin`. Rör inte kroppen i `figurer.bin` |
 | `src/emporia.js` | Torget, fasaden, våningarna, Stadium, Normal, hindren och takterrassen |
 | `src/emporiabilder.js` | Butiksfronter, golv och hyllor som målas i koden, hämtade från `demo/emporia` |
 | `src/main.js` | Ljus, kamera, startbild, systern som följer efter, Lo |
@@ -29,7 +32,7 @@ Testerna behöver Windows, Edge och playwright. Ändra aldrig `index.html` för 
 
 Efter Skolgården går spelet vidare till Emporia utan omladdning: `vidare` i `src/banor.js` säger vilken bana som följer, `forbered()` bygger den under resultatrutan i klassrummet och `kapitel()` i `src/main.js` byter in den.
 
-Pengar: banor med `pengar: true` har mynt i stället för stjärnor. De går till plånboken (`alma3d-kassa`) och räcker till tågbiljetten (20 kr, `src/taget.js`) och matchtröjorna (100 kr styck, `PRIS` i `src/main.js`).
+Pengar: banor med `pengar: true` har mynt i stället för stjärnor. De går till plånboken (`alma3d-kassa`) och räcker till tågbiljetten (20 kr, `src/taget.js`) och kläderna på Stadium och New Yorker (40 till 100 mynt, `PLAGG` i `src/klader.js`).
 
 Hopp och kombo: på banor med `rytm: true` är hoppen svävande (`G` och `tyngd` i `src/studsvag.js`), och `PERFEKT`, `MAGNET` och `VILA` överst i `src/spelare.js` bestämmer hur lätt det är att binda ihop dem. Nivåerna står i `KOMBON` i `src/main.js` och låter via `kombo`, `inkassera` och `tappad` i `src/ljud.js`.
 
@@ -186,6 +189,15 @@ Första världen har ingen boss, den går på tid. Tiderna står i `TIDER` i `sr
 - **Extreme Zone**: mitt i banan ropar de ut att det stänger om en minut (`stangning` i `src/xzone.js`). Klockan går fortare ju längre man kommer, så ingen hinner. Lamporna släcks i tre steg, de sista metrarna är mörka och sedan öppnar sig hålet.
 
 Hinner man får man 10 poäng per sekund som är kvar. Ett utrop visas med `q.utrop(text)`. Prov: `node test/kor.mjs tider xzone`.
+
+## Kläderna
+
+På Emporia går man in på Stadium (Alma) och New Yorker (Luna). Knappen kommer när man står vid den lysande mattan, och spelet pausar så länge man är inne. Man trycker på ett plagg för att prova och betalar med mynten man samlat. Allt har fasta priser, inget slumpas, och det köpta är kvar för alltid.
+
+- Vill man lägga till ett plagg skriver man en rad i `PLAGG`. Behöver det en ny form läggs den i `verktyg/plagg.js`, och sedan kör man `node verktyg/plagg.js` och `node verktyg/bygg.js`.
+- Mönstren målas i `src/figurmaterial.js` (`nyTopp`, `nyByx`, `nySko`). Matchtröjorna har lagens färger men inga märken, sponsorer eller tillverkares ränder.
+- Färgerna är mätta mot bakgrunden på alla banor. Beige, ljusgrått, lila och mellanblå jeans togs bort för att flickorna försvann. Brunt är rödbrunt av samma skäl.
+- Prov: `node test/kor.mjs butik emporia`.
 
 ## Pratbubblor
 

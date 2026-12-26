@@ -41,7 +41,8 @@ function nat(f, lo, hi, h) {
 export const B = Object.fromEntries('hips spine chest neck head armL armR foreL foreR handL handR fingL fingR thighL thighR shinL shinR footL footR toeL toeR eyeL eyeR lidL lidR browL browR hemF hemB hemL hemR hood'.split(' ').map((n, i) => [n, i]));
 const KIND = { head: 0, skin: 1, top: 2, pants: 3, sock: 4, shoe: 5, sole: 6, hair: 7, eye: 8, lid: 9, lash: 10, lace: 11 };
 
-function figur(G) {
+/** plagg: en funktion som får figurens mått och former och ger { delar, runt }: bara de nya delarna görs då till nät (verktyg/plagg.js) */
+export function figur(G, plagg) {
   const luna = G === 'luna', parts = [], solids = [];
   // Mått: 4,4 huvuden (Alma) och 4,7 huvuden (Luna)
   const D = luna ? { hipY: .845, hipX: .078, thigh: .39, shin: .365, spine: .94, chest: 1.07, neck: 1.262, head: 1.284, shX: .132, shY: 1.205, up: .24, fo: .215, hs: 1.0, foot: .25 }
@@ -146,7 +147,8 @@ function figur(G) {
   for (const [n, v] of Object.entries({ hips: [0, D.hipY, 0], spine: [0, D.spine, 0], chest: [0, D.chest, 0], neck: [0, D.neck, -.014], head: [0, D.head + .02, -.008], hemF: [0, hemY + .15, .07], hemB: [0, hemY + .15, -.07], hemL: [.1, hemY + .15, 0], hemR: [-.1, hemY + .15, 0], hood: [0, D.shY + .045, -.05] })) J[n] = v;
   for (const q of [1, -1]) { const E = q > 0 ? 'L' : 'R'; Object.assign(J, { ['arm' + E]: sh(q), ['fore' + E]: el(q), ['hand' + E]: wr(q), ['fing' + E]: kn(q), ['thigh' + E]: hp(q), ['shin' + E]: knee(q), ['foot' + E]: ank(q), ['toe' + E]: [ank(q)[0], .02, .075], ['eye' + E]: eyeC(q), ['lid' + E]: eyeC(q), ['brow' + E]: [q * .06, O(.205), .12] }); }
   // ---- nät + vikter + skugga i veck ----
-  const body = parts.filter(p => !p.noAO), pos = [], nor = [], fx = [], si = [], sw = [], idx = []; let stat = '';
+  let runt = parts; if (plagg) { const q = plagg({ D, luna, J, parts, sh, el, wr, hp, knee, ank, ad, footY, hemY, topW, legW, pants, seat, torso, top }); runt = q.runt; parts.splice(0, parts.length, ...q.delar); }
+  const body = runt.filter(p => !p.noAO), pos = [], nor = [], fx = [], si = [], sw = [], idx = []; let stat = '';
   const all = p => { let d = 9; for (const b of body) { if (p[0] < b.lo[0] - .08 || p[0] > b.hi[0] + .08 || p[1] < b.lo[1] - .08 || p[1] > b.hi[1] + .08) continue; d = min(d, b.f(p)); } return d; };
   for (const pt of parts) {
     const m = nat(pt.f, pt.lo, pt.hi, pt.h * (pt.k === 'lash' || pt.k === 'lace' ? 1 : pt.h < .004 ? 1.1 : pt.k === 'skin' ? 1.22 : pt.k === 'head' ? 1.35 : 1.42)), // grövre nät, släta normaler
@@ -162,6 +164,7 @@ function figur(G) {
   console.log(G, pos.length / 3, 'punkter', idx.length / 3, 'trianglar', stat);
   return { J, D: { ...D, A, footY }, hy, partX, eR, pos, nor, fx, si, sw, idx };
 }
+if (path.resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) {
 const bufs = []; let off = 0; const put = a => { const b = Buffer.from(a.buffer), o = off, pad = (4 - b.length % 4) % 4; bufs.push(b, Buffer.alloc(pad)); off += b.length + pad; return [o, a.length]; };
 const head = {}; for (const g of ['alma', 'luna']) { const f = figur(g); head[g] = { J: f.J, D: f.D, hy: f.hy, partX: f.partX, pos: put(Int16Array.from(f.pos, v => Math.round(v * 16000))), nor: put(Int8Array.from(f.nor, v => Math.round(v * 127))), fx: put(Uint8Array.from(f.fx)), si: put(Uint8Array.from(f.si)), sw: put(Uint8Array.from(f.sw)), idx: put(Uint16Array.from(f.idx)) }; if (f.pos.length / 3 > 65535) throw new Error('för många punkter'); }
 // ---- katten Lo: fasta delar som rör sig var för sig ----
@@ -174,3 +177,5 @@ const head = {}; for (const g of ['alma', 'luna']) { const f = figur(g); head[g]
   head.lo = O; }
 head.B = B; const hj = Buffer.from(JSON.stringify(head)), hp = Buffer.concat([hj, Buffer.alloc((4 - hj.length % 4) % 4, 32)]), l = Buffer.alloc(4); l.writeUInt32LE(hp.length);
 const ut = zlib.deflateRawSync(Buffer.concat([l, hp, ...bufs]), { level: 9 }); fs.writeFileSync(path.join(R, 'src/figurer.bin'), ut); console.log(Math.round(ut.length / 1024), 'kB');
+}
+export { sph, ell, cap, box, smin, U, Sub, And, pl, add, nat, grad, mix, ss, clamp };

@@ -50,7 +50,7 @@ export function emporia(scen) {
   v.port(V.slut - 8, Y4, '#ffd23f', '#ff9a3a');
   const L = v.slut(), kl = v => ({ sol: v[0], fyll: v[1], env: v[2] }), UTE = [1, 1, 1], UNDER = [.62, 1.7, .80], INNE = [.74, 1.25, 1.06], ljusNu = [1, 1, 1], varm = { v: 0 }, INGA_LOV = { lov: { pa: 0 } }; // filmbildens lövskuggor finns under träden vid skolan, inte i tågtunneln, på torget eller inomhus
   const FOAJE = [.42, 1.25, .95], zon = x => x > ARENA.in + .5 && x < ARENA.ut - .5 ? FOAJE : x > TUNNEL[0] + 1 && x < TUNNEL[1] + 3 ? UNDER : x > V.dorr && x < V.e3[1] - 4 ? INNE : UTE;
-  return { ...L, mark, studsvag, vaggar, hoppar: V.slut + 12.6, /* de hoppar från taket till nästa bana */ rytm: true, pengar: true, vy: x => { const u = ss(374, 384, x) * (1 - ss(424, 432, x)); return { d: 7.6 * u, upp: 2.1 * u }; }, shop: ARENA.shop, saljare: S.saljare, golvF: '#a8a296', slut: V.slut, minK: 2.6, maxK: V.slut - 5, tunnel: inr.tunnel, mål: v.mål,
+  return { ...L, mark, studsvag, vaggar, hoppar: V.slut + 12.6, /* de hoppar från taket till nästa bana */ rytm: true, pengar: true, vy: x => { const u = ss(374, 384, x) * (1 - ss(424, 432, x)); return { d: 7.6 * u, upp: 2.1 * u }; }, golvF: '#a8a296', slut: V.slut, minK: 2.6, maxK: V.slut - 5, tunnel: inr.tunnel, mål: v.mål,
     ljus(x, dt, direkt) { const z = zon(x), k = direkt ? 1 : 1 - Math.exp(-3.2 * dt); for (let i = 0; i < 3; i++) ljusNu[i] += (z[i] - ljusNu[i]) * k; varm.v += ((z === INNE ? 1 : 0) - varm.v) * k; return { ...kl(ljusNu), varm: varm.v, film: x < 120 ? undefined : INGA_LOV }; }, inne: x => zon(x) !== UTE, ljudplats: x => x < 26 ? 'skolgard' : x < V.dorr ? 'station' : 'kopcentrum',
     ...resan(tag, S),
     // kommer de från skateparken rullar de in ur tunneln och ställer brädorna vid cykelstället
