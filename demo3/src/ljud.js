@@ -152,6 +152,8 @@ export const ljud = {
   apple() { this.sp(t0 => { const t = rytm(t0), L = stege(t, 60); [260, 320, 260, 390].forEach((q, i) => bongo(t + i * .06, q, .20)); [0, 1, 2, 3, 4, 5].forEach(i => marimba(L[i], t + .05 + i * .055, .20)); for (const i of [3, 4, 5, 6]) marimba(L[i], t + .44, .13, .5); bongo(t + .44, 170, .30); }); },
   hage(i) { this.sp(t => { const n = [60, 62, 64, 65, 67, 69, 71, 72, 74][i]; marimba(n + 12, t, .22, .4); marimba(n, t, .16, .4); bongo(t, 240 + i * 22, .14); }); },
   // studs: djup trumma och en visselpipa som glider uppåt
+  // ett dovt slag när trycket kom fel, ner är halvtoner under
+  tock(ner) { this.sp(t => { const k = 2 ** (ner / 12); bongo(t, 118 * k, .30); ton(150 * k, t, .11, .10, 'triangle', ut, 92 * k); }); },
   studs(k) { this.sp(t => { bongo(t, 130, .34); ton(260, t + .02, .30, .085, 'triangle', ut, 620 + 420 * k); ton(520, t + .02, .26, .03, 'sine', ut, 1240 + 840 * k); marimba(79, t + .26, .10); }); },
   // nätet: ett mjukt djupt plums och ett glid tillbaka upp. Lite snopet men aldrig argt
   fangad() { this.sp(t => { ton(170, t, .22, .20, 'sine', ut, 70); sus(t, .18, .12, 700, 260, .8); ton(240, t + .14, .42, .07, 'triangle', ut, 560); const L = stege(t, 60); [2, 1, 0].forEach((q, i) => marimba(L[q], t + .10 + i * .09, .10)); }); },
