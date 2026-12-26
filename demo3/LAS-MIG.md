@@ -362,7 +362,9 @@ Allt målas med `skala()` i `src/tripp.js`. Skogen håller sig i de två första
 
 ## Fokus i Svamptrippen
 
-`src/fokus.js`. När man landar är skogen en tunnel av speglade ringar, och skärpan öppnar sig som en iris runt flickan på drygt fem sekunder (`HALL`, `OPPNA`, `R0`). Man kan springa hela tiden. Sedan kommer korta inslag, en gång var per genomspelning: listan `[x, sekunder]` i `fokus([...])` i `svamp.js`, och ett när Svampdrottningen blir glad. Inslagen rör **bara bakgrunden**, som Ruset, och mitten av ringarna hålls lugn så att den inte ser ut som ett mål. Lugna effekter ger bara oskärpa som klarnar och en svag färgton, och på bildnivån `av` syns inget. Prov: `NIVA=mellan node test/kor.mjs fokus svamptrippen` (`LUGN=1` för lugna effekter).
+`src/fokus.js`. När man landar gungar, vrids och glider hela bilden lite, och efter knappt sju sekunder ligger banan still (`HALL`, `LAGG`). Bilden ska alltid vara **skarp och ha banans egna färger**: en tidigare version med speglade ringar var för kladdig. Man kan springa hela tiden, och runt flickan är det nästan stilla. Sedan kommer korta, svagare inslag (`INSLAG`), en gång var per genomspelning: listan `[x, sekunder]` i `fokus([...])` i `svamp.js`, och ett när Svampdrottningen blir glad. Lugna effekter och bildnivån `av` stänger av det. Det flyttar bara var bilden hämtas, så lägg inte till fler läsningar per punkt. Prov: `NIVA=mellan node test/kor.mjs fokus svamptrippen`.
+
+Bruset i `tripp.js` (`n1`) läses ur en färdig bild (`uBrus`) i stället för att räknas ut i varje punkt. Det gör bakgrundslagren lättare på telefonen.
 
 ## Leta lösa trådar
 
