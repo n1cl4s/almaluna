@@ -1,4 +1,4 @@
-import * as T from 'three'; import { figurMaterial } from './figurmaterial.js'; import { skuggLod } from './skugglod.js'; import { svimma, trampa, skata, sparka, N, ix, clamp, mix, ss, pose, vila, spegla, spring, luft, sitta, krypa, glida, jubel, BROMSA, HUKAD, simma, dyk, kicka, sjung, vingla, kasta, dans, aka, grensla, hanga, ihop, rygg } from './poser.js';
+import * as T from 'three'; import { figurMaterial } from './figurmaterial.js'; import { K as KVAL } from './kvalitet.js'; import { skuggLod } from './skugglod.js'; import { svimma, trampa, skata, sparka, N, ix, clamp, mix, ss, pose, vila, spegla, spring, luft, sitta, krypa, glida, jubel, BROMSA, HUKAD, simma, dyk, kicka, sjung, vingla, kasta, dans, aka, grensla, hanga, ihop, rygg } from './poser.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), { sin, cos, PI, max, min, abs, exp, sqrt } = Math, TAU = PI * 2;
 const t1 = V(), t2 = V(), t3 = V(), m1 = new T.Matrix4(), m2 = new T.Matrix4(), q1 = new T.Quaternion(), eu = new T.Euler(0, 0, 0, 'YXZ'), ETT = V(1, 1, 1);
 // Lånade vektorer: de räcker en bild och används om i nästa, så att inget skräp blir kvar att städa. Det som ska sparas till nästa bild måste vara en egen V()
@@ -29,14 +29,16 @@ export class Flicka {
     const K = this.lockar = [], oj = i => .5 + .5 * sin(i * 12.9 + (A ? 1 : 4)), bak = (n, h, r, f) => { for (let i = 0; i < n; i++) { const u = i / (n - 1) * 2 - 1, a = u * 1.66; K.push({ g: (u + 1) / 2 * (NB - 1), r: rot(a, h - .010 * abs(u), r), out: ut(a), fas: u * .75 + oj(i) * .5, ...f(i, u) }); } };
     // längst ut dras lockarna ihop till fyra stora toppar (KL), så att det inte blir rader av små spetsar
     const KL = [.7, 2.9, 5.0, 7.3], kl = g => KL.reduce((a, b) => abs(b - g) < abs(a - g) ? b : a);
-    bak(7, .135, .108, (i, u) => ({ lf: .97 + .03 * oj(i), w: .052, d: .025, lag: -.020, vag: .014, flip: .026, ao: .55 }));
-    bak(11, .182, .126, (i, u) => ({ lf: .80 + .20 * oj(i * 1.7), w: .042, d: .022, lag: .006, vag: .023, flip: .040 + .025 * oj(i + 3), ao: .92 }));
-    bak(6, .222, .092, (i, u) => ({ lf: .70 + .22 * oj(i + 9), w: .046, d: .019, lag: .016, vag: .024, flip: .045, ao: 1 }));
-    for (const l of K) l.gk = kl(l.g);
+    bak(10, .135, .108, (i, u) => ({ lf: .97 + .03 * oj(i), w: .038, d: .019, lag: -.020, vag: .0175, flip: .034, ao: .55 }));
+    bak(16, .182, .126, (i, u) => ({ lf: .80 + .20 * oj(i * 1.7), w: .030, d: .016, lag: .006, vag: .029, flip: .052 + .0325 * oj(i + 3), ao: .92 }));
+    bak(9, .222, .092, (i, u) => ({ lf: .70 + .22 * oj(i + 9), w: .033, d: .014, lag: .016, vag: .030, flip: .0585, ao: 1 }));
+    // lösa strån utanför massan. ao över 1 talar om för materialet att de ska tona bort på håll, i stället för att flimra
+    const NS = KVAL.figur ? (A ? 12 : 14) : 6; bak(NS, .186, .132, (i, u) => ({ stra: 1, lf: .60 + .40 * oj(i * 2.3 + 1), w: .0045, d: .0035, lag: .016 + .010 * oj(i + 5), vag: .044, flip: .026, ao: 1.3 }));
+    for (const l of K) l.gk = l.stra ? l.g : kl(l.g);
     for (const q of [1, -1]) { const g = NB + (q > 0 ? 0 : 1); K.push({ g, gk: g, r: V(q * .131, hy + .206, .040), out: V(q * .85, 0, .30), lf: 1, w: .023, d: .014, lag: .002, vag: .015, flip: .018, rak: 1, ao: 1, fas: 2.6 }, { g, gk: g, r: V(q * .139, hy + .200, .006), out: V(q, 0, 0), lf: .88, w: .038, d: .020, lag: .002, vag: .014, flip: .020, rak: 1, ao: .85, fas: 2.9 }); }
     const n = K.length, cnt = n * rows * R, g = this.hg = new T.BufferGeometry(), lo = new Float32Array(cnt * 4), idx = []; this.hp = new Float32Array(cnt * 3); this.hn = new Float32Array(cnt * 3); this.gp = new Float64Array(L.length * rows * 3); this.lb = new Float64Array(rows * 3); this.ln = new Float64Array(rows * 3); this.lq = new Float64Array(rows * 3); this.vagF = 0;
     // u längs locken, bredd och djup räknas ut en gång
-    this.form = Array.from({ length: rows }, (_, r) => { const u = r / (rows - 1), v = max(0, (u - .50) / .50), t = u < .14 ? mix(.60, 1, sin(u / .14 * PI / 2)) : (1 - v ** 1.7) ** .90; return { u, w: max(t, .015), d: max(t ** .8, .02), rotV: 1 - ss(0, .55, u), lag: ss(0, .22, u), vag: u ** 1.15, flip: ss(.62, 1, u) ** 1.7, upp: ss(.78, 1, u) ** 2, kl: .86 * ss(.30, .95, u) }; });
+    this.form = Array.from({ length: rows }, (_, r) => { const u = r / (rows - 1), v = max(0, (u - .50) / .50), t = u < .14 ? mix(.60, 1, sin(u / .14 * PI / 2)) : (1 - v ** 1.35) ** 1.05; /* spetsiga toppar */ return { u, w: max(t, .015), d: max(t ** .8, .02), rotV: 1 - ss(0, .55, u), lag: ss(0, .22, u), vag: u ** 1.15, flip: ss(.62, 1, u) ** 1.7, upp: ss(.78, 1, u) ** 2, kl: .86 * ss(.30, .95, u) }; });
     K.forEach((l, li) => { for (let r = 0; r < rows; r++) for (let j = 0; j < R; j++) { const i = (li * rows + r) * R + j; lo.set([j / R + li * .37, r / (rows - 1), l.ao, CS[j]], i * 4); if (r < rows - 1) { const b = (li * rows + r) * R + (j + 1) % R; idx.push(i, i + R, b, b, i + R, b + R); } } });
     g.setAttribute('position', new T.BufferAttribute(this.hp, 3).setUsage(T.DynamicDrawUsage)); g.setAttribute('normal', new T.BufferAttribute(this.hn, 3).setUsage(T.DynamicDrawUsage)); g.setAttribute('lo', new T.BufferAttribute(lo, 4)); g.setIndex(idx);
     this.hm = new T.Mesh(g, figurMaterial(this.vem, this.d, this, true)); this.hm.material.side = T.DoubleSide; this.hm.frustumCulled = false; this.hm.castShadow = this.hm.receiveShadow = true; this.scen.add(this.hm); this.nyHar = true;
