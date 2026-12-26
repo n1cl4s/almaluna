@@ -1,11 +1,24 @@
 // Grafikkortet gör klart shaders, bilder och former först när något ritas för första gången. Händer det mitt i spelet hackar det till.
 // Därför görs allt klart i förväg: hela banan bakom startbilden, och nästa bana lite i taget medan resultatet visas.
+import * as T from 'three';
+// Skuggorna delar på ett enda material i three.js, och det får en egen shader för varje blandning av sida, bild och flera-av-samma.
+// Vilken blandning som kommer beror på vad som råkar ritas efter vartannat. Därför ritas alla blandningar en gång här, som osynliga smulor.
+const skuggSmulor = () => {
+  const g = new T.Group(), M = [], G = new T.PlaneGeometry(.001, .001), bild = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); bild.needsUpdate = true;
+  const flera = (m, farg) => { const o = new T.InstancedMesh(G, m, 1); o.setMatrixAt(0, new T.Matrix4()); if (farg) o.setColorAt(0, new T.Color()); return o; };
+  for (const side of [T.FrontSide, T.BackSide, T.DoubleSide]) for (const map of [null, bild]) { const m = new T.MeshBasicMaterial({ side, map, colorWrite: false, depthWrite: false }); M.push(m); for (const o of [new T.Mesh(G, m), flera(m, false), flera(m, true), new T.Mesh(G, m)]) { o.castShadow = true; g.add(o); } }
+  // de syns bara medan skuggan ritas: den första tänder resten och den sista släcker dem, så att inga vanliga shaders byggs för dem
+  const C = g.children, tand = v => { for (let i = 1; i < C.length; i++) C[i].visible = v; }; tand(false); C[0].onBeforeShadow = () => tand(true); C.at(-1).onAfterShadow = () => tand(false); for (const o of C) o.frustumCulled = false;
+  return { g, bort() { g.removeFromParent(); for (const o of g.children) o.dispose?.(); for (const q of [...M, G, bild]) q.dispose(); } };
+};
+/** Genomskinliga saker som syns från båda håll ritar three.js i två omgångar och bygger då om materialet varje bild. För platta nät och tyg räcker en. */
+export const enOmgang = scen => scen.traverse(o => { for (const m of [o.material].flat()) if (m?.transparent && m.side === 2 && (m.alphaTest > 0 || /Plane|Circle|Shape|Ring/.test(o.geometry?.type || ''))) m.forceSinglePass = true; });
 /** Ritar hela banan en gång, även det som är dolt eller utanför bilden. rita() är spelets vanliga bild. */
 export const varmBanan = (R, scen, cam, film, rita) => {
-  const om = []; film?.kompilera(scen) ?? R.compile(scen, cam);
+  const om = [], smulor = skuggSmulor(); enOmgang(scen); film?.kompilera(scen) ?? R.compile(scen, cam);
   const ga = (o, syns) => { const s = syns && o.visible; if (o.isLight) { if (o.visible !== s) { om.push([o, 'visible', o.visible]); o.visible = s; } } /* antalet lampor styr shadern, så en släckt lampa ska förbli släckt */ else { if (!o.visible) { om.push([o, 'visible', false]); o.visible = true; } if (o.material && o.frustumCulled) { om.push([o, 'frustumCulled', true]); o.frustumCulled = false; } } for (const b of o.children) ga(b, s); };
   for (const o of scen.children) ga(o, true);
-  R.shadowMap.needsUpdate = true; try { rita(); } finally { for (const [o, k, v] of om) o[k] = v; R.shadowMap.needsUpdate = true; }
+  scen.add(smulor.g); R.shadowMap.needsUpdate = true; try { rita(); } finally { for (const [o, k, v] of om) o[k] = v; smulor.bort(); R.shadowMap.needsUpdate = true; }
 };
 /** Bilderna i en grupp som inte syns än, en i taget: anropa det som returneras en gång per bild. */
 export const varmBilder = (R, rot) => {
