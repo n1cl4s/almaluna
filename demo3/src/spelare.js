@@ -16,7 +16,7 @@ const SMAL = .045, SVAR = 5.5;
 const ORK = .1, VILAR = .035, HAMTA = 2.2, KORT = 2.2, FRISK = .2;
 // Kanthäng: hinner händerna precis upp på kanten hänger hon kvar, och framåt (eller hopp) klättrar upp. KROPP är hur långt fötterna hänger under kanten,
 // GREPP hur mycket för lågt och hur långt utanför kanten hon får vara, VANTA hur länge hon hänger innan hon kan klättra och KLATTRA hur lång tid det tar
-const KROPP = 2.10, GREPP = [.26, 1.5, .42], VANTA = .26, KLATTRA = .46, NER = .46;
+const KROPP = 1.58, GREPP = [.26, 1.5, .42], VANTA = .26, KLATTRA = .54, NER = .46;
 export class Spelare {
   constructor(bana, h) { this.b = bana; this.h = h; this.vem = 'alma'; Object.assign(this, { x: .35, y: bana.mark(.35), vx: 0, vy: 0, dir: 1, mark: true, p: null, kant: 0, buf: 0, hall: false, glid: false, kryp: false, rutsch: false, broms: 0, volt: 0, voltT: 0, snurr: 0, dod: 0, trygg: .35, steg: 0, klar: false, hojd: 0, kedja: 0, sedanLand: 9, sedanStuds: 9, studsV: 0, sedanTryck: 9, spam: false, sikte: null, topp: 0, vilat: 0, markhopp: 0, slit: { alma: 0, luna: 0 } }); }
   get g() { return this.b.spanst || STD; }
@@ -100,9 +100,9 @@ export class Spelare {
   grip(H) { this.inkassera(); Object.assign(this, { hang: H, arm: 0, vx: 0, vy: 0, mark: false, p: null, sikte: null, glid: false, dyk: 0, voltT: 0, volt: 0, hoppat: false, buf: 0, kant: 0, dir: H.d }); H.t = H.u = 0; H.fx = H.p ? H.e - (H.p.cx ?? H.p.x0) : 0; H.x = this.x; H.y = this.y; this.h.grip?.(this); }
   hangSteg(dt, inp) {
     const H = this.hang, p = H.p, slapp = () => { this.hang = null; this.hangVila = .4; this.arm = 0; this.vy = 0; }; H.t += dt; if (p && (!this.b.plattor.includes(p) || this.borta({ p }))) return slapp(); const e = p ? H.d > 0 ? p.x0 : p.x1 : H.e, topp = p ? p.yAt(e) : this.b.mark(e + H.d * .3), k = min(1, H.t / .09);
-    const x = e - H.d * .31, y = topp - KROPP; this.vx = this.vy = 0; this.mark = false; this.p = null; this.dir = H.d;
+    const x = e + H.d * ((H.in ?? .1) - .41), y = topp + (H.ner ?? 0) - KROPP; H.ex = e; H.topp = topp; /* in och ner: var händerna fick tag, se grip i main.js */ this.vx = this.vy = 0; this.mark = false; this.p = null; this.dir = H.d;
     if (!H.u) { this.x = H.x + (x - H.x) * k; this.y = H.y + (y - H.y) * k; H.bak = inp && sign(inp) !== H.d ? (H.bak || 0) + dt : 0; if (H.bak > .14) { slapp(); this.vx = -H.d * 2; return; } if (H.t > VANTA && (sign(inp) === H.d || this.buf > 0)) { H.u = .001; this.buf = 0; this.h.klattra?.(this); } return; }
-    H.u = min(1, H.u + dt / KLATTRA); const ss = (a, b) => { const t = clamp((H.u - a) / (b - a)); return t * t * (3 - 2 * t); }; this.arm = H.u; this.y = y + KROPP * ss(0, .8); this.x = x + H.d * .81 * ss(.34, .95);
+    H.u = min(1, H.u + dt / KLATTRA); const ss = (a, b) => { const t = clamp((H.u - a) / (b - a)); return t * t * (3 - 2 * t); }; this.arm = H.u; /* först häver hon sig på händerna, sedan kommer benen upp */ const hav = KROPP - .80; this.y = y + hav * ss(0, .52) + (topp - y - hav) * ss(.56, .96); this.x = x + (e + H.d * .5 - x) * ss(.36, .94);
     if (H.u >= 1) { this.hang = null; this.arm = 0; this.hangVila = .2; this.mark = true; this.p = p; this.y = p ? p.yAt(clamp(this.x, p.x0, p.x1)) : this.b.mark(this.x); this.vx = sign(inp) === H.d ? H.d * 3 : 0; this.markhopp = 0; this.sedanLand = 9; this.buf = 0; this.minnsFast(p); }
   }
   // Ett fall: hon försvinner ut ur bild (NER sekunder) och slungas sedan upp igen dit hon senast stod
