@@ -176,7 +176,7 @@ Springer Alma åt samma håll i mer än 2 sekunder ökar hon mjukt till 24 % hö
 
 ## Berättelsen
 
-Berättas nästan helt utan ord. Det enda som sägs är de två replikerna sist (`REPLIKER` i `src/hemresa.js`).
+Berättas nästan helt utan ord. Det enda som sägs är de tre replikerna sist (`REPLIKER` i `src/hemresa.js`).
 
 1. **En riktigt bra dag i Malmö.** Lo springer före på Skolgården och följer med till stationen. Han stannar på perrongen när tjejerna tar tåget (`SCENER` i `src/lo.js`). Emporia, cykelturen och Extreme Zone, som stänger.
 2. **Godisbutiken** (`src/godisbutik.js`, `#godisbutik`): nedervåningen på Entré är släckt utom lösgodiset. Tre hopp på jättegodiset: det gungar, golvet knakar, allt rasar. Man kommer inte förbi utan att hoppa.
