@@ -358,7 +358,7 @@ Missade tryck visas inte med text: `Flicka.fel()` och `ljud.tock()` säger om de
 
 ## Färg och ljus på alla banor
 
-- **Lila betyder fara.** Bakgrunder, dis och hus hålls i banans grundfärg. `basf` i `bygge.js` drar lila i en skuggare till grundfärgen (`bas` i `kit` i `mardkit.js`), och används på Nöjesfältet, Skuggslottet och Månsjön.
+- **Lila betyder fara.** Bakgrunder, dis och hus hålls i banans grundfärg. `basf` i `bygge.js` drar lila i en skuggare till grundfärgen (`bas` i `kit` i `mardkit.js`), och används på Nöjesfältet och Månsjön. Skuggslottet är målat i mörkblått direkt i `skuggslott.js`.
 - `ACCENT` i `teman.js` är banans accentfärg: de få löven och kornen i luften. Fyll inte på med fler partiklar.
 - På de mörka banorna (`MORKA` i `main.js`) bär tjejerna ett varmt ljus på marken (`golvljus`), aldrig runt kropparna. Kantljuset på dem går aldrig under .35.
 - Konsertens ljus pulserar vartannat slag, så att inget blinkar oftare än två gånger i sekunden.
