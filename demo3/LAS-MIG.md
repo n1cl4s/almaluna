@@ -153,7 +153,7 @@ På kartan flyttas tjejerna till närmaste fria ruta om de hamnar där det inte 
 
 ## Fart och skimmer
 
-Springer Alma åt samma håll i mer än 2 sekunder ökar hon mjukt till 24 % högre fart (`loptakt` i `src/spelare.js`) och får ett ljusband efter sig (`src/skimmer.js`). Bandet börjar bakom ryggen och ligger aldrig över henne. Hoppen räknas på medelfarten i varje steg, så att de blir lika höga i 60, 90 och 120 Hz.
+Springer Alma åt samma håll i mer än 2 sekunder ökar hon mjukt till 24 % högre fart (`loptakt` i `src/spelare.js`, bara på riktig mark: på små och rörliga plattformar och efter studsar är farten den vanliga) och får ett ljusband efter sig (`src/skimmer.js`). Bandet börjar bakom ryggen och ligger aldrig över henne. Hoppen räknas på medelfarten i varje steg, så att de blir lika höga i 60, 90 och 120 Hz.
 
 ## Dimdjungeln
 
