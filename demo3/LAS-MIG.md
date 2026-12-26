@@ -7,6 +7,7 @@ En fristående bana. `index.html` är hela spelet i en fil och fungerar utan nä
 | `verktyg/forma.js` | Skulpterar figurerna och katten → `src/figurer.bin` (mått överst i `figur()`) |
 | `src/poser.js` | Alla rörelser: vila, spring, hopp, landning, broms, sväv, kryp, jubel |
 | `src/flicka.js` | Skelett, hår och tyg som fjädrar, ansikte |
+| `src/miner.js` | När systrarna blir rädda, glada, förvånade eller får ont, och vart de tittar |
 | `src/spelare.js` | Styrning: fart, hopp, hoppbuffert (`BUFFERT`), hopp efter kanten (`KANTTID`) |
 | `src/bana.js` | Mark, hinder, stjärnor och alla lager |
 | `src/fran_demo.js` | Skolhus, klätternät, lådor, däckgunga, flagga, boll och bokstäver från `demo/` |
@@ -397,6 +398,15 @@ Tjejernas kraft ligger till vänster, bokstäverna i mitten, och det man samlat,
 ## Svamptrippen är lugn
 
 Allt målas med `skala()` i `src/tripp.js`. Skogen håller sig i de två första, svala skalorna. Den varma (`ACC = 1`, `acc: 1` i `trippM`) finns **bara på det man studsar på, står på eller följer**. `lugn` säger hur mycket av mönstret som är kvar. Högst ett ansikte i bild, och det sover tills tjejerna är nära (`sovande` i `svampliv.js`). Inga ansikten på blommor eller i bakgrunden, och inga ögon bakom flickornas huvuden. Bilder: `X=10,142:2.1,826 node test/kor.mjs designbild svamptrippen`, `BYT=1` för Lunas värld. På snigeln sitter de grensle (`grensla` i `poser.js`), test: `snigel svamptrippen`.
+
+## Minerna
+
+`src/miner.js` bestämmer vad systrarna visar i ansiktet, och körs efter `systrar.js`. Båda reagerar, också den man inte styr. Ordning, högst först: träffad (`ont`, sedan `radd`; systern tittar på henne), hittat ett nattglim (`oj`, sedan `glad`), fara framför (`radd`, huvudet vrids mot faran), jagad (`fokus`, med en blick bakåt då och då), systrarna tittar på varandra (systerkast och ny kombonivå).
+
+- Hur varje min ser ut står i `MINER` i `flicka.js`. Den lugna minen är godkänd och ändras inte där.
+- Faror hittas i `bana.fi` och `bana.hot`, bara framför dem (`NARA`, `SLAPP`). Jagar något dem ska banan ha `jagare(S, J)`, som skriver platsen i `J` och svarar sant.
+- `blick` är [åt sidan, neråt]. Den vrider både ögonen och huvudet, och huvudet är det som syns på telefonen.
+- Prov: `node test/kor.mjs miner lysskog` och `mansjo`. Bilder: `/tmp/w/min-<namn>.png`.
 
 ## Fall och kanthäng
 
