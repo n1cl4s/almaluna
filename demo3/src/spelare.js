@@ -206,7 +206,7 @@ export class Spelare {
 
     if (this.mark && this.b.nat !== undefined) this.minnsFast(this.p);
     if (this.mark && !vatten && (!this.p || !this.p.stock && this.p.typ !== 'gunga')) { this.trygg = this.tryggX = this.x; this.tryggP = this.p; }
-    if (this.mark && !this.rutsch && !(simma && this.simma)) { this.steg += abs(this.vx) * dt; if (this.steg > (this.kryp ? .6 : 1.42)) { this.steg = 0; if (abs(this.vx) > 1) this.h.steg(this); } }
+    if (this.mark && !this.rutsch && !(simma && this.simma)) { this.steg += abs(this.vx) * dt; if (this.steg > (this.kryp ? .6 : this.vem === 'luna' && abs(this.vx) > 5.5 ? 1.58 : 1.42)) { this.steg = 0; if (abs(this.vx) > 1) this.h.steg(this); } }
   }
   ater() { this.sikte = null; this.fangad = this.snall = this.kontakt = null; this.x = this.trygg; const p = this.tryggX === this.x ? this.tryggP : null, pa = p && !p.studs && !p.flyktig && this.x >= p.x0 && this.x <= p.x1 && this.b.plattor.includes(p); this.p = pa ? p : null; this.y = pa ? p.yAt(this.x) : this.b.mark(this.x); /* tillbaka där man stod: på taket om man stod på taket */ this.vx = this.vy = 0; this.mark = true; this.dod = 0; }
 }
