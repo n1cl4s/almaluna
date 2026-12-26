@@ -62,7 +62,7 @@ export const TEMAN = {
   // Drömmarnas dal: skymning, glödande svampar och svävande öar – Rayman/Yooka-fantasi.
   mansjo: { fog: '#1a3458', fogN: 14, fogF: 60, sol: '#e8f4ff', solI: 2.5, fyll: '#e4dcd8', fyllI: .95, exp: 1.02, env: .55,
     sky: S('#8ab8d0', '#2a5088', '#0a1a38', '#ffd0a8', '#ffffff', 1, .6), shaft: '#c8e8ff', huvud: [.9, .95, 1.], mys: .2, bark: '#1a2446',
-    mark: { g: ['#123a5a', '#2a7a86', '#1a4a78'], s: ['#4a5a8a', '#7a8ab0', '#3a4a78', '#8a9ac0'], a: ['#3a5a78', '#4a6a88'], j: ['#1a2a50', '#0a1430', '#2a3a66'], st: ['#2a4a70', '#5a8aa8'], r: '#8ac8e0' },
+    mark: { g: ['#123a5a', '#2a7a86', '#1a4a78'], s: ['#4a5a8a', '#7a8ab0', '#3a4a78', '#8a9ac0'], a: ['#3a5a78', '#4a6a88'], j: ['#1a2a50', '#0a1430', '#2a3a66'], st: ['#2a4a70', '#5a8aa8'], r: '#8ac8e0', kaustik: 1 },
     gras: ['#0c3a50', '#4ac8b8', .10], löv: ['#1f7a6a', '#2fa89a', '#3a5a9a', '#6fd8c8', '#2a7a8a', '#2a8aaa'], vatten: { w: ['#1a4a8a', '#8ad8ff'], d: ['#0a2a5a', '#041030'] },
     partikel: { f: ['#c8e8ff', '#fff2c0', '#8df6ff', '#ffc8e8', '#c8b8ff'], pol: '#e8f8ff' }, studs: ['#5ae8ff', '#0a2a4a'], moln: false },
   // Svamptrippen: färgerna kommer ur tripp.js, här står bara ljuset
@@ -72,7 +72,7 @@ export const TEMAN = {
     gras: ['#0a3f86', '#5affc8', .10], löv: ['#0fb0b4', '#5affc8', '#e02a98', '#ff8a5a', '#6c1290', '#f2ffb0'], vatten: { w: ['#0fb0b4', '#5affc8'], d: ['#0a3f86', '#050a2c'] },
     partikel: { f: ['#5affc8', '#ff8ad0', '#f2ffb0', '#b88aff', '#ffc24a'], pol: '#ffffff' }, studs: ['#ff5ab8', '#2a0a4a'], moln: false },
   // Molnriket: stjärnklar natt ovanför molnen
-  molnriket: { fog: '#3a5a8a', fogN: 40, fogF: 220, sol: '#ffd88a', solI: 3.1, fyll: '#90b4e8', fyllI: .85, exp: .90, env: .50, ljus: [-.86, .30, .42], /* låg sol från vänster */
+  molnriket: { fog: '#3a5a8a', fogN: 40, fogF: 220, sol: '#ffd88a', solI: 3.1, fyll: '#90b4e8', fyllI: .85, exp: .74, env: .46, ljus: [-.86, .30, .42], /* låg sol från vänster */
     sky: S('#8aa0b8', '#3a5a8a', '#2a4a7a', '#ffc890', '#ffe2b0', .9), shaft: '#ffd88a', huvud: [1., .95, .92], mys: .08, bark: '#c98a5a',
     mark: { g: ['#ffe9f2', '#ffffff', '#e8d0f4'], s: ['#ffffff', '#ffe9f2', '#e8d0f4', '#ffffff'], a: ['#ffffff', '#ffe9f2'], j: ['#e8c8f0', '#c8a8e8', '#ffe0f0'], st: ['#e0d0f0', '#ffffff'], r: '#ffd0e4' },
     gras: ['#ffffff', '#ffe9f2', .10], löv: ['#ffd0e4', '#ffffff', '#d8e8ff', '#ffe8b0', '#ffc8d8', '#e0d0ff'], vatten: { w: ['#8ad0ff', '#ffffff'], d: ['#4a90e0', '#2a60b0'] },
@@ -183,15 +183,15 @@ const starkare = f => { const G = { ...STANDARD.grade, ...f.grade }, B = { ...ST
 for (const id in FILM) { const t = TEMAN[id], f = TEMAN[id].film = starkare(FILM[id]); t.solI *= 1.16; t.fyllI *= .84; if (f.over?.solI) f.over = { ...f.over, solI: f.over.solI * 1.12 }; }
 
 // Mellantonen bakom flickorna (film.js): [färg], hur mycket, och hur stark ljuskanten på kläderna är. Banor som saknas syns de redan bra på
-const BAK = { konsert: [[.20, .075, .27], .46, .5], nattemporia: [[.34, .17, .10], .52, .5], nojesfaltet: [[.05, .16, .27], .42, .45], skuggslottet: [[.08, .11, .19], .40, .5], dimdjungel: [[.10, .30, .24], .26, -.2], morkskogen: [[.06, .25, .25], .38, .35], klockgrotta: [[.09, .18, .40], .36, .4], lysskog: [[.07, .26, .28], .34, .3], mansjo: [[.08, .20, .36], .30, .3], skuggstad: [[.17, .10, .34], .26, .35],
-  bakverk: [[.40, .20, .09], .52, -.85], sockervadd: [[.46, .13, .30], .44, -.85], svamptrippen: [[.10, .30, .36], .36, -.6], emporia: [[.30, .22, .16], .26, -.6], molnriket: [[.18, .30, .55], .26, -.6], glass: [[.20, .34, .52], .22, -.6] };
+const BAK = { konsert: [[.20, .075, .27], .46, .5], nattemporia: [[.34, .17, .10], .52, .5], nojesfaltet: [[.05, .16, .27], .42, .45], skuggslottet: [[.08, .11, .19], .40, .5], dimdjungel: [[.10, .30, .24], .26, -.2], morkskogen: [[.06, .25, .25], .38, .35], klockgrotta: [[.05, .14, .36], .20, .4], lysskog: [[.07, .26, .28], .34, .3], mansjo: [[.08, .20, .36], .30, .3], skuggstad: [[.17, .10, .34], .26, .35],
+  bakverk: [[.40, .20, .09], .52, -.85], sockervadd: [[.46, .13, .30], .44, -.85], svamptrippen: [[.10, .30, .36], .36, -.6], emporia: [[.30, .22, .16], .26, -.6], molnriket: [[.10, .20, .42], .16, -.6], glass: [[.20, .34, .52], .22, -.6] };
 for (const id in BAK) { const [farg, styrka, kant] = BAK[id]; TEMAN[id].film = { ...TEMAN[id].film, bak: { farg, styrka } }; TEMAN[id].kant = kant; }
 
 // Banans accentfärg: de få löven och kornen i luften och kantljuset på tjejerna
 const ACCENT = { skolgard: '#f2c26a', emporia: '#f2c26a', skatepark: '#f0b45a', planen: '#ffd23a', cykel: '#ffb870', xzone: '#ff7a5a', godis: '#ffb04a', choklad: '#ffc880', glass: '#ff9a6a', sockervadd: '#ffd27a', bakverk: '#ff9a7a', lysskog: '#ffd27a', mansjo: '#ffd8a0', klockgrotta: '#ffd27a', molnriket: '#ffe0a0', svamptrippen: '#ffbe82', dimdjungel: '#ffe27a', konsert: '#ffb04a', skuggstad: '#ffcc1f', morkskogen: '#ffb53a', nojesfaltet: '#ffc02a', nattemporia: '#ffb83a', skuggslottet: '#ffc02a', hemresan: '#ffd8a8' };
 for (const id in ACCENT) if (TEMAN[id]) TEMAN[id].partikel = { ...TEMAN[id].partikel, accent: ACCENT[id] };
 // Drömlandet: luften är tom, och tjejerna har en guldkant mot det blå. I Månsjön är kanten månvit
-for (const id of ['lysskog', 'mansjo', 'klockgrotta', 'molnriket', 'svamptrippen', 'dimdjungel']) { TEMAN[id].partikel = { ...TEMAN[id].partikel, tom: 1 }; TEMAN[id].rim = id === 'mansjo' ? '#fff0d0' : '#ffd890'; TEMAN[id].kant = .45; }
+for (const id of ['lysskog', 'mansjo', 'klockgrotta', 'molnriket', 'svamptrippen', 'dimdjungel']) { TEMAN[id].partikel = { ...TEMAN[id].partikel, tom: 1 }; TEMAN[id].rim = id === 'mansjo' ? '#fff0d0' : '#ffd890'; TEMAN[id].kant = .45; if (TEMAN[id].gras) TEMAN[id].gras = [...TEMAN[id].gras.slice(0, 2), 1e-9]; /* inga småblommor i gräset */ }
 // Malmö: varm sol från sidan, långa skuggor och svala skuggsidor
 for (const id of ['skatepark', 'planen', 'cykel']) Object.assign(TEMAN[id], { sol: '#ffd9a8', fyll: '#9ab8d8' }); for (const id of ['skolgard', 'emporia', 'xzone']) TEMAN[id].fyll = '#9ab8d8';
 const MALMO = ['skolgard', 'emporia', 'skatepark', 'planen', 'cykel', 'xzone'];
