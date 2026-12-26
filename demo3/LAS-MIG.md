@@ -463,6 +463,10 @@ Provet `medsyster skolgard|skatepark|cykel` och `lagetfotboll planen` kollar att
 
 Systern följer ledarens väg med `cur`, som får stå mellan två lägen. Flytta den aldrig i hela steg per bild: då hackar hon.
 
+## Syskonens hejarop
+
+Syskonen på Cykelturen ropar "heja heja" när de möts och en gång till när tjejerna cyklar iväg (`ljud.hejarop`, `ropa` i `src/syskon.js`). Munnarna följer ropet (`ROP`). Rösterna är gjorda i datorn av en öppen talröst (NST, CC0), inte inspelade barn: `src/heja.bin` byggs av `verktyg/heja.py`. Prov: `node test/kor.mjs hejarop cykel`.
+
 ## Drömbanornas känsla
 
 `src/dromkansla.js` håller ihop allt och körs från `main.js` på lysskog, mansjo, klockgrotta, molnriket, svamptrippen, ljustrad och dimdjungel.
