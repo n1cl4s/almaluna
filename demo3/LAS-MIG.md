@@ -159,6 +159,7 @@ På kartan flyttas tjejerna till närmaste fria ruta om de hamnar där det inte 
 - **Klockorna** spelar nästa ton i `MELODI` för varje studs. `nar` på en klocka säger vad mer som ska hända.
 - **Lunas kör** (`kor`) och **Almas gong** (`gong`): stå still på ringen med rätt syster. Är hon borta får den andra göra det.
 - **Gruvvagnen** (`vagn`): `RALS`, `HAL` (glapp), `BOM` (hoppa) och `HANG` (hoppa inte) i `grotta.js`.
+- **Lysmaskarna** (`MASK` i `grotta.js`): vaknar när tjejerna är nära, och ljuset vandrar sedan från mask till mask mot ett gömt rum. Fyra stråk, ett per rum.
 - **Farofärgen** är giftgrön.
 - **Ståposen** heter `HJALTE` i `src/poser.js`, och vinden i håret (`vi`) sitter i `src/flicka.js`. Efter `VANTA` sekunder (`src/systrar.js`) börjar de med boll och sång.
 
@@ -174,7 +175,18 @@ Springer Alma åt samma håll i mer än 2 sekunder ökar hon mjukt till 24 % hö
 
 ## Dimdjungeln
 
-`src/dimdjungel.js` ligger mellan Svamptrippen och Konserten: trumstubbar, lianblad som pendlar, nafsblommor som slår upp på vartannat slag, Urdjuret som vaknar och lyfter tjejerna, kronblommor och templets stenar. Prov: `node test/kor.mjs dimdjungel dimdjungel`.
+`src/dimdjungel.js` ligger mellan Svamptrippen och Ljusträdets krona: trumstubbar, lianblad som pendlar, nafsblommor som slår upp på vartannat slag, Urdjuret som vaknar och lyfter tjejerna, kronblommor och templets stenar. Prov: `node test/kor.mjs dimdjungel dimdjungel`.
+
+## Ljusträdets krona
+
+`src/ljustrad.js` ligger mellan Dimdjungeln och Konserten: en klättring uppför ett sovande jätteträd som tänds i takt med att man når högre och sedan förblir tänt.
+
+- **En enda höjd styr allt ljus**: `uTand`. `tandbar(material, ...)` lägger tändningen på stammens ådror, kronorna, hyllornas knoppar, kvisthålen och svamparna. Därför kostar det lika lite hur mycket som än lyser. `uFin` är finalen, när man når översta hyllan (norrskenet, molnen, kameran).
+- Banan byggs på `epik.js`: frökapslar som skjuter iväg en (`kanon`), kastblommor, löv som faller, en lian och flygande guldbaggar att studsa på. Lila baggar gör ont, guld hjälper. `E.tyst` stänger av texterna.
+- `torn: true` behövs på allt som är högre än 30 m, annars låser kameran i sidled.
+- Skenen (`sken`) ligger alltid bakom hyllorna, aldrig framför tjejerna.
+- På kartan är trädet mörkt tills `alma3d-framsteg` har `ljustrad`. En ny bana mitt i en värld stänger aldrig öar man redan varit på (`OPPNA` i `karta.js`).
+- Prov: `node test/kor.mjs ljustrad2 ljustrad` klättrar hela vägen upp. `ljustrad` provar varje etapp med en slumpspelare.
 
 ## Berättelsen: Lo
 
@@ -280,7 +292,7 @@ Värld 2, bana 6 (`src/konsert.js`). Varje studs landar på ett taktslag i låte
 
 ## Drömlandets karta
 
-Kartan finns i två delar i `src/karta.js`: Malmö och drömlandet (`src/kartdrom.js`, sex svävande öar). `alma3d-varld` i webbläsarens lagring säger vilken som visas, och `#dromkarta` öppnar drömlandet direkt. Hålet efter Godislandet leder dit. En ö låses upp när banan före är klar, och då växer bron dit fram.
+Kartan finns i två delar i `src/karta.js`: Malmö och drömlandet (`src/kartdrom.js`, åtta svävande öar). `alma3d-varld` i webbläsarens lagring säger vilken som visas, och `#dromkarta` öppnar drömlandet direkt. Hålet efter Godislandet leder dit. En ö låses upp när banan före är klar, och då växer bron dit fram.
 
 ## Hemresan
 
