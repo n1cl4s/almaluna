@@ -468,6 +468,20 @@ Provet `medsyster skolgard|skatepark|cykel` och `lagetfotboll planen` kollar att
 
 Systern följer ledarens väg med `cur`, som får stå mellan två lägen. Flytta den aldrig i hela steg per bild: då hackar hon.
 
+## Drömbanornas känsla
+
+`src/dromkansla.js` håller ihop allt och körs från `main.js` på lysskog, mansjo, klockgrotta, molnriket, svamptrippen, ljustrad och dimdjungel.
+
+- **Musiken**: låten spelas i fyra grupper (matta, bas, slag, mel) i `src/ljud.js`. `ljud.lage_('normal' | 'lugn' | 'jakt' | 'befriad')` tonar grupperna, tempot är alltid detsamma. Lugn: `bana.lugn` eller båda stilla i 2 s. Jakt: `bana.jagare` eller `bana.strid`. Befriad: när en jakt på minst 3 s tar slut, eller när en kedja på minst 10 landar.
+- **Vyerna** (`VYER`): kameran backar bara utan kombo, utan jakt och utan fara inom tio meter. Hela vyn första gången, sedan 70 %.
+- **Följeslagaren** (`src/foljeslagare.js`): visar vägen till `bana.gomda`. Aldrig närmare än `NARA`.
+- **Det lilla livet** (`src/smaliv.js`): fjärilar, fiskar och eldflugor. Luften är fortfarande tom när man springer. Gräset böjer sig med `tid.uFot`.
+- **Ekot**: `EKON` i `src/ljud.js`. `ljud.rymd(id)` byter mjukt.
+- **Förgrunden**: former per bana i `FORMER` i `src/forgrund.js`.
+- **Återkomsten**: man slungas fortfarande upp (se Fall). På drömbanorna samlas ljusprickar där hon landar.
+- **Långa kedjor**: länkar med `ny` binder ihop studssträckorna på lysskog, mansjo, klockgrotta och molnriket. De har inga stjärnor.
+- Prov: `node test/kor.mjs orikansla <bana>`, `langkedja <bana>`, `drommusik lysskog`.
+
 ## Att göra senare
 
 - Mynten: i dag kan man samla samma mynt igen genom att spela om banan.
