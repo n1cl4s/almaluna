@@ -8,7 +8,8 @@ const UTSEENDE = {
 UTSEENDE.malvakt = { ...UTSEENDE.alma, skin: '#e2a680', blush: '#d8705a', hair: '#2a180e', hairHi: '#6a4428', topp: '#6a4428', pants: '#1c2a44', sock: '#b8f02e', shoe: '#17181d' };
 export const sol = { uSol: { value: new T.Vector3(.5, .7, .5).normalize() } }, kantljus = { uKantL: { value: new T.Vector3() } }; // kantljus runt flickorna, tänds i vatten och mörker så att de syns
 // färgen på det tunna motljuset längs kanten; Den lysande skogen byter den för varje del
-export const KANT_FARG = [.58, .50, .36], kant = { uKantF: { value: new T.Color(...KANT_FARG) }, uKantT: { value: 0 } }; // samma för figurer, byggen och mark
+export const KANT_FARG = [.58, .50, .36], kant = { uKantF: { value: new T.Color(...KANT_FARG) }, uKantT: { value: 0 }, uKantFig: { value: new T.Color(...KANT_FARG) } }; // uKantFig: bara tjejernas kant, så drömbanorna kan ha guld på dem utan att marken gulnar
+// // samma för figurer, byggen och mark
 
 // Mönster på kläderna, ritade i skarpa kanter direkt i materialet
 const topp = {
@@ -94,7 +95,7 @@ const ansikte = (c, A) => `float ax = abs(q.x), sx = q.x < 0. ? -1. : 1., fr = s
 ANS.malvakt = { ...ANS.alma, W: .0385, up: .0268, ner: .0180, iris: .0228, bryn: .1925 }; sko.malvakt = sko.alma;
 export function figurMaterial(vem, data, ar, slinga = false) {
   const c = UTSEENDE[vem], D = data.D, full = !!KVAL.figur, m = full ? new T.MeshPhysicalMaterial({ roughness: .7, metalness: 0, sheen: 1, sheenRoughness: .6 }) : new T.MeshStandardMaterial({ roughness: .7, metalness: 0 }), LA = D.up + D.fo, u = { ...sol, uMun: ar.uMun, uOga: ar.uOga, uTroja: ar.uTroja, uAnd: ar.uAnd, uTrojT: { value: trojtext(vem === 'alma' ? 'ALMA' : 'LUNA', vem === 'alma' ? '9' : '10') } };
-  m.onBeforeCompile = s => { s.uniforms.uKantL = kantljus.uKantL; s.uniforms.uKantF = kant.uKantF; s.uniforms.uKantT = kant.uKantT;
+  m.onBeforeCompile = s => { s.uniforms.uKantL = kantljus.uKantL; s.uniforms.uKantF = kant.uKantFig; s.uniforms.uKantT = kant.uKantT;
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${slinga ? 'attribute vec4 lo; varying vec4 vLo;' : 'attribute vec4 fx; uniform float uAnd;'} varying vec3 vB; varying vec2 vFx;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvB = position; ${slinga ? 'vLo = lo; vFx = vec2(mix(.70, 1., smoothstep(0., .4, lo.y)) * lo.z, 7.);' : `vFx = vec2(fx.x / 255., fx.y); if (fx.y > 1.5 && (fx.y < 2.5 || fx.y > 7.5)) { // bröstkorgen vidgas när de andas in, magen lite mindre

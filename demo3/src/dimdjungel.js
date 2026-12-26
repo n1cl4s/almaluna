@@ -2,7 +2,7 @@
 // Delarna: trumstubbarna, bladen som pendlar, nafsblommorna, Urdjuret som vaknar och lyfter dem till trädkronorna, templet vars stenar andas, och gryningen.
 import * as T from 'three'; import { Bygg, laga, slump } from './bygge.js'; import { kit, mjuk, clamp, mix, ss, UT, VIT, OGA } from './mardkit.js';
 const { sin, cos, PI, abs, max, floor, sqrt, random } = Math, TA = PI * 2, SLUT = 430, LUFT = [[24, 88], [118, 180], [186, 290], [322, 388]], DJ = { x: 204, a: 21, x0: 186, x1: 222.5, upp: 4.4 };
-const BLAD = ['#1c8a5c', '#2aa566', '#157a6a', '#4ab84e'], GULD = '#ffc85a', ROSA = '#ff6a9a', TUR = '#4af0d0', LILA = '#a884ff', BARK = ['#5a4238', '#4c3a40', '#664a38'];
+const BLAD = ['#1c8a5c', '#2aa566', '#157a6a', '#4ab84e'], GULD = '#ffc85a', ROSA = '#ff9a6a', TUR = '#4af0d0', LILA = '#8af0c0', BARK = ['#5a4238', '#4c3a40', '#664a38'];
 const NAFS = [97, 104, 111, 299, 306, 313];
 
 export function dimdjungel(scen) {
@@ -55,7 +55,7 @@ export function dimdjungel(scen) {
   Q.stjarnor('LUNA', [3, 11, 20, 28]); v.rad(6, 1.1, 20, 1.1, 6); v.äpple(66, 5.4); v.äpple(246.4, 6.9); for (const x of NAFS) v.rad(x - 1.4, 2.5, x + 1.4, 2.5, 3, .5); v.rad(191, 2.0, 217, 2.0, 9, .9);
 
   // ---- nafsblommorna: slår upp på vartannat slag. Hoppa över, eller spring när de ligger ner ----
-  const NB = NAFS.map((x, i) => { const g = new T.Group(), hu = new T.Group(), del = [1, -1].map(q => { const B = new Bygg(2300 + i * 2 + (q > 0)); B.lagg(new T.SphereGeometry(.55, 18, 10, 0, TA, 0, PI / 2).scale(1, .75, 1), q > 0 ? ROSA : '#c83a6a', 0, laga(0, 0, 0, q > 0 ? 0 : PI)).lagg(new T.CylinderGeometry(.50, .50, .03, 20), '#ffd0c0', 0, laga(0, 0, 0)); for (let k = 0; k < 7; k++) { const a = k / 7 * PI - .1; B.lagg(new T.ConeGeometry(.05, .16, 5), VIT, 0, laga(cos(a) * .46, q * -.06, sin(a) * .46, q > 0 ? PI : 0)); } if (q > 0) OGA(B, .36, .36, .9); const p = new T.Group(); p.position.z = -.4; const m = nat(B.geo(), sm, p); m.position.z = .4; hu.add(p); return p; }); const S = new Bygg(2340 + i); S.mellan([0, -.95, 0], [0, -.2, 0], .12, .10, '#3f8a4a', 0, 8); nat(S.geo(), sm, hu); g.add(hu); g.position.set(x, 0, 0); scen.add(g); for (let k = 0; k < 6; k++) lov(b(x), x, .06, 0, .95, k / 6 * TA, .28, BLAD[k % 4], .42); return { x, i, g, hu, del, u: 0, T: 0 }; });
+  const NB = NAFS.map((x, i) => { const g = new T.Group(), hu = new T.Group(), del = [1, -1].map(q => { const B = new Bygg(2300 + i * 2 + (q > 0)); B.lagg(new T.SphereGeometry(.55, 18, 10, 0, TA, 0, PI / 2).scale(1, .75, 1), q > 0 ? '#c27cff' : '#6a2ac0', 0, laga(0, 0, 0, q > 0 ? 0 : PI)).lagg(new T.CylinderGeometry(.50, .50, .03, 20), '#f0d8ff', 0, laga(0, 0, 0)); for (let k = 0; k < 7; k++) { const a = k / 7 * PI - .1; B.lagg(new T.ConeGeometry(.05, .16, 5), VIT, 0, laga(cos(a) * .46, q * -.06, sin(a) * .46, q > 0 ? PI : 0)); } if (q > 0) OGA(B, .36, .36, .9); const p = new T.Group(); p.position.z = -.4; const m = nat(B.geo(), sm, p); m.position.z = .4; hu.add(p); return p; }); const S = new Bygg(2340 + i); S.mellan([0, -.95, 0], [0, -.2, 0], .12, .10, '#3f8a4a', 0, 8); nat(S.geo(), sm, hu); g.add(hu); g.position.set(x, 0, 0); scen.add(g); for (let k = 0; k < 6; k++) lov(b(x), x, .06, 0, .95, k / 6 * TA, .28, BLAD[k % 4], .42); return { x, i, g, hu, del, u: 0, T: 0 }; });
 
   // ---- Urdjuret: en kulle som visar sig vara ryggen på något som sovit länge ----
   const D = { u: 0, vak: 0, T: 0, y: 0 }, DG = new T.Group(); scen.add(DG); const yta = x => { const u = clamp((x - DJ.x) / DJ.a, -.96, .96); return 4 * sqrt(1 - u * u) - 2.6; };
