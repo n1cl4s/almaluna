@@ -281,9 +281,20 @@ Kartan finns i två delar i `src/karta.js`: Malmö och drömlandet (`src/kartdro
 
 `src/hemresa.js` (`#hemresan`) är slutet på berättelsen och kommer efter Skuggslottet. Det är mest film (`film: true` i `banor.js` gömmer poäng och mätare): upp ur hålet på Extreme Zone, tåget hem i soluppgången och Lo i korgen. Håller man hopp på tåget går det 2,4 gånger fortare. `lilaTag` i `taget.js` bygger tåget, både här och på vägen till Emporia. När Skuggslottet är klarat följer Lo med på alla kartor (`LO` i `karta.js`). Prov: `node test/kor.mjs hemresa skuggslottet`.
 
+## Fallet
+
+`src/fallet.js` (`#fallet`), bana 4 i mardrömsvärlden, på den plats där Nattemporia låg (den är gömd, `GOMDA` i `banor.js`). Golvet i ett sovrum brister och tjejerna faller 400 meter (`H`) ner i en jättesäng.
+
+- **Styrningen** (`falla`): höger och vänster. Håller man hopp svävar Luna (`SVAV`) och Alma dyker (`DYK`). Inget kräver en viss syster. Medan de faller är `S.vagn` satt, så systerkastet är av och Byt bara byter.
+- **Banan** står i listorna överst i meter från toppen: `RADER` (täta taggrader med en öppning), `SKUGGOR`, `KUDDAR`, `HJ` och `BOK`. Avstånden i sidled krymps med `smal`.
+- **Farofärgen är lila, guld är det man studsar på.** Drömbitarna (`BITAR`) och ögonen i djupet är bara bakgrund.
+- En kudde håller för en studs och blir sedan fjädrar, annars kan man stå och samla poäng för evigt.
+- `kamera().y`, `fritt`, `ladplats`, `startY` och `medspelare` är banans krokar i `main.js`: egen kamerahöjd, ingen automatisk inramning, var glaslådan ställs, hur högt banan börjar, och att systern faller bredvid.
+- Prov: `node test/kor.mjs fallet fallet` (fyra spelare, den som bara håller åt höger ska inte komma ner). `BILD=/tmp/x_` sparar bilder på vägen.
+
 ## Mardrömsvärlden
 
-De tre sista banorna delar `src/mardkit.js` (himmel, golv, studsnoder, takt, återstarter). `src/skuggkung.js` är kungen och buren.
+Nöjesfältet, Fallet och Skuggslottet (och den gömda Nattemporia) delar `src/mardkit.js` (himmel, golv, studsnoder, takt, återstarter). `src/skuggkung.js` är kungen och buren.
 
 - **Nöjesfältet** (`src/nojesfalt.js`): karusellhästar i takt, åktur i berg- och dalbana (`SP` är spåret, `GLAPP` och `BOM` hindren) och ett pariserhjul som bär en över toppen.
 - **Nattemporia** (`src/nattemporia.js`): neonbokstäver som bara bär när de lyser, ljuskronor, nattvakter med ficklampor, hiss till taket.
