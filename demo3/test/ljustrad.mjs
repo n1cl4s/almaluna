@@ -1,7 +1,7 @@
-// Jätteträdet: provar varje etapp med en slumpspelare och tar bilder.   node test/foto.mjs index.html test/trad.mjs   (BILD=1: bara bilder)
+// Ljusträdets krona: provar varje etapp med en slumpspelare och tar bilder.   node test/foto.mjs index.html test/ljustrad.mjs   (BILD=1: bara bilder)
 import path from 'path'; import { pathToFileURL } from 'url';
 export default async ({ p, snap, vila }) => {
-  await p.goto(pathToFileURL(path.resolve('index.html')).href + '#trad'); await p.reload(); await p.waitForFunction('window.SPEL', null, { timeout: 40000 }); await p.evaluate(() => { SPEL.hand = true; SPEL.borja(); });
+  await p.goto(pathToFileURL(path.resolve('index.html')).href + '#ljustrad'); await p.reload(); await p.waitForFunction('window.SPEL', null, { timeout: 40000 }); await p.evaluate(() => { SPEL.hand = true; SPEL.borja(); });
   if (!process.env.BILD) for (const vem of ['alma', 'luna']) console.log(vem, (await p.evaluate(vem => {
     const G = SPEL, S = G.S, E = G.bana.epik.E, pl = (x, y) => G.bana.plattor.find(q => x > q.x0 && x < q.x1 && Math.abs(q.yAt(x) - y) < .3 && !q.studs); let sd = 7; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647;
     // [namn, startx, starty (null = mark), sluthylla x, y]
