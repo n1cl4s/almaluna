@@ -180,7 +180,7 @@ Berättas nästan helt utan ord. Det enda som sägs är de två replikerna sist 
 3. **Godislandet**: halvt verklighet och halvt dröm, en dröm man inte vill vakna ur.
 4. **Drömlandet**: mystiskt och vackert. **Mardrömslandet**: deras största rädslor. Mammas vissling (`mamma` i `src/ljud.js`) hörs när kungen är besegrad.
 5. **Skuggslottet**: Skuggkungen vaktar vägen hem. När han är besegrad blir han liten, tjejerna är snälla mot honom och gallret framför hålet i taket öppnas (`utvagen`).
-6. **Slutet** (`src/hemresa.js`, `#hemresan`): upp i samma godisbutik, ut genom Entrés dörrar, och där är mamma. Alla tre springer mot varandra och kramas, replikerna kommer i kramen, och sedan öppnas Malmös karta. Kramens poser: `MAMMAPOSER` i `src/mamma.js`.
+6. **Slutet** (`src/hemresa.js`, `#hemresan`): upp i samma godisbutik, ut genom Entrés dörrar, och där är mamma. Alla tre springer mot varandra, stannar och säger sina repliker, och sedan öppnas Malmös karta. Ingen kram: ägaren valde bort den. Musiken är `mote` i `src/ljud.js`.
 
 **Mamma** skulpteras i `verktyg/forma.js` (`mamma`), målas i `figurmaterial.js` och har sina poser i `src/mamma.js`. Hon packas upp först i slutet. Prov: `godisbutik xzone`, `lo skolgard`, `hemresa skuggslottet`.
 
