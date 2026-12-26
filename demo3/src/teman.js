@@ -123,7 +123,7 @@ TEMAN.nojesfaltet = { ...TEMAN.godis, fog: '#5a1a4a', sol: '#ffd0b0', fyll: '#c0
 // Nattemporia: guld och bärnsten i mörkret
 TEMAN.nattemporia = { ...TEMAN.godis, fog: '#3a2018', sol: '#ffd8a0', fyll: '#ff9a5a', shaft: '#ffc87a', partikel: { f: ['#ffb83a', '#3ae0e0', '#ff5aa0'], pol: '#fff0d0' } };
 // Skuggslottet: lila kväll, och när Lo är fri blir det morgon
-TEMAN.skuggslottet = { ...TEMAN.godis, fog: '#1e1040', sol: '#d8c8ff', fyll: '#8a5aff', shaft: '#c8a0ff', partikel: { f: ['#c8a0ff', '#ff9ae0', '#8ad8ff'], pol: '#f0e0ff' } };
+TEMAN.skuggslottet = { ...TEMAN.godis, fog: '#080e1a', sol: '#e4e8f4', fyll: '#4a628e', shaft: '#8ab4ff', partikel: { f: ['#a8c8ff', '#ffd890', '#8ad8ff'], pol: '#e0ecff' } };
 // Hemresan: natt som blir morgon
 TEMAN.hemresan = { ...TEMAN.godis, fog: '#1c1a34', fogN: 60, fogF: 190, sol: '#8a90ff', fyll: '#5a5ad0', shaft: '#ffc890', partikel: { f: ['#ffe0b0', '#ffc0a0'], pol: '#fff0d8' } };
 
@@ -166,7 +166,7 @@ const FILM = {
   bakverk: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .88, .66], styrka: .24 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
   nojesfaltet: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .6, .8], styrka: .10 }, bloom: { troskel: .6, styrka: .07 }, vinjett: { styrka: .5, farg: [.34, .16, .42] }, grade: { gronTillRod: 0 } },
   nattemporia: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .78, .4], styrka: .10 }, bloom: { troskel: .6, styrka: .07 }, vinjett: { styrka: .55, farg: [.26, .16, .22] }, grade: { gronTillRod: 0 } },
-  skuggslottet: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.72, .56, 1], styrka: .10 }, bloom: { troskel: .6, styrka: .07 }, vinjett: { styrka: .5, farg: [.20, .16, .40] }, grade: { gronTillRod: 0 } },
+  skuggslottet: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.42, .62, 1], styrka: .07 }, bloom: { troskel: .6, styrka: .08 }, vinjett: { styrka: .5, farg: [.06, .10, .22] }, grade: { gronTillRod: 0 } },
   hemresan: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .8, .6], styrka: .08 }, bloom: { troskel: .7, styrka: .05 }, vinjett: { styrka: .35, farg: [.26, .2, .3] }, grade: { gronTillRod: 0 } },
   dimdjungel: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .82, .48], styrka: .24 }, bloom: { troskel: .75, styrka: .04 }, grade: { gronTillRod: 0 } },
   morkskogen: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.35, 1, .85], styrka: .16 }, bloom: { troskel: .6, styrka: .06 }, vinjett: { styrka: .5, farg: [.20, .30, .50] }, grade: { gronTillRod: 0 } },
@@ -183,7 +183,7 @@ const starkare = f => { const G = { ...STANDARD.grade, ...f.grade }, B = { ...ST
 for (const id in FILM) { const t = TEMAN[id], f = TEMAN[id].film = starkare(FILM[id]); t.solI *= 1.16; t.fyllI *= .84; if (f.over?.solI) f.over = { ...f.over, solI: f.over.solI * 1.12 }; }
 
 // Mellantonen bakom flickorna (film.js): [färg], hur mycket, och hur stark ljuskanten på kläderna är. Banor som saknas syns de redan bra på
-const BAK = { konsert: [[.20, .075, .27], .46, .5], nattemporia: [[.34, .17, .10], .52, .5], nojesfaltet: [[.30, .10, .36], .42, .45], skuggslottet: [[.17, .12, .42], .40, .45], dimdjungel: [[.10, .30, .24], .26, -.2], morkskogen: [[.06, .25, .25], .38, .35], klockgrotta: [[.09, .18, .40], .36, .4], lysskog: [[.07, .26, .28], .34, .3], mansjo: [[.08, .20, .36], .30, .3], skuggstad: [[.17, .10, .34], .26, .35],
+const BAK = { konsert: [[.20, .075, .27], .46, .5], nattemporia: [[.34, .17, .10], .52, .5], nojesfaltet: [[.30, .10, .36], .42, .45], skuggslottet: [[.08, .11, .19], .40, .5], dimdjungel: [[.10, .30, .24], .26, -.2], morkskogen: [[.06, .25, .25], .38, .35], klockgrotta: [[.09, .18, .40], .36, .4], lysskog: [[.07, .26, .28], .34, .3], mansjo: [[.08, .20, .36], .30, .3], skuggstad: [[.17, .10, .34], .26, .35],
   bakverk: [[.40, .20, .09], .52, -.85], sockervadd: [[.46, .13, .30], .44, -.85], svamptrippen: [[.10, .30, .36], .36, -.6], emporia: [[.30, .22, .16], .26, -.6], molnriket: [[.18, .30, .55], .26, -.6], glass: [[.20, .34, .52], .22, -.6] };
 for (const id in BAK) { const [farg, styrka, kant] = BAK[id]; TEMAN[id].film = { ...TEMAN[id].film, bak: { farg, styrka } }; TEMAN[id].kant = kant; }
 
