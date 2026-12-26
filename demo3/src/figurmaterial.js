@@ -2,7 +2,7 @@ import * as T from 'three'; import { trojtext } from './troja.js'; import { K as
 const C = h => { const c = new T.Color(h); return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; };
 const f4 = v => { const s = v.toFixed(4); return s; };
 const UTSEENDE = {
-  alma: { skin: '#e0a27c', blush: '#d8604e', hair: '#130e0f', hairHi: '#333947', iris: '#3d2a1b', iris2: '#8a7448', brynL: '1.0', lip: '#cf7468', pants: '#17181d', sock: '#f6f6f3', shoe: '#1b1c22', sole: '#ffffff', lace: '#eef0f2' },
+  alma: { skin: '#e0a27c', blush: '#d8604e', hair: '#130e0f', hairHi: '#3d3734', iris: '#3d2a1b', iris2: '#8a7448', brynL: '1.0', lip: '#cf7468', pants: '#17181d', sock: '#f6f6f3', shoe: '#1b1c22', sole: '#ffffff', lace: '#eef0f2' },
   luna: { skin: '#dfa480', blush: '#d6624f', hair: '#28170f', hairHi: '#5e3c28', iris: '#432e1c', iris2: '#947848', brynL: '.9', lip: '#c87468', pants: '#f0eee9', sock: '#f6f6f3', shoe: '#1b1c22', sole: '#fbfaf6', lace: '#fbfbfb' },
 };
 export const sol = { uSol: { value: new T.Vector3(.5, .7, .5).normalize() } }, kantljus = { uKantL: { value: new T.Vector3() } }; // kantljus runt flickorna, tänds i vatten och mörker så att de syns
@@ -118,7 +118,7 @@ export function figurMaterial(vem, data, ar, slinga = false) {
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         vec3 Nv = normalize(normal), Vv = normalize(vViewPosition), Lv = normalize((viewMatrix * vec4(uSol, 0.)).xyz), UPv = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); float nv = max(dot(Nv, Vv), 0.), nl = dot(Nv, Lv);
         reflectedLight.indirectDiffuse *= mix(vec3(aoF), pow(vec3(aoF), vec3(.55, .85, 1.)), hudF); reflectedLight.indirectSpecular *= aoF; reflectedLight.directDiffuse *= mix(.55, 1., aoF);
-        reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(.20, .145, .11) * (hudF + (glansF < .15 ? 1.3 : 0.)) * smoothstep(-.1, .8, nv); reflectedLight.indirectDiffuse += harF * vec3(.045, .06, .085) * pow(1. - nv, 3.) * smoothstep(-.2, .5, dot(Nv, UPv)) * aoF;
+        reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(.20, .145, .11) * (hudF + (glansF < .15 ? 1.3 : 0.)) * smoothstep(-.1, .8, nv); reflectedLight.indirectDiffuse += harF * vec3(.064, .060, .056) * pow(1. - nv, 3.) * smoothstep(-.2, .5, dot(Nv, UPv)) * aoF;
         reflectedLight.directDiffuse += hudF * diffuseColor.rgb * vec3(.14, .04, .02) * smoothstep(-.45, .12, nl) * (1. - smoothstep(.12, .6, nl)) * mix(.5, 1., aoF);
 #if NUM_DIR_LIGHTS > 0
         { vec3 sl = directionalLights[0].color * RECIPROCAL_PI; float nlw = clamp((nl + .35) / 1.35, 0., 1.); /* ljuset kryper runt kanten i huden, rött längst bort */ reflectedLight.directDiffuse += hudF * diffuseColor.rgb * sl * max(0., nlw - max(nl, 0.)) * vec3(.90, .42, .32) * ${full ? '1.05' : '.75'} * mix(.4, 1., aoF);
@@ -129,7 +129,7 @@ export function figurMaterial(vem, data, ar, slinga = false) {
 #endif
         float rim = pow(1. - nv, 3.2) * smoothstep(-.3, .7, dot(Nv, UPv) + .3) * aoF; reflectedLight.indirectDiffuse += rim * (min(uKantF, vec3(.7)) * (hudF * .30 + harF * .30 + tygF * (.07 + max(0., uKantT)) + .05) * smoothstep(-.35, .55, .25 - nl) + tygF * diffuseColor.rgb * .22); /* svagt: annars ser det ut som en vit kontur */
         if (uKantT < 0.) { float mk = 1. + uKantT * tygF * pow(1. - nv, 1.7); reflectedLight.indirectDiffuse *= mk; reflectedLight.directDiffuse *= mk; } /* ljusa banor: vita kläder blir mörkare mot kanten i stället */
-        if (harF > .5) { vec3 Tn = normalize(-UPv + Nv * dot(UPv, Nv) + 1e-4), H = normalize(Lv + Vv); float s1 = dot(normalize(Tn + Nv * (.13 + harS * .20)), H), s2 = dot(normalize(Tn - Nv * (.10 - harS * .30)), H), g1 = pow(max(0., 1. - s1 * s1), 80.), g2 = pow(max(0., 1. - s2 * s2), 18.) * (1. + 1.1 * harS); reflectedLight.directSpecular *= .35; reflectedLight.directSpecular += (vec3(1., .96, .92) * g1 * .13 + ${C(c.hairHi)} * (g1 * .45 + g2 * .80)) * smoothstep(-.35, .6, nl) * mix(.35, 1., aoF); }`);
+        if (harF > .5) { /* himlens blå ljus får inte färga mörkt hår, då ser topparna blå ut */ vec3 grl = vec3(.30, .59, .11); reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, dot(reflectedLight.indirectDiffuse, grl) * normalize(${C(c.hairHi)}) * 1.732, .85); reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, vec3(dot(reflectedLight.indirectSpecular, grl)) * vec3(1.05, 1., .94), .85); vec3 Tn = normalize(-UPv + Nv * dot(UPv, Nv) + 1e-4), H = normalize(Lv + Vv); float s1 = dot(normalize(Tn + Nv * (.13 + harS * .20)), H), s2 = dot(normalize(Tn - Nv * (.10 - harS * .30)), H), g1 = pow(max(0., 1. - s1 * s1), 80.), g2 = pow(max(0., 1. - s2 * s2), 18.) * (1. + 1.1 * harS); reflectedLight.directSpecular *= .35; reflectedLight.directSpecular += (vec3(1., .96, .92) * g1 * .13 + ${C(c.hairHi)} * (g1 * .45 + g2 * .80)) * smoothstep(-.35, .6, nl) * mix(.35, 1., aoF); }`);
   };
   if (slinga) m.alphaToCoverage = true;
   m.customProgramCacheKey = () => vem + slinga + full; return m;
