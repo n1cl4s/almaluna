@@ -52,13 +52,13 @@ export const TEMAN = {
     gras: ['#b4b4bc', '#d4d4da', 0], löv: ['#3a3d45', '#ff4a5a', '#5c616c', '#ffd0d4', '#241058', '#8a8e98'], vatten: { w: ['#fff0f4', '#ffd0d8'], d: ['#f0b0c0', '#d08098'] },
     partikel: { f: ['#ffffff', '#f4f0ea', '#e8e8ee'], pol: '#ffffff' }, studs: ['#ff4a5a', '#ffd0d4'], moln: false,
     fjärran: [[-190, 54, '#5c616c', '#a9acb4', 1, 1.2], [-150, 36, '#6a6f7a', '#b8bcc4', 4, 1.4], [-108, 20, '#8a8e98', '#c8cbd0', 2, 2]] },
-  // Jätteträdet: dunkel urskog vid rötterna, guldhimmel i kronan. Ljuset ändras med höjden (epik.js).
-  trad: { fog: '#1d5a60', fogN: 26, fogF: 150, sol: '#ffd09a', solI: 3.9, fyll: '#7a9cff', fyllI: .5, exp: .97, env: .62,
-    sky: S('#ffb088', '#5a6ad0', '#1a2a80', '#ff8a7a', '#ffe6b0', 1.1, .7), shaft: '#ffe0a0', huvud: [1., .86, .62], mys: .2, bark: '#5a3a30',
-    mark: { g: ['#0a4a3a', '#2a9a5a', '#12705a'], s: ['#a87a4a', '#c89a62', '#8a5a34', '#b88a54'], a: ['#5a6a6a', '#7a8a86'], j: ['#6a3e2a', '#33201c', '#8a5434'], st: ['#5a3a2a', '#a88058'], r: '#b8905a' },
-    gras: ['#0a4a3e', '#3fc88a', .10], löv: ['#0f6a52', '#1f8a5a', '#3fae3a', '#f0a02a', '#ff7a8a', '#ffc840'], vatten: { w: ['#1a8ad0', '#7af0ff'], d: ['#1250a0', '#0a2a70'] },
-    partikel: { f: ['#ffd23a', '#ff9a4a', '#8ae04a', '#ffb0c0', '#fff0a0'], pol: '#fff4c0' }, studs: ['#e8457a', '#5a1a4a'], moln: false,
-    fjärran: [[-200, 46, '#2a4a7a', '#c88a9a', 1, 1.2], [-150, 28, '#1a4a62', '#6a8a9a', 4, 1.5], [-110, 14, '#0e3a44', '#2a6a6a', 2, 2]] },
+  // Ljusträdets krona: en klar natt med norrsken. Trädet är det som lyser upp banan (src/ljustrad.js).
+  ljustrad: { fog: '#0c2a40', fogN: 24, fogF: 130, sol: '#cfe6ff', solI: 2.5, fyll: '#8ab4d8', fyllI: .85, exp: 1.0, env: .5,
+    sky: S('#1c5a68', '#0e2c50', '#050f24', '#5ac8b8', '#ffffff', 1, .8, .5), shaft: '#c8f0ff', huvud: [1., .97, .90], mys: .2, bark: '#2c2a40',
+    mark: { g: ['#0c3a48', '#1f7a74', '#12505a'], s: ['#3a4660', '#566684', '#2a3650', '#4a5a78'], a: ['#34506a', '#446480'], j: ['#1c2440', '#0c1226', '#2a3452'], st: ['#22304c', '#4a6684'], r: '#5a8a98' },
+    gras: ['#0c3f4a', '#3fb8a0', .06], löv: ['#2fae8a', '#3fc89a', '#a8e08a', '#ffcf5a', '#ff8fa0', '#ffe9b0'], vatten: { w: ['#1a4a8a', '#8ad8ff'], d: ['#0a2a5a', '#041030'] },
+    partikel: { f: ['#ffd27a', '#8affd8', '#fff0c0'], pol: '#fff0c8' }, studs: ['#ffd05a', '#1a3a4a'], moln: false,
+    fjärran: [[-200, 46, '#12304e', '#1f5a6a', 1, 1.2], [-150, 28, '#0e2844', '#184a5a', 4, 1.5], [-110, 14, '#0a1e34', '#123c4a', 2, 2]] },
   // Drömmarnas dal: skymning, glödande svampar och svävande öar – Rayman/Yooka-fantasi.
   mansjo: { fog: '#1a3458', fogN: 14, fogF: 60, sol: '#e8f4ff', solI: 2.5, fyll: '#e4dcd8', fyllI: .95, exp: 1.02, env: .55,
     sky: S('#8ab8d0', '#2a5088', '#0a1a38', '#ffd0a8', '#ffffff', 1, .6), shaft: '#c8e8ff', huvud: [.9, .95, 1.], mys: .2, bark: '#1a2446',
@@ -176,7 +176,7 @@ const FILM = {
   oken: { dis: { fjarr: [.89, .60, .30], sol: [1.20, .84, .40] }, lov: { pa: 0 }, stral: { farg: [1, .76, .32] }, grade: { gronTillRod: 0 } },
   klock: { dis: { fjarr: [.03, .04, .16], sol: [1, .69, .28], styrka: .4 }, lov: { pa: 0 }, stral: { farg: [1, .69, .28], styrka: .3 }, bloom: { troskel: .55 }, grade: { gronTillRod: 0 } },
   drom: { dis: { fjarr: [.06, .06, .30], sol: [1, .63, .75], styrka: .4 }, lov: { pa: 0 }, stral: { farg: [1, .63, .75], styrka: .3 }, bloom: { troskel: .55 }, grade: { gronTillRod: 0 } },
-  trad: { grade: { gronTillRod: 0 } }, djungel: { grade: { gronTillRod: 0 } },
+  ljustrad: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.55, .85, 1], styrka: .10 }, bloom: { troskel: .75, styrka: .05 }, grade: { gronTillRod: 0 } }, djungel: { grade: { gronTillRod: 0 } },
 };
 // Starkare ljus: djupare och färgstarkare skuggor, varmare högdagrar, tydligare solstrålar och mer glöd, lika mycket på varje bana
 const starkare = f => { const G = { ...STANDARD.grade, ...f.grade }, B = { ...STANDARD.bloom, ...f.bloom }, V = { ...STANDARD.stral, ...f.stral }, W = { ...STANDARD.vinjett, ...f.vinjett }; return { ...f, grade: { ...G, skugga: G.skugga.map((v, i) => v * [.84, .86, .93][i]), ljus: G.ljus.map((v, i) => v * [1.10, 1.075, 1.03][i]), kurva: G.kurva + .12 }, bloom: { ...B, styrka: Math.max(.040, B.styrka * 1.45), troskel: B.troskel * .94 }, stral: { ...V, styrka: V.styrka * 1.5 }, vinjett: { ...W, styrka: W.styrka + .05 } }; };
@@ -188,10 +188,10 @@ const BAK = { konsert: [[.20, .075, .27], .46, .5], nattemporia: [[.34, .17, .10
 for (const id in BAK) { const [farg, styrka, kant] = BAK[id]; TEMAN[id].film = { ...TEMAN[id].film, bak: { farg, styrka } }; TEMAN[id].kant = kant; }
 
 // Banans accentfärg: de få löven och kornen i luften och kantljuset på tjejerna
-const ACCENT = { skolgard: '#f2c26a', emporia: '#f2c26a', skatepark: '#f0b45a', planen: '#ffd23a', cykel: '#ffb870', xzone: '#ff7a5a', godis: '#ffb04a', choklad: '#ffc880', glass: '#ff9a6a', sockervadd: '#ffd27a', bakverk: '#ff9a7a', lysskog: '#ffd27a', mansjo: '#ffd8a0', klockgrotta: '#ffd27a', molnriket: '#ffe0a0', svamptrippen: '#ffbe82', dimdjungel: '#ffe27a', konsert: '#ffb04a', skuggstad: '#ffcc1f', morkskogen: '#ffb53a', nojesfaltet: '#ffc02a', nattemporia: '#ffb83a', skuggslottet: '#ffc02a', hemresan: '#ffd8a8' };
+const ACCENT = { skolgard: '#f2c26a', emporia: '#f2c26a', skatepark: '#f0b45a', planen: '#ffd23a', cykel: '#ffb870', xzone: '#ff7a5a', godis: '#ffb04a', choklad: '#ffc880', glass: '#ff9a6a', sockervadd: '#ffd27a', bakverk: '#ff9a7a', lysskog: '#ffd27a', mansjo: '#ffd8a0', klockgrotta: '#ffd27a', ljustrad: '#ffd27a', molnriket: '#ffe0a0', svamptrippen: '#ffbe82', dimdjungel: '#ffe27a', konsert: '#ffb04a', skuggstad: '#ffcc1f', morkskogen: '#ffb53a', nojesfaltet: '#ffc02a', nattemporia: '#ffb83a', skuggslottet: '#ffc02a', hemresan: '#ffd8a8' };
 for (const id in ACCENT) if (TEMAN[id]) TEMAN[id].partikel = { ...TEMAN[id].partikel, accent: ACCENT[id] };
 // Drömlandet: luften är tom, och tjejerna har en guldkant mot det blå. I Månsjön är kanten månvit
-for (const id of ['lysskog', 'mansjo', 'klockgrotta', 'molnriket', 'svamptrippen', 'dimdjungel']) { TEMAN[id].partikel = { ...TEMAN[id].partikel, tom: 1 }; TEMAN[id].rim = id === 'mansjo' ? '#fff0d0' : '#ffd890'; TEMAN[id].kant = .45; if (TEMAN[id].gras) TEMAN[id].gras = [...TEMAN[id].gras.slice(0, 2), 1e-9]; /* inga småblommor i gräset */ }
+for (const id of ['lysskog', 'mansjo', 'klockgrotta', 'molnriket', 'svamptrippen', 'dimdjungel', 'ljustrad']) { TEMAN[id].partikel = { ...TEMAN[id].partikel, tom: 1 }; TEMAN[id].rim = id === 'mansjo' ? '#fff0d0' : '#ffd890'; TEMAN[id].kant = .45; if (TEMAN[id].gras) TEMAN[id].gras = [...TEMAN[id].gras.slice(0, 2), 1e-9]; /* inga småblommor i gräset */ }
 // Malmö: varm sol från sidan, långa skuggor och svala skuggsidor
 for (const id of ['skatepark', 'planen', 'cykel']) Object.assign(TEMAN[id], { sol: '#ffd9a8', fyll: '#9ab8d8' }); for (const id of ['skolgard', 'emporia', 'xzone']) TEMAN[id].fyll = '#9ab8d8';
 const MALMO = ['skolgard', 'emporia', 'skatepark', 'planen', 'cykel', 'xzone'];

@@ -21,7 +21,7 @@ export function epik(E, scen, v) {
     E, koppla(ctx) { c = ctx; const S = c.S; S.tryggY = S.y; S.styr = (dt, inp) => X.styr(S, dt, inp); },
     ny() { E.luftK = E.tid = E.mynten = 0; for (const m of E.mynt) { m.t = 0; m.g.visible = true; } for (const k of E.kanoner) k.i = k.paus = 0; for (const f of E.fi) { f.borta = 0; f.g.visible = true; } Object.assign(c.S, { kanon: null, flyT: 0, las: 0, tryggP: null, tryggY: c.S.y }); },
     // luftkedjan: varje studs utan att röra marken är värd mer, från den tredje faller ett mynt
-    kedja(x, y) { E.luftK++; const n = 50 * E.luftK; c.poang(n); if (E.luftK > 1) c.visa(`×${E.luftK}  +${n}`, true); c.ljud.stjarna(min(10, E.luftK * 2)); if (E.luftK >= 3) X.taMynt(x, y + .6); },
+    kedja(x, y) { E.luftK++; const n = 50 * E.luftK; c.poang(n); if (E.luftK > 1 && !E.tyst) c.visa(`×${E.luftK}  +${n}`, true); c.ljud.stjarna(min(10, E.luftK * 2)); if (E.luftK >= 3) X.taMynt(x, y + .6); },
     taMynt(x, y) { E.mynten++; c.mynt(1); c.poang(25); c.ljud.hage(min(8, 3 + E.mynten % 6)); c.P.gnistor(x, y, 12, '#ffe27a', 5); c.P.ring(x, y, '#fff2b0', .4, 6); },
     // körs i styrningens småsteg. true = kanonen bestämmer
     styr(S, dt) {
@@ -61,9 +61,9 @@ export function epik(E, scen, v) {
           Object.assign(S, { y: f.y + .5, vy: S.hall ? 13.2 : 11.6, mark: false, p: null, hoppat: false, kant: 0, voltT: S.vem === 'alma' ? .5 : 0, las: 0 }); f.borta = 2.2; f.g.visible = false; c.FL[S.vem].studs(); c.frys(.04); c.skak(.3); c.ljud.pang(); c.P.gnistor(f.x, f.y, 16, '#ffe2a0', 5.5); c.P.ring(f.x, f.y, '#ffffff', .5, 6); X.kedja(f.x, f.y);
         } else if (f.gar && dx < .8 && dy > -1.3 && dy < .4) c.skada(sign(f.x - S.x) || 1); // de flygande bär bara, de skadar aldrig
       }
-      for (const m of E.mynt) { if (m.t) continue; m.g.position.set(m.x, m.y + .1 * sin(t * 2.2 + m.x), 0); m.g.rotation.y = t * 2.6; if (spelar && S.dod <= 0 && abs(S.x - m.x) < .8 && m.y > S.y - .5 && m.y < S.y + 2) { m.t = 1; m.g.visible = false; X.taMynt(m.x, m.y); c.visa('+1 mynt', true); } }
+      for (const m of E.mynt) { if (m.t) continue; m.g.position.set(m.x, m.y + .1 * sin(t * 2.2 + m.x), 0); m.g.rotation.y = t * 2.6; if (spelar && S.dod <= 0 && abs(S.x - m.x) < .8 && m.y > S.y - .5 && m.y < S.y + 2) { m.t = 1; m.g.visible = false; X.taMynt(m.x, m.y); if (!E.tyst) c.visa('+1 mynt', true); } }
       // faller man långt är man snabbt tillbaka på senaste hyllan
-      if (spelar && S.dod <= 0 && !S.mark && !S.kanon && !(S.flyT > 0) && S.y < S.tryggY - 5.5) X.miss(S, .45, true);
+      if (spelar && S.dod <= 0 && !S.mark && !S.kanon && !(S.flyT > 0) && !S.fangad && !S.faller && S.y < S.tryggY - 5.5) X.miss(S, .45, true);
       // ljuset följer med upp: svalt dunkel vid rötterna, guld ovanför molnen
       if (E.utanLjus) return; const u = ss(6, 50, c.kam.y); c.scen.fog.color.copy(DIM[0]).lerp(DIM[1], ss(0, .55, u)).lerp(DIM[2], ss(.6, 1, u)); c.ljus.intensity = c.tema.solI * mix(.62, 1.12, u); c.R.toneMappingExposure = c.tema.exp * mix(.92, 1.02, u);
     },
