@@ -121,6 +121,8 @@ export const dans = (A, t, s) => { const a = (A ? DANSA : DANSL)(t), b = abs(sin
 // i åkvagnen: knäna böjda innanför kanten, armarna i luften
 export const hanga = (A, a, ring, t) => { const w = sin(a), c = cos(a), v = sin(t * 3), o = pose({ hy: .10, hp: ring ? -.10 : .06, hw: ring ? 0 : w * .28, hr: ring ? 0 : c * .07, sp: .05, cp: -.05, cw: ring ? 0 : -w * .2, hdp: -.12, fLy: .16 + (ring ? .1 : .05 * w), fLz: ring ? .16 : -.10 - w * .20, fLp: .6, fRy: .22 - (ring ? 0 : .05 * w), fRz: ring ? .02 : -.10 + w * .20, fRp: .8, kL: .1, kR: -.1 });
   return set(o, ring ? { aLx: .12, aLy: 1, aLz: .08, eLx: .5, eLy: -.3, eLz: -.6, cuL: 1.3, aRx: -.12, aRy: 1, aRz: .08, eRx: -.5, eRy: -.3, eRz: -.6, cuR: 1.3, hw: .1 * v } : { aLx: .16, aLy: .98 - max(0, c) * .12, aLz: w * .42, eLx: .7, eLy: -.3, eLz: -.6, cuL: 1.3, aRx: -.16, aRy: .98 - max(0, -c) * .12, aRz: -w * .42, eRx: -.7, eRy: -.3, eRz: -.6, cuR: 1.3 }); };
+// grensle, med ett ben på varje sida om det hon rider på
+export const grensla = (leg, t, i) => { const a = aka(leg, t, i), g = .03 * sin(t * 6 + i); return set(a, { hp: -.04, fLx: .27, fRx: -.27, fLy: -.24 + g, fRy: -.24 - g, fLz: .10, fRz: .10, fLp: .25, fRp: .25, kL: .55, kR: -.55 }); };
 export const aka = (leg, t, i) => pose({ hy: -leg * .88, hp: -.12, sp: .04, cp: .08, hdp: .04 + .05 * sin(t * 5 + i), hdr: .06 * sin(t * 3.1 + i), fLy: .16, fLz: .40, fRy: .16, fRz: .36, kL: .05, kR: -.05, aLx: .42, aLy: .86 + .08 * sin(t * 9 + i), aLz: .2, eLx: .4, eLy: -1, aRx: -.42, aRy: .86 + .08 * sin(t * 8 + i), aRz: .2, eRx: -.4, eRy: -1, cuL: .1, cuR: .1 });
 
 // i glaslådan: sitter på golvet, knäna uppdragna, armarna om dem och huvudet nedböjt

@@ -74,6 +74,8 @@ Materialet (`src/figurmaterial.js`) har två nivåer. Telefonen får mjukt ljus 
 - Andningen räknas ut i `andas` i `flicka.js`. `puls` stiger när de springer och hoppar och sjunker på några sekunder, och styr hur fort och djupt de andas och om munnen är öppen. `and` (0 tomma lungor, 1 fulla) lyfter axlar, bröst och huvud, och `uAnd` vidgar bröstkorgen i `figurmaterial.js`. De börjar inte leka förrän de har hämtat andan (`systrar.js`).
 - Förebilden är `src/start.png`. Håret (`byggHar` och `harForm` i `flicka.js`) är nio styrkedjor bak och en på varje sida om ansiktet (`locks`) som svänger ihop som en massa. 28 breda lockar (`lockar`) följer kedjorna, med våg (`vag`), svängd topp (`flip`) och fyra stora toppar (`KL`). Slingorna fram (`fram`) hålls bredvid ansiktet. Alma är nästan svart i håret, Luna brun med ljusare toppar.
 - Ögonspringans mått står på två ställen som måste vara lika: `oU`/`oN` i `verktyg/forma.js` och `OGA` i `figurmaterial.js`. Irisens storlek är `IRIS`.
+- Kläder: Alma har fotbollströja och långa vita strumpor. Luna har svart hoodie **utan tryck** och svarta, vida mjukisbyxor med mudd. Skorna är i egen design: Alma har svarta fotbollsskor med vita dobbar och en stjärna, Luna svarta sneakers med tunn sula med en måne. Formen ligger i `verktyg/forma.js`, färg och mönster i `src/figurmaterial.js`. Bilder i spelet: `node test/kor.mjs klader skolgard`.
+- Almas hår är svart med bruna toppar. Lösa strån (`stra` i `flicka.js`) tonar bort på håll så att de inte flimrar.
 - Jämför med förebilden i fotostudion: `node verktyg/bygg.js studio` och `window.STUDIO`.
 - Kör `node verktyg/forma.js` och sedan `node verktyg/bygg.js` efter ändringar i formen.
 
@@ -135,6 +137,7 @@ På kartan flyttas tjejerna till närmaste fria ruta om de hamnar där det inte 
 - **Skärpan**: banan ritas i färre punkter än skärmen har (`pr`), och filmens sista steg räknar fram skärmens egna punkter (`skarp` i `src/film.js`). Varje kant följs i sin riktning och det som är nära vässas en aning. `SPEL.pr = 1.4` provar en lägre upplösning. Jämna ytor hoppar över den dyra uträkningen. Vad enheten orkar sparas under besöket (`alma3d-takt`), så att nästa bana börjar där den förra slutade.
 - **Grafiken görs klar i förväg** (`src/forvarm.js`): hela banan ritas en gång bakom startbilden, även det dolda, så att shaders och bilder inte skapas mitt i spelet. Nästa bana görs klar lite i taget medan resultatet visas. Shaders måste göras klara mot filmens yta (`kompilera` i `src/film.js`), annars görs de om.
 - **Inga ryck av grafiken** (`src/forvarm.js`): `skuggSmulor` gör klart alla varianter av skuggornas shader innan banan börjar, och `enOmgang` ser till att genomskinliga nät och tyg ritas i en omgång. Annars bygger three.js om materialet varje bild. Byts ett material mitt i spelet måste det ha `forceSinglePass: true` själv.
+- **Godislandets utseende** (`src/godismaterial.js`): himmel, sockervaddsmoln och kulisser målas en gång på en duk när banan byggs (`himmel`, `kuliss`, formerna i `FORM`), så att de är billiga att rita. `HIMMEL` har färgerna per bana, `solRikt` i `teman.js` säger varifrån solen lyser. Lakrits (`LAKRITS`, `LROD`) är fara och används bara på det som gör ont. Inget strössel i luften: konfetti bara vid kombo, mål, hemligheter och bossar.
 - **Kartan**: trycker man Spela utan att stå i en ring går de själva till nästa banas ring (`gaTillNasta` i `src/karta.js`), och stjärnan hoppar. Ingen text.
 - **Tappad grafik**: tar telefonen tillbaka grafiken pausas spelet och fortsätter när den är åter. Kommer den inte inom 2,5 sekunder laddas samma bana om, högst en gång per 20 sekunder.
 - **Tjejernas skuggor** ritas från en enklare form (`src/skugglod.js`). Själva figurerna är oförändrade.
@@ -282,6 +285,7 @@ De tre sista banorna delar `src/mardkit.js` (himmel, golv, studsnoder, takt, åt
 
 - **Nöjesfältet** (`src/nojesfalt.js`): karusellhästar i takt, åktur i berg- och dalbana (`SP` är spåret, `GLAPP` och `BOM` hindren) och ett pariserhjul som bär en över toppen.
 - **Nattemporia** (`src/nattemporia.js`): neonbokstäver som bara bär när de lyser, ljuskronor, nattvakter med ficklampor, hiss till taket.
+- **Skuggslottets utseende**: mörkblå slottssal med färgade glasfönster och röd matta. `FONSTER` är fönstrens form och glas, och används både i väggen och i golvets spegling. Speglingen räknas ut i golvets shader (`golv`), så inget ritas två gånger. `uKung` säger var kungen är, så att golvet lyser rött runt honom. Han är röd när han är arg (`rod` i `src/skuggkung.js`) och svalnar när Lo är fri.
 - **Skuggslottet** (`src/skuggslott.js`): böcker som blir en trappa, pendlar, och bossen. Kungen faller i takt och skickar vågor man hoppar över. När han är yr och platt studsar man på honom, tre gånger. Runda två glider han som en pöl, runda tre faller kristaller. Dör man behåller man träffarna.
 
 Prov: `node test/kor.mjs mardslut nojesfaltet|nattemporia|skuggslottet` spelar banan från början till slut.
@@ -360,6 +364,32 @@ Ingen bana ska gå att klara genom att bara hålla åt höger. `KRAV` i `src/ban
 Missade tryck visas inte med text: `Flicka.fel()` och `ljud.tock()` säger om det var för tidigt eller för sent. Kombon får inte lägga till nya saker på banorna.
 
 `flicka.js` lånar sina tillfälliga vektorer med `L_()`. De gäller bara till nästa `uppdatera`. Det som ska sparas måste vara en egen `V()`.
+
+## Kanter och låg dimma
+
+`src/natur.js`, inspirerat av Ori. `kanter()` hänger mossa och rötter över hyllornas och markens framkant (kort framtill, så att huvudena syns under en hylla). `lagdimma()` lägger ett band av dis längs marken. Används i Den lysande skogen, där de närmaste träden också ligger i ljusare dis så att spelplanen är tydligast. I skogen är **bara det farliga lila**: träsket, himlen och bildkanterna går i blått och mint. `ram()` ger mörka ormbunkar längs nederkanten, och `golvljus()` en varm ljuspöl på marken där tjejerna går (aldrig runt kropparna, styrkan är sista värdet). Bilder: `X=70,266 node test/kor.mjs designbild lysskog`.
+
+## Färg och ljus på alla banor
+
+- **Lila betyder fara.** Bakgrunder, dis och hus hålls i banans grundfärg. `basf` i `bygge.js` drar lila i en skuggare till grundfärgen (`bas` i `kit` i `mardkit.js`), och används på Nöjesfältet och Månsjön. Skuggslottet är målat i mörkblått direkt i `skuggslott.js`.
+- `ACCENT` i `teman.js` är banans accentfärg: de få löven och kornen i luften. Fyll inte på med fler partiklar.
+- På de mörka banorna (`MORKA` i `main.js`) bär tjejerna ett varmt ljus på marken (`golvljus`), aldrig runt kropparna. Kantljuset på dem går aldrig under .35.
+- Konsertens ljus pulserar vartannat slag, så att inget blinkar oftare än två gånger i sekunden.
+- Bilder från alla banor: `UT=/tmp/fore node test/kor.mjs banfoto skolgard`. Hur stora tjejerna är i bild: `node test/kor.mjs kamera bakverk`.
+
+## Målvakten
+
+`src/malvakt.js` har poserna och `malvakt` i `verktyg/forma.js` formen: Almas kropp med kort rufsigt hår och handskar. Han räddar enligt `nar()` i `fotbollsplan.js`, så utseendet ändrar inte hur svårt det är. Bilder: `node test/kor.mjs malvakt planen`. Hur ofta det blir mål: `node test/kor.mjs planen planen`.
+
+## Svamptrippen är lugn
+
+Allt målas med `skala()` i `src/tripp.js`. Skogen håller sig i de två första, svala skalorna. Den varma (`ACC = 1`, `acc: 1` i `trippM`) finns **bara på det man studsar på, står på eller följer**. `lugn` säger hur mycket av mönstret som är kvar. Högst ett ansikte i bild, och det sover tills tjejerna är nära (`sovande` i `svampliv.js`). Inga ansikten på blommor eller i bakgrunden, och inga ögon bakom flickornas huvuden. Bilder: `X=10,142:2.1,826 node test/kor.mjs designbild svamptrippen`, `BYT=1` för Lunas värld. På snigeln sitter de grensle (`grensla` i `poser.js`), test: `snigel svamptrippen`.
+
+## Fokus i Svamptrippen
+
+`src/fokus.js`. När man landar gungar, vrids och glider hela bilden lite, och efter knappt sju sekunder ligger banan still (`HALL`, `LAGG`). Bilden ska alltid vara **skarp och ha banans egna färger**: en tidigare version med speglade ringar var för kladdig. Man kan springa hela tiden, och runt flickan är det nästan stilla. Sedan kommer korta, svagare inslag (`INSLAG`), en gång var per genomspelning: listan `[x, sekunder]` i `fokus([...])` i `svamp.js`, och ett när Svampdrottningen blir glad. Lugna effekter och bildnivån `av` stänger av det. Det flyttar bara var bilden hämtas, så lägg inte till fler läsningar per punkt. Prov: `NIVA=mellan node test/kor.mjs fokus svamptrippen`.
+
+Bruset i `tripp.js` (`n1`) läses ur en färdig bild (`uBrus`) i stället för att räknas ut i varje punkt. Det gör bakgrundslagren lättare på telefonen.
 
 ## Leta lösa trådar
 

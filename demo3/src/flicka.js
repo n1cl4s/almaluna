@@ -1,4 +1,4 @@
-import * as T from 'three'; import { figurMaterial } from './figurmaterial.js'; import { skuggLod } from './skugglod.js'; import { hatt } from './klader.js'; import { kladNat } from './kladform.js'; import { svimma, trampa, skata, sparka, N, ix, clamp, mix, ss, pose, vila, spegla, spring, luft, sitta, krypa, glida, jubel, BROMSA, HUKAD, simma, dyk, kicka, sjung, vingla, kasta, dans, aka, hanga, ihop, rygg } from './poser.js';
+import * as T from 'three'; import { figurMaterial } from './figurmaterial.js'; import { K as KVAL } from './kvalitet.js'; import { skuggLod } from './skugglod.js'; import { hatt } from './klader.js'; import { kladNat } from './kladform.js'; import { svimma, trampa, skata, sparka, N, ix, clamp, mix, ss, pose, vila, spegla, spring, luft, sitta, krypa, glida, jubel, BROMSA, HUKAD, simma, dyk, kicka, sjung, vingla, kasta, dans, aka, grensla, hanga, ihop, rygg } from './poser.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), { sin, cos, PI, max, min, abs, exp, sqrt } = Math, TAU = PI * 2;
 const t1 = V(), t2 = V(), t3 = V(), m1 = new T.Matrix4(), m2 = new T.Matrix4(), q1 = new T.Quaternion(), eu = new T.Euler(0, 0, 0, 'YXZ'), ETT = V(1, 1, 1);
 // Lånade vektorer: de räcker en bild och används om i nästa, så att inget skräp blir kvar att städa. Det som ska sparas till nästa bild måste vara en egen V()
@@ -11,13 +11,13 @@ const CS = [...Array(8)].map((_, j) => cos(j / 8 * TAU)), SN = [...Array(8)].map
 const HL = new T.Matrix4();
 export class Flicka {
   constructor(vem, data, scen) {
-    this.vem = vem; this.A = vem === 'alma'; this.d = data; const D = this.D = data.D, B = this.B = data.B; this.uMun = { value: new T.Vector4(1, 0, 1, 0) }; this.uOga = { value: new T.Vector4(0, 0, 1, 0) }; this.uK0 = { value: new T.Vector4() }; this.uK1 = { value: new T.Vector4() }; this.uK2 = { value: new T.Vector4() }; this.uKF = { value: Array.from({ length: 7 }, () => new T.Vector3(1, 1, 1)) }; this.hatten = null; this.hattId = ''; this.uAnd = { value: 0 }; this.scen = scen;
+    this.vem = vem; this.A = vem !== 'luna'; this.kort = vem === 'malvakt'; /* kort hår: det sitter fast på huvudet */ this.d = data; const D = this.D = data.D, B = this.B = data.B; this.uMun = { value: new T.Vector4(1, 0, 1, 0) }; this.uOga = { value: new T.Vector4(0, 0, 1, 0) }; this.uK0 = { value: new T.Vector4() }; this.uK1 = { value: new T.Vector4() }; this.uK2 = { value: new T.Vector4() }; this.uKF = { value: Array.from({ length: 7 }, () => new T.Vector3(1, 1, 1)) }; this.hatten = null; this.hattId = ''; this.uAnd = { value: 0 }; this.scen = scen;
     const names = Object.keys(B), bones = this.bones = names.map(() => { const b = new T.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; return b; });
     this.J = Object.fromEntries(names.map(n => [n, V(...data.J[n])])); this.P = names.map(() => V()); this.Q = names.map(() => new T.Quaternion());
     this.mesh = new T.SkinnedMesh(data.g, figurMaterial(vem, data, this)); this.mesh.bind(new T.Skeleton(bones, names.map(n => new T.Matrix4().makeTranslation(...data.J[n].map(v => -v)))), new T.Matrix4());
     this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; scen.add(this.mesh); skuggLod(this.mesh, .018);
     this.leg = D.thigh + D.shin; this.arm = D.up + D.fo; this.storlek = 1; this.pos = V(); this.last = V(); this.vel = V(); this.root = new T.Matrix4(); this.cur = pose(); this.yaw = .7;
-    Object.assign(this, { ph: 0, t: Math.random() * 9, sq: 0, sqv: 0, lut: 0, lutv: 0, hem: [0, 0, 0, 0], hemV: [0, 0, 0, 0], hod: 0, hodV: 0, blink: .6 + Math.random() * 2.6, bl: 0, mun: [1, 0, 1], look: [0, 0], brow: 0, lid: 2, tidLand: 9, tidHopp: 9, tidLuft: 0, landK: 0, fvx: 0, puls: 0, lf: Math.random(), ld: 1, luft: 0, and: 0, mAnd: 0 }); this.byggHar();
+    Object.assign(this, { ph: 0, t: Math.random() * 9, sq: 0, sqv: 0, lut: 0, lutv: 0, hem: [0, 0, 0, 0], hemV: [0, 0, 0, 0], hod: 0, hodV: 0, blink: .6 + Math.random() * 2.6, bl: 0, mun: [1, 0, 1], look: [0, 0], brow: 0, lid: 2, tidLand: 9, tidHopp: 9, tidLuft: 0, landK: 0, fvx: 0, puls: 0, lf: Math.random(), ld: 1, luft: 0, and: 0, mAnd: 0 }); if (!this.kort) this.byggHar(); else this.locks = [];
   }
   // ---------- långt hår: få styrkedjor svänger och släpar efter, och breda vågiga lockar följer dem så att håret rör sig som en massa ----------
   byggHar() {
@@ -30,20 +30,22 @@ export class Flicka {
     const K = this.lockar = [], oj = i => .5 + .5 * sin(i * 12.9 + (A ? 1 : 4)), bak = (n, h, r, f) => { for (let i = 0; i < n; i++) { const u = i / (n - 1) * 2 - 1, a = u * 1.66; K.push({ g: (u + 1) / 2 * (NB - 1), r: rot(a, h - .010 * abs(u), r), out: ut(a), fas: u * .75 + oj(i) * .5, ...f(i, u) }); } };
     // längst ut dras lockarna ihop till fyra stora toppar (KL), så att det inte blir rader av små spetsar
     const KL = [.7, 2.9, 5.0, 7.3], kl = g => KL.reduce((a, b) => abs(b - g) < abs(a - g) ? b : a);
-    bak(7, .135, .108, (i, u) => ({ lf: .97 + .03 * oj(i), w: .052, d: .025, lag: -.020, vag: .014, flip: .026, ao: .55 }));
-    bak(11, .182, .126, (i, u) => ({ lf: .80 + .20 * oj(i * 1.7), w: .042, d: .022, lag: .006, vag: .023, flip: .040 + .025 * oj(i + 3), ao: .92 }));
-    bak(6, .222, .092, (i, u) => ({ lf: .70 + .22 * oj(i + 9), w: .046, d: .019, lag: .016, vag: .024, flip: .045, ao: 1 }));
-    for (const l of K) l.gk = kl(l.g);
+    bak(10, .135, .108, (i, u) => ({ lf: .97 + .03 * oj(i), w: .038, d: .019, lag: -.020, vag: .0175, flip: .034, ao: .55 }));
+    bak(16, .182, .126, (i, u) => ({ lf: .80 + .20 * oj(i * 1.7), w: .030, d: .016, lag: .006, vag: .029, flip: .052 + .0325 * oj(i + 3), ao: .92 }));
+    bak(9, .222, .092, (i, u) => ({ lf: .70 + .22 * oj(i + 9), w: .033, d: .014, lag: .016, vag: .030, flip: .0585, ao: 1 }));
+    // lösa strån utanför massan. ao över 1 talar om för materialet att de ska tona bort på håll, i stället för att flimra
+    const NS = KVAL.figur ? (A ? 12 : 14) : 6; bak(NS, .186, .132, (i, u) => ({ stra: 1, lf: .60 + .40 * oj(i * 2.3 + 1), w: .0045, d: .0035, lag: .016 + .010 * oj(i + 5), vag: .044, flip: .026, ao: 1.3 }));
+    for (const l of K) l.gk = l.stra ? l.g : kl(l.g);
     for (const q of [1, -1]) { const g = NB + (q > 0 ? 0 : 1); K.push({ g, gk: g, r: V(q * .131, hy + .206, .040), out: V(q * .85, 0, .30), lf: 1, w: .023, d: .014, lag: .002, vag: .015, flip: .018, rak: 1, ao: 1, fas: 2.6 }, { g, gk: g, r: V(q * .139, hy + .200, .006), out: V(q, 0, 0), lf: .88, w: .038, d: .020, lag: .002, vag: .014, flip: .020, rak: 1, ao: .85, fas: 2.9 }); }
     const n = K.length, cnt = n * rows * R, g = this.hg = new T.BufferGeometry(), lo = new Float32Array(cnt * 4), idx = []; this.hp = new Float32Array(cnt * 3); this.hn = new Float32Array(cnt * 3); this.gp = new Float64Array(L.length * rows * 3); this.lb = new Float64Array(rows * 3); this.ln = new Float64Array(rows * 3); this.lq = new Float64Array(rows * 3); this.vagF = 0;
     // u längs locken, bredd och djup räknas ut en gång
-    this.form = Array.from({ length: rows }, (_, r) => { const u = r / (rows - 1), v = max(0, (u - .50) / .50), t = u < .14 ? mix(.60, 1, sin(u / .14 * PI / 2)) : (1 - v ** 1.7) ** .90; return { u, w: max(t, .015), d: max(t ** .8, .02), rotV: 1 - ss(0, .55, u), lag: ss(0, .22, u), vag: u ** 1.15, flip: ss(.62, 1, u) ** 1.7, upp: ss(.78, 1, u) ** 2, kl: .86 * ss(.30, .95, u) }; });
+    this.form = Array.from({ length: rows }, (_, r) => { const u = r / (rows - 1), v = max(0, (u - .50) / .50), t = u < .14 ? mix(.60, 1, sin(u / .14 * PI / 2)) : (1 - v ** 1.35) ** 1.05; /* spetsiga toppar */ return { u, w: max(t, .015), d: max(t ** .8, .02), rotV: 1 - ss(0, .55, u), lag: ss(0, .22, u), vag: u ** 1.15, flip: ss(.62, 1, u) ** 1.7, upp: ss(.78, 1, u) ** 2, kl: .86 * ss(.30, .95, u) }; });
     K.forEach((l, li) => { for (let r = 0; r < rows; r++) for (let j = 0; j < R; j++) { const i = (li * rows + r) * R + j; lo.set([j / R + li * .37, r / (rows - 1), l.ao, CS[j]], i * 4); if (r < rows - 1) { const b = (li * rows + r) * R + (j + 1) % R; idx.push(i, i + R, b, b, i + R, b + R); } } });
     g.setAttribute('position', new T.BufferAttribute(this.hp, 3).setUsage(T.DynamicDrawUsage)); g.setAttribute('normal', new T.BufferAttribute(this.hn, 3).setUsage(T.DynamicDrawUsage)); g.setAttribute('lo', new T.BufferAttribute(lo, 4)); g.setIndex(idx);
     this.hm = new T.Mesh(g, figurMaterial(this.vem, this.d, this, true)); this.hm.material.side = T.DoubleSide; this.hm.frustumCulled = false; this.hm.castShadow = this.hm.receiveShadow = true; this.scen.add(this.hm); this.nyHar = true;
   }
   /** Bildnivån sänktes under spel: byt till den lättare ytan på kropp och hår. */
-  nyttMaterial() { for (const [m, slinga] of [[this.mesh, false], [this.hm, true]]) { m.material.dispose(); m.material = figurMaterial(this.vem, this.d, this, slinga); if (slinga) m.material.side = T.DoubleSide; } }
+  nyttMaterial() { for (const [m, slinga] of this.kort ? [[this.mesh, false]] : [[this.mesh, false], [this.hm, true]]) { m.material.dispose(); m.material = figurMaterial(this.vem, this.d, this, slinga); if (slinga) m.material.side = T.DoubleSide; } }
   // flyttar henne och varje hårstrå lika långt, så att inget märks när världen byts runt henne
   flytta(dx, dy) { for (const q of [this.pos, this.last, this.hSist]) if (q) { q.x += dx; q.y += dy; } for (const l of this.locks) for (const q of [...l.p, ...l.o]) { q.x += dx; q.y += dy; } this.nyHar = false; }
   harSteg(dt, vind) {
@@ -111,6 +113,7 @@ export class Flicka {
     this.tidLand += dt; this.tidHopp += dt; this.tidLuft = s.mark ? 0 : this.tidLuft + dt;
     const dy = s.dyk;
     this.skateNu = s.skate ? { ...s.skate, dir: s.dir } : null; if (s.skate) { const K = s.skate; if (K.cykel) { m = trampa(this.t, K); yaw = PI / 2 - .12; } else if (A) { m = skata(this.t, K); yaw = .30; if (s.dir < 0) m = spegla(m); } else { this.sk = K.sparka ? ((this.sk || 0) + dt * 1.7) % 1 : max(0, (this.sk || 0) - dt * 4); m = sparka(this.t, K, clamp(this.sk * 1.6)); yaw = 1.22; } snabb = K.cykel ? 40 : 16; }
+    else if (s.pose) { m = s.pose; snabb = s.snabb || 16; } // en färdig pose utifrån
     else if (s.rygg) { m = rygg(this.leg, this.t); yaw = 1.05; snabb = 18; }
     else if (s.svim) { m = svimma(this.t, s.svim, s.reser); yaw = 1.12; snabb = 16; }
     else if (s.ihop) { m = ihop(this.leg, this.t); yaw = 1.05; snabb = 40; }
@@ -121,7 +124,7 @@ export class Flicka {
     else if (s.kryp) { this.ph += dt * fart / 1.15; m = krypa(this.leg, this.ph); yaw = 1.25; }
     else if (s.jubel) { m = jubel(A, this.t); yaw = .25; }
     else if (s.hang) { m = hanga(this.A, s.arm || 0, s.hang === 'ring', this.t); yaw = 1.05; snabb = 20; }
-    else if (s.rutsch) { m = s.aker ? aka(this.leg, this.t, this.A ? 0 : 2) : sitta(this.leg); yaw = s.aker ? 1.02 : 1.15; snabb = 12; }
+    else if (s.rutsch) { m = s.grensle ? grensla(this.leg, this.t, this.A ? 0 : 2) : s.aker ? aka(this.leg, this.t, this.A ? 0 : 2) : sitta(this.leg); yaw = s.grensle ? 1.36 : s.aker ? 1.02 : 1.15; snabb = 12; }
     else if (s.glid) { m = glida(this.t); yaw = .95; }
     else if (!s.mark) { m = luft(A, s.vy, n, this.tidLuft); yaw = 1; snabb = this.tidHopp < .16 ? 26 : 11; }
     else if (s.broms) { m = BROMSA; yaw = 1.15; snabb = 24; this.ph = .1; }
@@ -140,9 +143,9 @@ export class Flicka {
     this.dl = (this.dl || 0) + ((dy ? dy.lutar : 0) - (this.dl || 0)) * (1 - exp(-dt * 14)); if (dy || abs(this.dl) > .02) R.multiply(m1.makeTranslation(0, hh, 0)).multiply(m2.makeRotationX(-this.dl)).multiply(m1.makeRotationZ(dy?.vrid || 0)).multiply(m1.makeTranslation(0, -hh, 0));
     // svimmar: hela hon tippar bakåt över hälarna och lägger sig på rygg, med en liten mjuk studs när hon når marken
     this.fall = (this.fall || 0) + ((s.svim ? s.reser ? ss(.42, .95, s.svim) : ss(.46, .80, s.svim) : 0) - (this.fall || 0)) * (1 - exp(-dt * 22)); if (this.fall > .003) { const q = this.fall, st = s.svim > .8 ? sin(clamp((s.svim - .8) / .2) * PI) * .05 : 0; R.multiply(m1.makeTranslation(0, .125 * q + st, hh * .42 * q)).multiply(m2.makeRotationX(-PI / 2 * q)); }
-    R.scale(t1.set(sx, sy * (1 + .010 * this.and), sx).multiplyScalar(this.storlek)); if (s.skate) { const p = .75; R.premultiply(m1.makeTranslation(0, .12 - p, 0)).premultiply(m2.makeRotationZ(s.skate.roll)).premultiply(m1.makeTranslation(0, p, 0)); } m1.makeTranslation(this.pos.x, this.pos.y + (this.sula || 0) * this.storlek, this.pos.z); /* hög sula lyfter henne */ R.premultiply(m1);
+    R.scale(t1.set(sx, sy * (1 + .010 * this.and), sx).multiplyScalar(this.storlek)); if (s.skate) { const p = .75; R.premultiply(m1.makeTranslation(0, .12 - p, 0)).premultiply(m2.makeRotationZ(s.skate.roll)).premultiply(m1.makeTranslation(0, p, 0)); } if (s.kast) R.premultiply(m1.makeRotationX(s.kast)); /* målvakten kastar sig åt sidan */ m1.makeTranslation(this.pos.x, this.pos.y + (this.sula || 0) * this.storlek, this.pos.z); /* hög sula lyfter henne */ R.premultiply(m1);
     this.vel.subVectors(this.pos, this.last).divideScalar(max(dt, .004)); if (this.vel.length() > 40) this.vel.setScalar(0); this.last.copy(this.pos);
-    this.andas(dt, s, n); this.stall(c, dt, s); this.ansikte(dt, s); this.bones.forEach((b, i) => b.matrixWorld.compose(this.P[i], this.Q[i], ETT).premultiply(R)); this.vi = mix(this.vi ?? 1.4, hjalte ? (s.dir < 0 ? -1 : 1) * (19 + 6 * sin(this.t * 1.3)) : 1.4, 1 - exp(-dt * (hjalte ? 2.2 : 8))); if (!hjalte) this.tv = 0; /* vinden tar i när de står i hjälteposen */ this.harSteg(min(dt, .04), s.vind ?? this.vi);
+    this.andas(dt, s, n); this.stall(c, dt, s); this.ansikte(dt, s); this.bones.forEach((b, i) => b.matrixWorld.compose(this.P[i], this.Q[i], ETT).premultiply(R)); this.vi = mix(this.vi ?? 1.4, hjalte ? (s.dir < 0 ? -1 : 1) * (19 + 6 * sin(this.t * 1.3)) : 1.4, 1 - exp(-dt * (hjalte ? 2.2 : 8))); if (!hjalte) this.tv = 0; /* vinden tar i när de står i hjälteposen */ if (!this.kort) this.harSteg(min(dt, .04), s.vind ?? this.vi);
   }
   // andningen: lungan fylls snabbt, töms långsamt och vilar lite. Pulsen stiger när de springer och hoppar, så att de flåsar en stund efteråt och sedan lugnar sig
   andas(dt, s, n) {
@@ -172,7 +175,7 @@ export class Flicka {
       const h = rel('thigh' + E, 'hips'), fp = g(f + 'p'), fy = g(f + 'y'), mal = L_(J['foot' + E].x + g(f + 'x'), D.footY + fy * Lg + (fp > 0 && fy < .12 ? sin(min(fp, 1.3)) * .07 : 0), J['foot' + E].z + g(f + 'z') * Lg);
       this.ik(h, mal, D.thigh, D.shin, L_(g('k' + E), .15, 1).applyQuaternion(q1.setFromEuler(eu.set(g('hp') * .5, g('hw'), 0))), n('thigh'), n('shin'), n('foot'), L_(0, -1, 0), L_(0, 0, 1)); Q[n('foot')].setFromEuler(eu.set(fp, q * .10 + g('k' + E) * .4, 0)); rel('toe' + E, 'foot' + E); rot('toe' + E, 'foot' + E, g(f + 't'), 0, 0);
       // armar
-      const ax = rel('arm' + E, 'chest').add(t1.set(q * .008 * an, .027 * an, -.004 * an).applyQuaternion(Q[B.chest])), hd = L_(g(a + 'x'), g(a + 'y'), g(a + 'z')).multiplyScalar(this.arm).applyQuaternion(Q[B.chest]).add(ax); if (s.hand && s.hand.sida === E && s.hand.k > .01) { const h = s.hand, p = L_().copy(h.p).applyMatrix4(m1.copy(this.root).invert()); if (h.peka) p.sub(ax).normalize().multiplyScalar(this.arm * .97).add(ax); hd.lerp(p, h.k); } const ep = L_(g(el + 'x'), g(el + 'y'), g(el + 'z')).applyQuaternion(Q[B.chest]), vz = r => q1.setFromAxisAngle(t3.set(0, 0, 1), r);
+      const ax = rel('arm' + E, 'chest').add(t1.set(q * .008 * an, .027 * an, -.004 * an).applyQuaternion(Q[B.chest])), hd = L_(g(a + 'x'), g(a + 'y'), g(a + 'z')).multiplyScalar(this.arm).applyQuaternion(Q[B.chest]).add(ax); if (s.hand && s.hand.sida === E && s.hand.k > .01) { const h = s.hand, p = L_().copy(h.p).applyMatrix4(m1.copy(this.root).invert()); if (h.peka) p.sub(ax).normalize().multiplyScalar(this.arm * .97).add(ax); hd.lerp(p, h.k); } if (s.greppa?.k > .01) { /* båda händerna runt en boll */ const h = s.greppa; hd.lerp(L_().copy(h.p).applyMatrix4(m1.copy(this.root).invert()).add(t3.set(q * h.b, -.05, .035)).sub(t2.copy(hd).sub(ax).normalize().multiplyScalar(.02)), h.k); } const ep = L_(g(el + 'x'), g(el + 'y'), g(el + 'z')).applyQuaternion(Q[B.chest]), vz = r => q1.setFromAxisAngle(t3.set(0, 0, 1), r);
       this.ik(ax, hd, D.up, D.fo, ep, n('arm'), n('fore'), n('hand'), L_(q * sin(D.A), -cos(D.A), 0), L_(0, 0, -1)); Q[n('hand')].copy(Q[n('fore')]).multiply(vz(-q * (.12 + g('w' + E)))); rel('fing' + E, 'hand' + E); Q[n('fing')].copy(Q[n('hand')]).multiply(vz(-q * g('cu' + E)));
       for (const e of ['eye', 'lid', 'brow']) { rel(e + E, 'head'); Q[n(e)].copy(Q[B.head]); }
     }
@@ -199,12 +202,12 @@ export class Flicka {
     this.brow += (br - this.brow) * e; this.lid += (lid - this.lid) * e; this.le = (this.le ?? 1) + ((s.jubel || s.glad || s.min === 'glad' || !s.mark && s.vy > 1 ? 1.7 : 1) - (this.le ?? 1)) * e; /* större leende i hopp och fest */ { const u = (this.le - 1) / .7; this.uMun.value.set(1 + u * .25, 0, 1 + u * .12, this.mAnd); } this.look[0] += (lo[0] - this.look[0]) * e * .6; this.look[1] += (lo[1] - this.look[1]) * e * .6;
     const vrid = clamp(this.look[0] * .5 - this.yaw * (1 - (this.cam ?? 0)) * .07 + this.kx, -.28, .28), glad = clamp((this.le - 1) / .7), oppen = clamp(this.lid / 1.9, .35, 1) * (1 - .20 * glad); /* ögonen ler med */ this.uOga.value.set(sin(vrid) * .042, (-sin(this.look[1] * .35) - this.ky) * .042, oppen * (1 - this.bl), this.brow - .4);
   }
-  syns(v) { this.mesh.visible = this.hm.visible = v; if (this.hatten) this.hatten.visible = v; }
+  syns(v) { this.mesh.visible = v; if (this.hm) this.hm.visible = v; if (this.hatten) this.hatten.visible = v; }
   /** Köpta kläder: ett plagg per sort eller null för hennes egna (src/klader.js). Formerna kommer från src/kladform.js. */
   kla({ huvud, troja, byxor, skor }) {
     const F = this.uKF.value, c = new T.Color(), satt = (i, f) => { c.set(f); F[i].set(c.r, c.g, c.b); };
-    this.uK0.value.set(troja?.m || 0, troja?.s || 0, 0, troja?.kort || 0); if (troja) { satt(0, troja.a); satt(1, troja.b); } this.uK1.value.set(byxor?.m || 0, byxor?.rem || 0, byxor?.form === 'mjukis' || byxor?.form === 'lang' ? 1 : 0, 0); if (byxor) { satt(2, byxor.a); satt(3, byxor.b); } this.uK2.value.set(skor ? skor.form === 'fotboll' ? 2 : 1 : 0, 0, 0, 0); if (skor) { satt(4, skor.a); satt(5, skor.b); satt(6, skor.c); }
-    const g = kladNat(this.d, this.vem, { troja: troja?.form, byxor: byxor?.form, skor: skor?.form }); if (g !== this.mesh.geometry) { this.mesh.geometry = g; skuggLod(this.mesh, .018); } this.sula = skor?.form === 'hog' ? .034 : skor?.form === 'fotboll' ? .008 : 0;
+    this.uK0.value.set(troja?.m || 0, troja?.s || 0, 0, troja?.kort || 0); if (troja) { satt(0, troja.a); satt(1, troja.b); } this.uK1.value.set(byxor?.m || 0, byxor?.rem || 0, byxor?.form === 'lang' ? 1 : 0, 0); if (byxor) { satt(2, byxor.a); satt(3, byxor.b); } this.uK2.value.set(skor ? skor.id.startsWith('fotboll') ? 2 : 1 : 0, 0, 0, 0); if (skor) { satt(4, skor.a); satt(5, skor.b); satt(6, skor.c); }
+    const g = kladNat(this.d, this.vem, { troja: troja?.form, byxor: byxor?.form, skor: skor?.form }); if (g !== this.mesh.geometry) { this.mesh.geometry = g; skuggLod(this.mesh, .018); } this.sula = skor?.form === 'hog' ? .034 : 0;
     const id = huvud?.nyckel || ''; if (id === this.hattId) return; this.hattId = id; if (this.hatten) { this.hatten.removeFromParent(); this.hatten.geometry.dispose(); this.hatten = null; } if (huvud) { this.hatten = hatt(huvud); this.hatten.visible = this.mesh.visible; (this.mesh.parent || this.scen).add(this.hatten); this.hattLage(); }
   }
   hattLage() { const h = this.hatten; if (!h) return; const j = this.J.head; h.matrix.copy(this.bones[this.B.head].matrixWorld).multiply(HL.makeTranslation(-j.x, this.d.hy - j.y, -j.z)); h.matrixWorld.copy(h.matrix); }
