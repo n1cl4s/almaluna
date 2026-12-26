@@ -357,6 +357,18 @@ Missade tryck visas inte med text: `Flicka.fel()` och `ljud.tock()` säger om de
 
 `src/natur.js`, inspirerat av Ori. `kanter()` hänger mossa och rötter över hyllornas och markens framkant (kort framtill, så att huvudena syns under en hylla). `lagdimma()` lägger ett band av dis längs marken. Används i Den lysande skogen, där de närmaste träden också ligger i ljusare dis så att spelplanen är tydligast. I skogen är **bara det farliga lila**: träsket, himlen och bildkanterna går i blått och mint. `ram()` ger mörka ormbunkar längs nederkanten, och `golvljus()` en varm ljuspöl på marken där tjejerna går (aldrig runt kropparna, styrkan är sista värdet). Bilder: `X=70,266 node test/kor.mjs designbild lysskog`.
 
+## Färg och ljus på alla banor
+
+- **Lila betyder fara.** Bakgrunder, dis och hus hålls i banans grundfärg. `basf` i `bygge.js` drar lila i en skuggare till grundfärgen (`bas` i `kit` i `mardkit.js`), och används på Nöjesfältet och Månsjön. Skuggslottet är målat i mörkblått direkt i `skuggslott.js`.
+- `ACCENT` i `teman.js` är banans accentfärg: de få löven och kornen i luften. Fyll inte på med fler partiklar.
+- På de mörka banorna (`MORKA` i `main.js`) bär tjejerna ett varmt ljus på marken (`golvljus`), aldrig runt kropparna. Kantljuset på dem går aldrig under .35.
+- Konsertens ljus pulserar vartannat slag, så att inget blinkar oftare än två gånger i sekunden.
+- Bilder från alla banor: `UT=/tmp/fore node test/kor.mjs banfoto skolgard`. Hur stora tjejerna är i bild: `node test/kor.mjs kamera bakverk`.
+
+## Målvakten
+
+`src/malvakt.js` har poserna och `malvakt` i `verktyg/forma.js` formen: Almas kropp med kort rufsigt hår och handskar. Han räddar enligt `nar()` i `fotbollsplan.js`, så utseendet ändrar inte hur svårt det är. Bilder: `node test/kor.mjs malvakt planen`. Hur ofta det blir mål: `node test/kor.mjs planen planen`.
+
 ## Svamptrippen är lugn
 
 Allt målas med `skala()` i `src/tripp.js`. Skogen håller sig i de två första, svala skalorna. Den varma (`ACC = 1`, `acc: 1` i `trippM`) finns **bara på det man studsar på, står på eller följer**. `lugn` säger hur mycket av mönstret som är kvar. Högst ett ansikte i bild, och det sover tills tjejerna är nära (`sovande` i `svampliv.js`). Inga ansikten på blommor eller i bakgrunden, och inga ögon bakom flickornas huvuden. Bilder: `X=10,142:2.1,826 node test/kor.mjs designbild svamptrippen`, `BYT=1` för Lunas värld. På snigeln sitter de grensle (`grensla` i `poser.js`), test: `snigel svamptrippen`.
