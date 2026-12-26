@@ -117,6 +117,7 @@ Materialet (`src/figurmaterial.js`) har två nivåer. Telefonen får mjukt ljus 
 - **Bokstäverna på Skolgården**: första och sista ligger på vägen. Den andra ligger på en gren över lyktan vid x 316, den tredje i ett tomt klassrum: stanna framför den öppna dörren vid biblioteket (x 500). Prov: `node test/kor.mjs skolan skolgard`.
 - **Lika mycket att samla överallt** (`src/samla.js`): banorna lägger ut stjärnor som vanligt, och sedan glesas de ut eller fylls på till antalet i `MAL`, 110 till 200 per bana. Lägger man till en bana skriver man in den där. Där det är pengar blir färre mynt värda mer (`bana.kr`), så att tröjorna och biljetterna fortfarande går att köpa.
 - **Två glaslådor per bana** (`LADOR`): missar man den första står den andra en bra bit längre fram. Är båda slut visar systerns ruta en stjärna, och då är det bara ett nytt liv som hämtar henne.
+- **Glaslådan står alltid på marken** (`stallLada` i `main.js`), aldrig i luften, på något som rör sig eller mitt i en åktur. Åkturer anges med `ladfri: [[från, till]]` på banan, och då ställs lådan efteråt. Finns ingen mark ställs ingen låda. I Månsjön står den på botten. Prov: `node test/kor.mjs lador skolgard` går igenom alla banor.
 - **Svimma**: när kraften är slut vinglar hon och lägger sig ner (`svimma` i `src/poser.js`). Med hjärtan kvar vaknar hon med full kraft. Annars tar systern över tills glaslådan är krossad, och då kommer hon tillbaka med ett hjärta. Är båda slut åker man till kartan och får börja om banan från början (`snabbtHem` i `main.js`). Sparplatserna (`fortsatt`) används därför inte längre.
 
 ## Hinder och vem man är
@@ -293,14 +294,14 @@ Kartan finns i två delar i `src/karta.js`: Malmö och drömlandet (`src/kartdro
 - **Banan** står i listorna överst i meter från toppen: `RADER` (täta taggrader med en öppning), `SKUGGOR`, `KUDDAR`, `HJ` och `BOK`. Avstånden i sidled krymps med `smal`.
 - **Farofärgen är lila, guld är det man studsar på.** Drömbitarna (`BITAR`) och ögonen i djupet är bara bakgrund.
 - En kudde håller för en studs och blir sedan fjädrar, annars kan man stå och samla poäng för evigt.
-- `kamera().y`, `fritt`, `ladplats`, `startY` och `medspelare` är banans krokar i `main.js`: egen kamerahöjd, ingen automatisk inramning, var glaslådan ställs, hur högt banan börjar, och att systern faller bredvid.
+- `kamera().y`, `fritt`, `ladfri`, `startY` och `medspelare` är banans krokar i `main.js`: egen kamerahöjd, ingen automatisk inramning, var ingen glaslåda får stå, hur högt banan börjar, och att systern faller bredvid.
 - Prov: `node test/kor.mjs fallet fallet` (fyra spelare, den som bara håller åt höger ska inte komma ner). `BILD=/tmp/x_` sparar bilder på vägen.
 
 ## Mardrömsvärlden
 
 Nöjesfältet, Fallet och Skuggslottet (och den gömda Nattemporia) delar `src/mardkit.js` (himmel, golv, studsnoder, takt, återstarter). `src/skuggkung.js` är kungen och buren.
 
-- **Nöjesfältet** (`src/nojesfalt.js`): karusellhästar i takt, åktur i berg- och dalbana (`SP` är spåret, `GLAPP` och `BOM` hindren) och ett pariserhjul som bär en över toppen.
+- **Nöjesfältet** (`src/nojesfalt.js`): karusellhästar i takt, åktur i berg- och dalbana (`SP` är spåret, `GLAPP` och `BOM` hindren). Det är **alltid en enda vagn** där båda sitter (`sits`), och är en syster borta är hennes plats tom. Påstigningen (`kliv`) och avstigningen får aldrig ändra farten i ett hugg, och en smäll kastar aldrig vagnen bakåt. Prov: `node test/kor.mjs dalbana nojesfaltet`. Sedan kommer ett pariserhjul som bär en över toppen.
 - **Nattemporia** (`src/nattemporia.js`) är **borttagen ur spelet** och gömd med `GOMDA` i `src/banor.js`. Fallet ligger på dess plats. Så fungerade den: neonbokstäver som bara bär när de lyser, ljuskronor, nattvakter med ficklampor, hiss till taket.
 - **Skuggslottets utseende**: mörkblå slottssal med färgade glasfönster och röd matta. `FONSTER` är fönstrens form och glas, och används både i väggen och i golvets spegling. Speglingen räknas ut i golvets shader (`golv`), så inget ritas två gånger. `uKung` säger var kungen är, så att golvet lyser rött runt honom. Han är röd när han är arg (`rod` i `src/skuggkung.js`) och svalnar när Lo är fri.
 - **Skuggslottet** (`src/skuggslott.js`): böcker som blir en trappa, pendlar, och bossen. Kungen faller i takt och skickar vågor man hoppar över. När han är yr och platt studsar man på honom, tre gånger. Runda två glider han som en pöl, runda tre faller kristaller. Dör man behåller man träffarna.
