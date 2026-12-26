@@ -115,7 +115,7 @@ export function mansjois(scen) {
     /* i jakten syns den som jagar, och till sist hela isbågen med månen bakom */ kamera: s => J.lage === 'jagar' && J.T > .25 && s.x < LAND2 - 14 ? { x: s.x + .2, d: 5.2, upp: -.1, k: 5 } : (J.lage === 'sprang' || J.lage === 'is' || J.lage === 'jagar') && s.x < LAND2 + 9 ? { x: mix(s.x, LAND2 - 1.5, .6), d: 6.2, upp: 1.5, k: 3 } : null,
     ater() { for (const f of FLAK) helt(f); nollaJakt(); isV = 0; },
     fortsatt(P) { if (P.x < 24) return false; nollaJakt(); for (const f of FLAK) helt(f); const X = P.x > JAKT[0] + 6 ? JAKT[0] - 4 : P.x > 192 ? 194 : P.x > 118 ? 120 : 24; Object.assign(P, { x: X, y: 0, vx: 0, vy: 0, mark: true, dod: 0, p: null, kedja: 0, topp: 0, trygg: X, sikte: null }); return true; },
-    steg(dt, t, P, q) { c = q; KY = q.ky; V.koppla(q); const inp = P.styrX || 0;
+    steg(dt, t, P, q) { c = q; KY = q.ky; V.koppla(q); if (P.mark && !P.p && P.y < -8) Object.assign(P, { mark: false, y: -1, vy: -4 }); /* ingen ska bli stående på sjöns botten */ const inp = P.styrX || 0;
       // ---- skridskorna: man skjuter ifrån, får hög fart och glider långt. Farten bär över den tunna isen ----
       paIs = P.mark && !P.styr && P.dod <= 0 && zon(P.x) && P.y > -9; if (P.fangad) isV = 0; else if (paIs) { const fram = inp && sign(inp) === sign(isV || inp), nere2 = P.y < -2, topp = nere2 ? 8.6 : 10.4, k = !inp ? .32 : fram ? .85 : 2.1; isV = mjuk(isV, inp * topp, k, dt); if (inp && (abs(isV) < 6 || !fram)) isV += sign(inp) * 13 * dt; if (P.vx === 0 && abs(isV) > 1.5 && P.x > MUR - 1.5 && P.x < MUR + 3.5) isV = 0; P.vx = isV; P.fartT = 1; P.broms = 0;
         // stålet låter mot isen, och skären sprutar is
