@@ -104,8 +104,7 @@ export function fallet(scen) {
     kamera: s => st.pa ? { x: CX + (s.x - CX) * .22, y: st.cy, d: 3.9, upp: 0, k: 4 } : null,
     // för provet (test/fallet.mjs): vart ska man sikta härnäst, och är en kudde alldeles under fötterna?
     fallmal: y => { const L = [...RA, ...KU].filter(q => q.y < y && !q.slut).sort((a, b) => b.y - a.y)[0]; return L ? L.x : CX; }, fallkudde: s => KU.some(k => !k.slut && abs(k.x - s.x) < 1.6 && s.y > k.y && s.y - k.y < -s.vy * .10),
-    // glaslådan svävar mitt i schaktet en bit längre ner
-    ladplats: s => { if (!st.pa) return null; let y = s.y - 26; if (y < 24) return null; for (let i = 0; i < 12 && (RADER.some(q => abs(H - q[0] - y) < 5) || SKUGGOR.some(q => abs(H - q[0] - y) < 4) || KUDDAR.some(q => abs(H - q[0] - y) < 3)); i++) y -= 1.5; return [CX, y]; },
+    ladfri: [[KANT, V1 + 1]], // glaslådan står på golvet nedanför sängen, aldrig i schaktet
     // i fallet är systern bredvid i stället för efter, på den sida där det finns plats
     medspelare(f, dt, S) { st.sk = mjuk(st.sk, st.pa ? 1 : 0, st.pa ? 3 : 5, dt); if (st.sk < .01) return; if (abs(S.x - CX) > 1.2) st.sida = S.x > CX ? -1 : 1; st.sx = mjuk(st.sx, st.sida, 2.6, dt); f.x = mix(f.x, S.x + st.sx * 1.45, st.sk); f.y = mix(f.y, S.y + .35 + .18 * sin(st.t * 1.7), st.sk); if (st.pa) { f.vx = S.vx; f.dir = S.dir; f.vy = S.vy; f.mark = false; f.z = -.55; } },
     akt: vem => { if (!st.pa) return null; const a = vem === 'alma', u = clamp(-(S0?.vy || 0) / 9), t = st.t, dyk = a && S0?.vem === 'alma' && S0.hall && S0.vy < -9.5; return { vand: (S0.dir > 0 ? 1 : -1) * (a ? .62 : .5), volt: S0.vem === 'luna' && S0.glid && !a ? 0 : u * (dyk ? 1.5 : (a ? .62 : .46) + .10 * sin(t * 1.6 + (a ? 0 : 2))) }; } },
