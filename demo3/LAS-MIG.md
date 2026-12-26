@@ -283,14 +283,14 @@ Kartan finns i två delar i `src/karta.js`: Malmö och drömlandet (`src/kartdro
 
 ## Mardrömsvärlden
 
-De tre sista banorna delar `src/mardkit.js` (himmel, golv, studsnoder, takt, återstarter). `src/skuggkung.js` är kungen och buren.
+De två sista banorna delar `src/mardkit.js` (himmel, golv, studsnoder, takt, återstarter). `src/skuggkung.js` är kungen och buren.
 
 - **Nöjesfältet** (`src/nojesfalt.js`): karusellhästar i takt, åktur i berg- och dalbana (`SP` är spåret, `GLAPP` och `BOM` hindren) och ett pariserhjul som bär en över toppen.
-- **Nattemporia** (`src/nattemporia.js`): neonbokstäver som bara bär när de lyser, ljuskronor, nattvakter med ficklampor, hiss till taket.
+- **Nattemporia** (`src/nattemporia.js`) är **borttagen ur spelet** och gömd med `GOMDA` i `src/banor.js`. Efter Nöjesfältet kommer Skuggslottet, och kartan har fyra öar. Så fungerade den: neonbokstäver som bara bär när de lyser, ljuskronor, nattvakter med ficklampor, hiss till taket.
 - **Skuggslottets utseende**: mörkblå slottssal med färgade glasfönster och röd matta. `FONSTER` är fönstrens form och glas, och används både i väggen och i golvets spegling. Speglingen räknas ut i golvets shader (`golv`), så inget ritas två gånger. `uKung` säger var kungen är, så att golvet lyser rött runt honom. Han är röd när han är arg (`rod` i `src/skuggkung.js`) och svalnar när Lo är fri.
 - **Skuggslottet** (`src/skuggslott.js`): böcker som blir en trappa, pendlar, och bossen. Kungen faller i takt och skickar vågor man hoppar över. När han är yr och platt studsar man på honom, tre gånger. Runda två glider han som en pöl, runda tre faller kristaller. Dör man behåller man träffarna.
 
-Prov: `node test/kor.mjs mardslut nojesfaltet|nattemporia|skuggslottet` spelar banan från början till slut.
+Prov: `node test/kor.mjs mardslut nojesfaltet|skuggslottet` spelar banan från början till slut.
 
 Tredje kartan (`src/kartmard.js`, direkt med `#mardkarta`). Hålet efter Konserten leder dit, och en ring bredvid Konserten på drömkartan. `BYGGDA` säger hur många av banorna som finns, resten av öarna är låsta.
 
@@ -357,7 +357,6 @@ Ingen bana ska gå att klara genom att bara hålla åt höger. `KRAV` i `src/ban
 - **Hemskärmen:** `manifest.webmanifest`, `ikon-*.png` och `sw.js`. Finns det nät hämtas alltid den nya sidan, annars används den sparade. Körs bara på github.io och localhost. Test: `/demo3/` över http, stäng av nätet, ladda om.
 - **Utmana en kompis** (`utmaning.js`): spöket packas i länken (`?u=bana.data`, ett till två tusen tecken). Knappen sitter på kartans kort. Test: `node test/kor.mjs lank godis`.
 - **Dagens utmaning** (`dagens.js`): en bana man klarat och ett mål, lika hela dagen. 40 till 100 mynt beroende på dagar i rad. Test: `karta5 skolgard`.
-- **Fotoläge** (`foto.js`): i pausen. Miner och poser står överst i filen. Test: `duofoto skolgard`.
 - **Två spelare** (`duo.js`): i pausen. Den som är längst fram är spelets `S`, den andra har en egen `Spelare`. I vagnar, vatten, svingar och på cykeln följer hon med som vanligt. Bara ledaren tar skada och träffar bossar. Test: `duo glass`.
 - **Vispen** (`vispen.js`): bossen på Bakverken. Test: `vispen bakverk`.
 
