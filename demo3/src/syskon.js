@@ -11,10 +11,10 @@ export function syskon(scen, plats) {
   let data = null; const L = plats.map(([vem, x, z, skala, sida], i) => ({ vem, x, z, skala, sida, i, f: null, T: i * .37, lage: 'vantar', S: { mark: true, vx: 0, vy: 0, max: 5, dir: 1, skala, titta: 0, vind: 0 } })), mitt = plats.reduce((a, q) => a + q[1], 0) / plats.length;
   const bygg = () => { data = packa(); for (const q of L) { q.f = new Flicka(q.vem, data[q.vem], scen); q.f.g = null; q.f.pos.set(q.x, 0, q.z); } };
   let traffat = 0, glad = 0; const syns = v => { for (const q of L) if (q.f && q.f.mesh.visible !== v) q.f.mesh.visible = v; };
-  bygg(); syns(false); /* packas upp när banan laddas, så att det inte rycker mitt i spelet */
+  bygg(); let varm = 4; /* packas upp när banan laddas och ritas med i de första bilderna, så att det inte rycker mitt i spelet */
   return { L, get traffat() { return traffat; }, nolla() { traffat = glad = 0; for (const q of L) q.lage = 'vantar'; }, nyttMaterial() { for (const q of L) q.f?.nyttMaterial(); },
-    steg(dt, t, S, q0, cyklar) { const d = S.x - mitt, nara = abs(d) < 34; if (!nara) { syns(false); return; } syns(true);
-      if (!traffat && q0?.spelar && abs(d) < 2.4 && S.dod <= 0) { traffat = 1; glad = 2.2; q0.ljud.heja?.(); for (const q of L) q0.P.gnistor(q.x, 1.5 * q.skala, 7, i_(q.i), 3); } glad = max(0, glad - dt);
+    steg(dt, t, S, q0, cyklar) { const d = S.x - mitt, nara = abs(d) < 34; if (!nara) { if (varm > 0) varm--; else syns(false); return; } syns(true);
+      if (!traffat && q0?.spelar && abs(d) < 2.4 && S.dod <= 0) { traffat = 1; glad = 2.2; q0.ljud.heja?.(); for (const q of L) q0.P.gnistor(q.x, 1.5 * q.skala, 7, i_(q.i), 3); } glad = max(0, cyklar ? min(glad, .15) - dt : glad - dt);
       for (const q of L) { q.T += dt; const f = q.f, u = q.S, dx = S.x - q.x, bort = cyklar && dx > 2; q.lage = glad > 0 ? 'jubel' : bort && dx < 30 ? 'hejda' : abs(dx) < 17 ? 'vinkar' : 'vantar'; const pojke = q.vem === 'lillebror';
         u.pose = q.lage === 'jubel' ? jubel(q.i % 2 === 0, q.T) : q.lage === 'vantar' ? vila(q.i % 2 === 0, q.T) : vinka(q.T, pojke ? 1 : q.lage === 'hejda' ? .15 : .45, bort ? -q.sida : q.sida); u.snabb = q.lage === 'vantar' ? 6 : 13; u.vandMot = max(-.78, min(.78, dx * .16)); u.glad = q.lage !== 'vantar'; u.min = q.lage === 'jubel' || q.lage === 'vinkar' ? 'glad' : '';
         const h = q.lage === 'jubel' ? .20 : pojke && q.lage !== 'vantar' ? .09 : 0; f.pos.set(q.x, h * abs(sin(q.T * 6)), q.z); f.uppdatera(dt, u); } } };
