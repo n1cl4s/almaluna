@@ -156,7 +156,7 @@ const FILM = {
   lysskog: { foljDimma: 1, dis: { styrka: .12 }, lov: { pa: 0 }, stral: { farg: [.39, .96, 1], styrka: .14 }, solHimmel: [.07, .12, -1], bloom: { troskel: .55, styrka: .09 }, vinjett: { styrka: .50, farg: [.10, .16, .22] }, grade: { gronTillRod: 0 } },
   mansjo: { foljDimma: 1, dis: { styrka: .15 }, lov: { pa: 0 }, stral: { farg: [.58, .81, 1], styrka: .05 }, solHimmel: [.12, .09, -1], bloom: { troskel: .55, styrka: .09 }, vinjett: { styrka: .60, farg: [.16, .30, .50] }, grade: { gronTillRod: 0 } },
   klockgrotta: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.39, .69, 1], styrka: .14 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
-  molnriket: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .72, .34], styrka: .16 }, bloom: { troskel: .8, styrka: .035 }, grade: { gronTillRod: 0 } },
+  molnriket: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .62, .22], styrka: .06 }, bloom: { troskel: .8, styrka: .035 }, grade: { gronTillRod: 0 } },
   svamptrippen: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.58, 1, .87], styrka: .20 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
   konsert: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { pa: 0 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
   skuggstad: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { pa: 0 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
