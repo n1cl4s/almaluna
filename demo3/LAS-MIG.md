@@ -103,7 +103,9 @@ Materialet (`src/figurmaterial.js`) har två nivåer. Telefonen får mjukt ljus 
 
 - `src/energi.js`: varje tjej har egen kraft och egna hjärtan. Båda syns hela tiden, den man spelar är störst. Man börjar varje bana med två hjärtan (`HSTART`) och kan ha högst sex (`HMAX`).
 - **Fyra hjärtan att hämta per bana** läggs ut av `byggHj` i `src/main.js`, på platser där det annars ligger en stjärna, så att de alltid går att nå. En bana kan bestämma själv med `bana.hjartan = [[x, y], …]`. Den man spelar just då får hjärtat.
-- **Hundra samlade ger ett nytt liv**: räknaren uppe till vänster visar det man samlar (stjärnor, mynt, ljus), aldrig hoppoängen, och hjärtat bredvid fylls på. Vid 100 (`LIV` i `src/main.js`) blir det ett hjärta till, eller så kommer systern tillbaka om hon är borta. Räknaren följer med mellan banorna (`alma3d-samlat`), men börjar man om en bana gäller det man hade när den började. Prov: `node test/kor.mjs liv skolgard`.
+- **Hundra samlade ger ett nytt liv**: räknaren uppe till vänster visar det man samlar (stjärnor, mynt, ljus), aldrig hoppoängen, och hjärtat bredvid fylls på. Vid 100 (`LIV` i `src/main.js`) blir det ett hjärta till, eller så kommer systern tillbaka om hon är borta. Räknaren följer med mellan banorna (`alma3d-samlat`), men börjar man om en bana gäller det man hade när den började. Prov: `node test/kor.mjs liv lysskog`.
+- **Mynt ger inget liv** (banor med `pengar: true`): de sparas bara i plånboken, och räknaren visar vad som finns där.
+- **Bokstäverna på Skolgården**: första och sista ligger på vägen. Den andra ligger på en gren över lyktan vid x 316, den tredje i ett tomt klassrum: stanna framför den öppna dörren vid biblioteket (x 500). Prov: `node test/kor.mjs skolan skolgard`.
 - **Lika mycket att samla överallt** (`src/samla.js`): banorna lägger ut stjärnor som vanligt, och sedan glesas de ut eller fylls på till antalet i `MAL`, 110 till 200 per bana. Lägger man till en bana skriver man in den där. Där det är pengar blir färre mynt värda mer (`bana.kr`), så att tröjorna och biljetterna fortfarande går att köpa.
 - **Två glaslådor per bana** (`LADOR`): missar man den första står den andra en bra bit längre fram. Är båda slut visar systerns ruta en stjärna, och då är det bara ett nytt liv som hämtar henne.
 - **Svimma**: när kraften är slut vinglar hon och lägger sig ner (`svimma` i `src/poser.js`). Med hjärtan kvar vaknar hon med full kraft. Annars tar systern över tills glaslådan är krossad, och då kommer hon tillbaka med ett hjärta. Är båda slut börjar banan om.
@@ -151,11 +153,19 @@ På kartan flyttas tjejerna till närmaste fria ruta om de hamnar där det inte 
 
 `#dev` sist i adressen, eller fem snabba tryck på tassräknaren på kartan, slår av och på det (`src/dev.js`). Alla banor är öppna, och knappen DEV på kartan visar en lista där man startar vilken bana som helst eller byter karta. Framsteg, mål, mynt, gömda nattglim och spöken sparas inte så länge det är på.
 
+## Fart och skimmer
+
+Springer Alma åt samma håll i mer än 2 sekunder ökar hon mjukt till 24 % högre fart (`loptakt` i `src/spelare.js`, bara på riktig mark: på små och rörliga plattformar och efter studsar är farten den vanliga) och får ett ljusband efter sig (`src/skimmer.js`). Bandet börjar bakom ryggen och ligger aldrig över henne. Hoppen räknas på medelfarten i varje steg, så att de blir lika höga i 60, 90 och 120 Hz.
+
+## Dimdjungeln
+
+`src/dimdjungel.js` ligger mellan Svamptrippen och Konserten: trumstubbar, lianblad som pendlar, nafsblommor som slår upp på vartannat slag, Urdjuret som vaknar och lyfter tjejerna, kronblommor och templets stenar. Prov: `node test/kor.mjs dimdjungel dimdjungel`.
+
 ## Berättelsen: Lo
 
 Katten Lo är den röda tråden, och den berättas utan ord (`src/lo.js`, `SCENER`).
 
-1. **Skolgården**: Lo springer före, jagar en ljusprick och ramlar ner i en portal.
+1. **Skolgården**: Lo springer före ända till skolklockan (`SKOLVAGEN`). När lektionen är slut är han borta, och på Skateparken säger Luna "Vart tog Lo vägen?". Det är det enda som sägs om honom.
 2. **Extreme Zone**: tjejerna ramlar igenom på samma sätt.
 3. **Konserten**, sist i Drömlandet: de ser Lo precis framför målet, men han ramlar vidare till Mardrömsvärlden.
 4. **Skuggslottet**, sista banan i Mardrömsvärlden: där sitter han i en bur hos Skuggkungen. I slutet av Nattemporia ser man kungen flyga iväg med buren. När Lo är fri blir kungen liten, och alla tre lyfts upp till Hemresan (`upp` i `main.js`), som slutar på Malmös karta (`NER`).
@@ -328,6 +338,12 @@ Ingen bana ska gå att klara genom att bara hålla åt höger. `KRAV` i `src/ban
 - **Fotoläge** (`foto.js`): i pausen. Miner och poser står överst i filen. Test: `duofoto skolgard`.
 - **Två spelare** (`duo.js`): i pausen. Den som är längst fram är spelets `S`, den andra har en egen `Spelare`. I vagnar, vatten, svingar och på cykeln följer hon med som vanligt. Bara ledaren tar skada och träffar bossar. Test: `duo glass`.
 - **Vispen** (`vispen.js`): bossen på Bakverken. Test: `vispen bakverk`.
+
+## Tajmingen syns på kroppen
+
+Missade tryck visas inte med text: `Flicka.fel()` och `ljud.tock()` säger om det var för tidigt eller för sent. Kombon får inte lägga till nya saker på banorna.
+
+`flicka.js` lånar sina tillfälliga vektorer med `L_()`. De gäller bara till nästa `uppdatera`. Det som ska sparas måste vara en egen `V()`.
 
 ## Leta lösa trådar
 

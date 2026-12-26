@@ -116,6 +116,8 @@ TEMAN.bakverk = { ...TEMAN.godis, fog: '#d8f0e4', sol: '#fff0cc', fyll: '#c8e4ff
 TEMAN.planen = { ...TEMAN.skatepark };
 // Mörkskogen: turkos natt med magenta och glöd
 TEMAN.morkskogen = { ...TEMAN.godis, fog: '#1a4a5a', sol: '#b8e8ff', fyll: '#8a7aff', shaft: '#7affe0', partikel: { f: ['#3af0d0', '#ffb53a', '#8a6aff'], pol: '#c8fff0' } };
+// Dimdjungeln: gryning i grönt, turkost dis och guld
+TEMAN.dimdjungel = { ...TEMAN.godis, fog: '#5aa89a', sol: '#fff0c8', fyll: '#7ae0cc', shaft: '#ffe6a0', partikel: { f: ['#ffe27a', '#4af0d0', '#ff8ab0'], pol: '#fff6d8' } };
 // Nöjesfältet: magenta natt med glödlampor
 TEMAN.nojesfaltet = { ...TEMAN.godis, fog: '#5a1a4a', sol: '#ffd0b0', fyll: '#c07aff', shaft: '#ff9ac0', partikel: { f: ['#ffc02a', '#ff5a8a', '#5ad0ff'], pol: '#ffe0f0' } };
 // Nattemporia: guld och bärnsten i mörkret
@@ -166,6 +168,7 @@ const FILM = {
   nattemporia: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .78, .4], styrka: .10 }, bloom: { troskel: .6, styrka: .07 }, vinjett: { styrka: .55, farg: [.26, .16, .22] }, grade: { gronTillRod: 0 } },
   skuggslottet: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.72, .56, 1], styrka: .10 }, bloom: { troskel: .6, styrka: .07 }, vinjett: { styrka: .5, farg: [.20, .16, .40] }, grade: { gronTillRod: 0 } },
   hemresan: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .8, .6], styrka: .08 }, bloom: { troskel: .7, styrka: .05 }, vinjett: { styrka: .35, farg: [.26, .2, .3] }, grade: { gronTillRod: 0 } },
+  dimdjungel: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .82, .48], styrka: .24 }, bloom: { troskel: .75, styrka: .04 }, grade: { gronTillRod: 0 } },
   morkskogen: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.35, 1, .85], styrka: .16 }, bloom: { troskel: .6, styrka: .06 }, vinjett: { styrka: .5, farg: [.20, .30, .50] }, grade: { gronTillRod: 0 } },
   sockervadd: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .72, .50], styrka: .30 }, bloom: { styrka: .026 }, grade: { gronTillRod: 0 } },
   pirat: { dis: { fjarr: [.87, .39, .19], sol: [1.25, .62, .24] }, stral: { farg: [1, .48, .16] }, grade: { gronTillRod: 0 } },
@@ -180,7 +183,7 @@ const starkare = f => { const G = { ...STANDARD.grade, ...f.grade }, B = { ...ST
 for (const id in FILM) { const t = TEMAN[id], f = TEMAN[id].film = starkare(FILM[id]); t.solI *= 1.16; t.fyllI *= .84; if (f.over?.solI) f.over = { ...f.over, solI: f.over.solI * 1.12 }; }
 
 // Mellantonen bakom flickorna (film.js): [färg], hur mycket, och hur stark ljuskanten på kläderna är. Banor som saknas syns de redan bra på
-const BAK = { konsert: [[.20, .075, .27], .46, .5], nattemporia: [[.34, .17, .10], .52, .5], nojesfaltet: [[.30, .10, .36], .42, .45], skuggslottet: [[.17, .12, .42], .40, .45], morkskogen: [[.06, .25, .25], .38, .35], klockgrotta: [[.09, .18, .40], .36, .4], lysskog: [[.07, .26, .28], .34, .3], mansjo: [[.08, .20, .36], .30, .3], skuggstad: [[.17, .10, .34], .26, .35],
+const BAK = { konsert: [[.20, .075, .27], .46, .5], nattemporia: [[.34, .17, .10], .52, .5], nojesfaltet: [[.30, .10, .36], .42, .45], skuggslottet: [[.17, .12, .42], .40, .45], dimdjungel: [[.10, .30, .24], .26, -.2], morkskogen: [[.06, .25, .25], .38, .35], klockgrotta: [[.09, .18, .40], .36, .4], lysskog: [[.07, .26, .28], .34, .3], mansjo: [[.08, .20, .36], .30, .3], skuggstad: [[.17, .10, .34], .26, .35],
   bakverk: [[.40, .20, .09], .52, -.85], sockervadd: [[.46, .13, .30], .44, -.85], svamptrippen: [[.10, .30, .36], .36, -.6], emporia: [[.30, .22, .16], .26, -.6], molnriket: [[.18, .30, .55], .26, -.6], glass: [[.20, .34, .52], .22, -.6] };
 for (const id in BAK) { const [farg, styrka, kant] = BAK[id]; TEMAN[id].film = { ...TEMAN[id].film, bak: { farg, styrka } }; TEMAN[id].kant = kant; }
 

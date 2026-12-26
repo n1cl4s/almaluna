@@ -1,7 +1,7 @@
 // Lika mycket att samla på alla banor. Hundra samlade är ett nytt liv, så antalet bestämmer hur mycket hjälp en bana ger.
 // Banorna lägger ut sina stjärnor längs hoppen som vanligt, och här glesas de ut eller fylls på till MAL. De svåra banorna har lite fler än de lätta.
 const { abs, min, max, round, floor, hypot, sqrt } = Math;
-export const MAL = { skolgard: 180, skatepark: 110, emporia: 170, cykel: 170, xzone: 170, godis: 130, choklad: 130, glass: 130, sockervadd: 140, bakverk: 140, lysskog: 200, mansjo: 180, klockgrotta: 170, molnriket: 200, svamptrippen: 200, konsert: 160, skuggstaden: 150, morkskogen: 160, nojesfaltet: 160, nattemporia: 160, skuggslottet: 170 };
+export const MAL = { skolgard: 180, skatepark: 110, emporia: 170, cykel: 170, xzone: 170, godis: 130, choklad: 130, glass: 130, sockervadd: 140, bakverk: 140, lysskog: 200, mansjo: 180, klockgrotta: 170, molnriket: 200, svamptrippen: 200, dimdjungel: 160, konsert: 160, skuggstaden: 150, morkskogen: 160, nojesfaltet: 160, nattemporia: 160, skuggslottet: 170 };
 // jämnt utspridda val ur en lista
 const jamnt = (L, n) => Array.from({ length: min(n, L.length) }, (_, i) => L[floor((i + .5) / min(n, L.length) * L.length)]);
 // färre: en del bågar försvinner helt och resten blir glesare, så att de som är kvar fortfarande visar vägen
@@ -23,4 +23,5 @@ function fyll(s, mal, b) {
 export function samla(b, id) {
   if (b.samlad || !MAL[id] || !b.stjarnor?.length) return; b.samlad = 1; const n = b.stjarnor.length, mal = MAL[id];
   b.stjarnor = n > mal ? glesa(b.stjarnor, mal) : fyll(b.stjarnor, mal, b); b.kr = b.pengar ? max(1, round(n / b.stjarnor.length)) : 1; // färre mynt är värda mer, så att pengarna räcker till samma saker
+  if (b.fasta) b.stjarnor.push(...b.fasta); // det som alltid ska ligga kvar, till exempel mynten i klassrummet
 }
