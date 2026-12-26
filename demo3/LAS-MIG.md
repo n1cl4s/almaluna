@@ -134,6 +134,7 @@ På kartan flyttas tjejerna till närmaste fria ruta om de hamnar där det inte 
 - **Skärpan**: banan ritas i färre punkter än skärmen har (`pr`), och filmens sista steg räknar fram skärmens egna punkter (`skarp` i `src/film.js`). Varje kant följs i sin riktning och det som är nära vässas en aning. `SPEL.pr = 1.4` provar en lägre upplösning. Jämna ytor hoppar över den dyra uträkningen. Vad enheten orkar sparas under besöket (`alma3d-takt`), så att nästa bana börjar där den förra slutade.
 - **Grafiken görs klar i förväg** (`src/forvarm.js`): hela banan ritas en gång bakom startbilden, även det dolda, så att shaders och bilder inte skapas mitt i spelet. Nästa bana görs klar lite i taget medan resultatet visas. Shaders måste göras klara mot filmens yta (`kompilera` i `src/film.js`), annars görs de om.
 - **Inga ryck av grafiken** (`src/forvarm.js`): `skuggSmulor` gör klart alla varianter av skuggornas shader innan banan börjar, och `enOmgang` ser till att genomskinliga nät och tyg ritas i en omgång. Annars bygger three.js om materialet varje bild. Byts ett material mitt i spelet måste det ha `forceSinglePass: true` själv.
+- **Godislandets utseende** (`src/godismaterial.js`): himmel, sockervaddsmoln och kulisser målas en gång på en duk när banan byggs (`himmel`, `kuliss`, formerna i `FORM`), så att de är billiga att rita. `HIMMEL` har färgerna per bana, `solRikt` i `teman.js` säger varifrån solen lyser. Lakrits (`LAKRITS`, `LROD`) är fara och används bara på det som gör ont. Inget strössel i luften: konfetti bara vid kombo, mål, hemligheter och bossar.
 - **Kartan**: trycker man Spela utan att stå i en ring går de själva till nästa banas ring (`gaTillNasta` i `src/karta.js`), och stjärnan hoppar. Ingen text.
 - **Tappad grafik**: tar telefonen tillbaka grafiken pausas spelet och fortsätter när den är åter. Kommer den inte inom 2,5 sekunder laddas samma bana om, högst en gång per 20 sekunder.
 - **Tjejernas skuggor** ritas från en enklare form (`src/skugglod.js`). Själva figurerna är oförändrade.
@@ -379,6 +380,12 @@ Missade tryck visas inte med text: `Flicka.fel()` och `ljud.tock()` säger om de
 ## Svamptrippen är lugn
 
 Allt målas med `skala()` i `src/tripp.js`. Skogen håller sig i de två första, svala skalorna. Den varma (`ACC = 1`, `acc: 1` i `trippM`) finns **bara på det man studsar på, står på eller följer**. `lugn` säger hur mycket av mönstret som är kvar. Högst ett ansikte i bild, och det sover tills tjejerna är nära (`sovande` i `svampliv.js`). Inga ansikten på blommor eller i bakgrunden, och inga ögon bakom flickornas huvuden. Bilder: `X=10,142:2.1,826 node test/kor.mjs designbild svamptrippen`, `BYT=1` för Lunas värld. På snigeln sitter de grensle (`grensla` i `poser.js`), test: `snigel svamptrippen`.
+
+## Fokus i Svamptrippen
+
+`src/fokus.js`. När man landar gungar, vrids och glider hela bilden lite, och efter knappt sju sekunder ligger banan still (`HALL`, `LAGG`). Bilden ska alltid vara **skarp och ha banans egna färger**: en tidigare version med speglade ringar var för kladdig. Man kan springa hela tiden, och runt flickan är det nästan stilla. Sedan kommer korta, svagare inslag (`INSLAG`), en gång var per genomspelning: listan `[x, sekunder]` i `fokus([...])` i `svamp.js`, och ett när Svampdrottningen blir glad. Lugna effekter och bildnivån `av` stänger av det. Det flyttar bara var bilden hämtas, så lägg inte till fler läsningar per punkt. Prov: `NIVA=mellan node test/kor.mjs fokus svamptrippen`.
+
+Bruset i `tripp.js` (`n1`) läses ur en färdig bild (`uBrus`) i stället för att räknas ut i varje punkt. Det gör bakgrundslagren lättare på telefonen.
 
 ## Leta lösa trådar
 
