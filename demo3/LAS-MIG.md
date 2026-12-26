@@ -512,4 +512,5 @@ Syskonen på Cykelturen ropar "heja heja" när de möts och en gång till när t
 - Tassarna bestämmer: `ben` räknar ut knän och armbågar från var foten står. Takten följer farten (`kliv`), så att tassarna inte glider. Upp till ungefär 1,5 går han, från 3,4 galopperar han (`G`).
 - **Inga morrhår, och inga streck på kinderna som ser ut som morrhår.** Användaren ville det.
 - Se på honom i studion: `LO({ fart, still, luft, vy, vrid }, [[kamera], [blick]], 1)`.
+- Han springer `NARA` framför tjejerna och stannar på en ledig plats intill (`ledig`) när de stannar. Avståndet står i `src/lo.js`.
 - Prov: `node test/kor.mjs lo skolgard`, `node test/kor.mjs hemresa skuggslottet`.
