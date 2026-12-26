@@ -1,0 +1,38 @@
+name: demo3 – bygge och smoke-test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'demo3/**'
+      - '.github/workflows/demo3.yml'
+  pull_request:
+    paths:
+      - 'demo3/**'
+      - '.github/workflows/demo3.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo3-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: demo3/package-lock.json
+      - name: Installera byggberoenden
+        run: npm ci --prefix demo3
+      - name: Bygg spelets bundle
+        run: npm run build --prefix demo3
+      - name: Kör webbläsarfria smoke-tester
+        run: npm test --prefix demo3
