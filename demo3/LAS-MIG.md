@@ -389,6 +389,14 @@ Missade tryck visas inte med text: `Flicka.fel()` och `ljud.tock()` säger om de
 
 Tjejernas kraft ligger till vänster, bokstäverna i mitten, och det man samlat, hjärtat som fylls, klockan och paus till höger. Allt ligger i `#hud` i `sida.html`. `node test/kor.mjs hud skolgard` kollar tre skärmbredder och säger till om något krockar eller hamnar utanför.
 
+## Kraften, ansatsen och nära ögat
+
+- `energi.hojd()` säger hur högt hon hoppar: 5 % högre med full kraft, 8 % lägre på rött. `ben()` i `spelare.js` lägger på det. Farten rörs aldrig, och studsar på musikbanorna följer takten som förut. Kombotrötthet och låg kraft tar tillsammans högst 14 % av höjden (`LAGST`).
+- `orka` i `flicka.js` (`hallning`) gör ryggen rak eller hängig efter kraften.
+- Ansatsen (`ansats` i `flicka.js`) syns bara: hoppet startar på samma bild som förut, men fötterna ritas kvar på marken i en tiondel.
+- `src/naraogat.js`: den som snuddar förbi en fara får 8 kraft. Gäller allt i `bana.hot` och `bana.farliga`.
+- Prov: `node test/kor.mjs kraft skolgard`, och `KRAFT=.92 node test/kor.mjs krav <bana>` för låga hopp hela vägen. `krav` säger "inga fel" även när spelaren inte hinner i mål, så läs raden om den ovana spelaren.
+
 ## Målvakten
 
 `src/malvakt.js` har poserna och `malvakt` i `verktyg/forma.js` formen: Almas kropp med kort rufsigt hår och handskar. Han räddar enligt `nar()` i `fotbollsplan.js`, så utseendet ändrar inte hur svårt det är. Bilder: `node test/kor.mjs malvakt planen`. Hur ofta det blir mål: `node test/kor.mjs planen planen`.
