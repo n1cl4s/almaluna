@@ -9,6 +9,7 @@ const SPRINT = .24; // så mycket snabbare blir hon
 const G = 29.5, KANTTID = .14, NIVA = .26;
 const FART = 1.2; // så länge behåller man extra fart efter en rutschkana, en studs eller en gunga
 const MAGNET = 2.0, VILA = .9; // hur fort farten rättas mot nästa studs, och hur länge man får stå på marken innan kombon räknas in
+const ANSATS = 2.8; // meter att springa på innan kanten, efter ett fall
 export const PERFEKT = .16; // så här många sekunder före eller efter nedslaget räknas trycket som perfekt
 const SMAL = .045, SVAR = 5.5;
 // Tröttheten, som i Tony Hawk 2: varje perfekt studs tar på krafterna hos den som hoppar, och hoppen blir kortare. Systern vilar så länge, så ett systerkast ger nya krafter.
@@ -112,6 +113,11 @@ export class Spelare {
     H.u = min(1, H.u + dt / KLATTRA); const ss = (a, b) => { const t = clamp((H.u - a) / (b - a)); return t * t * (3 - 2 * t); }; this.arm = H.u; /* först häver hon sig på händerna, sedan kommer benen upp */ const hav = KROPP - .80; this.y = y + hav * ss(0, .52) + (topp - y - hav) * ss(.56, .96); this.x = x + (e + H.d * .5 - x) * ss(.36, .94);
     if (H.u >= 1) { this.hang = null; this.arm = 0; this.hangVila = .2; this.mark = true; this.p = p; this.y = p ? p.yAt(clamp(this.x, p.x0, p.x1)) : this.b.mark(this.x); this.vx = sign(inp) === H.d ? H.d * 3 : 0; this.markhopp = 0; this.sedanLand = 9; this.buf = 0; this.minnsFast(p); }
   }
+  // Hur långt in från kanten hon landar när hon kastas tillbaka. På själva kanten gled den som höll åt höger rakt ut igen, innan hon hann trycka
+  enBitIn(f) {
+    const p = f.p, m = this.b.mark; if (p) { if (!p.studs && p.typ !== 'gunga' && p.x1 - p.x0 < 1e3) f.x = max(min(f.x, p.x1 - ANSATS), min(f.x, (p.x0 + p.x1) / 2)); return f; }
+    const y = m(f.x); for (let d = .2; d <= ANSATS; d += .2) if (m(f.x + d) < y - 1.5) { const x = f.x - (ANSATS - d); if (abs(m(x) - y) < 1 && x > this.b.minX) f.x = x; break; } return f;
+  }
   // Ett fall: hon försvinner ut ur bild (NER sekunder) och slungas sedan upp igen dit hon senast stod
   fanga(p) {
     const ner = min(this.vy, -11), sid = this.vx * .5;
@@ -120,12 +126,12 @@ export class Spelare {
     if (f.p && (f.p.x1 - f.p.x0 > 1e3 || abs(f.p.x0) > 1e4 || hojd(f) < p.y0 + .4)) { const n = (this.b.studsvag || []).filter(q => q.p && q.p.studs && q.y > p.y0 + .6 && q.x < this.x + 6).at(-1); f = n ? { p: n.p, x: n.x } : this.narmastMark(p.y0); }
     // studsande mark räknas inte som något man stått på, så det senaste kan ligga långt bak: ta då det närmaste
     if (abs(f.x - this.x) > 18) { const n = this.narmastMark(p.y0); if (abs(n.x - this.x) < abs(f.x - this.x) - 6) f = n; }
-    if (f.p && f.p.studs) f.x = (f.p.x0 + f.p.x1) / 2; const lang = abs(f.x - this.x); this.fangad = { f, t: 0, T: clamp(.55 + lang * .035, .6, 1.1), x: this.x, y: p.y0, hojd };
+    if (f.p && f.p.studs) f.x = (f.p.x0 + f.p.x1) / 2; f = this.enBitIn({ p: f.p, x: f.x }); const lang = abs(f.x - this.x); this.fangad = { f, t: 0, T: clamp(.55 + lang * .035, .6, 1.1), x: this.x, y: p.y0, hojd };
     this.sikte = null; this.kontakt = null; this.topp = this.kedja = this.markhopp = this.slit.alma = this.slit.luna = 0; /* i nätet hinner de vila */ this.hoppat = this.glid = false; this.dyk = 0; this.vx = this.vy = 0; this.mark = false; this.p = null; this.buf = 0; this.voltT = 0; this.kastad = false; this.egenT = 0; this.sistNod = null;
     Object.assign(this.fangad, { ner: NER, sid, y0: p.y0, plan: p, T: this.fangad.T + .15 }); this.vy = ner; this.h.faller?.(this);
   }
   /** Från ett fall som banan själv märkt: upp ur djupet (x, y) till där hon står nu */
-  kastUpp(x, y) { const f = { p: this.p, x: this.x }, m = this.b.mark, y1 = this.y; this.fangad = { f, t: 0, T: clamp(.72 + abs(f.x - x) * .03, .75, 1.35), x, y: min(y1 - 5, max(y, y1 - 9)), y0: -2.9, hojd: q => q.p ? q.p.yAt(clamp(q.x, q.p.x0, q.p.x1)) : m(q.x) }; Object.assign(this, { x, y: this.fangad.y, vy: 5, mark: false, p: null }); }
+  kastUpp(x, y) { const f = this.enBitIn({ p: this.p, x: this.x }), m = this.b.mark, y1 = this.y; this.fangad = { f, t: 0, T: clamp(.72 + abs(f.x - x) * .03, .75, 1.35), x, y: min(y1 - 5, max(y, y1 - 9)), y0: -2.9, hojd: q => q.p ? q.p.yAt(clamp(q.x, q.p.x0, q.p.x1)) : m(q.x) }; Object.assign(this, { x, y: this.fangad.y, vy: 5, mark: false, p: null }); }
   aterkast(dt) {
     const F = this.fangad; if (F.ner > 0) { F.ner -= dt; this.vy = max(this.vy - 34 * dt, -24); this.y += this.vy * dt; this.x += F.sid * dt; this.mark = false; this.p = null; if (F.ner <= 0) { F.x = this.x; F.y = this.y; this.h.fangad?.(this, F.plan); } return; } if (this.borta(F.f)) F.f = this.stodFast && !this.borta(this.stodFast) ? this.stodFast : this.narmastMark(F.y0); const f = F.f; F.t += dt; const u = clamp((F.t - .10) / F.T), y1 = F.hojd(f) + .55, x1 = f.p && f.p.typ === 'gunga' ? (f.p.x0 + f.p.x1) / 2 : f.x, topp = max(F.y, y1) + 1.6, h = topp - (F.y + (y1 - F.y) * .5);
     this.dir = x1 < this.x - .05 ? -1 : this.dir; this.x = F.x + (x1 - F.x) * u; this.y = F.y + (y1 - F.y) * u + 4 * h * u * (1 - u) * .9; this.vx = 0; this.vy = u < .5 ? 5 : -5; this.volt = -u * 6.283; this.mark = false; this.p = null;
