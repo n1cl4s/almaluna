@@ -15,6 +15,7 @@ export const PLATS = {
   xzone: { b: [['bandpass', 480, .9, .018, .27, .4]], h: [['sorl', 1.3, .018], ['barn', 4, .032], ['klirr', 8, .014]] },
   ljustrad: { b: SKOG, h: [['syrsa', 1.8, .014], ['ugla', 9, .036], ['lov', 5, .026]] },
   lysskog: { b: [['bandpass', 360, .6, .020, .06, .5]], h: [['syrsa', 1.9, .013], ['groda', 6, .030], ['klocka', 8, .013], ['ugla', 15, .026]] },
+  mansjois: { b: [['bandpass', 700, .6, .026, .06, .7]], h: [['vindil', 7, .030], ['klocka', 9, .010], ['val', 22, .024]] },
   mansjo: { b: [['lowpass', 420, .6, .040, .12, .55]], h: [['bubbla', 2.6, .034], ['val', 15, .030]] },
   klockgrotta: { b: [['bandpass', 190, .8, .034, .05, .5]], h: [['droppe', 1.7, .050], ['vindil', 11, .024]] },
   molnriket: { b: [['bandpass', 620, .8, .030, .09, .7], ['bandpass', 1500, 1.4, .008, .13, .9]], h: [['vindil', 4.5, .036], ['fagel', 12, .020]] },
