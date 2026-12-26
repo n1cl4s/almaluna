@@ -166,5 +166,5 @@ export class Spelare {
     if (this.mark && !this.p && !vatten) this.trygg = this.x; else if (this.mark && this.p && !this.p.stock && this.p.typ !== 'gunga' && !vatten) this.trygg = this.x;
     if (this.mark && !this.rutsch && !(simma && this.simma)) { this.steg += abs(this.vx) * dt; if (this.steg > (this.kryp ? .6 : 1.42)) { this.steg = 0; if (abs(this.vx) > 1) this.h.steg(this); } }
   }
-  ater() { this.sikte = null; this.fangad = this.snall = this.kontakt = null; this.x = this.trygg; this.y = this.b.mark(this.x); this.p = null; let b = null; for (const p of this.b.plattor) if (!p.studs && this.x >= p.x0 && this.x <= p.x1 && p.yAt(this.x) > this.y && p.tryggY === undefined && this.b.tunnel.x0 > this.x | this.b.tunnel.x1 < this.x) b = p; this.vx = this.vy = 0; this.mark = true; this.dod = 0; }
+  ater() { this.sikte = null; this.fangad = this.snall = this.kontakt = null; this.x = this.trygg; this.y = this.b.mark(this.x); this.p = null; this.vx = this.vy = 0; this.mark = true; this.dod = 0; }
 }
