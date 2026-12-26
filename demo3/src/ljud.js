@@ -174,6 +174,8 @@ export const ljud = {
   inkassera(n) { if (n >= 4) this.sank(.45, .35 + min(n, 16) * .04); this.sp(t => { const L = stege(t, 64), m = min(n, 16), d = .036; smack(t, .22); for (let i = 0; i < m; i++) ton(f(L[i]), t + .06 + i * d, .035, .055, 'square', ut); const e = t + .1 + m * d; [6, 7, 9].forEach((q, i) => marimba(L[q], e + i * .05, .17, .5)); ton(f(L[9]), e, .7, .05, 'triangle'); ton(f(L[11]), e + .05, .7, .035, 'sine'); bongo(e, 220, .24); if (n >= 10) publik(e, 1.1, .10); }); },
   // kombon tappad: skivan stannar
   // svimma: en mjuk vissling som sjunker ihop och en dämpad duns när hon lägger sig. vakna: tre ljusa toner uppåt
+  // faller ut ur bild: en ton som sjunker bort
+  faller() { this.sp(t => { ton(660, t, .46, .08, 'triangle', ut, 170); sus(t + .05, .35, .07, 1800, 300, .8); }); },
   svimma() { this.sank(.35, 1.5); this.sp(t => { ton(720, t, .75, .07, 'triangle', ut, 250); ton(726, t, .75, .05, 'sine', klangTill, 250); sus(t + .74, .16, .12, 420, 160, .8); ton(120, t + .74, .22, .16, 'sine', ut, 58); [0, 1, 2].forEach(i => marimba(91 - i * 2, t + 1.0 + i * .15, .05, .5)); }); },
   vakna() { this.sp(t => { const L = stege(t, 67); [0, 2, 4, 7].forEach((q, i) => marimba(L[q], t + i * .07, .17, .5)); ton(f(L[7] + 12), t + .26, .7, .05, 'sine', klangTill); }); },
   // hjärtat: två hjärtslag och en varm klang
