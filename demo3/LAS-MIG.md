@@ -76,6 +76,7 @@ Materialet (`src/figurmaterial.js`) har två nivåer. Telefonen får mjukt ljus 
 - Ögonspringans mått står på två ställen som måste vara lika: `oU`/`oN` i `verktyg/forma.js` och `OGA` i `figurmaterial.js`. Irisens storlek är `IRIS`.
 - Kläder: Alma har fotbollströja och långa vita strumpor. Luna har svart hoodie **utan tryck** och svarta, vida mjukisbyxor med mudd. Skorna är i egen design: Alma har svarta fotbollsskor med vita dobbar och en stjärna, Luna svarta sneakers med tunn sula med en måne. Formen ligger i `verktyg/forma.js`, färg och mönster i `src/figurmaterial.js`. Bilder i spelet: `node test/kor.mjs klader skolgard`.
 - **Ingen ljus kant på hårtopparna**: `hTopp` i `src/figurmaterial.js` släcker kantljus och spegling i topparna och längs slingornas kanter. Lägger du till nytt ljus på håret ska det gångras med `hTopp`.
+- **Duken får aldrig ha hål**: på bildnivån `av` ritas banan rakt på duken, och halvgenomskinliga strån och löv släpper då igenom sidans ljusblå bakgrund. `tat()` i `main.js` fyller igen den, och `uHelt` tar bort halva strån när kantutjämning saknas.
 - Almas hår är svart med bruna toppar. Lösa strån (`stra` i `flicka.js`) tonar bort på håll så att de inte flimrar.
 - Jämför med förebilden i fotostudion: `node verktyg/bygg.js studio` och `window.STUDIO`.
 - Kör `node verktyg/forma.js` och sedan `node verktyg/bygg.js` efter ändringar i formen.
@@ -114,7 +115,7 @@ Materialet (`src/figurmaterial.js`) har två nivåer. Telefonen får mjukt ljus 
 - **Bokstäverna på Skolgården**: första och sista ligger på vägen. Den andra ligger på en gren över lyktan vid x 316, den tredje i ett tomt klassrum: stanna framför den öppna dörren vid biblioteket (x 500). Prov: `node test/kor.mjs skolan skolgard`.
 - **Lika mycket att samla överallt** (`src/samla.js`): banorna lägger ut stjärnor som vanligt, och sedan glesas de ut eller fylls på till antalet i `MAL`, 110 till 200 per bana. Lägger man till en bana skriver man in den där. Där det är pengar blir färre mynt värda mer (`bana.kr`), så att tröjorna och biljetterna fortfarande går att köpa.
 - **Två glaslådor per bana** (`LADOR`): missar man den första står den andra en bra bit längre fram. Är båda slut visar systerns ruta en stjärna, och då är det bara ett nytt liv som hämtar henne.
-- **Svimma**: när kraften är slut vinglar hon och lägger sig ner (`svimma` i `src/poser.js`). Med hjärtan kvar vaknar hon med full kraft. Annars tar systern över tills glaslådan är krossad, och då kommer hon tillbaka med ett hjärta. Är båda slut börjar banan om.
+- **Svimma**: när kraften är slut vinglar hon och lägger sig ner (`svimma` i `src/poser.js`). Med hjärtan kvar vaknar hon med full kraft. Annars tar systern över tills glaslådan är krossad, och då kommer hon tillbaka med ett hjärta. Är båda slut åker man till kartan och får börja om banan från början (`snabbtHem` i `main.js`). Sparplatserna (`fortsatt`) används därför inte längre.
 
 ## Hinder och vem man är
 
@@ -179,7 +180,7 @@ Berättas nästan helt utan ord. Det enda som sägs är de två replikerna sist 
 3. **Godislandet**: halvt verklighet och halvt dröm, en dröm man inte vill vakna ur.
 4. **Drömlandet**: mystiskt och vackert. **Mardrömslandet**: deras största rädslor. Mammas vissling (`mamma` i `src/ljud.js`) hörs när kungen är besegrad.
 5. **Skuggslottet**: Skuggkungen vaktar vägen hem. När han är besegrad blir han liten, tjejerna är snälla mot honom och gallret framför hålet i taket öppnas (`utvagen`).
-6. **Slutet** (`src/hemresa.js`, `#hemresan`): upp i samma godisbutik, ut genom Entrés dörrar, och där är mamma. Repliker, kram och Malmös karta.
+6. **Slutet** (`src/hemresa.js`, `#hemresan`): upp i samma godisbutik, ut genom Entrés dörrar, och där är mamma. Alla tre springer mot varandra och kramas, replikerna kommer i kramen, och sedan öppnas Malmös karta. Kramens poser: `MAMMAPOSER` i `src/mamma.js`.
 
 **Mamma** skulpteras i `verktyg/forma.js` (`mamma`), målas i `figurmaterial.js` och har sina poser i `src/mamma.js`. Hon packas upp först i slutet. Prov: `godisbutik xzone`, `lo skolgard`, `hemresa skuggslottet`.
 
@@ -396,9 +397,9 @@ Allt målas med `skala()` i `src/tripp.js`. Skogen håller sig i de två första
 ## Fall och kanthäng
 
 - **Fall**: faller man ner i ett stup står kameran kvar (`overStup` i `main.js`), hon försvinner ut ur bild (`NER` i `spelare.js`), tappar **ett helt hjärta** (`tappaLiv`) och slungas upp dit hon senast stod. Man ska aldrig se var hon landar, som i Donkey Kong. Det gäller både banor med nät (`fanga`, `aterkast`) och banor som ropar `q.fall()` (Svamptrippen, Molnriket: `S.faller`, `kastUpp`). `nat` i `KRAV` säger bara att banan har ett nät; talet kostar inget längre. På sista hjärtat svimmar hon när hon är tillbaka, och systern tar över.
-- **Kanthäng**: når händerna precis kanten hänger hon kvar (`kantNara`, `grip`, `hangSteg` i `spelare.js`) med systern på ryggen. Framåt eller hopp klättrar upp, bakåt släpper. `GREPP` säger hur nära man måste vara. Bara fasta plattor och markkanter med tomt under, aldrig mitt i en perfekt studs och inte med två spelare i olika lägen. Posen heter `kanthang` i `poser.js`. **Händerna ska ligga på kanten**: `greppYta` i `main.js` mäter den synliga ytan en gång när hon får tag, och `s.kant` i `flicka.js` låser händerna där tills benen är uppe. Prov: `node test/kor.mjs kanthand svamptrippen` (skriver avståndet i meter).
+- **Kanthäng**: når händerna precis kanten hänger hon kvar (`kantNara`, `grip`, `hangSteg` i `spelare.js`) med systern på ryggen. Framåt eller hopp klättrar upp, bakåt släpper. `GREPP` säger hur nära man måste vara. **Bara på klippkanter (banans mark) vid stup man dör av**, aldrig på svampar, moln eller andra plattor och aldrig över vatten. Aldrig heller mitt i en perfekt studs och inte med två spelare i olika lägen. Posen heter `kanthang` i `poser.js`. **Händerna ska ligga på kanten**: `greppYta` i `main.js` mäter den synliga ytan en gång när hon får tag, och `s.kant` i `flicka.js` låser händerna där tills benen är uppe. Prov: `node test/kor.mjs kanthand svamptrippen` (skriver avståndet i meter).
 - Långt ner i ett stup är kanten en vägg: man lyfts inte längre upp av att hålla framåt.
-- Prov: `node test/kor.mjs fallkant svamptrippen` (`KANT=1` för en markkant) och `node test/kor.mjs hjartan godis`.
+- Prov: `node test/kor.mjs fallkant svamptrippen` och `node test/kor.mjs hjartan godis`.
 
 ## Fokus i Svamptrippen
 

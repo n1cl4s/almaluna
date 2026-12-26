@@ -108,17 +108,19 @@ const ansikte = (c, A) => `float ax = abs(q.x), sx = q.x < 0. ? -1. : 1., fr = s
     vec2 gi = vec2(ax - wi * 1.03, q.y - ${f4(A.mun)} - le * .62); col = mix(col, hy * vec3(.55, .33, .29), .62 * fr * exp(-(pow(gi.x / .0036, 2.) + pow(gi.y / .0052, 2.)))); /* smilgrop */ col = mix(col, hy * vec3(.74, .54, .50), .34 * fr * exp(-(pow(q.x / .015, 2.) + pow((q.y - yl + .0125) / .0032, 2.)))); }
   aoF = mix(aoF, max(aoF, .80), fr);`;
 
+/** 1 när bilden ritas utan kantutjämning: då kan ett strå inte vara halvt genomskinligt, utan är antingen där eller inte. Sätts i main.js */
+export const uHelt = { value: 0 };
 // Ett enda material per flicka: hud, tyg, hår, skor, ögon och mun ritas i samma ljus som banan.
 ANS.malvakt = { ...ANS.alma, W: .0385, up: .0268, ner: .0180, iris: .0228, bryn: .1925 }; sko.malvakt = sko.alma; ANS.mamma = { ...ANS.luna, W: .0350, up: .0196, ner: .0142, iris: .0184, bryn: .1800, mun: .0665, bred: .0410 }; sko.mamma = skoBas('#c46a74', '#f0c8c4', .058) + ` col = mix(col, ${C('#a9d8c8')}, step(bz, -.030) * step(.052, vB.y));`;
 export function figurMaterial(vem, data, ar, slinga = false) {
-  const c = UTSEENDE[vem], D = data.D, full = !!KVAL.figur, kop = vem === 'alma' || vem === 'luna', lunaS = vem === 'luna' || vem === 'mamma', m = full ? new T.MeshPhysicalMaterial({ roughness: .7, metalness: 0, sheen: 1, sheenRoughness: .6 }) : new T.MeshStandardMaterial({ roughness: .7, metalness: 0 }), LA = D.up + D.fo, u = { ...sol, uMun: ar.uMun, uOga: ar.uOga, uAnd: ar.uAnd, uK0: ar.uK0, uK1: ar.uK1, uK2: ar.uK2, uKF: ar.uKF };
+  const c = UTSEENDE[vem], D = data.D, full = !!KVAL.figur, kop = vem === 'alma' || vem === 'luna', lunaS = vem === 'luna' || vem === 'mamma', m = full ? new T.MeshPhysicalMaterial({ roughness: .7, metalness: 0, sheen: 1, sheenRoughness: .6 }) : new T.MeshStandardMaterial({ roughness: .7, metalness: 0 }), LA = D.up + D.fo, u = { ...sol, uMun: ar.uMun, uOga: ar.uOga, uAnd: ar.uAnd, uK0: ar.uK0, uK1: ar.uK1, uK2: ar.uK2, uKF: ar.uKF, uHelt };
   m.onBeforeCompile = s => { s.uniforms.uKantL = kantljus.uKantL; s.uniforms.uKantF = kant.uKantFig; s.uniforms.uKantT = kant.uKantT;
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${slinga ? 'attribute vec4 lo; varying vec4 vLo;' : 'attribute vec4 fx; uniform float uAnd;'} varying vec3 vB; varying vec2 vFx;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvB = position; ${slinga ? 'vLo = lo; vFx = vec2(mix(.70, 1., smoothstep(0., .4, lo.y)) * lo.z, 7.);' : `vFx = vec2(fx.x / 255., fx.y); if (fx.y > 1.5 && (fx.y < 2.5 || fx.y > 7.5)) { // bröstkorgen vidgas när de andas in, magen lite mindre
         float ab = (exp(-pow((position.y - ${f4(D.chest + (D.shY - D.chest) * .42)}) / .098, 2.)) + .42 * exp(-pow((position.y - ${f4(D.spine)}) / .060, 2.))) * (1. - smoothstep(${f4(D.shX * .72)}, ${f4(D.shX * 1.15)}, abs(position.x))) * uAnd; transformed += vec3(position.x * .13, .006, position.z * (position.z > 0. ? .27 : .10)) * ab; }`}`);
     s.fragmentShader = (full ? '#define FULL\n' : '') + s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vB; varying vec2 vFx; ${slinga ? 'varying vec4 vLo;' : ''} uniform vec3 uSol, uKantL, uKantF; uniform vec4 uMun, uOga; uniform vec4 uK0, uK1, uK2; uniform vec3 uKF[7]; uniform float uKantT; float aoF, harF, hudF, tygF, glansF, tunnF, harS; vec3 ogaT, ogaB, ogaV, ogaL;
+      varying vec3 vB; varying vec2 vFx; ${slinga ? 'varying vec4 vLo; uniform float uHelt;' : ''} uniform vec3 uSol, uKantL, uKantF; uniform vec4 uMun, uOga; uniform vec4 uK0, uK1, uK2; uniform vec3 uKF[7]; uniform float uKantT; float aoF, harF, hudF, tygF, glansF, tunnF, harS; vec3 ogaT, ogaB, ogaV, ogaL;
       float h21(vec2 p){ uvec2 q = uvec2(ivec2(p + 4096.5)); uint n = q.x * 1597334673u ^ q.y * 3812015801u; n = (n ^ (n >> 15u)) * 2246822519u; n ^= n >> 13u; return float(n & 0xffffffu) / 16777216.; }
       float brus(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
       float kant(float a, float b, float x){ float w = fwidth(x) * .8 + .0004; return smoothstep(a - w, a + w, x) * (1. - smoothstep(b - w, b + w, x)); } ${slinga || vem === 'malvakt' ? '' : MONSTER}`)
@@ -137,7 +139,7 @@ export function figurMaterial(vem, data, ar, slinga = false) {
       else if (k == 12) { ${vem === 'malvakt' ? vante(D) : ''} }
       ${vem === 'mamma' ? `else if (k == 13) { tygF = 1.; glansF = .95; col = ${C('#f3ead8')} * (.93 + .10 * brus(vB.xy * 420.)) * (1. - .16 * step(.80, fract(vB.y * 130.)) * smoothstep(${f4(D.spine - .085)}, ${f4(D.spine - .100)}, vB.y)); } else if (k == 14) { glansF = .42; col = ${C('#17161a')}; } else if (k == 15) { glansF = .18; col = ${C('#f4e2b8')}; }` : ''}
       else { col = vB.y < .3 ? ${C(!lunaS ? '#ffffff' : '#6a6f7c')} : ${C(c.lace)}; tygF = 1.; ${kop ? 'if (uK2.x > .5 && vB.y < .3) col = vec3(.95);' : ''} }`}
-      diffuseColor.rgb = col;`)
+      ${slinga ? 'if (uHelt > .5) { if (diffuseColor.a < .5) discard; diffuseColor.a = 1.; }' : ''} diffuseColor.rgb = col;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = glansF;').replace('#include <opaque_fragment>', 'outgoingLight = vec3(outgoingLight.r > 0. ? min(outgoingLight.r, 20.) : 0., outgoingLight.g > 0. ? min(outgoingLight.g, 20.) : 0., outgoingLight.b > 0. ? min(outgoingLight.b, 20.) : 0.);\n#include <opaque_fragment>')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += gl; if (uKantL.x + uKantL.z > .001) { float kr = 1. - max(0., dot(normalize(normal), normalize(vViewPosition))); totalEmissiveRadiance += uKantL * (kr * kr * kr * .42 + .05) * (1. - harF) + diffuseColor.rgb * uKantL.z * .45; }') /* svagt under vatten: en stark kant blir vit och taggig */
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
