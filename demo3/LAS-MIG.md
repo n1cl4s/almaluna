@@ -360,6 +360,10 @@ Missade tryck visas inte med text: `Flicka.fel()` och `ljud.tock()` säger om de
 
 Allt målas med `skala()` i `src/tripp.js`. Skogen håller sig i de två första, svala skalorna. Den varma (`ACC = 1`, `acc: 1` i `trippM`) finns **bara på det man studsar på, står på eller följer**. `lugn` säger hur mycket av mönstret som är kvar. Högst ett ansikte i bild, och det sover tills tjejerna är nära (`sovande` i `svampliv.js`). Inga ansikten på blommor eller i bakgrunden, och inga ögon bakom flickornas huvuden. Bilder: `X=10,142:2.1,826 node test/kor.mjs designbild svamptrippen`, `BYT=1` för Lunas värld. På snigeln sitter de grensle (`grensla` i `poser.js`), test: `snigel svamptrippen`.
 
+## Fokus i Svamptrippen
+
+`src/fokus.js`. När man landar är skogen en tunnel av speglade ringar, och skärpan öppnar sig som en iris runt flickan på drygt fem sekunder (`HALL`, `OPPNA`, `R0`). Man kan springa hela tiden. Sedan kommer korta inslag, en gång var per genomspelning: listan `[x, sekunder]` i `fokus([...])` i `svamp.js`, och ett när Svampdrottningen blir glad. Inslagen rör **bara bakgrunden**, som Ruset, och mitten av ringarna hålls lugn så att den inte ser ut som ett mål. Lugna effekter ger bara oskärpa som klarnar och en svag färgton, och på bildnivån `av` syns inget. Prov: `NIVA=mellan node test/kor.mjs fokus svamptrippen` (`LUGN=1` för lugna effekter).
+
 ## Leta lösa trådar
 
 `node test/kor.mjs leta <bana>` springer, hoppar och svävar igenom en bana och skriver var något hackar, hoppar eller hamnar utanför bilden, med plats och vad figuren gjorde. Kör den på alla banor efter ändringar i styrning, kamera eller `folj`. Vagnar, dörrar och straffsparkar på Fotbollsplanen flyttar figurerna med flit och syns också i listan.
