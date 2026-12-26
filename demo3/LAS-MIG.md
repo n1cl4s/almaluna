@@ -71,7 +71,7 @@ Materialet (`src/figurmaterial.js`) har två nivåer. Telefonen får mjukt ljus 
 - Andningen räknas ut i `andas` i `flicka.js`. `puls` stiger när de springer och hoppar och sjunker på några sekunder, och styr hur fort och djupt de andas och om munnen är öppen. `and` (0 tomma lungor, 1 fulla) lyfter axlar, bröst och huvud, och `uAnd` vidgar bröstkorgen i `figurmaterial.js`. De börjar inte leka förrän de har hämtat andan (`systrar.js`).
 - Förebilden är `src/start.png`. Håret (`byggHar` och `harForm` i `flicka.js`) är nio styrkedjor bak och en på varje sida om ansiktet (`locks`) som svänger ihop som en massa. 28 breda lockar (`lockar`) följer kedjorna, med våg (`vag`), svängd topp (`flip`) och fyra stora toppar (`KL`). Slingorna fram (`fram`) hålls bredvid ansiktet. Alma är nästan svart i håret, Luna brun med ljusare toppar.
 - Ögonspringans mått står på två ställen som måste vara lika: `oU`/`oN` i `verktyg/forma.js` och `OGA` i `figurmaterial.js`. Irisens storlek är `IRIS`.
-- Kläder: Alma har fotbollströja och långa vita strumpor. Luna har svart hoodie **utan tryck** och bruna, vida mjukisbyxor med mudd. Skorna är i egen design: Alma har svarta fotbollsskor med vita dobbar och en stjärna, Luna svarta sneakers med tunn sula med en måne. Formen ligger i `verktyg/forma.js`, färg och mönster i `src/figurmaterial.js`. Bilder i spelet: `node test/kor.mjs klader skolgard`.
+- Kläder: Alma har fotbollströja och långa vita strumpor. Luna har svart hoodie **utan tryck** och svarta, vida mjukisbyxor med mudd. Skorna är i egen design: Alma har svarta fotbollsskor med vita dobbar och en stjärna, Luna svarta sneakers med tunn sula med en måne. Formen ligger i `verktyg/forma.js`, färg och mönster i `src/figurmaterial.js`. Bilder i spelet: `node test/kor.mjs klader skolgard`.
 - Almas hår är svart med bruna toppar. Lösa strån (`stra` i `flicka.js`) tonar bort på håll så att de inte flimrar.
 - Jämför med förebilden i fotostudion: `node verktyg/bygg.js studio` och `window.STUDIO`.
 - Kör `node verktyg/forma.js` och sedan `node verktyg/bygg.js` efter ändringar i formen.
@@ -372,6 +372,12 @@ Missade tryck visas inte med text: `Flicka.fel()` och `ljud.tock()` säger om de
 ## Svamptrippen är lugn
 
 Allt målas med `skala()` i `src/tripp.js`. Skogen håller sig i de två första, svala skalorna. Den varma (`ACC = 1`, `acc: 1` i `trippM`) finns **bara på det man studsar på, står på eller följer**. `lugn` säger hur mycket av mönstret som är kvar. Högst ett ansikte i bild, och det sover tills tjejerna är nära (`sovande` i `svampliv.js`). Inga ansikten på blommor eller i bakgrunden, och inga ögon bakom flickornas huvuden. Bilder: `X=10,142:2.1,826 node test/kor.mjs designbild svamptrippen`, `BYT=1` för Lunas värld. På snigeln sitter de grensle (`grensla` i `poser.js`), test: `snigel svamptrippen`.
+
+## Fokus i Svamptrippen
+
+`src/fokus.js`. När man landar gungar, vrids och glider hela bilden lite, och efter knappt sju sekunder ligger banan still (`HALL`, `LAGG`). Bilden ska alltid vara **skarp och ha banans egna färger**: en tidigare version med speglade ringar var för kladdig. Man kan springa hela tiden, och runt flickan är det nästan stilla. Sedan kommer korta, svagare inslag (`INSLAG`), en gång var per genomspelning: listan `[x, sekunder]` i `fokus([...])` i `svamp.js`, och ett när Svampdrottningen blir glad. Lugna effekter och bildnivån `av` stänger av det. Det flyttar bara var bilden hämtas, så lägg inte till fler läsningar per punkt. Prov: `NIVA=mellan node test/kor.mjs fokus svamptrippen`.
+
+Bruset i `tripp.js` (`n1`) läses ur en färdig bild (`uBrus`) i stället för att räknas ut i varje punkt. Det gör bakgrundslagren lättare på telefonen.
 
 ## Leta lösa trådar
 

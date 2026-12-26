@@ -3,7 +3,7 @@ const C = h => { const c = new T.Color(h); return `vec3(${c.r.toFixed(4)},${c.g.
 const f4 = v => { const s = v.toFixed(4); return s; };
 const UTSEENDE = {
   alma: { skin: '#e0a27c', blush: '#d8604e', hair: '#130e0f', hairHi: '#3d3734', topp: '#6a4430', iris: '#331a0c', iris2: '#5e3517', brynL: '1.0', lip: '#cf7468', pants: '#17181d', sock: '#f6f6f3', shoe: '#17181d', sole: '#f4f5f8', lace: '#eef0f2' },
-  luna: { skin: '#dfa480', blush: '#d6624f', hair: '#28170f', hairHi: '#5e3c28', topp: '#5e3c28', iris: '#331a0c', iris2: '#5c3417', brynL: '.9', lip: '#c87468', pants: '#74523b', sock: '#f6f6f3', shoe: '#17181d', sole: '#33363f', lace: '#fbfbfb' },
+  luna: { skin: '#dfa480', blush: '#d6624f', hair: '#28170f', hairHi: '#5e3c28', topp: '#5e3c28', iris: '#331a0c', iris2: '#5c3417', brynL: '.9', lip: '#c87468', pants: '#24252c', sock: '#f6f6f3', shoe: '#17181d', sole: '#33363f', lace: '#fbfbfb' },
 };
 UTSEENDE.malvakt = { ...UTSEENDE.alma, skin: '#e2a680', blush: '#d8705a', hair: '#2a180e', hairHi: '#6a4428', topp: '#6a4428', pants: '#1c2a44', sock: '#b8f02e', shoe: '#17181d' };
 export const sol = { uSol: { value: new T.Vector3(.5, .7, .5).normalize() } }, kantljus = { uKantL: { value: new T.Vector3() } }; // kantljus runt flickorna, tänds i vatten och mörker så att de syns
