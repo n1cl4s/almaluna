@@ -329,9 +329,9 @@ Ingen bana ska gå att klara genom att bara hålla åt höger. `KRAV` i `src/ban
 - **Två spelare** (`duo.js`): i pausen. Den som är längst fram är spelets `S`, den andra har en egen `Spelare`. I vagnar, vatten, svingar och på cykeln följer hon med som vanligt. Bara ledaren tar skada och träffar bossar. Test: `duo glass`.
 - **Vispen** (`vispen.js`): bossen på Bakverken. Test: `vispen bakverk`.
 
-## Kombon i världen
+## Tajmingen syns på kroppen
 
-`src/kombospar.js`: varje perfekt studs får blommor att slå ut på marken, och när kombon tar slut går en våg bakåt längs vägen. Ett ritanrop, färger per värld i `PALETT`. Missade tryck visas inte med text: `Flicka.fel()` och `ljud.tock()` säger om det var för tidigt eller för sent. Test: `kombospar skolgard`.
+Missade tryck visas inte med text: `Flicka.fel()` och `ljud.tock()` säger om det var för tidigt eller för sent. Kombon får inte lägga till nya saker på banorna.
 
 `flicka.js` lånar sina tillfälliga vektorer med `L_()`. De gäller bara till nästa `uppdatera`. Det som ska sparas måste vara en egen `V()`.
 
