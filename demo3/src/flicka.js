@@ -131,7 +131,7 @@ export class Flicka {
     else if (s.glid) { m = glida(this.t); yaw = .95; }
     else if (!s.mark) { m = luft(A, s.vy, n, this.tidLuft); yaw = 1; snabb = this.tidHopp < .16 ? 26 : 11; }
     else if (s.broms) { m = BROMSA; yaw = 1.15; snabb = 24; this.ph = .1; }
-    else if (n > .04) { const g = ss(.1, .95, n); this.ph += dt * fart / mix(1.5, A ? 2.75 : 3.15, g); m = spring(A, this.ph, g); if (n < .22) { const v = vila(A, this.t), u = ss(.04, .22, n); for (let i = 0; i < N; i++) m[i] = mix(v[i], m[i], u); } yaw = mix(.85, 1.16, g); snabb = mix(30, 46, g); }
+    else if (n > .04) { const g = ss(.1, .95, n); this.ph += dt * fart / mix(1.5, A ? 2.40 : 2.72, g); m = spring(A, this.ph, g); if (n < .22) { const v = vila(A, this.t), u = ss(.04, .22, n); for (let i = 0; i < N; i++) m[i] = mix(v[i], m[i], u); } yaw = mix(.85, 1.16, g); snabb = mix(30, 46, g); }
     else { this.tv = (this.tv || 0) + dt; m = vila(A, this.t, this.tv); if (s.dir < 0) m = spegla(m); yaw = .62; hjalte = 1; }
     if (s.mark && this.tidLand < .34 && !s.rutsch && !s.kryp && !s.simma && !s.skate) { /* ner fort, hålls kvar 0,08–0,16 s efter hur hårt det var, och upp igen */ const kvar = .04 + .08 + .08 * this.landK, vikt = ss(0, .04, this.tidLand) * (1 - ss(kvar, kvar + .12, this.tidLand)) * this.landK * (1 - .62 * n); m = this.mot(m, vikt); snabb = 34; }
     if (s.tryckt) { m = this.mot(m, min(1, .25 + s.tryckt * .85)); snabb = 60; } // laddar i studsen: knäna viks ihop

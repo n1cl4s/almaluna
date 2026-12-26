@@ -44,14 +44,14 @@ export const malRad = (id, ord = 'ALMA', nya = null) => { const m = MAL[id]; if 
 export function mal(c) {
   let id = '', m = null, har = null, fran = null, bast = 0; const nya = new Set();
   const spara = () => { try { const a = las(); a[id] = har; localStorage.setItem(NYCKEL, JSON.stringify(a)); } catch {} };
-  const klar = (nyckel, falt, text) => { if (!m || har[falt]) return; har[falt] = 1; spara(); nya.add(nyckel); if (text) { c.visa(text); c.fest(); } };
+  const klar = (nyckel, falt, text) => { if (!m || har[falt]) return; har[falt] = 1; spara(); nya.add(nyckel); c.mynt?.(); if (text) { c.visa(text); c.fest(); } };
   return {
     bana(b) { id = b; m = MAL[b]; har = hamta(b); fran = null; nya.clear(); bast = 0; }, nolla() { fran = null; nya.clear(); bast = 0; }, get bast() { return bast; },
     ord() { klar('ord', 'o'); }, kombo(n) { if (n > bast) bast = n; if (m && n >= m.kombo) klar('kombo', 'k', `Kombomålet! ×${n}`); }, slut(p) { if (m && p >= m.poang) klar('poang', 'p'); }, nya,
     // körs varje bildruta. kontakt: flickan rör mark, studs, lian, vatten eller vagn
     steg(S, kontakt) {
       if (!m) return; if (S.dod > 0) { fran = null; return; } if (kontakt) { fran = S.x; return; } if (fran === null) return;
-      m.luckor.forEach(([a, b, namn], i) => { if (fran > a || S.x < b || S.tagenLucka === i + id) return; S.tagenLucka = i + id; fran = null; c.poang(500); const ny = !har.l.includes(i); if (ny) { har.l = [...har.l, i].sort(); spara(); nya.add('lucka'); } c.visa(ny ? `${namn}!  ${min(har.l.length, m.luckor.length)}/${m.luckor.length}` : `${namn}!`); c.fest(); });
+      m.luckor.forEach(([a, b, namn], i) => { if (fran > a || S.x < b || S.tagenLucka === i + id) return; S.tagenLucka = i + id; fran = null; c.poang(500); const ny = !har.l.includes(i); if (ny) { har.l = [...har.l, i].sort(); spara(); nya.add('lucka'); c.mynt?.(); } c.visa(ny ? `${namn}!  ${min(har.l.length, m.luckor.length)}/${m.luckor.length}` : `${namn}!`); c.fest(); });
     },
   };
 }
