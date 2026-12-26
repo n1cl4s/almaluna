@@ -329,6 +329,12 @@ Ingen bana ska gå att klara genom att bara hålla åt höger. `KRAV` i `src/ban
 - **Två spelare** (`duo.js`): i pausen. Den som är längst fram är spelets `S`, den andra har en egen `Spelare`. I vagnar, vatten, svingar och på cykeln följer hon med som vanligt. Bara ledaren tar skada och träffar bossar. Test: `duo glass`.
 - **Vispen** (`vispen.js`): bossen på Bakverken. Test: `vispen bakverk`.
 
+## Leta lösa trådar
+
+`node test/kor.mjs leta <bana>` springer, hoppar och svävar igenom en bana och skriver var något hackar, hoppar eller hamnar utanför bilden, med plats och vad figuren gjorde. Kör den på alla banor efter ändringar i styrning, kamera eller `folj`. Vagnar, dörrar och straffsparkar på Fotbollsplanen flyttar figurerna med flit och syns också i listan.
+
+Systern följer ledarens väg med `cur`, som får stå mellan två lägen. Flytta den aldrig i hela steg per bild: då hackar hon.
+
 ## Att göra senare
 
 - Mynten: i dag kan man samla samma mynt igen genom att spela om banan.
