@@ -161,6 +161,8 @@ På kartan flyttas tjejerna till närmaste fria ruta om de hamnar där det inte 
 
 ## Utvecklarläget
 
+**Tillfälligt syns DEV-knappen alltid på kartan** (`KNAPP` i `src/dev.js`, sätt den till `DEV` när spelet är klart). Listan startar vilken bana som helst och framstegen sparas som vanligt. Knappen "Öppna alla på kartan" slår på det riktiga utvecklarläget, som inte sparar något:
+
 `#dev` sist i adressen, eller fem snabba tryck på tassräknaren på kartan, slår av och på det (`src/dev.js`). Alla banor är öppna, och knappen DEV på kartan visar en lista där man startar vilken bana som helst eller byter karta. Framsteg, mål, mynt, gömda nattglim och spöken sparas inte så länge det är på.
 
 ## Fart och skimmer

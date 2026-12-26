@@ -5,10 +5,12 @@ const NYCKEL = 'alma3d-dev', SPARAS_EJ = /^alma3d-(framsteg|mal|kassa|gomda|spok
 export const vaxlaDev = () => { try { if (localStorage.getItem(NYCKEL)) localStorage.removeItem(NYCKEL); else localStorage.setItem(NYCKEL, '1'); } catch { /* lagringen är låst */ } };
 if (valdBana() === 'dev') { vaxlaDev(); settBana('karta'); }
 export const DEV = !!localStorage.getItem(NYCKEL);
+// TILLFÄLLIGT: DEV-knappen med listan över alla banor syns alltid på kartan, så att ägaren kan prova på mobilen. Framstegen sparas som vanligt. Sätt false när spelet är klart
+export const KNAPP = DEV || true;
 if (DEV && typeof Storage !== 'undefined') { const spara = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (!SPARAS_EJ.test(k)) spara.call(this, k, v); }; }
 
 /** Listan med alla banor. grupper: [[rubrik, [bana, ...], öppna kartan eller null]] */
 export const devLista = (grupper, starta) => { const e = document.createElement('div'); e.id = 'dev'; const knapp = (text, f, k = '') => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; if (k) b.className = k; b.onclick = f; return b; };
-  const topp = document.createElement('header'); topp.append(knapp('Stäng', () => e.classList.remove('pa')), knapp('Slå av utvecklarläget', () => { vaxlaDev(); location.reload(); }, 'av')); e.append(topp);
+  const topp = document.createElement('header'); topp.append(knapp('Stäng', () => e.classList.remove('pa')), knapp(DEV ? 'Lås banorna igen' : 'Öppna alla på kartan', () => { vaxlaDev(); location.reload(); }, 'av')); e.append(topp);
   for (const [namn, banor, karta] of grupper) { const s = document.createElement('section'), h = document.createElement('h2'); h.textContent = namn; if (karta) h.append(knapp('Visa kartan', karta, 'karta')); s.append(h); for (const b of banor) { const q = knapp(b.namn, () => { e.classList.remove('pa'); starta(b.id); }); q.style.setProperty('--c', b.färg); s.append(q); } e.append(s); }
   for (const n of ['pointerdown', 'pointermove', 'wheel', 'keydown']) e.addEventListener(n, v => v.stopPropagation()); return e; };
