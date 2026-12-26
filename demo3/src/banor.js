@@ -1,5 +1,5 @@
 // Äventyrsbanorna: Skolgården + sex egna världar. Varje bana har sin egen form, sina hinder och sin dekor.
-import * as T from 'three'; import { Bygg, laga } from './bygge.js'; import { byggBana } from './bana.js'; const PI = Math.PI, { sin, cos, abs } = Math; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { trad } from './trad.js'; import { pirat } from './pirat.js'; import { xzone } from './xzone.js'; import { djungel } from './gruva.js'; import { emporia } from './resa.js'; import { skog } from './skog.js'; import { mansjo } from './mansjo.js'; import { klockgrotta } from './grotta.js'; import { molnriket } from './moln.js'; import { svamptrippen } from './svamp.js'; import { dimdjungel } from './dimdjungel.js'; import { skateparken } from './skatepark.js'; import { cykelturen } from './cykel.js'; import { konserten } from './konsert.js'; import { skuggstaden } from './skuggstad.js'; import { godisdalen } from './godis.js'; import { chokladfabriken } from './choklad.js'; import { glassberget } from './glass.js'; import { sockervaddsmolnen } from './sockervadd.js'; import { bakverken } from './bakverk.js'; import { morkskogen } from './morkskog.js'; import { nojesfaltet } from './nojesfalt.js'; import { nattemporia } from './nattemporia.js'; import { skuggslottet } from './skuggslott.js'; import { hemresan } from './hemresa.js'; import { stund } from './stund.js'; import { fotbollsplanen } from './fotbollsplan.js';
+import * as T from 'three'; import { godisbutik } from './godisbutik.js'; import { Bygg, laga } from './bygge.js'; import { byggBana } from './bana.js'; const PI = Math.PI, { sin, cos, abs } = Math; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { trad } from './trad.js'; import { pirat } from './pirat.js'; import { xzone } from './xzone.js'; import { djungel } from './gruva.js'; import { emporia } from './resa.js'; import { skog } from './skog.js'; import { mansjo } from './mansjo.js'; import { klockgrotta } from './grotta.js'; import { molnriket } from './moln.js'; import { svamptrippen } from './svamp.js'; import { dimdjungel } from './dimdjungel.js'; import { skateparken } from './skatepark.js'; import { cykelturen } from './cykel.js'; import { konserten } from './konsert.js'; import { skuggstaden } from './skuggstad.js'; import { godisdalen } from './godis.js'; import { chokladfabriken } from './choklad.js'; import { glassberget } from './glass.js'; import { sockervaddsmolnen } from './sockervadd.js'; import { bakverken } from './bakverk.js'; import { morkskogen } from './morkskog.js'; import { nojesfaltet } from './nojesfalt.js'; import { skuggslottet } from './skuggslott.js'; import { hemresan } from './hemresa.js'; import { stund } from './stund.js'; import { fotbollsplanen } from './fotbollsplan.js';
 
 // ---- små dekorsnickerier som återanvänds ----
 function glödsvamp(v, x, z, s = 1, f1 = '#e8457a', lys = '#ff8ad8') { const y = v.markYZ(x, z), B = v.b(x); B.ror(.15 * s, .25 * s, 1.5 * s, '#ffe6d8', 0, laga(x, y + .75 * s, z, 0, 0, (v.r() - .5) * .18), 12); B.lagg(new T.SphereGeometry(1.05 * s, 20, 10, 0, PI * 2, 0, PI * .56).scale(1, .6, .85), f1, 0, laga(x, y + 1.35 * s, z)); for (let i = 0; i < 8; i++) { const az = i * 2.4, el = .35 + .45 * ((i * 3) % 4) / 3, cx = cos(az) * cos(el), cy = sin(el), cz = sin(az) * cos(el); B.klot(s * (.09 + .05 * (i % 3)), '#fff0fa', 0, laga(x + cx * 1.02 * s, y + 1.35 * s + cy * .6 * s, z + cz * .85 * s), 1); } v.glöd(x, y + 1.55 * s, z + .7, 2.0 * s, lys); }
@@ -153,7 +153,8 @@ const ALLA = [
   { id: 'sno', namn: 'Snötopparna', färg: '#7ab4ff', bygg: scen => sno(scen), tema: TEMAN.sno },
   { id: 'oken', namn: 'Öknens pyramider', färg: '#f0b436', bygg: scen => oken(scen), tema: TEMAN.oken },
   { id: 'klock', namn: 'Klocktornet', färg: '#b48cff', bygg: scen => klock(scen), tema: TEMAN.klock },
-  { id: 'xzone', namn: 'Extreme Zone', färg: '#7dffb0', bygg: scen => xzone(scen), tema: TEMAN.xzone, vidare: 'godis' },
+  { id: 'xzone', namn: 'Extreme Zone', färg: '#7dffb0', bygg: scen => xzone(scen), tema: TEMAN.xzone, vidare: 'godisbutik' },
+  { id: 'godisbutik', film: true, namn: 'Godisbutiken', färg: '#ff6fa6', bygg: scen => godisbutik(scen), tema: TEMAN.godisbutik, vidare: 'godis' },
   { id: 'drom', namn: 'Drömmarnas dal', färg: '#ff7ad0', bygg: scen => drom(scen), tema: TEMAN.drom },
   { id: 'lysskog', rus: true, namn: 'Den lysande skogen', färg: '#6ff0ff', bygg: scen => skog(scen), tema: TEMAN.lysskog, vidare: 'mansjo' },
   { id: 'mansjo', namn: 'Månsjön', färg: '#ffe6b0', bygg: scen => mansjo(scen), tema: TEMAN.mansjo, vidare: 'klockgrotta' },
@@ -173,10 +174,9 @@ const ALLA = [
   { id: 'bakverk', rus: 'choklad', namn: 'Bakverken', färg: '#ff9ab8', bygg: scen => bakverken(scen), tema: TEMAN.bakverk, vidare: 'lysskog' },
   { id: 'skuggstaden', rus: true, namn: 'Staden upp och ner', färg: '#e0263a', bygg: scen => stund(scen, skuggstaden(scen), 'skuggstaden'), tema: TEMAN.skuggstad, vidare: 'morkskogen' },
   { id: 'morkskogen', rus: true, namn: 'Mörkskogen', färg: '#3af0d0', bygg: scen => morkskogen(scen), tema: TEMAN.morkskogen, vidare: 'nojesfaltet' },
-  { id: 'nojesfaltet', rus: true, namn: 'Nöjesfältet', färg: '#ff5a8a', bygg: scen => stund(scen, nojesfaltet(scen), 'nojesfaltet'), tema: TEMAN.nojesfaltet, vidare: 'nattemporia' },
-  { id: 'nattemporia', rus: true, namn: 'Nattemporia', färg: '#ffb83a', bygg: scen => stund(scen, nattemporia(scen), 'nattemporia'), tema: TEMAN.nattemporia, vidare: 'skuggslottet' },
+  { id: 'nojesfaltet', rus: true, namn: 'Nöjesfältet', färg: '#ff5a8a', bygg: scen => stund(scen, nojesfaltet(scen), 'nojesfaltet'), tema: TEMAN.nojesfaltet, vidare: 'skuggslottet' },
   { id: 'skuggslottet', rus: true, namn: 'Skuggslottet', färg: '#8a4af0', bygg: scen => skuggslottet(scen), tema: TEMAN.skuggslottet, vidare: 'hemresan' },
-  { id: 'hemresan', film: true, namn: 'Hemresan', färg: '#8886dc', bygg: scen => hemresan(scen), tema: TEMAN.hemresan },
+  { id: 'hemresan', film: true, namn: 'Där är ni ju!', färg: '#8886dc', bygg: scen => hemresan(scen), tema: TEMAN.hemresan },
   { id: 'emporia', namn: 'Emporia', färg: '#e2a83e', bygg: scen => stund(scen, emporia(scen), 'emporia'), tema: TEMAN.emporia, vidare: 'cykel' },
 ];
 // Krav: `nat` = så mycket kraft det kostar att missa och fångas av nätet (då slungas man tillbaka dit man var).
@@ -193,7 +193,6 @@ const KRAV = {
   skuggstaden: { nat: 15 },
   morkskogen: { nat: 18 },
   nojesfaltet: { nat: 20 },
-  nattemporia: { nat: 20 },
   skuggslottet: { nat: 22 },
 };
 for (const b of ALLA) { const K = KRAV[b.id], bygg = b.bygg; if (K) b.bygg = scen => { const L = bygg(scen); if (K.nat !== undefined) L.nat = K.nat; return L; }; }

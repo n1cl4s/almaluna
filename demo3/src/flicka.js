@@ -21,7 +21,7 @@ export class Flicka {
   }
   // ---------- långt hår: få styrkedjor svänger och släpar efter, och breda vågiga lockar följer dem så att håret rör sig som en massa ----------
   byggHar() {
-    const L = this.locks = [], hy = this.d.hy, A = this.A, S = this.SEG = 7, R = this.RAD = 8, rows = this.rows = 17, L0 = A ? .455 : .560, NB = 9;
+    const L = this.locks = [], hy = this.d.hy, A = this.A, S = this.SEG = 7, R = this.RAD = 8, rows = this.rows = 17, L0 = this.vem === 'mamma' ? .600 : A ? .455 : .560, NB = 9;
     const rot = (a, h, r) => V(sin(a) * r, hy + h, -.024 - cos(a) * (r + .010)), ut = a => V(sin(a), 0, -cos(a));
     for (let i = 0; i < NB; i++) { const u = i / (NB - 1) * 2 - 1, a = u * 1.66; L.push({ r: rot(a, .150 - .008 * abs(u), .132), out: ut(a), len: L0 * (1 - .07 * abs(u)), s: u * .8 }); }
     for (const q of [1, -1]) L.push({ r: V(q * .132, hy + .180, .034), out: V(q * .85, 0, .30), len: (A ? .335 : .400) * (q > 0 ? 1 : .94), s: q * .7, fram: q });

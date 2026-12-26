@@ -14,7 +14,6 @@ export const MAL = {
   choklad: { kombo: 7, poang: 3000, luckor: [[131.4, 134.2, 'Bandhoppet'], [152.4, 155.2, 'Pralinsprånget'], [285.6, 288.4, 'Nötskuttet']] },
   godis: { kombo: 9, poang: 5500, luckor: [[208, 212.8, 'Läskhoppet'], [325.2, 328.9, 'Kansprånget'], [349, 352.7, 'Polkaskuttet']] },
   nojesfaltet: { kombo: 8, poang: 4000, luckor: [[225.6, 231.2, 'Spökglappet'], [251.6, 257.8, 'Toppglappet'], [278.6, 284.3, 'Sista glappet']] },
-  nattemporia: { kombo: 7, poang: 3000, luckor: [[20.6, 24.4, 'Guldhoppet'], [97.6, 104.6, 'Neonstarten'], [181.6, 188.2, 'Kronhoppet']] },
   skuggslottet: { kombo: 7, poang: 3000, luckor: [[20.6, 24.4, 'Slottshoppet'], [104.6, 108.4, 'Bokhoppet'], [237.6, 241.6, 'Kristallhoppet']] },
   morkskogen: { kombo: 9, poang: 5500, luckor: [[20.3, 23.6, 'Träsksprånget'], [292.8, 296.4, 'Skuggsprånget']] },
   skuggstaden: { kombo: 9, poang: 5500, luckor: [[30.8, 38.8, 'Neonhoppet'], [127.6, 135.4, 'Taklöparen'], [287.2, 291.8, 'Skuggfintan']] },

@@ -40,7 +40,7 @@ Kartan: `src/karta.js` ritar marken och styrningen, `src/kartstad.js` husen i de
 
 Drömvärlden: `src/skog.js` är första banan (`#lysskog`) med sju delar: gläntan, lila träsket, inne i jätteträdet, rotrutschen, mossjätten, skuggvågen och Nattmalen. `src/skogsliv.js` har fienderna, taggportarna, ljusknopparna, jätten, vågen, slemmet och malen. `DEL` i `skog.js` ger varje del sin färgton. Allt lila slem är farligt; man kommer tillbaka dit man senast stod stadigt.
 
-Extreme Zone slutar med att golvet öppnar sig (`halSteg` i `src/main.js`) och `kapitel()` byter in drömvärlden utan omladdning, med ny himmel och nytt ljus (`bytTema`). Drömmens musik är `dromTakt` i `src/ljud.js`.
+Extreme Zone slutar vid dörren och går över i godisbutiken, där golvet rasar. Andra banor slutar med ett hål (`halSteg` i `src/main.js`) och `kapitel()` byter in drömvärlden utan omladdning, med ny himmel och nytt ljus (`bytTema`). Drömmens musik är `dromTakt` i `src/ljud.js`.
 
 ## Drömvärlden, bana 2: Månsjön
 
@@ -169,18 +169,18 @@ Springer Alma åt samma håll i mer än 2 sekunder ökar hon mjukt till 24 % hö
 
 `src/dimdjungel.js` ligger mellan Svamptrippen och Konserten: trumstubbar, lianblad som pendlar, nafsblommor som slår upp på vartannat slag, Urdjuret som vaknar och lyfter tjejerna, kronblommor och templets stenar. Prov: `node test/kor.mjs dimdjungel dimdjungel`.
 
-## Berättelsen: Lo
+## Berättelsen
 
-Katten Lo är den röda tråden, och den berättas utan ord (`src/lo.js`, `SCENER`).
+Berättas nästan helt utan ord. Det enda som sägs är de två replikerna sist (`REPLIKER` i `src/hemresa.js`).
 
-1. **Skolgården**: Lo springer före ända till skolklockan (`SKOLVAGEN`). När lektionen är slut är han borta, och på Skateparken säger Luna "Vart tog Lo vägen?". Det är det enda som sägs om honom.
-2. **Extreme Zone**: tjejerna ramlar igenom på samma sätt.
-3. **Konserten**, sist i Drömlandet: de ser Lo precis framför målet, men han ramlar vidare till Mardrömsvärlden.
-4. **Skuggslottet**, sista banan i Mardrömsvärlden: där sitter han i en bur hos Skuggkungen. I slutet av Nattemporia ser man kungen flyga iväg med buren. När Lo är fri blir kungen liten, och alla tre lyfts upp till Hemresan (`upp` i `main.js`), som slutar på Malmös karta (`NER`).
+1. **En riktigt bra dag i Malmö.** Lo springer före på Skolgården och följer med till stationen. Han stannar på perrongen när tjejerna tar tåget (`SCENER` i `src/lo.js`). Emporia, cykelturen och Extreme Zone, som stänger.
+2. **Godisbutiken** (`src/godisbutik.js`, `#godisbutik`): nedervåningen på Entré är släckt utom lösgodiset. Tre hopp på jättegodiset: det gungar, golvet knakar, allt rasar. Man kommer inte förbi utan att hoppa.
+3. **Godislandet**: halvt verklighet och halvt dröm, en dröm man inte vill vakna ur.
+4. **Drömlandet**: mystiskt och vackert. **Mardrömslandet**: deras största rädslor. Mammas vissling (`mamma` i `src/ljud.js`) hörs när kungen är besegrad.
+5. **Skuggslottet**: Skuggkungen vaktar vägen hem. När han är besegrad blir han liten, tjejerna är snälla mot honom och gallret framför hålet i taket öppnas (`utvagen`).
+6. **Slutet** (`src/hemresa.js`, `#hemresan`): upp i samma godisbutik, ut genom Entrés dörrar, och där är mamma. Repliker, kram och Malmös karta.
 
-Lo är gjord efter en film av den riktiga katten: gräddvit bengal med bruna moln, randiga ben, randig panna och mörk ringad svans. Formen skulpteras sist i `verktyg/forma.js`, pälsen och rörelserna finns i `src/katt.js`. Står han still ser han sig om, nosar i marken, tittar upp och slingrar med svansen.
-
-Djuret i Mörkskogen är skuggan av en liten mus, inte en katt, så att ingen tror att de hittat Lo för tidigt. Prov: `node test/kor.mjs lo skolgard`.
+**Mamma** skulpteras i `verktyg/forma.js` (`mamma`), målas i `figurmaterial.js` och har sina poser i `src/mamma.js`. Hon packas upp först i slutet. Prov: `godisbutik xzone`, `lo skolgard`, `hemresa skuggslottet`.
 
 ## Klockorna i första världen
 
@@ -275,20 +275,15 @@ Värld 2, bana 6 (`src/konsert.js`). Varje studs landar på ett taktslag i låte
 
 Kartan finns i två delar i `src/karta.js`: Malmö och drömlandet (`src/kartdrom.js`, sex svävande öar). `alma3d-varld` i webbläsarens lagring säger vilken som visas, och `#dromkarta` öppnar drömlandet direkt. Hålet efter Godislandet leder dit. En ö låses upp när banan före är klar, och då växer bron dit fram.
 
-## Hemresan
-
-`src/hemresa.js` (`#hemresan`) är slutet på berättelsen och kommer efter Skuggslottet. Det är mest film (`film: true` i `banor.js` gömmer poäng och mätare): upp ur hålet på Extreme Zone, tåget hem i soluppgången och Lo i korgen. Håller man hopp på tåget går det 2,4 gånger fortare. `lilaTag` i `taget.js` bygger tåget, både här och på vägen till Emporia. När Skuggslottet är klarat följer Lo med på alla kartor (`LO` i `karta.js`). Prov: `node test/kor.mjs hemresa skuggslottet`.
-
 ## Mardrömsvärlden
 
-De tre sista banorna delar `src/mardkit.js` (himmel, golv, studsnoder, takt, återstarter). `src/skuggkung.js` är kungen och buren.
+De två sista banorna delar `src/mardkit.js` (himmel, golv, studsnoder, takt, återstarter). `src/skuggkung.js` är kungen.
 
 - **Nöjesfältet** (`src/nojesfalt.js`): karusellhästar i takt, åktur i berg- och dalbana (`SP` är spåret, `GLAPP` och `BOM` hindren) och ett pariserhjul som bär en över toppen.
-- **Nattemporia** (`src/nattemporia.js`): neonbokstäver som bara bär när de lyser, ljuskronor, nattvakter med ficklampor, hiss till taket.
 - **Skuggslottets utseende**: mörkblå slottssal med färgade glasfönster och röd matta. `FONSTER` är fönstrens form och glas, och används både i väggen och i golvets spegling. Speglingen räknas ut i golvets shader (`golv`), så inget ritas två gånger. `uKung` säger var kungen är, så att golvet lyser rött runt honom. Han är röd när han är arg (`rod` i `src/skuggkung.js`) och svalnar när Lo är fri.
 - **Skuggslottet** (`src/skuggslott.js`): böcker som blir en trappa, pendlar, och bossen. Kungen faller i takt och skickar vågor man hoppar över. När han är yr och platt studsar man på honom, tre gånger. Runda två glider han som en pöl, runda tre faller kristaller. Dör man behåller man träffarna.
 
-Prov: `node test/kor.mjs mardslut nojesfaltet|nattemporia|skuggslottet` spelar banan från början till slut.
+Prov: `node test/kor.mjs mardslut nojesfaltet|skuggslottet` spelar banan från början till slut.
 
 Tredje kartan (`src/kartmard.js`, direkt med `#mardkarta`). Hålet efter Konserten leder dit, och en ring bredvid Konserten på drömkartan. `BYGGDA` säger hur många av banorna som finns, resten av öarna är låsta.
 
