@@ -13,7 +13,7 @@ const HL = new T.Matrix4();
 const MINER = { radd: [1.15, 1.20, .15, .84, .16], oj: [1.45, 1.26, .55, .72, .85], fokus: [-.35, .86, .62, .94, 0], ont: [-.80, .35, -.25, .92, .10] }, LUGN = [.4, 1, 1, 1, 0];
 export class Flicka {
   constructor(vem, data, scen) {
-    this.vem = vem; this.A = vem !== 'luna'; this.kort = vem !== 'alma' && vem !== 'luna'; /* kort hår: det sitter fast på huvudet */ this.d = data; const D = this.D = data.D, B = this.B = data.B; this.uMun = { value: new T.Vector4(1, 0, 1, 0) }; this.uOga = { value: new T.Vector4(0, 0, 1, 0) }; this.uK0 = { value: new T.Vector4() }; this.uK1 = { value: new T.Vector4() }; this.uK2 = { value: new T.Vector4() }; this.uKF = { value: Array.from({ length: 7 }, () => new T.Vector3(1, 1, 1)) }; this.hatten = null; this.hattId = ''; this.uAnd = { value: 0 }; this.scen = scen;
+    this.vem = vem; this.A = vem !== 'luna'; this.kort = vem === 'malvakt' || vem === 'lillebror'; /* kort hår: det sitter fast på huvudet */ this.d = data; const D = this.D = data.D, B = this.B = data.B; this.uMun = { value: new T.Vector4(1, 0, 1, 0) }; this.uOga = { value: new T.Vector4(0, 0, 1, 0) }; this.uK0 = { value: new T.Vector4() }; this.uK1 = { value: new T.Vector4() }; this.uK2 = { value: new T.Vector4() }; this.uKF = { value: Array.from({ length: 7 }, () => new T.Vector3(1, 1, 1)) }; this.hatten = null; this.hattId = ''; this.uAnd = { value: 0 }; this.scen = scen;
     const names = Object.keys(B), bones = this.bones = names.map(() => { const b = new T.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; return b; });
     this.J = Object.fromEntries(names.map(n => [n, V(...data.J[n])])); this.P = names.map(() => V()); this.Q = names.map(() => new T.Quaternion());
     this.mesh = new T.SkinnedMesh(data.g, figurMaterial(vem, data, this)); this.mesh.bind(new T.Skeleton(bones, names.map(n => new T.Matrix4().makeTranslation(...data.J[n].map(v => -v)))), new T.Matrix4());
@@ -23,10 +23,10 @@ export class Flicka {
   }
   // ---------- långt hår: få styrkedjor svänger och släpar efter, och breda vågiga lockar följer dem så att håret rör sig som en massa ----------
   byggHar() {
-    const L = this.locks = [], hy = this.d.hy, A = this.A, S = this.SEG = 7, R = this.RAD = 8, rows = this.rows = 17, L0 = A ? .455 : .560, NB = 9;
+    const L = this.locks = [], hy = this.d.hy, A = this.A, S = this.SEG = 7, R = this.RAD = 8, rows = this.rows = 17, TV = this.vem.startsWith('tvilling'), L0 = TV ? .400 : A ? .455 : .560, NB = 9;
     const rot = (a, h, r) => V(sin(a) * r, hy + h, -.024 - cos(a) * (r + .010)), ut = a => V(sin(a), 0, -cos(a));
     for (let i = 0; i < NB; i++) { const u = i / (NB - 1) * 2 - 1, a = u * 1.66; L.push({ r: rot(a, .150 - .008 * abs(u), .132), out: ut(a), len: L0 * (1 - .07 * abs(u)), s: u * .8 }); }
-    for (const q of [1, -1]) L.push({ r: V(q * .132, hy + .180, .034), out: V(q * .85, 0, .30), len: (A ? .335 : .400) * (q > 0 ? 1 : .94), s: q * .7, fram: q });
+    for (const q of [1, -1]) L.push({ r: V(q * .132, hy + .180, .034), out: V(q * .85, 0, .30), len: (TV ? .300 : A ? .335 : .400) * (q > 0 ? 1 : .94), s: q * .7, fram: q });
     for (const l of L) { l.p = []; l.o = []; for (let k = 0; k <= S; k++) { l.p.push(V()); l.o.push(V()); } l.seg = l.len / S; }
     // lockarna: g vilka kedjor de följer, lf hur långt ner, w och d halva bredden och djupet, inat vilket lager, vag vågens höjd, flip hur mycket toppen svänger ut
     const K = this.lockar = [], oj = i => .5 + .5 * sin(i * 12.9 + (A ? 1 : 4)), bak = (n, h, r, f) => { for (let i = 0; i < n; i++) { const u = i / (n - 1) * 2 - 1, a = u * 1.66; K.push({ g: (u + 1) / 2 * (NB - 1), r: rot(a, h - .010 * abs(u), r), out: ut(a), fas: u * .75 + oj(i) * .5, ...f(i, u) }); } };
