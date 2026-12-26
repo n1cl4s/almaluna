@@ -75,6 +75,7 @@ Materialet (`src/figurmaterial.js`) har två nivåer. Telefonen får mjukt ljus 
 - Förebilden är `src/start.png`. Håret (`byggHar` och `harForm` i `flicka.js`) är nio styrkedjor bak och en på varje sida om ansiktet (`locks`) som svänger ihop som en massa. 28 breda lockar (`lockar`) följer kedjorna, med våg (`vag`), svängd topp (`flip`) och fyra stora toppar (`KL`). Slingorna fram (`fram`) hålls bredvid ansiktet. Alma är nästan svart i håret, Luna brun med ljusare toppar.
 - Ögonspringans mått står på två ställen som måste vara lika: `oU`/`oN` i `verktyg/forma.js` och `OGA` i `figurmaterial.js`. Irisens storlek är `IRIS`.
 - Kläder: Alma har fotbollströja och långa vita strumpor. Luna har svart hoodie **utan tryck** och svarta, vida mjukisbyxor med mudd. Skorna är i egen design: Alma har svarta fotbollsskor med vita dobbar och en stjärna, Luna svarta sneakers med tunn sula med en måne. Formen ligger i `verktyg/forma.js`, färg och mönster i `src/figurmaterial.js`. Bilder i spelet: `node test/kor.mjs klader skolgard`.
+- **Ingen ljus kant på hårtopparna**: `hTopp` i `src/figurmaterial.js` släcker kantljus och spegling i topparna och längs slingornas kanter. Lägger du till nytt ljus på håret ska det gångras med `hTopp`.
 - Almas hår är svart med bruna toppar. Lösa strån (`stra` i `flicka.js`) tonar bort på håll så att de inte flimrar.
 - Jämför med förebilden i fotostudion: `node verktyg/bygg.js studio` och `window.STUDIO`.
 - Kör `node verktyg/forma.js` och sedan `node verktyg/bygg.js` efter ändringar i formen.
