@@ -13,7 +13,7 @@ export const PLATS = {
   godisbutik: { b: [['bandpass', 180, .7, .026, .05, .4]], h: [['klirr', 6, .010], ['droppe', 9, .010]] },
   hemresan: { b: [['bandpass', 300, .5, .024, .06, .4]], h: [['syrsa', 2.4, .012], ['fagel', 7, .026], ['ugla', 14, .024]] },
   xzone: { b: [['bandpass', 480, .9, .018, .27, .4]], h: [['sorl', 1.3, .018], ['barn', 4, .032], ['klirr', 8, .014]] },
-  trad: { b: SKOG, h: [['syrsa', 1.8, .014], ['ugla', 9, .036], ['lov', 5, .026]] },
+  ljustrad: { b: SKOG, h: [['syrsa', 1.8, .014], ['ugla', 9, .036], ['lov', 5, .026]] },
   lysskog: { b: [['bandpass', 360, .6, .020, .06, .5]], h: [['syrsa', 1.9, .013], ['groda', 6, .030], ['klocka', 8, .013], ['ugla', 15, .026]] },
   mansjo: { b: [['lowpass', 420, .6, .040, .12, .55]], h: [['bubbla', 2.6, .034], ['val', 15, .030]] },
   klockgrotta: { b: [['bandpass', 190, .8, .034, .05, .5]], h: [['droppe', 1.7, .050], ['vindil', 11, .024]] },
@@ -29,6 +29,7 @@ export const PLATS = {
   skuggstaden: { b: [['bandpass', 240, .7, .030, .07, .4]], h: [['droppe', 5, .022], ['katt', 16, .022], ['klirr', 7, .014]] },
   morkskogen: { b: [['bandpass', 300, .7, .026, .06, .6]], h: [['ugla', 7, .040], ['knak', 5.5, .024], ['syrsa', 3, .011], ['groda', 11, .024]] },
   nojesfaltet: { b: [['bandpass', 340, .8, .024, .06, .6]], h: [['knak', 4.5, .026], ['vindil', 8, .024], ['ding', 13, .014]] },
+  fallet: { b: [['bandpass', 420, .6, .050, .13, .5], ['bandpass', 1500, .8, .012, .21, .7]], h: [['vindil', 4, .030], ['ding', 11, .014]] },
   skuggslottet: { b: SLOTT, h: [['kedja', 6, .022], ['vindil', 8, .026], ['droppe', 7, .020]] },
   karta: { b: SKOG, h: [['fagel', 3.4, .036], ['barn', 11, .018]] }, drom: { b: SKOG, h: [['syrsa', 2.4, .011], ['klocka', 6, .012]] }, mard: { b: SLOTT, h: [['ugla', 9, .026], ['vindil', 9, .020]] },
 };

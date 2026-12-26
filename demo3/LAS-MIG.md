@@ -91,6 +91,7 @@ Materialet (`src/figurmaterial.js`) har två nivåer. Telefonen får mjukt ljus 
 - Tröttheten, som i Tony Hawk 2: varje perfekt studs tar `ORK` av krafterna hos den som hoppar (`S.slit`, `S.trott`). `trotta` gör studsen lägre och upp till `KORT` meter kortare, men farten framåt är alltid densamma så att det flyter. På musikbanor (`takt`) krymper bara längden, så att studsarna landar på slaget. Tajmingen (`fonster`) krymper från `PERFEKT` mot `SMAL`. Systern vilar, så ett systerkast ger nya krafter. Svetten, flåset och den pulserande bytknappen visar det utan ord. Prov: `node test/kor.mjs kombosvar sockervadd` spelar som nybörjare, vanlig, duktig och perfekt.
 - Inget får stoppa flytet i en kombo: ingen slow motion och inget stopp vid perfekta studsar. Hjälpen att landa (`hjalp`) styr mjukt och får aldrig bromsa in ett hopp. En perfekt studs landar där den siktar, och ligger nästa studs för nära siktar den på den efter.
 - Kameran håller alltid flickorna i bild (`iBild` i `src/main.js`), även när Luna svävar högt. Prov: `node test/kor.mjs ibild skolgard`.
+- **Skumgroparna i Extreme Zone**: man simmar fritt åt alla håll som i Månsjön (`skumsteg` i `src/spelare.js`), och hopp tar en alltid upp. Kuberna viker undan runt flickorna i shadern (`HAL` i `src/xzone.js`). Test: `skumsim xzone`.
 - Landningar (`src/landning.js`): varje bana har sitt underlag (trä, mossa, sten, vatten, socker, vadd, plåt) med eget ljud (`land` och `steg` i `src/ljud.js`) och eget stänk.
 - Fiender går i bitar (`src/bitar.js`, `krossa` i `src/main.js`). Bollar är inga fiender och studsar bara iväg.
 - Ljuset: `starkare` i `src/teman.js` höjer kontrasten lika mycket på alla banor. `src/prickar.js` har eldflugorna, pollenet och ljuskäglorna, med färg per bana.
@@ -116,6 +117,7 @@ Materialet (`src/figurmaterial.js`) har två nivåer. Telefonen får mjukt ljus 
 - **Bokstäverna på Skolgården**: första och sista ligger på vägen. Den andra ligger på en gren över lyktan vid x 316, den tredje i ett tomt klassrum: stanna framför den öppna dörren vid biblioteket (x 500). Prov: `node test/kor.mjs skolan skolgard`.
 - **Lika mycket att samla överallt** (`src/samla.js`): banorna lägger ut stjärnor som vanligt, och sedan glesas de ut eller fylls på till antalet i `MAL`, 110 till 200 per bana. Lägger man till en bana skriver man in den där. Där det är pengar blir färre mynt värda mer (`bana.kr`), så att tröjorna och biljetterna fortfarande går att köpa.
 - **Två glaslådor per bana** (`LADOR`): missar man den första står den andra en bra bit längre fram. Är båda slut visar systerns ruta en stjärna, och då är det bara ett nytt liv som hämtar henne.
+- **Glaslådan står alltid på marken** (`stallLada` i `main.js`), aldrig i luften, på något som rör sig eller mitt i en åktur. Åkturer anges med `ladfri: [[från, till]]` på banan, och då ställs lådan efteråt. Finns ingen mark ställs ingen låda. I Månsjön står den på botten. Prov: `node test/kor.mjs lador skolgard` går igenom alla banor.
 - **Svimma**: när kraften är slut vinglar hon och lägger sig ner (`svimma` i `src/poser.js`). Med hjärtan kvar vaknar hon med full kraft. Annars tar systern över tills glaslådan är krossad, och då kommer hon tillbaka med ett hjärta. Är båda slut åker man till kartan och får börja om banan från början (`snabbtHem` i `main.js`). Sparplatserna (`fortsatt`) används därför inte längre.
 
 ## Hinder och vem man är
@@ -157,6 +159,7 @@ På kartan flyttas tjejerna till närmaste fria ruta om de hamnar där det inte 
 - **Klockorna** spelar nästa ton i `MELODI` för varje studs. `nar` på en klocka säger vad mer som ska hända.
 - **Lunas kör** (`kor`) och **Almas gong** (`gong`): stå still på ringen med rätt syster. Är hon borta får den andra göra det.
 - **Gruvvagnen** (`vagn`): `RALS`, `HAL` (glapp), `BOM` (hoppa) och `HANG` (hoppa inte) i `grotta.js`.
+- **Lysmaskarna** (`MASK` i `grotta.js`): vaknar när tjejerna är nära, och ljuset vandrar sedan från mask till mask mot ett gömt rum. Fyra stråk, ett per rum.
 - **Farofärgen** är giftgrön.
 - **Ståposen** heter `HJALTE` i `src/poser.js`, och vinden i håret (`vi`) sitter i `src/flicka.js`. Efter `VANTA` sekunder (`src/systrar.js`) börjar de med boll och sång.
 
@@ -172,7 +175,18 @@ Springer Alma åt samma håll i mer än 2 sekunder ökar hon mjukt till 24 % hö
 
 ## Dimdjungeln
 
-`src/dimdjungel.js` ligger mellan Svamptrippen och Konserten: trumstubbar, lianblad som pendlar, nafsblommor som slår upp på vartannat slag, Urdjuret som vaknar och lyfter tjejerna, kronblommor och templets stenar. Prov: `node test/kor.mjs dimdjungel dimdjungel`.
+`src/dimdjungel.js` ligger mellan Svamptrippen och Ljusträdets krona: trumstubbar, lianblad som pendlar, nafsblommor som slår upp på vartannat slag, Urdjuret som vaknar och lyfter tjejerna, kronblommor och templets stenar. Prov: `node test/kor.mjs dimdjungel dimdjungel`.
+
+## Ljusträdets krona
+
+`src/ljustrad.js` ligger mellan Dimdjungeln och Konserten: en klättring uppför ett sovande jätteträd som tänds i takt med att man når högre och sedan förblir tänt.
+
+- **En enda höjd styr allt ljus**: `uTand`. `tandbar(material, ...)` lägger tändningen på stammens ådror, kronorna, hyllornas knoppar, kvisthålen och svamparna. Därför kostar det lika lite hur mycket som än lyser. `uFin` är finalen, när man når översta hyllan (norrskenet, molnen, kameran).
+- Banan byggs på `epik.js`: frökapslar som skjuter iväg en (`kanon`), kastblommor, löv som faller, en lian och flygande guldbaggar att studsa på. Lila baggar gör ont, guld hjälper. `E.tyst` stänger av texterna.
+- `torn: true` behövs på allt som är högre än 30 m, annars låser kameran i sidled.
+- Skenen (`sken`) ligger alltid bakom hyllorna, aldrig framför tjejerna.
+- På kartan är trädet mörkt tills `alma3d-framsteg` har `ljustrad`. En ny bana mitt i en värld stänger aldrig öar man redan varit på (`OPPNA` i `karta.js`).
+- Prov: `node test/kor.mjs ljustrad2 ljustrad` klättrar hela vägen upp. `ljustrad` provar varje etapp med en slumpspelare.
 
 ## Berättelsen
 
@@ -272,19 +286,32 @@ Från Emporias tak hoppar systrarna med paraplyet. `hoppar` på banan säger var
 
 Värld 1, bana 4 (`src/cykel.js`), från Hyllie till Värnhem: först till fots över bilar, bänkar och träd, sedan på cykel förbi stadion och genom parken till köpcentret. Där går man in i entréhallen (`entrehall` i `src/gang.js`) och åker rulltrappan till andra våningen, där Extreme Zone ligger. Hoppknappen hoppar och gör en volt i luften, bakåt bromsar.
 
+**Bygget vid stadion** (x 200 till 302): stadion byggs om och cykelvägen går rakt igenom. `STALL` är ställningen man cyklar på (den ingår i `golv`), `STOR` det stora man ska hoppa över (grushögen, containern, skopan). Det står kvar när man kör in i det: en smäll, och sedan studsar man över, så ingen kan fastna. `GRAV` är grävmaskinen, `topp` skopans överkant, som går upp och ner på fyra sekunder. Rampen räcker alltid om man trycker i kanten. Skylten på stadion säger bara STADION, och maskinerna har inga märken. Prov: `node test/kor.mjs bygget cykel`.
+
 ## Konserten
 
 Värld 2, bana 6 (`src/konsert.js`). Varje studs landar på ett taktslag i låten `konsert`. `takt()` på banan ger spelaren musikens klocka, så att hoppen håller takten även om bilden hackar.
 
 ## Drömlandets karta
 
-Kartan finns i två delar i `src/karta.js`: Malmö och drömlandet (`src/kartdrom.js`, sex svävande öar). `alma3d-varld` i webbläsarens lagring säger vilken som visas, och `#dromkarta` öppnar drömlandet direkt. Hålet efter Godislandet leder dit. En ö låses upp när banan före är klar, och då växer bron dit fram.
+Kartan finns i två delar i `src/karta.js`: Malmö och drömlandet (`src/kartdrom.js`, åtta svävande öar). `alma3d-varld` i webbläsarens lagring säger vilken som visas, och `#dromkarta` öppnar drömlandet direkt. Hålet efter Godislandet leder dit. En ö låses upp när banan före är klar, och då växer bron dit fram.
+
+## Fallet
+
+`src/fallet.js` (`#fallet`), bana 4 i mardrömsvärlden, på den plats där Nattemporia låg. Golvet i ett sovrum brister och tjejerna faller 400 meter (`H`) ner i en jättesäng.
+
+- **Styrningen** (`falla`): höger och vänster. Håller man hopp svävar Luna (`SVAV`) och Alma dyker (`DYK`). Inget kräver en viss syster. Medan de faller är `S.vagn` satt, så systerkastet är av och Byt bara byter.
+- **Banan** står i listorna överst i meter från toppen: `RADER` (täta taggrader med en öppning), `SKUGGOR`, `KUDDAR`, `HJ` och `BOK`. Avstånden i sidled krymps med `smal`.
+- **Farofärgen är lila, guld är det man studsar på.** Drömbitarna (`BITAR`) och ögonen i djupet är bara bakgrund.
+- En kudde håller för en studs och blir sedan fjädrar, annars kan man stå och samla poäng för evigt.
+- `kamera().y`, `fritt`, `ladfri`, `startY` och `medspelare` är banans krokar i `main.js`: egen kamerahöjd, ingen automatisk inramning, var ingen glaslåda får stå, hur högt banan börjar, och att systern faller bredvid.
+- Prov: `node test/kor.mjs fallet fallet` (fyra spelare, den som bara håller åt höger ska inte komma ner). `BILD=/tmp/x_` sparar bilder på vägen.
 
 ## Mardrömsvärlden
 
-De två sista banorna delar `src/mardkit.js` (himmel, golv, studsnoder, takt, återstarter). `src/skuggkung.js` är kungen.
+Nöjesfältet, Fallet och Skuggslottet delar `src/mardkit.js` (himmel, golv, studsnoder, takt, återstarter). `src/skuggkung.js` är kungen.
 
-- **Nöjesfältet** (`src/nojesfalt.js`): karusellhästar i takt, åktur i berg- och dalbana (`SP` är spåret, `GLAPP` och `BOM` hindren) och ett pariserhjul som bär en över toppen.
+- **Nöjesfältet** (`src/nojesfalt.js`): karusellhästar i takt, åktur i berg- och dalbana (`SP` är spåret, `GLAPP` och `BOM` hindren). Det är **alltid en enda vagn** där båda sitter (`sits`), och är en syster borta är hennes plats tom. Påstigningen (`kliv`) och avstigningen får aldrig ändra farten i ett hugg, och en smäll kastar aldrig vagnen bakåt. Prov: `node test/kor.mjs dalbana nojesfaltet`. Sedan kommer ett pariserhjul som bär en över toppen.
 - **Skuggslottets utseende**: mörkblå slottssal med färgade glasfönster och röd matta. `FONSTER` är fönstrens form och glas, och används både i väggen och i golvets spegling. Speglingen räknas ut i golvets shader (`golv`), så inget ritas två gånger. `uKung` säger var kungen är, så att golvet lyser rött runt honom. Han är röd när han är arg (`rod` i `src/skuggkung.js`) och svalnar när Lo är fri.
 - **Skuggslottet** (`src/skuggslott.js`): böcker som blir en trappa, pendlar, och bossen. Kungen faller i takt och skickar vågor man hoppar över. När han är yr och platt studsar man på honom, tre gånger. Runda två glider han som en pöl, runda tre faller kristaller. Dör man behåller man träffarna.
 
