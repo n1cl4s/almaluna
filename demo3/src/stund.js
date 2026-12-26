@@ -50,7 +50,7 @@ export function stund(scen, b, id) {
   let pa = 0, T0 = 0, slag0 = 0, pos = 0, sist = -1, k = 0, tak = 0; const nolla = () => { pa = T0 = k = tak = 0; sist = -1; kp.typ = 'studs'; for (const q of L) { q.pa = q.s = q.v = q.u = 0; q.g.visible = false; } if (PL) PL.o.visible = false; };
   const { steg, ater, vy } = b; b.stund = { X, L, get pa() { return pa; }, get slag() { return sist; }, SISTA };
   b.ater = (...a) => { nolla(); return ater?.apply(b, a); }; b.vy = x => { const o = vy?.call(b, x) || { d: 0, upp: 0 }; return k > .01 ? { d: (o.d || 0) + (max(o.d || 0, 5.3) - (o.d || 0)) * k, upp: (o.upp || 0) + (2.0 - (o.upp || 0)) * k } : o; };
-  b.steg = (dt, t, P, q) => { steg?.call(b, dt, t, P, q); if (!pa && abs(q.kx - X) > 40) return; const tk = q.ljud.takten?.(); if (tk) pos = tk.pos; else pos += dt * 2.1; const pulse = exp(-(pos - floor(pos)) * 4);
+  b.steg = function (dt, t, P, q) { steg?.call(this || b, dt, t, P, q); /* this: när banan bytts sömlöst är det main.js egen bana, och den ska få kameragränsen och klockan */ if (!pa && abs(q.kx - X) > 40) return; const tk = q.ljud.takten?.(); if (tk) pos = tk.pos; else pos += dt * 2.1; const pulse = exp(-(pos - floor(pos)) * 4);
     if (q.spelar && !pa && P.mark && !P.p && !P.styr && P.dod <= 0 && abs(P.x - X) < 1.1) { P.vy = 14; P.mark = false; kp.dv = 7; }
     if (kp.dv > 5 && !pa && q.spelar) { pa = 1; T0 = 0; slag0 = floor(pos) + 1; q.ljud.pang(); q.skak(.3); q.poang(500); }
     kp.dv += (-kp.dip * 220 - kp.dv * 8) * dt; kp.dip = clamp(kp.dip + kp.dv * dt, -.1, .34); KN.position.y = H + .66 - kp.dip * .8; KN.scale.setScalar(pa ? 1 : 1 + .05 * pulse); if (!pa) return;

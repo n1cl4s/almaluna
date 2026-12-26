@@ -1,4 +1,4 @@
-// Slutet i ett svep: från porten i Skuggslottet upp genom hålet till godisbutiken, ut genom Entré, mammas och tjejernas repliker, mötet med replikerna och Malmös karta.   node test/kor.mjs hemresa skuggslottet
+// Slutet i ett svep: från porten i Skuggslottet upp genom hålet till godisbutiken, ut genom den röda porten, mammas och tjejernas repliker, mötet med replikerna och Malmös karta.   node test/kor.mjs hemresa skuggslottet
 export default async ({ p }) => {
   await p.waitForFunction('window.SPEL && SPEL.S', null, { timeout: 90000 });
   const r = await p.evaluate(() => { const G = SPEL, S = G.S; G.hand = true; if (G.lage !== 'spel') G.borja(); G.bana.boss.klar = true; G.flytta(G.bana.slut - 6); G.ned.h = 1; let T = 0; G.kor(25, () => { T += 1 / 60; return !G.bana.M?.fas; }); const film = !!G.bana.M?.fas; if (!film) return { film, hash: location.hash, lage: G.lage };

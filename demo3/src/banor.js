@@ -197,5 +197,5 @@ const KRAV = {
 };
 for (const b of ALLA) { const K = KRAV[b.id], bygg = b.bygg; if (K) b.bygg = scen => { const L = bygg(scen); if (K.nat !== undefined) L.nat = K.nat; return L; }; }
 // Gömda banor: koden ligger kvar, men de går inte att nå. Ta bort ett namn här för att få tillbaka banan.
-const GOMDA = ['djungel', 'pirat', 'sno', 'oken', 'klock', 'drom', 'trad'];
+const GOMDA = ['djungel', 'pirat', 'sno', 'oken', 'klock', 'drom', 'trad', 'nattemporia'];
 export const BANOR = ALLA.filter(b => !GOMDA.includes(b.id));

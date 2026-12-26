@@ -118,7 +118,7 @@ export function skuggstaden(scen) {
   // bilden fälls runt som ett blad. På mitten, när man bara ser kanten, byts vad som är upp
   const fall = () => { const c = duk(); if (!c) return; const e = vT < 1 ? ss(0, 1, vT) : 1, v0 = vandMal ? e : 1 - e; c.style.transform = v0 <= 0 ? '' : v0 >= 1 ? 'scaleY(-1)' : `perspective(${innerHeight * 1.5}px) rotateX(${(v0 * 180).toFixed(1)}deg) scale(${(1 - .20 * sin(v0 * PI)).toFixed(3)})`; document.body.style.background = v0 > 0 && v0 < 1 ? PRICK : SVART; c.style.boxShadow = v0 > 0 && v0 < 1 ? '0 0 0 9px #fff, 0 0 0 13px #07060f' : ''; };
   document.body.style.background = SVART;
-  return Object.assign(U, { rytm: true, hogt: true, fron: true, golvF: '#101a2a', studsvag, minK: 3.5, maxK: SLUT - 4, slut: 452, maxX: SLUT, lugn: () => false, oro: P => jakt ? 1 : P.x > 200 ? .4 : .2, sjunger() {}, inne: () => true, get vand() { return vandMal; },
+  return Object.assign(U, { rytm: true, hogt: true, fron: true, golvF: '#101a2a', studsvag, minK: 3.5, maxK: SLUT - 4, slut: 452, maxX: SLUT, lugn: () => false, jagare: (P, J) => { if (!(jakt)) return false; J.x = SX; J.y = P.y + 3; return true; }, oro: P => jakt ? 1 : P.x > 200 ? .4 : .2, sjunger() {}, inne: () => true, get vand() { return vandMal; },
     ljus: x => { const u = ss(PORTAL[0] - 8, PORTAL[0], x) * (1 - ss(PORTAL[1], PORTAL[1] + 8, x)) + ss(PORTAL[2] - 8, PORTAL[2], x) * (1 - ss(PORTAL[3], PORTAL[3] + 8, x)); return { sol: mix(2.5, 2.7, u), fyll: mix(1.9, 1.7, u), env: 1.0, solF: KF.copy(S1).lerp(S2, u), fyllF: KG.copy(F1), dimma: DM }; },
     kamera: P => jakt ? { x: P.x + .5, d: 2.4, upp: .9, k: 3.5 } : null,
     vy: x => ({ d: upp(x) ? .3 : .2, upp: upp(x) ? -.35 : .5 }),
