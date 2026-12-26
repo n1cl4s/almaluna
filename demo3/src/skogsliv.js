@@ -7,7 +7,7 @@ const SV = '#150a2c', SV2 = '#2c1656', OGA = '#c8fbff';
 // FG byter färgerna på det som lever, så att varje värld har sin egen farofärg
 export function liv(v, scen, M, r, FG = {}) {
   const fg = { sv: SV, sv2: SV2, ull: '#4a2590', oga: OGA, sken: '#dc6cff', t0: '#22104a', t1: '#8a3cf0', t2: '#c27cff', tsken: '#dc6cff', s1: '#3a1a6a', s2: '#c27cff', s3: '#6a2ab0', vinge: '#2a1060', ...FG };
-  const fi = [], portar = [], knoppar = [], vaggar = [], blommor = [], grupper = {}; let c = null;
+  const fi = v.farliga = [], portar = [], knoppar = [], vaggar = [], blommor = [], grupper = {}; let c = null;
   const grupp = (B, sk = true) => { const g = new T.Group(), m = new T.Mesh(B.geo(), v.sm); m.castShadow = sk; m.receiveShadow = true; g.add(m); scen.add(g); return g; };
   const sken = (g, x, y, z, R, f) => { const o = v.glöd(0, 0, 0, R, f); scen.remove(o); o.position.set(x, y, z); g.add(o); return o; };
   const pool = (x, y, R, f) => { const o = v.glöd(x, y, -.7, R, f); o.scale.setScalar(.001); return o; };

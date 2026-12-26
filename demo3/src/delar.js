@@ -130,7 +130,7 @@ export class Varld {
     for (const B of this.BB.values()) { const m = B.geo(); if (m.attributes.position.count) this.mesh(m, this.sm); }
     const fram = new T.MeshBasicMaterial({ color: 0xffffff }); fram.opacity = 1;
     sumMål(this);
-    this.speglingar(); return { tema: this.tema, mark: this.mark, markYZ: this.markYZ, land: this.land, plattor: this.plattor, stjarnor: this.stjarnor, applen: this.applen, hot: this.hot, bokst: this.bokst, hage: [], mål: this.mål, ord: this.ord || '', tunnel: { x0: 1e9, x1: -1e9, h: 0, fram }, vatten: this.vatten, slut: this.maxX, minX: this.minX, maxX: this.maxX, kattPos: this.kattPos || [], strålar: this.strålar || [], uppdatera: (t, dt, kx = 0) => { this.KX = kx; for (const f of this.rorliga) f(t, dt); } };
+    this.speglingar(); return { farliga: this.farliga, tema: this.tema, mark: this.mark, markYZ: this.markYZ, land: this.land, plattor: this.plattor, stjarnor: this.stjarnor, applen: this.applen, hot: this.hot, bokst: this.bokst, hage: [], mål: this.mål, ord: this.ord || '', tunnel: { x0: 1e9, x1: -1e9, h: 0, fram }, vatten: this.vatten, slut: this.maxX, minX: this.minX, maxX: this.maxX, kattPos: this.kattPos || [], strålar: this.strålar || [], uppdatera: (t, dt, kx = 0) => { this.KX = kx; for (const f of this.rorliga) f(t, dt); } };
   }
 }
 function sumMål(v) { if (!v.mål) { /* ingen port: ska inte hända */ } }

@@ -129,6 +129,8 @@ export const ljud = {
   heja() { this.sp(t0 => { const t = rytm(t0), L = stege(t, 76); [0, 1].forEach(i => ton(520 + i * 130, t + i * .13, .14, .10, 'triangle', ut, 760 + i * 220)); [0, 1, 2].forEach(i => marimba(L[i + 1], t + .26 + i * .05, .14)); }); },
   vaxla() { pa = !pa; if (A) ut.gain.setTargetAtTime(pa ? .9 : 0, A.currentTime, .05); return pa; }, tyst(v) { tystad = v; if (A) v ? A.suspend() : A.resume(); },
   sp(fn) { const x = vidX; vidX = null; if (!(A && pa && A.state === 'running')) return; if (x === null || performance.now() - vidT > 4) return fn(A.currentTime + .001); const u = ut; ut = hallet(x); try { fn(A.currentTime + .001); } finally { ut = u; } },
+  // en fara som viner förbi örat: ett svisch som går från ena sidan till den andra och en ljus ton
+  nara() { this.sp(t => { sus(t, .10, .13, 700, 3400, 1.8); sus(t + .08, .24, .11, 3200, 600, 1.5); const L = stege(t, 79); marimba(L[2], t + .10, .13); marimba(L[4], t + .16, .11); }); },
   hopp(luna) { this.sp(t => { sus(t, .20, .10, 500, 1900, 1.4); ton(luna ? 300 : 380, t, .16, .06, 'triangle', ut, luna ? 560 : 720); }); },
   // landningen låter som det man landar på (landning.js). k är 0..1, hur hårt
   land(k, u) { if (u === true) u = 'tra'; else if (!u) u = 'sten'; this.sp(t => { const p = .94 + random() * .12;
