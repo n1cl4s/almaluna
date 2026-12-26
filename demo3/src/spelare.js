@@ -90,11 +90,10 @@ export class Spelare {
     else if (m(this.x) > this.y - 1) this.stodPa = { p: null, x: this.x + (m(this.x + 2.2) < this.y - 1 ? -2.2 : m(this.x - 2.2) < this.y - 1 ? 2.2 : 0) }; else return;
     if (p?.typ !== 'gunga') this.stodFast = this.stodPa;
   }
-  // finns det en kant precis framför händerna? Bara fasta ställen, och bara när det är tomt under fötterna
+  // finns det en klippkant precis framför händerna? Bara markens kanter vid stup som man dör av. Aldrig svampar, moln och andra plattor, och aldrig över vatten
   kantNara(inp) {
     const b = this.b; if (!this.kanHanga || this.hangVila > 0 || this.vy > 1.5 || this.dyk || this.skate || this.simma || this.vatten || this.las > 0 || b.simmar || this.sikte?.perfekt) return null; const d = sign(inp || (abs(this.vx) > 1 ? this.vx : 0)); if (!d || d * this.vx < -1) return null;
-    const ok = (e, topp) => topp - this.y > GREPP[0] && topp - this.y < GREPP[1] && (e - this.x) * d > -.12 && (e - this.x) * d < GREPP[2] && b.mark(e - d * .6) < topp - 2.3 && !(b.vaggar || []).some(w => e + d * .5 > w.x0 - .3 && e + d * .5 < w.x1 + .3 && topp < w.y - .3 && topp > (w.y0 ?? -9));
-    for (const p of b.plattor) { if (p.studs || p.rutsch || p.flyktig || p.stock || p.vantar !== undefined || p.typ === 'gunga' || p.x1 - p.x0 < 1.4 || abs(p.x0) > 1e4) continue; const e = d > 0 ? p.x0 : p.x1; if (abs(e - this.x) < 1 && ok(e, p.yAt(e)) && !b.plattor.some(q => q !== p && !q.studs && e - d * .6 > q.x0 && e - d * .6 < q.x1 && q.yAt(e - d * .6) < p.yAt(e) + .2 && q.yAt(e - d * .6) > p.yAt(e) - 2.3)) return { typ: 'kant', p, e, d }; }
+    const ok = (e, topp) => topp - this.y > GREPP[0] && topp - this.y < GREPP[1] && (e - this.x) * d > -.12 && (e - this.x) * d < GREPP[2] && b.mark(e - d * .6) < -2.5 && !(b.vatten || []).some(w => e - d * .6 > w.x0 && e - d * .6 < w.x1) && !(b.vaggar || []).some(w => e + d * .5 > w.x0 - .3 && e + d * .5 < w.x1 + .3 && topp < w.y - .3 && topp > (w.y0 ?? -9));
     let a = this.x - d * .15, c = this.x + d * GREPP[2]; if (b.mark(c) - b.mark(a) < 2.3) return null; for (let i = 0; i < 9; i++) { const m = (a + c) / 2; if (b.mark(c) - b.mark(m) > 2.3) a = m; else c = m; } return ok(c, b.mark(c + d * .3)) ? { typ: 'kant', p: null, e: c, d } : null;
   }
   grip(H) { this.inkassera(); Object.assign(this, { hang: H, arm: 0, vx: 0, vy: 0, mark: false, p: null, sikte: null, glid: false, dyk: 0, voltT: 0, volt: 0, hoppat: false, buf: 0, kant: 0, dir: H.d }); H.t = H.u = 0; H.fx = H.p ? H.e - (H.p.cx ?? H.p.x0) : 0; H.x = this.x; H.y = this.y; this.h.grip?.(this); }
