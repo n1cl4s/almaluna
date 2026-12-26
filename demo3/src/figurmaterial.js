@@ -2,7 +2,7 @@ import * as T from 'three'; import { trojtext } from './troja.js'; import { K as
 const C = h => { const c = new T.Color(h); return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; };
 const f4 = v => { const s = v.toFixed(4); return s; };
 const UTSEENDE = {
-  alma: { skin: '#e0a27c', blush: '#d8604e', hair: '#130e0f', hairHi: '#3d3734', topp: '#6a4430', iris: '#5c3318', iris2: '#a8682c', brynL: '1.0', lip: '#cf7468', pants: '#17181d', sock: '#f6f6f3', shoe: '#17181d', sole: '#33363f', lace: '#eef0f2' },
+  alma: { skin: '#e0a27c', blush: '#d8604e', hair: '#130e0f', hairHi: '#3d3734', topp: '#6a4430', iris: '#5c3318', iris2: '#a8682c', brynL: '1.0', lip: '#cf7468', pants: '#17181d', sock: '#f6f6f3', shoe: '#17181d', sole: '#f4f5f8', lace: '#eef0f2' },
   luna: { skin: '#dfa480', blush: '#d6624f', hair: '#28170f', hairHi: '#5e3c28', topp: '#5e3c28', iris: '#5a3216', iris2: '#a06228', brynL: '.9', lip: '#c87468', pants: '#74523b', sock: '#f6f6f3', shoe: '#17181d', sole: '#33363f', lace: '#fbfbfb' },
 };
 export const sol = { uSol: { value: new T.Vector3(.5, .7, .5).normalize() } }, kantljus = { uKantL: { value: new T.Vector3() } }; // kantljus runt flickorna, tänds i vatten och mörker så att de syns
@@ -30,11 +30,11 @@ const byx = {
   alma: () => `float zz = vB.z; col = mix(col, vec3(.92), max(kant(-.0155, -.0085, zz), max(kant(-.0035, .0035, zz), kant(.0085, .0155, zz))) * step(.085, abs(vB.x)));`,
   luna: D => `col *= .94 + .06 * brus(vB.xy * 700.); { float mv = smoothstep(.083, .088, vB.y) * (1. - smoothstep(.135, .142, vB.y)); col *= 1. - mv * (.05 + .12 * step(.5, fract(atan(vB.z, abs(vB.x) - .084) * 7.))); } col *= 1. - .2 * kant(-.0012, .0012, vB.z - .004) * step(.09, abs(vB.x)); col *= 1. - .3 * kant(-.001, .001, vB.x) * step(${f4(D.hipY - .075)}, vB.y) * step(0., vB.z);`,
 };
-// svarta löparskor i egen design: tåskydd och hälkappa i mörkgrått med tunna sömmar, och ett eget märke på sidan. Alma har en stjärna och Luna en måne
-const skoBas = `float bz = vB.z / 1.14, ta = bz - .088 + (vB.y - .050) * .75, ha = -.022 - bz - (vB.y - .050) * .45, mb = abs(vB.y - .060 - bz * .10); col = mix(col, ${C('#2a2c33')}, max(smoothstep(0., .0015, ta), smoothstep(0., .0015, ha))); col = mix(col, ${C('#565b68')}, .8 * max(kant(-.0012, .0012, ta), kant(-.0012, .0012, ha))); col *= 1. - .30 * kant(-.0009, .0009, mb - .017) * step(ta, 0.) * step(ha, 0.); vec2 mp = vec2(bz - .024, vB.y - .067);`;
+// Alma har svarta fotbollsskor med vit platta och dobbar, Luna svarta löparskor. Egen design: tåskydd och hälkappa i mörkgrått med tunna sömmar, och ett eget märke på sidan. Alma har en stjärna och Luna en måne
+const skoBas = (kappa, som, my = .067) => `float bz = vB.z / 1.14, ta = bz - .088 + (vB.y - .050) * .75, ha = -.022 - bz - (vB.y - .050) * .45, mb = abs(vB.y - .060 - bz * .10); col = mix(col, ${C(kappa)}, max(smoothstep(0., .0015, ta), smoothstep(0., .0015, ha))); col = mix(col, ${C(som)}, .8 * max(kant(-.0012, .0012, ta), kant(-.0012, .0012, ha))); col *= 1. - .30 * kant(-.0009, .0009, mb - .017) * step(ta, 0.) * step(ha, 0.); vec2 mp = vec2(bz - .024, vB.y - ${f4(my)});`;
 const sko = {
-  alma: skoBas + ` { float an = atan(mp.x, mp.y), sek = mod(an + .6283, 1.2566) - .6283, d = length(mp) * (cos(sek) + abs(sin(sek)) * 1.376) - .0118; col = mix(col, ${C('#cfd5e0')}, 1. - smoothstep(-.0004, .0008, d)); }`,
-  luna: skoBas + ` { float d = max(length(mp) - .0125, .0108 - length(mp - vec2(.0062, .0022))); col = mix(col, ${C('#cfd5e0')}, 1. - smoothstep(-.0004, .0008, d)); }`,
+  alma: skoBas('#2a2c33', '#7a8090') + ` { float an = atan(mp.x, mp.y), sek = mod(an + .6283, 1.2566) - .6283, d = length(mp) * (cos(sek) + abs(sin(sek)) * 1.376) - .0118; col = mix(col, ${C('#ffffff')}, 1. - smoothstep(-.0004, .0008, d)); }`,
+  luna: skoBas('#2a2c33', '#565b68', .058) + ` { float d = max(length(mp) - .0125, .0108 - length(mp - vec2(.0062, .0022))); col = mix(col, ${C('#cfd5e0')}, 1. - smoothstep(-.0004, .0008, d)); }`,
 };
 
 // Ansiktet målas direkt på huvudets mjuka form, med kanter som är skarpa på alla avstånd. Förebilden är src/start.png.
@@ -104,9 +104,9 @@ export function figurMaterial(vem, data, ar, slinga = false) {
       else if (k == 3) { tygF = 1.; glansF = ${vem === 'alma' ? '.70' : '.82'}; col = ${C(c.pants)}; ${byx[vem](D)} }
       else if (k == 4) { tygF = 1.; glansF = .92; col = ${C(c.sock)} * (.93 + .07 * step(.5, fract(vB.y * 160.))); }
       else if (k == 5) { glansF = .55; col = ${C(c.shoe)}; ${sko[vem]} }
-      else if (k == 6) { glansF = .62; col = ${C(c.sole)}; col *= 1. - .35 * smoothstep(.35, .8, abs(sin((vB.z + vB.y * .5) * 150.))) * kant(.016, .029, vB.y); col = mix(col, ${C('#565b68')}, kant(.034, .0365, vB.y)); col = mix(col, ${C('#101115')}, smoothstep(.0125, .0110, vB.y)); }
+      else if (k == 6) { ${vem === 'alma' ? `glansF = .45; col = mix(${C('#c9ccd4')}, ${C(c.sole)}, smoothstep(.0125, .0145, vB.y));` : `glansF = .62; col = ${C(c.sole)}; col *= 1. - .35 * smoothstep(.35, .8, abs(sin((vB.z + vB.y * .5) * 150.))) * kant(.011, .020, vB.y); col = mix(col, ${C('#565b68')}, kant(.0230, .0250, vB.y)); col = mix(col, ${C('#101115')}, smoothstep(.0085, .0070, vB.y));`} }
       else if (k == 7) { harF = 1.; glansF = .42; harS = (brus(vec2(atan(q.z + .02, q.x) * 30., 2.)) - .5) * .7; float hx = q.x - ${f4(data.partX)}, ha = atan(q.z + .02, .05 + abs(hx) + max(0., .31 - q.y) * .75), gr = smoothstep(.15, .85, brus(vec2(ha * 22., 1.))), sk = .5 - .5 * sin(ha * 11. + (hx > 0. ? 1.3 : 0.)); col = mix(${C(c.hair)} * mix(.80, 1.26, gr), ${C(c.hairHi)}, pow(gr, 4.) * .30); col *= 1. - .62 * pow(sk, 14.) * smoothstep(.015, .06, abs(hx) + max(0., .31 - q.y)); col *= 1. - .55 * exp(-pow(hx / .0045, 2.)) * smoothstep(.22, .28, q.y); } // svepande skåror från mittbenan
-      else { col = vB.y < .3 ? ${C('#6a6f7c')} : ${C(c.lace)}; tygF = 1.; if (uTroja > .5 && vB.y > ${f4(D.hipY)}) col = ${C('#1a1b1f')}; }`}
+      else { col = vB.y < .3 ? ${C(vem === 'alma' ? '#ffffff' : '#6a6f7c')} : ${C(c.lace)}; tygF = 1.; if (uTroja > .5 && vB.y > ${f4(D.hipY)}) col = ${C('#1a1b1f')}; }`}
       diffuseColor.rgb = col;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = glansF;').replace('#include <opaque_fragment>', 'outgoingLight = vec3(outgoingLight.r > 0. ? min(outgoingLight.r, 20.) : 0., outgoingLight.g > 0. ? min(outgoingLight.g, 20.) : 0., outgoingLight.b > 0. ? min(outgoingLight.b, 20.) : 0.);\n#include <opaque_fragment>')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += gl; if (uKantL.x + uKantL.z > .001) { float kr = 1. - max(0., dot(normalize(normal), normalize(vViewPosition))); totalEmissiveRadiance += uKantL * (kr * kr * kr * .42 + .05) * (1. - harF) + diffuseColor.rgb * uKantL.z * .45; }') /* svagt under vatten: en stark kant blir vit och taggig */

@@ -127,20 +127,22 @@ function figur(G) {
     const E = q > 0 ? 'L' : 'R', a = ank(q), k = knee(q), x = a[0], side = { lo: [x - .085, 0, -.10], hi: [x + .085, 0, .10] };
     if (!luna) {
       const leg = U(.010, cap(add(k, [0, .16, 0]), k, .0465, .0375), ell(add(k, [0, .004, .012]), [.026, .030, .029]), cap(k, add(k, [0, -.09, -.008]), .0370, .0395), cap(add(k, [0, -.09, -.008]), add(a, [0, .03, 0]), .0395, .0265));
-      parts.push({ k: 'skin', f: leg, lo: [x - .08, a[1] + .065, -.08], hi: [x + .08, k[1] + .15, .08], h: .0088, w: legW });
+      parts.push({ k: 'skin', f: leg, lo: [x - .08, a[1] + .185, -.08], hi: [x + .08, k[1] + .15, .08], h: .0088, w: legW });
     }
-    const sy = a[1] + (luna ? .06 : .235), vad = [x, luna ? sy : a[1] + .17, luna ? -.004 : -.007], vr = luna ? .031 : .0435, sock = p => U(.02, cap(add(a, [0, -.01, 0]), vad, .0295, vr), cap(vad, [x, sy, -.005], vr, luna ? .031 : .0415), cap([x, sy - .008, -.004], [x, sy + .004, -.005], luna ? .032 : .0455))(p) + (luna ? 0 : .0016 * sin(p[1] * 260) * ss(sy - .03, sy - .015, p[1]));
-    parts.push({ k: 'sock', f: And(.004, sock, pl([0, 1, 0], [x, sy + .010, 0])), lo: [x - .06, a[1] - .03, -.06], hi: [x + .06, sy + .03, .06], h: .0082, w: legW });
+    const sy = a[1] + (luna ? .06 : .235), vad = [x, luna ? sy : a[1] + .17, luna ? -.004 : -.007], vr = luna ? .031 : .0455, sock = p => U(.02, cap(add(a, [0, -.01, 0]), vad, .0295, vr), cap(vad, [x, sy, -.005], vr, luna ? .031 : .0450), cap([x, sy - .008, -.004], [x, sy + .004, -.005], luna ? .032 : .0480))(p) + (luna ? 0 : .0016 * sin(p[1] * 260) * ss(sy - .03, sy - .015, p[1]));
+    parts.push({ k: 'sock', f: And(.004, sock, pl([0, 1, 0], [x, sy + .010, 0])), lo: [x - .078, a[1] - .03, -.080], hi: [x + .078, sy + .03, .075], h: .0082, w: legW });
     const L = D.foot, b = -.068, t = b + L, ox = q * .006;
     // skorna är 14 % större än foten, men skaftet är kvar så att det ryms i strumpa och byxa
-    const SK = 1.14, stor = (f, dy) => p => { const s = mix(SK, 1, ss(.070, .105, p[1])); return f([x + (p[0] - x) / s, p[1] - dy * (1 - ss(.075, .115, p[1])), p[2] / s]); };
+    const SK = luna ? 1.09 : 1.07, stor = (f, dy) => p => { const s = mix(SK, 1, ss(.070, .105, p[1])); return f([x + (p[0] - x) / s, p[1] - dy * (1 - ss(.075, .115, p[1])), p[2] / s]); };
     const outline = p => { const z = p[2], u = clamp((z - b) / L), w = mix(.036, .0495, ss(.15, .72, u)) , cx = x + ox * ss(.3, .9, u), zz = clamp(z, b + .036, t - .047); return hypot(p[0] - cx, z - zz) - w; };
-    const sole = p => { const u = clamp((p[2] - b) / L), y0 = .0045 * ss(.72, 1, u) * 3, hal = .0045 * ss(.55, .15, u), dy = abs(p[1] - y0 - .0205 - hal) - .0205 - hal, o = outline(p) - .0035; return min(max(o + .006, dy + .006), 0) + hypot(max(o + .006, 0), max(dy + .006, 0)) - .006; };
+    const sole = p => { const u = clamp((p[2] - b) / L), y0 = .0045 * ss(.72, 1, u) * 3, hal = .0025 * ss(.55, .15, u), dy = abs(p[1] - y0 - .0140 - hal) - .0140 - hal, o = outline(p) - .0035; return min(max(o + .006, dy + .006), 0) + hypot(max(o + .006, 0), max(dy + .006, 0)) - .006; };
     const uf = U(.04, ell([x + ox, .046, t - .062], [.0475, .036, .060]), cap([x, .056, b + .046], [x + ox * .5, .050, .050], .040, .041), cap([x, .062, b + .046], [x, a[1] + (luna ? .038 : .012), -.012], .039, luna ? .041 : .0385), cap([x, .085, .005], [x + ox, .060, .085], .030, .028));
-    const upper0 = Sub(.005, And(.006, And(.01, uf, p => outline(p) + .001), pl([0, -1, 0], [0, .020, 0])), cap([x, a[1] + .0, -.010], [x, a[1] + .08, -.012], .024)); /* trängre än strumpan: då är väggen hel vid hälen */
-    const upper = stor(upper0, .009), sula = stor(sole, 0); const footWt = p => { const u = ss(.059, .112, p[2]); return [[B['foot' + E], 1 - u], [B['toe' + E], u]]; };
+    const upper0 = Sub(.005, And(.006, And(.01, uf, p => outline(p) + .001), pl([0, -1, 0], [0, .020, 0])), cap([x, a[1] + .0, -.010], [x, a[1] + .08, -.012], .024 - (luna ? 0 : .010))); /* trängre än strumpan: då är väggen hel vid hälen */
+    const upper = stor(upper0, luna ? 0 : .009), sula = luna ? stor(sole, 0) : (() => { // fotbollssko: tunn platta med dobbar under
+      const platta = stor(p => { const o = outline(p) - .0015, dy = abs(p[1] - .0215) - .0075; return min(max(o + .004, dy + .004), 0) + hypot(max(o + .004, 0), max(dy + .004, 0)) - .004; }, 0), dobb = [[-.020, -.040], [.020, -.040], [-.019, -.012], [.019, -.012], [-.029, .062], [.029, .062], [-.031, .100], [.031, .100], [0, .132]].map(([dx, z]) => cap([x + dx, .022, z], [x + dx * 1.03, .0085, z], .0115, .0082));
+      return U(.006, platta, ...dobb); })(); const footWt = p => { const u = ss(.059, .112, p[2]); return [[B['foot' + E], 1 - u], [B['toe' + E], u]]; };
     const bx = { lo: [x - .085, -.012, b * SK - .02], hi: [x + .085, a[1] + .085, t * SK + .02] };
-    parts.push({ k: 'shoe', f: upper, ...bx, h: .0085, w: footWt }, { k: 'sole', f: sula, ...bx, hi: [x + .085, .06, t * SK + .02], h: .0068, w: footWt });
+    parts.push({ k: 'shoe', f: upper, ...bx, h: .0085, w: footWt }, { k: 'sole', f: sula, ...bx, hi: [x + .085, .06, t * SK + .02], h: luna ? .0068 : .0052, w: footWt });
     const lz = [.025, .048, .071, .094].map((z, i) => { const at = (dx, z2) => { let y = .16; for (let j = 0; j < 30; j++) y -= upper([x + dx, y, z2]) * .7; return [x + dx, y + .001, z2]; }; const m = i % 2 ? 1 : -1; return U(.002, cap(at(-.019, z - m * .005), at(0, z), .0038), cap(at(0, z), at(.019, z + m * .005), .0038)); });
     parts.push({ k: 'lace', f: U(.001, ...lz), lo: [x - .034, .04, .005], hi: [x + .034, .16, .115], h: .0036, w: footWt, noAO: 1 });
   }
