@@ -22,6 +22,8 @@ const satt = niva => Object.assign(K, NIVAER[niva], { niva });
 const onskad = () => { const a = franAdress(); if (a) return a; const v = franEnhet(), tak = lagrat(sessionStorage, SANKT); return tak && STEG.indexOf(tak) < STEG.indexOf(v) ? tak : v; }; // har enheten inte orkat stannar den lägre nivån hela besöket
 satt(onskad());
 
+/** Klarar grafikkortet filmens bildformat? Frågas innan R skapas, för kantutjämningen går bara att välja då. */
+export const kanFilm = () => { try { const g = document.createElement('canvas').getContext('webgl2'), ja = !!g && !!(g.getExtension('EXT_color_buffer_float') || g.getExtension('EXT_color_buffer_half_float')); g?.getExtension('WEBGL_lose_context')?.loseContext(); return ja; } catch { return true; } };
 /** Anropas direkt efter att R skapats, innan något byggs. Kan grafikkortet inte rita filmens format blir det 'av'. */
 export function valj(R) {
   const kan = R.capabilities.isWebGL2 !== false && (R.extensions.has('EXT_color_buffer_float') || R.extensions.has('EXT_color_buffer_half_float'));
