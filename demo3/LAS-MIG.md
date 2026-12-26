@@ -286,6 +286,8 @@ Från Emporias tak hoppar systrarna med paraplyet. `hoppar` på banan säger var
 
 Värld 1, bana 4 (`src/cykel.js`), från Hyllie till Värnhem: först till fots över bilar, bänkar och träd, sedan på cykel förbi stadion och genom parken till köpcentret. Där går man in i entréhallen (`entrehall` i `src/gang.js`) och åker rulltrappan till andra våningen, där Extreme Zone ligger. Hoppknappen hoppar och gör en volt i luften, bakåt bromsar.
 
+**Syskonen vid cyklarna** (`src/syskon.js`, x 101 till 104): två tvillingar och en lillebror väntar, vinkar, hoppar av glädje när de möts och vinkar hejdå. De skulpteras av `verktyg/syskon.js` med samma former som Alma och Luna (`barn` i `verktyg/forma.js`) och packas i `src/syskon.bin`, som packas upp när banan laddas. Kläderna ritas i `src/figurmaterial.js`. Inga namn i spelet eller koden, bara `tvilling1`, `tvilling2` och `lillebror`, och inga foton i repot. Tvillingen med rosett har en bred sammetsscarf som täcker hjässan.
+
 **Bygget vid stadion** (x 200 till 302): stadion byggs om och cykelvägen går rakt igenom. `STALL` är ställningen man cyklar på (den ingår i `golv`), `STOR` det stora man ska hoppa över (grushögen, containern, skopan). Det står kvar när man kör in i det: en smäll, och sedan studsar man över, så ingen kan fastna. `GRAV` är grävmaskinen, `topp` skopans överkant, som går upp och ner på fyra sekunder. Rampen räcker alltid om man trycker i kanten. Skylten på stadion säger bara STADION, och maskinerna har inga märken. Prov: `node test/kor.mjs bygget cykel`.
 
 ## Konserten
@@ -414,6 +416,14 @@ Missade tryck visas inte med text: `Flicka.fel()` och `ljud.tock()` säger om de
 ## Översta raden
 
 Tjejernas kraft ligger till vänster, bokstäverna i mitten, och det man samlat, hjärtat som fylls, klockan och paus till höger. Allt ligger i `#hud` i `sida.html`. `node test/kor.mjs hud skolgard` kollar tre skärmbredder och säger till om något krockar eller hamnar utanför.
+
+## Kraften, ansatsen och nära ögat
+
+- `energi.hojd()` säger hur högt hon hoppar: 2 % högre med full kraft, och 1 % lägre för varje tiondel som saknas. `ben()` i `spelare.js` lägger på det. Farten rörs aldrig, och studsar på musikbanorna följer takten som förut. Kombotrötthet och låg kraft tar tillsammans högst 14 % av höjden (`LAGST`).
+- `orka` i `flicka.js` (`hallning`) gör ryggen rak eller hängig efter kraften.
+- Ansatsen (`ansats` i `flicka.js`) syns bara: hoppet startar på samma bild som förut, men fötterna ritas kvar på marken i en tiondel.
+- `src/naraogat.js`: den som snuddar förbi en fara får 8 kraft. Gäller allt i `bana.hot` och `bana.farliga`.
+- Prov: `node test/kor.mjs kraft skolgard`, och `KRAFT=.92 node test/kor.mjs krav <bana>` för låga hopp hela vägen. `krav` säger "inga fel" även när spelaren inte hinner i mål, så läs raden om den ovana spelaren.
 
 ## Målvakten
 

@@ -13,7 +13,7 @@ const HL = new T.Matrix4();
 const MINER = { radd: [1.15, 1.20, .15, .84, .16], oj: [1.45, 1.26, .55, .72, .85], fokus: [-.35, .86, .62, .94, 0], ont: [-.80, .35, -.25, .92, .10] }, LUGN = [.4, 1, 1, 1, 0];
 export class Flicka {
   constructor(vem, data, scen) {
-    this.vem = vem; this.A = vem !== 'luna'; this.kort = vem === 'malvakt'; /* kort hår: det sitter fast på huvudet */ this.d = data; const D = this.D = data.D, B = this.B = data.B; this.uMun = { value: new T.Vector4(1, 0, 1, 0) }; this.uOga = { value: new T.Vector4(0, 0, 1, 0) }; this.uK0 = { value: new T.Vector4() }; this.uK1 = { value: new T.Vector4() }; this.uK2 = { value: new T.Vector4() }; this.uKF = { value: Array.from({ length: 7 }, () => new T.Vector3(1, 1, 1)) }; this.hatten = null; this.hattId = ''; this.uAnd = { value: 0 }; this.scen = scen;
+    this.vem = vem; this.A = vem !== 'luna'; this.kort = vem !== 'alma' && vem !== 'luna'; /* kort hår: det sitter fast på huvudet */ this.d = data; const D = this.D = data.D, B = this.B = data.B; this.uMun = { value: new T.Vector4(1, 0, 1, 0) }; this.uOga = { value: new T.Vector4(0, 0, 1, 0) }; this.uK0 = { value: new T.Vector4() }; this.uK1 = { value: new T.Vector4() }; this.uK2 = { value: new T.Vector4() }; this.uKF = { value: Array.from({ length: 7 }, () => new T.Vector3(1, 1, 1)) }; this.hatten = null; this.hattId = ''; this.uAnd = { value: 0 }; this.scen = scen;
     const names = Object.keys(B), bones = this.bones = names.map(() => { const b = new T.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; return b; });
     this.J = Object.fromEntries(names.map(n => [n, V(...data.J[n])])); this.P = names.map(() => V()); this.Q = names.map(() => new T.Quaternion());
     this.mesh = new T.SkinnedMesh(data.g, figurMaterial(vem, data, this)); this.mesh.bind(new T.Skeleton(bones, names.map(n => new T.Matrix4().makeTranslation(...data.J[n].map(v => -v)))), new T.Matrix4());
@@ -135,6 +135,8 @@ export class Flicka {
     else { this.tv = (this.tv || 0) + dt; m = vila(A, this.t, this.tv); if (s.dir < 0) m = spegla(m); yaw = .62; hjalte = 1; }
     if (s.mark && this.tidLand < .34 && !s.rutsch && !s.kryp && !s.simma && !s.skate) { /* ner fort, hålls kvar 0,08–0,16 s efter hur hårt det var, och upp igen */ const kvar = .04 + .08 + .08 * this.landK, vikt = ss(0, .04, this.tidLand) * (1 - ss(kvar, kvar + .12, this.tidLand)) * this.landK * (1 - .62 * n); m = this.mot(m, vikt); snabb = 34; }
     if (s.tryckt) { m = this.mot(m, min(1, .25 + s.tryckt * .85)); snabb = 60; } // laddar i studsen: knäna viks ihop
+    if (this.ansats) { const T = this.tidHopp, k = 1 - ss(.045, .115, T); if (k <= 0 || s.mark) this.ansats = 0; else { this.ansY += s.vy * dt; m = this.mot(m, .85 * k); snabb = 60; } }
+    if (s.orka !== undefined && !s.ihop && !s.svim && !s.skate && !s.dyk && !s.simma && !s.kryp && !s.rutsch) m = this.hallning(m, s.orka, dt, n);
     if (this.tungT > 0) { this.tungT -= dt; m = this.mot(m, .6); snabb = max(snabb, 30); }
     const c = this.cur, e = 1 - exp(-dt * snabb); for (let i = 0; i < N; i++) c[i] += (m[i] - c[i]) * e;
     this.yaw += ((s.vandMot ?? s.dir * yaw) - this.yaw) * (1 - exp(-dt * 13));
@@ -146,21 +148,24 @@ export class Flicka {
     this.dl = (this.dl || 0) + ((dy ? dy.lutar : 0) - (this.dl || 0)) * (1 - exp(-dt * 14)); if (dy || abs(this.dl) > .02) R.multiply(m1.makeTranslation(0, hh, 0)).multiply(m2.makeRotationX(-this.dl)).multiply(m1.makeRotationZ(dy?.vrid || 0)).multiply(m1.makeTranslation(0, -hh, 0));
     // svimmar: hela hon tippar bakåt över hälarna och lägger sig på rygg, med en liten mjuk studs när hon når marken
     this.fall = (this.fall || 0) + ((s.svim ? s.reser ? ss(.42, .95, s.svim) : ss(.46, .80, s.svim) : 0) - (this.fall || 0)) * (1 - exp(-dt * 22)); if (this.fall > .003) { const q = this.fall, st = s.svim > .8 ? sin(clamp((s.svim - .8) / .2) * PI) * .05 : 0; R.multiply(m1.makeTranslation(0, .125 * q + st, hh * .42 * q)).multiply(m2.makeRotationX(-PI / 2 * q)); }
-    R.scale(t1.set(sx, sy * (1 + .010 * this.and), sx).multiplyScalar(this.storlek)); if (s.skate) { const p = .75; R.premultiply(m1.makeTranslation(0, .12 - p, 0)).premultiply(m2.makeRotationZ(s.skate.roll)).premultiply(m1.makeTranslation(0, p, 0)); } if (s.kast) R.premultiply(m1.makeRotationX(s.kast)); /* målvakten kastar sig åt sidan */ m1.makeTranslation(this.pos.x, this.pos.y + (this.sula || 0) * this.storlek, this.pos.z); /* hög sula lyfter henne */ R.premultiply(m1);
+    R.scale(t1.set(sx, sy * (1 + .010 * this.and), sx).multiplyScalar(this.storlek)); if (s.skate) { const p = .75; R.premultiply(m1.makeTranslation(0, .12 - p, 0)).premultiply(m2.makeRotationZ(s.skate.roll)).premultiply(m1.makeTranslation(0, p, 0)); } if (s.kast) R.premultiply(m1.makeRotationX(s.kast)); /* målvakten kastar sig åt sidan */ m1.makeTranslation(this.pos.x, this.pos.y + (this.sula || 0) * this.storlek - (this.ansats ? max(0, this.ansY) * (1 - ss(.02, .115, this.tidHopp)) : 0), this.pos.z); /* hög sula lyfter henne */ R.premultiply(m1);
     this.vel.subVectors(this.pos, this.last).divideScalar(max(dt, .004)); if (this.vel.length() > 40) this.vel.setScalar(0); this.last.copy(this.pos);
     this.andas(dt, s, n); this.stall(c, dt, s); this.ansikte(dt, s); this.bones.forEach((b, i) => b.matrixWorld.compose(this.P[i], this.Q[i], ETT).premultiply(R)); this.vi = mix(this.vi ?? 1.4, hjalte ? (s.dir < 0 ? -1 : 1) * (19 + 6 * sin(this.t * 1.3)) : 1.4, 1 - exp(-dt * (hjalte ? 2.2 : 8))); if (!hjalte) this.tv = 0; /* vinden tar i när de står i hjälteposen */ if (!this.kort) this.harSteg(min(dt, .04), s.vind ?? this.vi);
   }
   // andningen: lungan fylls snabbt, töms långsamt och vilar lite. Pulsen stiger när de springer och hoppar, så att de flåsar en stund efteråt och sedan lugnar sig
   andas(dt, s, n) {
-    const vatten = s.simma || s.dyk, mal = s.mark ? (n > .25 ? .30 + .70 * n : 0) : .9; this.puls += (mal - this.puls) * (1 - exp(-dt / (mal > this.puls ? 4.5 : 5.5))); const p = this.puls, A = this.A;
+    const vatten = s.simma || s.dyk, mal = max(s.mark ? (n > .25 ? .30 + .70 * n : 0) : .9, (s.orka ?? 0) < 0 ? -.62 * s.orka : 0) /* på låg kraft flåsar de också i vila */; this.puls += (mal - this.puls) * (1 - exp(-dt / (mal > this.puls ? 4.5 : 5.5))); const p = this.puls, A = this.A;
     this.lf += dt * (vatten ? .1 : mix(A ? .31 : .27, A ? 1.45 : 1.25, p)); if (this.lf >= 1) { this.lf %= 1; const r = Math.random(); this.ld = p < .25 && r < .17 ? 1.65 : .88 + .24 * r; } /* ibland en djup suck */
     const f = this.lf, vila = .14 * (1 - p), ner = 1 - vila, l = f < .40 ? ss(0, .40, f) : 1 - ss(.42, ner, f), stark = mix(1, 1.35, p) * (s.mark ? 1 - .45 * n : .5) * this.ld;
     this.luft = vatten ? .8 : l * stark; this.and += (this.luft - this.and) * (1 - exp(-dt * 26)); this.uAnd.value = this.and;
     const ut = f > .42 ? sin(clamp((f - .42) / (ner - .42)) * PI) : 0, m = s.akt === 'sang' ? .95 * (s.munK || 0) : vatten || s.ihop ? 0 : mix(.20 * ut * this.ld, .55 + .40 * ut, ss(.25, .60, p)) * (s.jubel ? .4 : 1); this.mAnd += (m - this.mAnd) * (1 - exp(-dt * 14)); // läpparna: på glänt när de andas ut, öppna när de flåsar
   }
   // mellan en pose och hukandet, i en egen lista så att poserna själva inte ändras
+  // kraften syns i kroppen: rak rygg och pigga steg med full kraft, hängande axlar och huvud på rött. orka: −1 slut, 0 som vanligt, 1 full
+  hallning(m, mal, dt, n) { this.ork = (this.ork ?? mal) + (mal - (this.ork ?? mal)) * (1 - exp(-dt * 3)); const o = this.ork; if (abs(o) < .02) return m; const b = this.hb ||= pose(), l = max(0, -o), h = max(0, o); for (let i = 0; i < N; i++) b[i] = m[i]; b[ix.sp] += .12 * l - .015 * h; b[ix.cp] += .26 * l - .07 * h; b[ix.hdp] += .24 * l - .03 * h; b[ix.hy] += -.03 * l; b[ix.hy] += .014 * h * n * sin(this.ph * PI * 4); for (const q of ['aLy', 'aRy']) b[ix[q]] -= .12 * l; for (const q of ['aLz', 'aRz']) b[ix[q]] *= 1 - .35 * l + .10 * h; return b; }
   mot(m, k) { const b = this.mb ||= pose(); for (let i = 0; i < N; i++) b[i] = mix(m[i], HUKAD[i], k); return b; }
-  hopp() { this.tidHopp = 0; this.sq = -.16; this.sqv = 6.8; }
+  // mark: hoppet börjar på marken. Då står fötterna kvar ett ögonblick medan knäna böjs och kroppen sträcks ut, fast hoppet redan har börjat
+  hopp(mark) { this.tidHopp = 0; this.sq = -.16; this.sqv = 6.8; this.ansats = mark ? 1 : 0; this.ansY = 0; }
   // trycket kom fel: för tidigt lutar hon framåt och trycks ihop, för sent sjunker hon ner i knäna
   fel(tidigt) { if (tidigt) { this.lutv += 7; this.sq = -.14; this.sqv = -1.2; } else this.tungT = .22; }
   landa(v) { this.tidLand = 0; this.landK = clamp((v - 4.5) / 9.5, .04, 1); this.sq = 0; this.sqv = -3.4 * clamp(v / 15, .25, 1) - .6; }
