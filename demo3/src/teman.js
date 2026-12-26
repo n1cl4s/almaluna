@@ -153,7 +153,7 @@ const FILM = {
   cykel: { dis: { fjarr: [.69, .72, .75], sol: [1, .87, .58], styrka: .12 }, lov: { pa: 0 }, grade: { gronTillRod: 0 } },
   xzone: { dis: { fjarr: [.27, .26, .32], sol: [.27, .26, .32], styrka: .25 }, lov: { pa: 0 }, stral: { pa: 0 }, bloom: { troskel: .9 }, vinjett: { styrka: .2 }, grade: { gronTillRod: 0 } },
   // drömlandet målar det mesta av sitt dis i lagren bakom, så här räcker lite. Månen lyser rakt bakifrån
-  lysskog: { foljDimma: 1, dis: { styrka: .12 }, lov: { pa: 0 }, stral: { farg: [.39, .96, 1], styrka: .14 }, solHimmel: [.07, .12, -1], bloom: { troskel: .55, styrka: .09 }, vinjett: { styrka: .50, farg: [.30, .28, .58] }, grade: { gronTillRod: 0 } },
+  lysskog: { foljDimma: 1, dis: { styrka: .12 }, lov: { pa: 0 }, stral: { farg: [.39, .96, 1], styrka: .14 }, solHimmel: [.07, .12, -1], bloom: { troskel: .55, styrka: .09 }, vinjett: { styrka: .50, farg: [.10, .16, .22] }, grade: { gronTillRod: 0 } },
   mansjo: { foljDimma: 1, dis: { styrka: .15 }, lov: { pa: 0 }, stral: { farg: [.58, .81, 1], styrka: .10 }, solHimmel: [.12, .09, -1], bloom: { troskel: .55, styrka: .09 }, vinjett: { styrka: .65, farg: [.30, .32, .62] }, grade: { gronTillRod: 0 } },
   klockgrotta: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.39, .69, 1], styrka: .14 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
   molnriket: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.55, .78, 1], styrka: .20 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },

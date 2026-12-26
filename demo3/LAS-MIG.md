@@ -347,7 +347,7 @@ Missade tryck visas inte med text: `Flicka.fel()` och `ljud.tock()` säger om de
 
 ## Kanter och låg dimma
 
-`src/natur.js`, inspirerat av Ori. `kanter()` hänger mossa och rötter över hyllornas och markens framkant (kort framtill, så att huvudena syns under en hylla). `lagdimma()` lägger ett band av dis längs marken. Används i Den lysande skogen, där de närmaste träden också ligger i ljusare dis så att spelplanen är tydligast. Bilder: `X=70,266 node test/kor.mjs designbild lysskog`.
+`src/natur.js`, inspirerat av Ori. `kanter()` hänger mossa och rötter över hyllornas och markens framkant (kort framtill, så att huvudena syns under en hylla). `lagdimma()` lägger ett band av dis längs marken. Används i Den lysande skogen, där de närmaste träden också ligger i ljusare dis så att spelplanen är tydligast. I skogen är **bara det farliga lila**: träsket, himlen och bildkanterna går i blått och mint. `ram()` ger mörka ormbunkar längs nederkanten, och `golvljus()` en varm ljuspöl på marken där tjejerna går (aldrig runt kropparna, styrkan är sista värdet). Bilder: `X=70,266 node test/kor.mjs designbild lysskog`.
 
 ## Leta lösa trådar
 
