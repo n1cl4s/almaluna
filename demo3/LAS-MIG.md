@@ -488,6 +488,16 @@ Syskonen på Cykelturen ropar "heja heja" när de möts och en gång till när t
 - **Långa kedjor**: länkar med `ny` binder ihop studssträckorna på lysskog, mansjo, klockgrotta och molnriket. De har inga stjärnor.
 - Prov: `node test/kor.mjs orikansla <bana>`, `langkedja <bana>`, `drommusik lysskog`.
 
+## Godisorkestern
+
+`src/orkester.js` (`#orkester`), Godislandets musikfinal efter Bakverken och den sjätte ön på kartan. Banans enda idé: orkestern spelar allt utom melodin, för den spelar Alma och Luna.
+
+- Låten `orkester` i `src/musik.js` har `spelare: 1`, och då spelar `takt()` ingen melodi. Varje studs ropar på `ljud.fras(instrument)`, som spelar de två taktslag av melodin som låten är på just då. Därför passar tonerna alltid ackorden. Varje halv takt måste ha minst en ton.
+- `ljud.orkester(n)` låter en grupp till spela för varje del av banan (`DEL`).
+- Delarna: xylofonen i golvet (visa), trummorna över grädden (bygg ut), orgelpiporna som rör sig och notlinjerna man glider på (vänd på det), hela orkestern (slutprovet).
+- Björnarna är en enda ritning, och bara de som syns ritas.
+- Prov: `node test/kor.mjs orkester orkester` spelar hela banan i takt och räknar fram ljudet (`UT=mapp` sparar det).
+
 ## Mynten
 
 - **Varje mynt går att ta en gång** (`src/myntbok.js`, `alma3d-mynt`). Spelar man om banan är de tagna mynten av genomskinligt silver: de visar vägen men är inte värda något.

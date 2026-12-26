@@ -10,6 +10,7 @@ export const MAL = {
   cykel: { kombo: 10, poang: 6500, luckor: [[252.2, 259.4, 'Målflyget'], [392.2, 397.8, 'Bryggskuttet'], [438.2, 448.6, 'Dammflyget']] },
   glass: { kombo: 7, poang: 3000, luckor: [[165.3, 170, 'Rånskuttet'], [196.3, 201, 'Våffelflyget'], [324.3, 332, 'Jätteskuttet']] },
   bakverk: { kombo: 8, poang: 4000, luckor: [] },
+  orkester: { kombo: 12, poang: 9000, luckor: [[287.6, 291.2, 'Halvnoten'], [306.6, 310.2, 'Helnoten']] },
   sockervadd: { kombo: 10, poang: 6500, luckor: [[18.3, 21.2, 'Molnkliv'], [112.3, 115.2, 'Karusellhoppet'], [293.3, 296.8, 'Stormsprånget']] },
   choklad: { kombo: 7, poang: 3000, luckor: [[131.4, 134.2, 'Bandhoppet'], [152.4, 155.2, 'Pralinsprånget'], [285.6, 288.4, 'Nötskuttet']] },
   godis: { kombo: 9, poang: 5500, luckor: [[208, 212.8, 'Läskhoppet'], [325.2, 328.9, 'Kansprånget'], [349, 352.7, 'Polkaskuttet']] },
