@@ -272,7 +272,7 @@ De tre sista banorna delar `src/mardkit.js` (himmel, golv, studsnoder, takt, åt
 
 - **Nöjesfältet** (`src/nojesfalt.js`): karusellhästar i takt, åktur i berg- och dalbana (`SP` är spåret, `GLAPP` och `BOM` hindren) och ett pariserhjul som bär en över toppen.
 - **Nattemporia** (`src/nattemporia.js`): neonbokstäver som bara bär när de lyser, ljuskronor, nattvakter med ficklampor, hiss till taket.
-- **Skuggslottets utseende**: mörkblå slottssal med månljus. `FONSTER` är fönstrens form och utsikt, och används både i väggen och i golvets spegling. Speglingen räknas ut i golvets shader (`golv`), så inget ritas två gånger. `uKung` säger var kungen är, så att golvet lyser rött runt honom. Han är röd när han är arg (`rod` i `src/skuggkung.js`) och svalnar när Lo är fri.
+- **Skuggslottets utseende**: mörkblå slottssal med färgade glasfönster och röd matta. `FONSTER` är fönstrens form och glas, och används både i väggen och i golvets spegling. Speglingen räknas ut i golvets shader (`golv`), så inget ritas två gånger. `uKung` säger var kungen är, så att golvet lyser rött runt honom. Han är röd när han är arg (`rod` i `src/skuggkung.js`) och svalnar när Lo är fri.
 - **Skuggslottet** (`src/skuggslott.js`): böcker som blir en trappa, pendlar, och bossen. Kungen faller i takt och skickar vågor man hoppar över. När han är yr och platt studsar man på honom, tre gånger. Runda två glider han som en pöl, runda tre faller kristaller. Dör man behåller man träffarna.
 
 Prov: `node test/kor.mjs mardslut nojesfaltet|nattemporia|skuggslottet` spelar banan från början till slut.
