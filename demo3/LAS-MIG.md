@@ -285,6 +285,8 @@ Från Emporias tak hoppar systrarna med paraplyet. `hoppar` på banan säger var
 
 Värld 1, bana 4 (`src/cykel.js`), från Hyllie till Värnhem: först till fots över bilar, bänkar och träd, sedan på cykel förbi stadion och genom parken till köpcentret. Där går man in i entréhallen (`entrehall` i `src/gang.js`) och åker rulltrappan till andra våningen, där Extreme Zone ligger. Hoppknappen hoppar och gör en volt i luften, bakåt bromsar.
 
+**Bygget vid stadion** (x 200 till 302): stadion byggs om och cykelvägen går rakt igenom. `STALL` är ställningen man cyklar på (den ingår i `golv`), `STOR` det stora man ska hoppa över (grushögen, containern, skopan). Det står kvar när man kör in i det: en smäll, och sedan studsar man över, så ingen kan fastna. `GRAV` är grävmaskinen, `topp` skopans överkant, som går upp och ner på fyra sekunder. Rampen räcker alltid om man trycker i kanten. Skylten på stadion säger bara STADION, och maskinerna har inga märken. Prov: `node test/kor.mjs bygget cykel`.
+
 ## Konserten
 
 Värld 2, bana 6 (`src/konsert.js`). Varje studs landar på ett taktslag i låten `konsert`. `takt()` på banan ger spelaren musikens klocka, så att hoppen håller takten även om bilden hackar.
