@@ -173,7 +173,7 @@ const ALLA = [
   { id: 'bakverk', rus: 'choklad', namn: 'Bakverken', färg: '#ff9ab8', bygg: scen => bakverken(scen), tema: TEMAN.bakverk, vidare: 'lysskog' },
   { id: 'skuggstaden', rus: true, namn: 'Staden upp och ner', färg: '#e0263a', bygg: scen => stund(scen, skuggstaden(scen), 'skuggstaden'), tema: TEMAN.skuggstad, vidare: 'morkskogen' },
   { id: 'morkskogen', rus: true, namn: 'Mörkskogen', färg: '#3af0d0', bygg: scen => morkskogen(scen), tema: TEMAN.morkskogen, vidare: 'nojesfaltet' },
-  { id: 'nojesfaltet', rus: true, namn: 'Nöjesfältet', färg: '#ff5a8a', bygg: scen => stund(scen, nojesfaltet(scen), 'nojesfaltet'), tema: TEMAN.nojesfaltet, vidare: 'nattemporia' },
+  { id: 'nojesfaltet', rus: true, namn: 'Nöjesfältet', färg: '#ff5a8a', bygg: scen => stund(scen, nojesfaltet(scen), 'nojesfaltet'), tema: TEMAN.nojesfaltet, vidare: 'skuggslottet' },
   { id: 'nattemporia', rus: true, namn: 'Nattemporia', färg: '#ffb83a', bygg: scen => stund(scen, nattemporia(scen), 'nattemporia'), tema: TEMAN.nattemporia, vidare: 'skuggslottet' },
   { id: 'skuggslottet', rus: true, namn: 'Skuggslottet', färg: '#8a4af0', bygg: scen => skuggslottet(scen), tema: TEMAN.skuggslottet, vidare: 'hemresan' },
   { id: 'hemresan', film: true, namn: 'Hemresan', färg: '#8886dc', bygg: scen => hemresan(scen), tema: TEMAN.hemresan },
@@ -198,5 +198,5 @@ const KRAV = {
 };
 for (const b of ALLA) { const K = KRAV[b.id], bygg = b.bygg; if (K) b.bygg = scen => { const L = bygg(scen); if (K.nat !== undefined) L.nat = K.nat; return L; }; }
 // Gömda banor: koden ligger kvar, men de går inte att nå. Ta bort ett namn här för att få tillbaka banan.
-const GOMDA = ['djungel', 'pirat', 'sno', 'oken', 'klock', 'drom', 'trad'];
+const GOMDA = ['djungel', 'pirat', 'sno', 'oken', 'klock', 'drom', 'trad', 'nattemporia'];
 export const BANOR = ALLA.filter(b => !GOMDA.includes(b.id));
