@@ -1,11 +1,11 @@
-// Lo är den röda tråden: katten är med till skolklockan på Skolgården, är borta när tjejerna kommer ut från lektionen, syns i slutet av Drömlandet och hittas i Mardrömsvärldens sista bana.
-// Allt berättas utan ord. Han springer före och väntar (platser), jagar en ljusprick och ramlar ner i hålet.
+// Lo följer med på Skolgården och till stationen. Han stannar på perrongen när tjejerna tar tåget.
+// Allt berättas utan ord. Han springer före och väntar (platser).
 import * as T from 'three';
 const { sin, abs, max, min, exp, sign, random } = Math, mjuk = (a, b, k, dt) => a + (b - a) * (1 - exp(-k * dt)), ss = (a, b, x) => { const t = max(0, min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** platser: där han väntar. vid: hur långt tjejerna ska ha kommit när han försvinner. hal: portalens x */
-// på Skolgården är han med hela vägen till skolklockan. När tjejerna kommer ut från lektionen är han borta, och på Skateparken undrar de vart han tog vägen
+// på Skolgården är han med hela vägen till skolklockan
 const SKOLVAGEN = [13, 24.5, 39.5, 63.5, 77, 97, 119, 141, 160.2, 175.5, 196, 214, 232, 252, 270, 290, 312, 340, 360, 380, 397, 420, 440, 464, 486, 510, 530, 552, 574, 596, 618, 640, 662, 684, 700, 720, 744, 766, 788, 810, 832, 852, 872, 893, 912, 928, 948, 968, 988, 1008, 1030];
-const SCENER = { skolgard: { platser: SKOLVAGEN, vid: 1e9, hal: 1e9 }, konsert: { platser: [440.4], vid: 432.6, hal: 440.4 }, nattemporia: { platser: [], styrd: 1 }, skuggslottet: { platser: [], styrd: 1 }, hemresan: { platser: [], styrd: 1 } };
+const SCENER = { skolgard: { platser: SKOLVAGEN, vid: 1e9, hal: 1e9 }, emporia: { platser: [9, 19, 27, 34, 41, 47, 54, 61, 68, 75, 82, 93.2], vid: 1e9, hal: 1e9 }};
 export const harLo = id => !!SCENER[id];
 // styrd: banan bestämmer själv var Lo är, genom bana.loNu() som ger { x, y, z, vx, dir, luft, skala, vrid } eller null
 export function loHistoria({ bana, lo, scen, P, ljud, halet, mark, saktare }) {
