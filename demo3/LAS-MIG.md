@@ -7,6 +7,7 @@ En fristående bana. `index.html` är hela spelet i en fil och fungerar utan nä
 | `verktyg/forma.js` | Skulpterar figurerna och katten → `src/figurer.bin` (mått överst i `figur()`) |
 | `src/poser.js` | Alla rörelser: vila, spring, hopp, landning, broms, sväv, kryp, jubel |
 | `src/flicka.js` | Skelett, hår och tyg som fjädrar, ansikte |
+| `src/miner.js` | När systrarna blir rädda, glada, förvånade eller får ont, och vart de tittar |
 | `src/spelare.js` | Styrning: fart, hopp, hoppbuffert (`BUFFERT`), hopp efter kanten (`KANTTID`) |
 | `src/bana.js` | Mark, hinder, stjärnor och alla lager |
 | `src/fran_demo.js` | Skolhus, klätternät, lådor, däckgunga, flagga, boll och bokstäver från `demo/` |
@@ -90,6 +91,7 @@ Materialet (`src/figurmaterial.js`) har två nivåer. Telefonen får mjukt ljus 
 - Tröttheten, som i Tony Hawk 2: varje perfekt studs tar `ORK` av krafterna hos den som hoppar (`S.slit`, `S.trott`). `trotta` gör studsen lägre och upp till `KORT` meter kortare, men farten framåt är alltid densamma så att det flyter. På musikbanor (`takt`) krymper bara längden, så att studsarna landar på slaget. Tajmingen (`fonster`) krymper från `PERFEKT` mot `SMAL`. Systern vilar, så ett systerkast ger nya krafter. Svetten, flåset och den pulserande bytknappen visar det utan ord. Prov: `node test/kor.mjs kombosvar sockervadd` spelar som nybörjare, vanlig, duktig och perfekt.
 - Inget får stoppa flytet i en kombo: ingen slow motion och inget stopp vid perfekta studsar. Hjälpen att landa (`hjalp`) styr mjukt och får aldrig bromsa in ett hopp. En perfekt studs landar där den siktar, och ligger nästa studs för nära siktar den på den efter.
 - Kameran håller alltid flickorna i bild (`iBild` i `src/main.js`), även när Luna svävar högt. Prov: `node test/kor.mjs ibild skolgard`.
+- **Skumgroparna i Extreme Zone**: man simmar fritt åt alla håll som i Månsjön (`skumsteg` i `src/spelare.js`), och hopp tar en alltid upp. Kuberna viker undan runt flickorna i shadern (`HAL` i `src/xzone.js`). Test: `skumsim xzone`.
 - Landningar (`src/landning.js`): varje bana har sitt underlag (trä, mossa, sten, vatten, socker, vadd, plåt) med eget ljud (`land` och `steg` i `src/ljud.js`) och eget stänk.
 - Fiender går i bitar (`src/bitar.js`, `krossa` i `src/main.js`). Bollar är inga fiender och studsar bara iväg.
 - Ljuset: `starkare` i `src/teman.js` höjer kontrasten lika mycket på alla banor. `src/prickar.js` har eldflugorna, pollenet och ljuskäglorna, med färg per bana.
@@ -161,6 +163,8 @@ På kartan flyttas tjejerna till närmaste fria ruta om de hamnar där det inte 
 - **Ståposen** heter `HJALTE` i `src/poser.js`, och vinden i håret (`vi`) sitter i `src/flicka.js`. Efter `VANTA` sekunder (`src/systrar.js`) börjar de med boll och sång.
 
 ## Utvecklarläget
+
+**Tillfälligt syns DEV-knappen alltid på kartan** (`KNAPP` i `src/dev.js`, sätt den till `DEV` när spelet är klart). Listan startar vilken bana som helst och framstegen sparas som vanligt. Knappen "Öppna alla på kartan" slår på det riktiga utvecklarläget, som inte sparar något:
 
 `#dev` sist i adressen, eller fem snabba tryck på tassräknaren på kartan, slår av och på det (`src/dev.js`). Alla banor är öppna, och knappen DEV på kartan visar en lista där man startar vilken bana som helst eller byter karta. Framsteg, mål, mynt, gömda nattglim och spöken sparas inte så länge det är på.
 
@@ -293,16 +297,27 @@ Kartan finns i två delar i `src/karta.js`: Malmö och drömlandet (`src/kartdro
 
 `src/hemresa.js` (`#hemresan`) är slutet på berättelsen och kommer efter Skuggslottet. Det är mest film (`film: true` i `banor.js` gömmer poäng och mätare): upp ur hålet på Extreme Zone, tåget hem i soluppgången och Lo i korgen. Håller man hopp på tåget går det 2,4 gånger fortare. `lilaTag` i `taget.js` bygger tåget, både här och på vägen till Emporia. När Skuggslottet är klarat följer Lo med på alla kartor (`LO` i `karta.js`). Prov: `node test/kor.mjs hemresa skuggslottet`.
 
+## Fallet
+
+`src/fallet.js` (`#fallet`), bana 4 i mardrömsvärlden, på den plats där Nattemporia låg (den är gömd, `GOMDA` i `banor.js`). Golvet i ett sovrum brister och tjejerna faller 400 meter (`H`) ner i en jättesäng.
+
+- **Styrningen** (`falla`): höger och vänster. Håller man hopp svävar Luna (`SVAV`) och Alma dyker (`DYK`). Inget kräver en viss syster. Medan de faller är `S.vagn` satt, så systerkastet är av och Byt bara byter.
+- **Banan** står i listorna överst i meter från toppen: `RADER` (täta taggrader med en öppning), `SKUGGOR`, `KUDDAR`, `HJ` och `BOK`. Avstånden i sidled krymps med `smal`.
+- **Farofärgen är lila, guld är det man studsar på.** Drömbitarna (`BITAR`) och ögonen i djupet är bara bakgrund.
+- En kudde håller för en studs och blir sedan fjädrar, annars kan man stå och samla poäng för evigt.
+- `kamera().y`, `fritt`, `ladplats`, `startY` och `medspelare` är banans krokar i `main.js`: egen kamerahöjd, ingen automatisk inramning, var glaslådan ställs, hur högt banan börjar, och att systern faller bredvid.
+- Prov: `node test/kor.mjs fallet fallet` (fyra spelare, den som bara håller åt höger ska inte komma ner). `BILD=/tmp/x_` sparar bilder på vägen.
+
 ## Mardrömsvärlden
 
-De tre sista banorna delar `src/mardkit.js` (himmel, golv, studsnoder, takt, återstarter). `src/skuggkung.js` är kungen och buren.
+Nöjesfältet, Fallet och Skuggslottet (och den gömda Nattemporia) delar `src/mardkit.js` (himmel, golv, studsnoder, takt, återstarter). `src/skuggkung.js` är kungen och buren.
 
 - **Nöjesfältet** (`src/nojesfalt.js`): karusellhästar i takt, åktur i berg- och dalbana (`SP` är spåret, `GLAPP` och `BOM` hindren) och ett pariserhjul som bär en över toppen.
-- **Nattemporia** (`src/nattemporia.js`): neonbokstäver som bara bär när de lyser, ljuskronor, nattvakter med ficklampor, hiss till taket.
+- **Nattemporia** (`src/nattemporia.js`) är **borttagen ur spelet** och gömd med `GOMDA` i `src/banor.js`. Fallet ligger på dess plats. Så fungerade den: neonbokstäver som bara bär när de lyser, ljuskronor, nattvakter med ficklampor, hiss till taket.
 - **Skuggslottets utseende**: mörkblå slottssal med färgade glasfönster och röd matta. `FONSTER` är fönstrens form och glas, och används både i väggen och i golvets spegling. Speglingen räknas ut i golvets shader (`golv`), så inget ritas två gånger. `uKung` säger var kungen är, så att golvet lyser rött runt honom. Han är röd när han är arg (`rod` i `src/skuggkung.js`) och svalnar när Lo är fri.
 - **Skuggslottet** (`src/skuggslott.js`): böcker som blir en trappa, pendlar, och bossen. Kungen faller i takt och skickar vågor man hoppar över. När han är yr och platt studsar man på honom, tre gånger. Runda två glider han som en pöl, runda tre faller kristaller. Dör man behåller man träffarna.
 
-Prov: `node test/kor.mjs mardslut nojesfaltet|nattemporia|skuggslottet` spelar banan från början till slut.
+Prov: `node test/kor.mjs mardslut nojesfaltet|skuggslottet` spelar banan från början till slut.
 
 Tredje kartan (`src/kartmard.js`, direkt med `#mardkarta`). Hålet efter Konserten leder dit, och en ring bredvid Konserten på drömkartan. `BYGGDA` säger hur många av banorna som finns, resten av öarna är låsta.
 
@@ -369,7 +384,6 @@ Ingen bana ska gå att klara genom att bara hålla åt höger. `KRAV` i `src/ban
 - **Hemskärmen:** `manifest.webmanifest`, `ikon-*.png` och `sw.js`. Finns det nät hämtas alltid den nya sidan, annars används den sparade. Körs bara på github.io och localhost. Test: `/demo3/` över http, stäng av nätet, ladda om.
 - **Utmana en kompis** (`utmaning.js`): spöket packas i länken (`?u=bana.data`, ett till två tusen tecken). Knappen sitter på kartans kort. Test: `node test/kor.mjs lank godis`.
 - **Dagens utmaning** (`dagens.js`): en bana man klarat och ett mål, lika hela dagen. 40 till 100 mynt beroende på dagar i rad. Test: `karta5 skolgard`.
-- **Fotoläge** (`foto.js`): i pausen. Miner och poser står överst i filen. Test: `duofoto skolgard`.
 - **Två spelare** (`duo.js`): i pausen. Den som är längst fram är spelets `S`, den andra har en egen `Spelare`. I vagnar, vatten, svingar och på cykeln följer hon med som vanligt. Bara ledaren tar skada och träffar bossar. Test: `duo glass`.
 - **Vispen** (`vispen.js`): bossen på Bakverken. Test: `vispen bakverk`.
 
@@ -411,6 +425,15 @@ Tjejernas kraft ligger till vänster, bokstäverna i mitten, och det man samlat,
 
 Allt målas med `skala()` i `src/tripp.js`. Skogen håller sig i de två första, svala skalorna. Den varma (`ACC = 1`, `acc: 1` i `trippM`) finns **bara på det man studsar på, står på eller följer**. `lugn` säger hur mycket av mönstret som är kvar. Högst ett ansikte i bild, och det sover tills tjejerna är nära (`sovande` i `svampliv.js`). Inga ansikten på blommor eller i bakgrunden, och inga ögon bakom flickornas huvuden. Bilder: `X=10,142:2.1,826 node test/kor.mjs designbild svamptrippen`, `BYT=1` för Lunas värld. På snigeln sitter de grensle (`grensla` i `poser.js`), test: `snigel svamptrippen`.
 
+## Minerna
+
+`src/miner.js` bestämmer vad systrarna visar i ansiktet, och körs efter `systrar.js`. Båda reagerar, också den man inte styr. Ordning, högst först: träffad (`ont`, sedan `radd`; systern tittar på henne), hittat ett nattglim (`oj`, sedan `glad`), fara framför (`radd`, huvudet vrids mot faran), jagad (`fokus`, med en blick bakåt då och då), systrarna tittar på varandra (systerkast och ny kombonivå).
+
+- Hur varje min ser ut står i `MINER` i `flicka.js`. Den lugna minen är godkänd och ändras inte där.
+- Faror hittas i `bana.fi` och `bana.hot`, bara framför dem (`NARA`, `SLAPP`). Jagar något dem ska banan ha `jagare(S, J)`, som skriver platsen i `J` och svarar sant.
+- `blick` är [åt sidan, neråt]. Den vrider både ögonen och huvudet, och huvudet är det som syns på telefonen.
+- Prov: `node test/kor.mjs miner lysskog` och `mansjo`. Bilder: `/tmp/w/min-<namn>.png`.
+
 ## Fall och kanthäng
 
 - **Fall**: faller man ner i ett stup står kameran kvar (`overStup` i `main.js`), hon försvinner ut ur bild (`NER` i `spelare.js`), tappar **ett helt hjärta** (`tappaLiv`) och slungas upp dit hon senast stod. Man ska aldrig se var hon landar, som i Donkey Kong. Det gäller både banor med nät (`fanga`, `aterkast`) och banor som ropar `q.fall()` (Svamptrippen, Molnriket: `S.faller`, `kastUpp`). `nat` i `KRAV` säger bara att banan har ett nät; talet kostar inget längre. På sista hjärtat svimmar hon när hon är tillbaka, och systern tar över.
@@ -427,6 +450,8 @@ Bruset i `tripp.js` (`n1`) läses ur en färdig bild (`uBrus`) i stället för a
 ## Leta lösa trådar
 
 `node test/kor.mjs leta <bana>` springer, hoppar och svävar igenom en bana och skriver var något hackar, hoppar eller hamnar utanför bilden, med plats och vad figuren gjorde. Kör den på alla banor efter ändringar i styrning, kamera eller `folj`. Vagnar, dörrar och straffsparkar på Fotbollsplanen flyttar figurerna med flit och syns också i listan.
+
+Provet `medsyster skolgard|skatepark|cykel` och `lagetfotboll planen` kollar att systern följer med mellan banorna. `spara` måste alltid få en tid (`dt`), annars står hon stilla för gott.
 
 Systern följer ledarens väg med `cur`, som får stå mellan två lägen. Flytta den aldrig i hela steg per bild: då hackar hon.
 

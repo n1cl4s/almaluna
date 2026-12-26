@@ -107,7 +107,7 @@ export function sockervaddsmolnen(scen) {
     if (P.x > KULLE[1] + .5) { slapp(P); P.vy = max(P.vy, 5); P.vx = 8; } return true; };
   U.takt = () => { const u = pos - floor(pos); return [(1 - u) * S - .045, S]; }; const logg = U.logg = [];
   const nollaStorm = () => { Object.assign(STORM, { pa: 0, t: 0, v: 0 }); STORM.g.visible = STORM.snall.visible = false; STORM.g.scale.setScalar(1); };
-  return Object.assign(U, { rytm: true, nu: () => pos, hogt: true, fron: false, golvF: '#ff9cc8', studsvag, storm: STORM, minK: 3.5, maxK: SLUT - 4, slut: 410, maxX: SLUT, lugn: () => false, oro: P => STORM.pa === 1 && P.x - STORM.x < 9 ? .7 : 0, sjunger() {}, inne: () => true,
+  return Object.assign(U, { rytm: true, nu: () => pos, hogt: true, fron: false, golvF: '#ff9cc8', studsvag, storm: STORM, minK: 3.5, maxK: SLUT - 4, slut: 410, maxX: SLUT, lugn: () => false, jagare: (P, J) => { if (!(STORM.pa === 1 && P.x - STORM.x < 9)) return false; J.x = STORM.x; J.y = P.y + 3; return true; }, oro: P => STORM.pa === 1 && P.x - STORM.x < 9 ? .7 : 0, sjunger() {}, inne: () => true,
     ljus: () => { const u = uStorm.value; const k = uKv.value; return { sol: mix(2.6, 1.9, u), fyll: mix(.60, .95, u), env: mix(.55, .46, u), solF: SF.copy(S1).lerp(S3, k).lerp(S2, u), fyllF: F1, dimma: DM.copy(D1).lerp(D3, k).lerp(D2, u) }; },
     vy: x => { const k = ss(110, 118, x) * (1 - ss(182, 190, x)), h = ss(192, 198, x) * (1 - ss(KULLE[1] - 6, KULLE[1], x)), j = ss(JAKT, JAKT + 8, x) * (1 - ss(376, 384, x)), f = ss(380, 388, x) * (1 - ss(402, 410, x)); return { d: -1.1 + .7 * k + 1.6 * h + 1.9 * j + 3.4 * f, upp: .4 + .3 * h + .2 * j + 1.8 * f }; },
     ater() { hej = hj = varv = boll = langst = 0; BOLL.visible = false; nollaStorm(); },
