@@ -88,7 +88,7 @@ export function morkskogen(scen) {
   U.takt = () => { const u = pos - floor(pos); return [(1 - u) * S - .045, S]; };
   const cp = x => x > 356 ? 362 : x > 258 ? 259.5 : x > MOT[0] ? 190 : x > 110 ? 109.5 : x > 96 ? 97.5 : 2;
   const nollaDjur = () => { Object.assign(SK, { pa: 0, t: 0, v: 0, hopp: 0 }); DJUR.g.visible = false; };
-  return Object.assign(U, { rytm: true, nu: () => pos, hogt: true, fron: true, golvF: '#4a8a8a', studsvag, SK, minK: 3.5, maxK: SLUT, slut: SLUT - 6, maxX: SLUT + 4, lugn: () => false, oro: P => SK.pa === 1 && P.x - SK.x < 10 ? .9 : P.x > 178 && P.x < MOT[0] ? .4 : 0, sjunger() {}, inne: () => true,
+  return Object.assign(U, { rytm: true, nu: () => pos, hogt: true, fron: true, golvF: '#4a8a8a', studsvag, SK, minK: 3.5, maxK: SLUT, slut: SLUT - 6, maxX: SLUT + 4, lugn: () => false, jagare: (P, J) => { if (!(SK.pa === 1 && P.x - SK.x < 10)) return false; J.x = SK.x; J.y = P.y + 1.4; return true; }, oro: P => SK.pa === 1 && P.x - SK.x < 10 ? .9 : P.x > 178 && P.x < MOT[0] ? .4 : 0, sjunger() {}, inne: () => true,
     // jakten rakt mot kameran: kameran svänger fram och tittar tillbaka på dem
     vrid: x => { const m = ss(MOT[0] - 7, MOT[0] + 4, x) * (1 - ss(MOT[1] - 7, MOT[1] + 1, x)); return 1.08 * m; },
     ljus: () => { const u = uLj.value, m = ss(MOT[0] - 6, MOT[0] + 4, uK.value) * (1 - ss(MOT[1] - 6, MOT[1], uK.value)); kant.uKantF.value.setRGB(...KANT_FARG.map((q, i) => q * mix([.7, 1.7, 2.2][i], [1.6, 1.1, .8][i], u))); kantljus.uKantL.value.set(0, 0, 0); return { sol: mix(2.3, 3.4, u), fyll: mix(1.25, 1.1, u) + .9 * m, env: mix(.60, .70, u) + .45 * m, solF: SF.copy(S1).lerp(S2, u), fyllF: FF.copy(F1).lerp(F2, u), dimma: DM.copy(D1).lerp(D2, u) }; },

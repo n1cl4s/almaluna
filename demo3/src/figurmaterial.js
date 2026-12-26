@@ -103,17 +103,19 @@ const ansikte = (c, A) => `float ax = abs(q.x), sx = q.x < 0. ? -1. : 1., fr = s
     vec2 gi = vec2(ax - wi * 1.03, q.y - ${f4(A.mun)} - le * .62); col = mix(col, hy * vec3(.55, .33, .29), .62 * fr * exp(-(pow(gi.x / .0036, 2.) + pow(gi.y / .0052, 2.)))); /* smilgrop */ col = mix(col, hy * vec3(.74, .54, .50), .34 * fr * exp(-(pow(q.x / .015, 2.) + pow((q.y - yl + .0125) / .0032, 2.)))); }
   aoF = mix(aoF, max(aoF, .80), fr);`;
 
+/** 1 när bilden ritas utan kantutjämning: då kan ett strå inte vara halvt genomskinligt, utan är antingen där eller inte. Sätts i main.js */
+export const uHelt = { value: 0 };
 // Ett enda material per flicka: hud, tyg, hår, skor, ögon och mun ritas i samma ljus som banan.
 ANS.malvakt = { ...ANS.alma, W: .0385, up: .0268, ner: .0180, iris: .0228, bryn: .1925 }; sko.malvakt = sko.alma;
 export function figurMaterial(vem, data, ar, slinga = false) {
-  const c = UTSEENDE[vem], D = data.D, full = !!KVAL.figur, kop = vem !== 'malvakt', m = full ? new T.MeshPhysicalMaterial({ roughness: .7, metalness: 0, sheen: 1, sheenRoughness: .6 }) : new T.MeshStandardMaterial({ roughness: .7, metalness: 0 }), LA = D.up + D.fo, u = { ...sol, uMun: ar.uMun, uOga: ar.uOga, uAnd: ar.uAnd, uK0: ar.uK0, uK1: ar.uK1, uK2: ar.uK2, uKF: ar.uKF };
+  const c = UTSEENDE[vem], D = data.D, full = !!KVAL.figur, kop = vem !== 'malvakt', m = full ? new T.MeshPhysicalMaterial({ roughness: .7, metalness: 0, sheen: 1, sheenRoughness: .6 }) : new T.MeshStandardMaterial({ roughness: .7, metalness: 0 }), LA = D.up + D.fo, u = { ...sol, uMun: ar.uMun, uOga: ar.uOga, uAnd: ar.uAnd, uK0: ar.uK0, uK1: ar.uK1, uK2: ar.uK2, uKF: ar.uKF, uHelt };
   m.onBeforeCompile = s => { s.uniforms.uKantL = kantljus.uKantL; s.uniforms.uKantF = kant.uKantFig; s.uniforms.uKantT = kant.uKantT;
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${slinga ? 'attribute vec4 lo; varying vec4 vLo;' : 'attribute vec4 fx; uniform float uAnd;'} varying vec3 vB; varying vec2 vFx;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvB = position; ${slinga ? 'vLo = lo; vFx = vec2(mix(.70, 1., smoothstep(0., .4, lo.y)) * lo.z, 7.);' : `vFx = vec2(fx.x / 255., fx.y); if (fx.y > 1.5 && (fx.y < 2.5 || fx.y > 7.5)) { // bröstkorgen vidgas när de andas in, magen lite mindre
         float ab = (exp(-pow((position.y - ${f4(D.chest + (D.shY - D.chest) * .42)}) / .098, 2.)) + .42 * exp(-pow((position.y - ${f4(D.spine)}) / .060, 2.))) * (1. - smoothstep(${f4(D.shX * .72)}, ${f4(D.shX * 1.15)}, abs(position.x))) * uAnd; transformed += vec3(position.x * .13, .006, position.z * (position.z > 0. ? .27 : .10)) * ab; }`}`);
     s.fragmentShader = (full ? '#define FULL\n' : '') + s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vB; varying vec2 vFx; ${slinga ? 'varying vec4 vLo;' : ''} uniform vec3 uSol, uKantL, uKantF; uniform vec4 uMun, uOga; uniform vec4 uK0, uK1, uK2; uniform vec3 uKF[7]; uniform float uKantT; float aoF, harF, hudF, tygF, glansF, tunnF, harS; vec3 ogaT, ogaB, ogaV, ogaL;
+      varying vec3 vB; varying vec2 vFx; ${slinga ? 'varying vec4 vLo; uniform float uHelt;' : ''} uniform vec3 uSol, uKantL, uKantF; uniform vec4 uMun, uOga; uniform vec4 uK0, uK1, uK2; uniform vec3 uKF[7]; uniform float uKantT; float aoF, harF, hudF, tygF, glansF, tunnF, harS; vec3 ogaT, ogaB, ogaV, ogaL;
       float h21(vec2 p){ uvec2 q = uvec2(ivec2(p + 4096.5)); uint n = q.x * 1597334673u ^ q.y * 3812015801u; n = (n ^ (n >> 15u)) * 2246822519u; n ^= n >> 13u; return float(n & 0xffffffu) / 16777216.; }
       float brus(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
       float kant(float a, float b, float x){ float w = fwidth(x) * .8 + .0004; return smoothstep(a - w, a + w, x) * (1. - smoothstep(b - w, b + w, x)); } ${slinga || vem === 'malvakt' ? '' : MONSTER}`)
@@ -131,7 +133,7 @@ export function figurMaterial(vem, data, ar, slinga = false) {
       else if (k == 7) { ${vem === 'malvakt' ? `harF = 1.; glansF = .62; harS = (brus(vB.xz * 60.) - .5) * .8; col = mix(${C(c.hair)}, ${C(c.hairHi)}, .10 + .30 * brus(vec2(atan(q.x, q.z) * 14., q.y * 26.))) * mix(.55, 1.05, smoothstep(.2, .8, aoF)); ` : `harF = 1.; glansF = .42; harS = (brus(vec2(atan(q.z + .02, q.x) * 30., 2.)) - .5) * .7; float hx = q.x - ${f4(data.partX)}, ha = atan(q.z + .02, .05 + abs(hx) + max(0., .31 - q.y) * .75), gr = smoothstep(.15, .85, brus(vec2(ha * 22., 1.))), sk = .5 - .5 * sin(ha * 11. + (hx > 0. ? 1.3 : 0.)); col = mix(${C(c.hair)} * mix(.80, 1.26, gr), ${C(c.hairHi)}, pow(gr, 4.) * .30); col *= 1. - .62 * pow(sk, 14.) * smoothstep(.015, .06, abs(hx) + max(0., .31 - q.y)); col *= 1. - .55 * exp(-pow(hx / .0045, 2.)) * smoothstep(.22, .28, q.y); `} } // svepande skåror från mittbenan
       else if (k == 12) { ${vem === 'malvakt' ? vante(D) : ''} }
       else { col = vB.y < .3 ? ${C(vem !== 'luna' ? '#ffffff' : '#6a6f7c')} : ${C(c.lace)}; tygF = 1.; ${kop ? 'if (uK2.x > .5 && vB.y < .3) col = vec3(.95);' : ''} }`}
-      diffuseColor.rgb = col;`)
+      ${slinga ? 'if (uHelt > .5) { if (diffuseColor.a < .5) discard; diffuseColor.a = 1.; }' : ''} diffuseColor.rgb = col;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = glansF;').replace('#include <opaque_fragment>', 'outgoingLight = vec3(outgoingLight.r > 0. ? min(outgoingLight.r, 20.) : 0., outgoingLight.g > 0. ? min(outgoingLight.g, 20.) : 0., outgoingLight.b > 0. ? min(outgoingLight.b, 20.) : 0.);\n#include <opaque_fragment>')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += gl; if (uKantL.x + uKantL.z > .001) { float kr = 1. - max(0., dot(normalize(normal), normalize(vViewPosition))); totalEmissiveRadiance += uKantL * (kr * kr * kr * .42 + .05) * (1. - harF) + diffuseColor.rgb * uKantL.z * .45; }') /* svagt under vatten: en stark kant blir vit och taggig */
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
