@@ -385,6 +385,10 @@ Missade tryck visas inte med text: `Flicka.fel()` och `ljud.tock()` säger om de
 - Kristallerna i Klockgrottan ritas i ett svep per 50 meter (`kristaller` i `grotta.js`).
 - Bilder under vattnet: `IDS=mansjo@30:-5 node test/kor.mjs banfoto skolgard`. Tid per bild: `IDS=mansjo@30:-5 node test/kor.mjs fartbild skolgard`.
 
+## Översta raden
+
+Tjejernas kraft ligger till vänster, bokstäverna i mitten, och det man samlat, hjärtat som fylls, klockan och paus till höger. Allt ligger i `#hud` i `sida.html`. `node test/kor.mjs hud skolgard` kollar tre skärmbredder och säger till om något krockar eller hamnar utanför.
+
 ## Målvakten
 
 `src/malvakt.js` har poserna och `malvakt` i `verktyg/forma.js` formen: Almas kropp med kort rufsigt hår och handskar. Han räddar enligt `nar()` i `fotbollsplan.js`, så utseendet ändrar inte hur svårt det är. Bilder: `node test/kor.mjs malvakt planen`. Hur ofta det blir mål: `node test/kor.mjs planen planen`.
