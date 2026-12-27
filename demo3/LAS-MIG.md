@@ -58,9 +58,9 @@ Extreme Zone slutar vid dörren och går över i godisbutiken, där golvet rasar
 6. Ålens jakt
 7. Lillmånen: lossa tre skuggknutar
 
-**Manetfärden** (`src/manetfard.js`) är banans höjdpunkt, mellan staden och manetlyftet (x 281–288). En jättemanet lyfter dem genom ytan, de sätter sig tätt ihop och ett enda stjärnfall går över himlen. Ingen orkester och nära kamera.
+**Jättemaneten** (`src/manetfard.js`) är banans höjdpunkt och skjutsen till Klockgrottan. Den sover på botten vid x 285 och glimmar till när man simmar förbi. När Lillmånen sitter på himlen reser den sig ur sjön bakom stranden (x 650, z -9), tjejerna svävar upp och sätter sig, och resultatet visas medan den hänger i månljuset. Sedan bär den dem bort (`skjuts`, `skjutsSteg` i `src/main.js`), och i Klockgrottan sänker `manetin` ner dem. Månsjön har alltså ingen port och går inte tillbaka till kartan. Startar man Klockgrottan från kartan faller man ner som vanligt. Prov: `node test/kor.mjs manetfard mansjo`.
 
-**De stora ögonblicken ska aldrig kännas likadana.** Molnfärden är *fart* (framåt, dagsljus, låg kamera). Manetfärden är *stillhet* (nära, nästan tyst). Skogen är *lek* (de springer själva, tonerna följer stegen, en svärm eldflugor följer med). Klocksången är *spela själv* (fri flygning), och bara den har full orkester och vid kamera. Andra gången man spelar en bana är Manetfärden och Klocksången kortare (`src/sedda.js`, `alma3d-sedda`).
+**De stora ögonblicken ska aldrig kännas likadana.** Molnfärden är *fart* (framåt, dagsljus, låg kamera). Jättemaneten är *stillhet* (en lång, nästan tyst färd till nästa bana). Skogen är *lek* (de springer själva, tonerna följer stegen, en svärm eldflugor följer med). Klocksången är *spela själv* (fri flygning), och bara den har full orkester och vid kamera. Andra gången man spelar en bana är färden på jättemaneten och Klocksången kortare (`src/sedda.js`, `alma3d-sedda`).
 - **Ljuset**: `TAND` (ringens radie och styrka) delas med vattenytan (`TANDKOD`), norrskenet (`uN` i `sjohimmel`) och lyktorna, 54 små maneter i en enda ritning (30 på `latt`). Allt är turkos och mint, för rött och orange är fara här.
 - **Hoppet** under färden ger en puls: en ljusring över vattnet och en ton på harpan.
 - **Musiken** (`ljud.manetsang`): dova stråkar som växer under vattnet, och hela sången när ytan bryts. `ljud.resa(null)` lämnar tillbaka banans musik.

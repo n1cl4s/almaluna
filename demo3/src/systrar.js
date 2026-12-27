@@ -45,7 +45,7 @@ export function systrar({ scen, P, FL, ljud }) {
       // glädjedansen när banan är klar
       const dans = c.klar > .55 && S.mark && !c.fall;
       // handen i handen i lugna partier
-      const hd = c.spelar && c.lugn && par && S.mark && !S.rutsch && !akt && oro < .3 && S.dod <= 0; nar = mjuk(nar, hd ? 1 : 0, hd ? 3.2 : 7, dt); if (nar < .01) nar = 0;
+      const hd = (c.spelar || c.bana.skjuts) && c.lugn && par && S.mark && !S.rutsch && !akt && oro < .3 && S.dod <= 0; nar = mjuk(nar, hd ? 1 : 0, hd ? 3.2 : 7, dt); if (nar < .01) nar = 0;
       if (nar > .05 && par) { const a = FL[led], b = FL[fv]; v1.set((a.pos.x + b.pos.x) / 2, (a.pos.y + b.pos.y) / 2 + (a.handH || .84) /* lägre när de sitter */ + .03 * sin(t * 3), (a.pos.z + b.pos.z) / 2 + (a.handH ? .34 : .16)); for (const [q, o] of [[led, b], [fv, a]]) { const f = FL[q]; av[q].hand = { p: v1, k: clamp(nar * 1.4 - .3) * (hypot(a.pos.x - b.pos.x, a.pos.y - b.pos.y) < 1.15 ? 1 : 0), sida: (o.pos.x - f.pos.x) * cos(f.yaw) > 0 ? 'L' : 'R' }; } }
       // peka på något gömt i närheten
       const m = c.spelar ? c.hemlig : null, pv = ens ? led : fv, kan = m && S.dod <= 0 && FL[pv].pos && (ens ? stilla : F.mark) && oro < .6; if (m && m !== A.sett && kan) { A.sett = m; ljud.oj(); } if (!m) A.sett = null; A.peka = mjuk(A.peka, kan ? 1 : 0, 9, dt); if (m) A.mal = m;
