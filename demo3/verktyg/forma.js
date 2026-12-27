@@ -42,6 +42,24 @@ export const B = Object.fromEntries('hips spine chest neck head armL armR foreL 
 const KIND = { head: 0, skin: 1, top: 2, pants: 3, sock: 4, shoe: 5, sole: 6, hair: 7, eye: 8, lid: 9, lash: 10, lace: 11, vante: 12, halsduk: 13, vaska: 14, smycke: 15 };
 
 /** plagg: en funktion som får figurens mått och former och ger { delar, runt }: bara de nya delarna görs då till nät (verktyg/plagg.js) */
+// ---- mockasneakern: låg och smal, med rak tunn sula, polstrad krage, plös och platta snören ----
+export const mocka = K => { const { D, luna, ank, parts } = K, delar = []; for (const q of [1, -1]) { const a = ank(q), x = a[0], ay = a[1], E = q > 0 ? 'L' : 'R', L = D.foot * 1.06, b = -.073, t = b + L, ox = q * .005, KR = ay + (luna ? .040 : .036);
+    const halv = u => mix(mix(.0335, .0375, ss(0, .30, u)), .0445, ss(.35, .72, u)), outl = (p, m = 0) => { const z = p[2], u = clamp((z - b) / L), w = halv(u) + m, cx = x + ox * ss(.3, .85, u), zz = clamp(z, b + .034, t - .050); return hypot(p[0] - cx, (z - zz) * (z > zz ? .90 : 1)) - w; };
+    const topp = z => mix(mix(.056, .082, ss(.125, .070, z)), KR + .020, ss(.078, .012, z)), N = 2.5;
+    const kropp = p => { const z = p[2], u = clamp((z - b) / L), H = topp(z), s = clamp(p[1] / H), o = outl(p), w = halv(u); return (p[1] < H ? o + w * (1 - (1 - s ** N) ** (1 / N)) : o + w + (p[1] - H)) * .75; };
+    const skaft = cap([x, .045, -.034], [x, KR + .03, -.014], .0385, luna ? .0420 : .0390), krage = p => KR + min(.022, 7 * (p[2] + .010) ** 2) - .004;
+    const hel = U(.016, kropp, skaft);
+    const upper = Sub(.007, And(.004, And(.007, And(.004, hel, p => outl(p, .0005)), p => (p[1] - krage(p)) * .8), pl([0, -1, 0], [0, .016, 0])), cap([x, ay + .006, -.010], [x, ay + .10, -.012], luna ? .0265 : .0255));
+    // plösen sticker upp framför vristen
+    const seg = (p, A, C) => { const v = [C[1] - A[1], C[2] - A[2]], k = clamp(((p[1] - A[1]) * v[0] + (p[2] - A[2]) * v[1]) / (v[0] ** 2 + v[1] ** 2)); return hypot(p[1] - A[1] - v[0] * k, p[2] - A[2] - v[1] * k); };
+    const plos = p => hypot(max(abs(p[0] - x) - .0145, 0), seg(p, [x, KR - .020, .040], [x, KR + .022, .0275])) - .0065;
+    const allt = U(.003, upper, plos), rand = p => { const y0 = .010 * ss(.80, 1.02, (p[2] - b) / L), y1 = .0265 + .003 * ss(.35, 0, (p[2] - b) / L), my = (y0 + y1) / 2, hh = (y1 - y0) / 2, dy = abs(p[1] - my) - hh, o = outl(p, .0032), r = .0035; return min(max(o + r, dy + r), 0) + hypot(max(o + r, 0), max(dy + r, 0)) - r; };
+    const ned = (dx, z) => { let y = .22; for (let j = 0; j < 60; j++) y -= clamp(allt([x + dx, y, z]), -.02, .02) * .6; return [x + dx, y + .0008, z]; };
+    const band = (A, C) => { const m = grad(allt, A), n = hypot(m[1], m[2]) || 1, s = [0, -m[2] / n, m[1] / n], v = C.map((c, i) => c - A[i]), l = v[0] ** 2 + v[1] ** 2 + v[2] ** 2; return p => { const w = p.map((c, i) => c - A[i]), k = clamp((w[0] * v[0] + w[1] * v[1] + w[2] * v[2]) / l), e = w.map((c, i) => c - v[i] * k), sc = e[1] * s[1] + e[2] * s[2]; return Math.sqrt(max(0, e[0] ** 2 + e[1] ** 2 + e[2] ** 2 - sc * sc) + max(abs(sc) - .0024, 0) ** 2) - .0024; }; };
+    const lz = [.036, .050, .064, .078, .092].map((z, i) => { const B2 = .0185 - i * .0012, e = (ned(-B2, z)[1] + ned(B2, z)[1]) / 2, m = max(ned(0, z)[1], ned(-B2 * .5, z)[1], ned(B2 * .5, z)[1]) + .0012, P = [-1, -.5, 0, .5, 1].map(k => [x + k * B2, m - (m - e + .0006) * abs(k) ** 2.6, z]); /* en jämn båge över plösen */ return U(.001, ...P.slice(1).map((c, j) => band(P[j], c))); });
+    const W = p => { const u = ss(.059, .112, p[2]); return [[B['foot' + E], 1 - u], [B['toe' + E], u]]; }, bx = { lo: [x - .066, -.006, b - .012], hi: [x + .066, KR + .045, t + .012] };
+    delar.push({ k: 'shoe', f: allt, ...bx, h: .0072, fin: 1, w: W }, { k: 'sole', f: rand, ...bx, hi: [x + .066, .038, t + .012], h: .0078, fin: 1, w: W }, { k: 'lace', f: U(.0005, ...lz), lo: [x - .030, .04, .020], hi: [x + .030, .19, .110], h: .0032, w: W, noAO: 1 }); }
+  return { delar, runt: [...parts.filter(p => !['shoe', 'sole', 'lace'].includes(p.k)), ...delar.filter(p => p.k !== 'lace')] }; };
 export function figur(G, plagg) {
   const mam = G === 'mamma' /* mamma: vuxen och längre, med lång öppen kappa, stickad tröja och raka byxor */, luna = G === 'luna' || mam, mv = G === 'malvakt' /* pojken i målet på Fotbollsplanen: en smal och lång 15-åring med långa ärmar, kort hår med lugg och handskar */, bror = G === 'lillebror', tv1 = G === 'tvilling1', tv2 = G === 'tvilling2', barn = bror || tv1 || tv2 /* syskonen på Cykelturen: kortare kropp mot samma huvud */, lang = luna || mv || tv1 || tv2, sneak = luna || barn /* vanliga skor och korta strumpor */, parts = [], solids = [];
   // Mått: 4,4 huvuden (Alma) och 4,7 huvuden (Luna)
@@ -183,11 +201,12 @@ export function figur(G, plagg) {
   for (const [n, v] of Object.entries({ hips: [0, D.hipY, 0], spine: [0, D.spine, 0], chest: [0, D.chest, 0], neck: [0, D.neck, -.014], head: [0, D.head + .02, -.008], hemF: [0, hemY + .15, .07], hemB: [0, hemY + .15, -.07], hemL: [.1, hemY + .15, 0], hemR: [-.1, hemY + .15, 0], hood: [0, D.shY + .045, -.05] })) J[n] = v;
   for (const q of [1, -1]) { const E = q > 0 ? 'L' : 'R'; Object.assign(J, { ['arm' + E]: sh(q), ['fore' + E]: el(q), ['hand' + E]: wr(q), ['fing' + E]: kn(q), ['thigh' + E]: hp(q), ['shin' + E]: knee(q), ['foot' + E]: ank(q), ['toe' + E]: [ank(q)[0], .02, .075], ['eye' + E]: eyeC(q), ['lid' + E]: G === 'alma' ? kn(q) : eyeC(q), ['brow' + E]: [q * .06, O(.205), .12] }); }
   // ---- nät + vikter + skugga i veck ----
-  let runt = parts; if (plagg) { const q = plagg({ D, luna, J, parts, sh, el, wr, hp, knee, ank, ad, footY, hemY, topW, legW, pants, seat, torso, top }); runt = q.runt; parts.splice(0, parts.length, ...q.delar); }
+  const arSko = p => ['shoe', 'sole'].includes(p.k) || p.k === 'lace' && p.hi[1] < .3, gamlaSkor = parts.filter(arSko); if (G === 'alma' || G === 'luna') { const nya = mocka({ D, luna, ank, parts }).delar, kvar = parts.filter(p => !arSko(p)); parts.splice(0, parts.length, ...kvar, ...nya); } // båda börjar med mockasneakern
+  let runt = parts; if (plagg) { const q = plagg({ gamlaSkor, D, luna, J, parts, sh, el, wr, hp, knee, ank, ad, footY, hemY, topW, legW, pants, seat, torso, top }); runt = q.runt; parts.splice(0, parts.length, ...q.delar); }
   const body = runt.filter(p => !p.noAO), pos = [], nor = [], fx = [], si = [], sw = [], idx = []; let stat = '';
   const all = p => { let d = 9; for (const b of body) { if (p[0] < b.lo[0] - .08 || p[0] > b.hi[0] + .08 || p[1] < b.lo[1] - .08 || p[1] > b.hi[1] + .08) continue; d = min(d, b.f(p)); } return d; };
   for (const pt of parts) {
-    const m = nat(pt.f, pt.lo, pt.hi, (barn ? 1.42 : mv ? 1.22 : mam ? 1.26 : 1) * pt.h * (pt.k === 'lash' || pt.k === 'lace' ? 1 : pt.h < .004 ? 1.1 : pt.k === 'skin' ? 1.22 : pt.k === 'head' ? 1.35 : 1.42)), // grövre nät, släta normaler
+    const m = nat(pt.f, pt.lo, pt.hi, (barn ? 1.42 : mv ? 1.22 : mam ? 1.26 : 1) * pt.h * (pt.fin || pt.k === 'lash' || pt.k === 'lace' ? 1 : pt.h < .004 ? 1.1 : pt.k === 'skin' ? 1.22 : pt.k === 'head' ? 1.35 : 1.42)), // grövre nät, släta normaler
       o = pos.length / 3; stat += pt.k + ':' + m.P.length + ' ';
     for (const p of m.P) {
       const n = grad(pt.f, p); let ao = 1; if (!pt.noAO) { let s = 0; for (const [h, w] of [[.012, .9], [.03, .7], [.06, .45], [.1, .3]]) s += max(0, h - all(add(p, n, h))) / h * w; ao = clamp(1 - s * .62, .12, 1); }
