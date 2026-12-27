@@ -20,6 +20,24 @@ I = {
  'okarina': ('vcsl/Aerophones/Edge-blown Aerophones/Ocarina, Typical/Sustains/SusVib', '', .02, .05, .25, 1.0),
  'horn': ('vsco/Brass/F Horn/sus', '_v1_', .02, .12, .40, 1.0),
  'klockspel': ('vsco/Percussion/Glock', '', 0, .001, 1.5, 1.0),
+ # nedan: tillagda för Molnriket och framåt
+ 'vibra': ('vcsl/Idiophones/Struck Idiophones/Vibraphone/Soft Mallets', '_v2_', 0, .002, .9, 1.0),
+ 'marimba': ('vcsl/Idiophones/Struck Idiophones/Marimba', '_med_', 0, .001, .5, 1.0),
+ 'kalimba': ('vcsl/Idiophones/Plucked Idiophones/Kalimba, Kenya', '', 0, .001, .9, 1.0),
+ 'handklocka': ('vcsl/Idiophones/Struck Idiophones/Hand Chimes', '', 0, .003, 1.6, 1.0),
+ 'balafon': ('vcsl/Idiophones/Struck Idiophones/Balafon/Soft Mallet', '_vl2_', 0, .001, .4, 1.0),
+ 'trumpet': ('vsco/Brass/Trumpet/susvib', '_v1_', .02, .05, .22, 1.0),
+ 'trombon': ('vsco/Brass/Tenor Trombone/sus', '_v1_', .03, .07, .25, 1.0),
+ 'tuba': ('vsco/Brass/Tuba/sus', '_v1_', .03, .05, .2, 1.0),
+ 'klarinett': ('vsco/Woodwinds/Clarinet/susLong', '_v1_', .03, .06, .2, 1.0),
+ 'fagott': ('vsco/Woodwinds/Bassoon/vib', '_v1_', .02, .04, .15, 1.0),
+ 'pizz': ('vsco/Strings/Violin Section/Pizz', '_v1_rr1', 0, .001, .4, 1.0),
+ 'cellopizz': ('vsco/Strings/Cello Section/pizzT', '_v1_RR1', 0, .001, .7, 1.0),
+ 'spic': ('vsco/Strings/Violin Section/Spic', '_v1_rr1', 0, .001, .3, 1.0),
+ 'altspic': ('vsco/Strings/Viola Section/spic', '_v1_rr1', 0, .001, .3, 1.0),
+ 'cellospic': ('vsco/Strings/Cello Section/spic', '_v1_RR1', 0, .001, .4, 1.0),
+ 'solofiol': ('vsco/Strings/Solo Violin/Arco Vib', '_p', .06, .12, .35, 1.0),
+ 'xylofon': ('vsco/Percussion/Xylo', '', 0, .001, .4, 1.0),
  'glas': ('vcsl/Idiophones/Friction Idiophones/Wine Glasses/Sustains/Slow', '', .3, 1.0, 1.4, 1.0),
 }
 def tonhojd(x, sr, gissa):
@@ -29,17 +47,17 @@ def tonhojd(x, sr, gissa):
             m = gissa + c; f0 = 440 * 2 ** ((m - 69) / 12); v = sum(F[int(round(f0 * h / fr))] * w for h, w in ((1, 1.0), (2, .6), (3, .5), (4, .3), (5, .25)) if f0 * h < sr / 2.1) - .6 * sum(F[int(round(f0 * h / fr))] for h in (.5, 1.5))
             if v > bast[0]: bast = (v, m)
     return bast[1]
-LJUD = {}
+LJUD = {}; KORTA = {'marimba', 'kalimba', 'handklocka', 'balafon', 'pizz', 'cellopizz', 'spic', 'altspic', 'cellospic', 'xylofon', 'vibra'}   # korta ljud mäts också på anslaget, annars blir de spikar
 def ladda(namn):
     if namn in LJUD: return LJUD[namn]
     mapp, fil, *_ = I[namn]; ut = []
     for p in sorted(glob.glob(f'{PROV}/{glob.escape(mapp)}/*.wav')):
         b = os.path.basename(p)
-        if fil and fil not in b: continue
+        if fil and fil not in b or 'MainSpirit_B4' in b: continue   # den kalimbatonen klingar en oktav fel
         m = re.search(r'_([A-G]#?)(-?\d)(?=[_.])', b); x, sr = sf.read(p, always_2d=True, dtype='float32'); x = x[:, :2] if x.shape[1] > 1 else np.repeat(x, 2, 1); mono = x.mean(1)
         a = np.abs(mono); topp = a.max(); st = int(np.argmax(a > topp * .02)); x = x[max(0, st - 60):int(st + sr * 9)]; mono = mono[max(0, st - 60):int(st + sr * 9)]
-        gis = NAMN[m[1]] + 12 * (int(m[2]) + (1 if namn in ('piano', 'harpa') else 2)) # de flesta filnamnen räknar oktaverna från en lägre nolla
-        t = tonhojd(mono, sr, gis); r = np.sqrt((mono[int(.05 * sr):int(1.2 * sr)] ** 2).mean()); 
+        gis = NAMN[m[1]] + 12 * (int(m[2]) + (1 if namn in ('piano', 'harpa', 'solofiol') else 2)) # de flesta filnamnen räknar oktaverna från en lägre nolla
+        t = tonhojd(mono, sr, gis); r = np.sqrt((mono[int(.05 * sr):int(1.2 * sr)] ** 2).mean()); r = max(r, np.abs(x).max() * .065) if namn in KORTA else r
         if sr != SR: x = resample_poly(x, SR // 100, sr // 100, axis=0).astype('float32')
         ut.append((t, x * (.09 / max(r, 1e-5)), b))
     ut.sort(key=lambda q: q[0]); LJUD[namn] = ut; return ut
@@ -81,8 +99,8 @@ def sal(sek=3.8, forst=.028, lp=5200):
 def klinga(spar, ir, v=1):
     n = spar.n; m = 1 << int(np.ceil(np.log2(n + len(ir)))); y = np.fft.irfft(np.fft.rfft(spar.vat, m, axis=0) * np.fft.rfft(ir, m, axis=0), m, axis=0); w = y[:n].copy(); rest = y[n:n + len(ir)]; w[:len(rest)] += rest; return spar.torr + w * v
 def fil(p):
-    """En hel ljudfil ur VSCO, till exempel en cymbal. Störst utslag är 1."""
-    x, sr = sf.read(f'{PROV}/vsco/{p}', always_2d=True); x = np.repeat(x[:, :1], 2, 1) if x.shape[1] < 2 else x[:, :2]; return resample_poly(x, SR // 100, sr // 100, axis=0) / np.abs(x).max()
+    """En hel ljudfil ur VSCO (eller VCSL, om den börjar med vcsl/), till exempel en cymbal. Störst utslag är 1."""
+    x, sr = sf.read(f'{PROV}/{p if p.startswith("vcsl/") else "vsco/" + p}', always_2d=True); x = np.repeat(x[:, :1], 2, 1) if x.shape[1] < 2 else x[:, :2]; return resample_poly(x, SR // 100, sr // 100, axis=0) / np.abs(x).max()
 def skriv(G, NIVA, N, TAKT, mappar, ir=None):
     """Lägger spåren i salen och skriver dem till den första mappen. Finns en andra mapp får den bitarna som spelet hämtar:
     fyra takter var, g = matta, bas och slag, m = melodin. Lite extra i båda ändar, så att bitarna kan tonas ihop"""
@@ -93,9 +111,9 @@ def skriv(G, NIVA, N, TAKT, mappar, ir=None):
     os.makedirs(mappar[0], exist_ok=True)
     for k, v in (*M.items(), ('allt', allt)): sf.write(f'{mappar[0]}/{k}.wav', v * g, SR, subtype='PCM_16')
     if len(mappar) < 2: return
-    os.makedirs(mappar[1], exist_ok=True); L4 = 4 * TAKT; KANT = .15
+    os.makedirs(mappar[1], exist_ok=True); L4 = 4 * TAKT; KANT = .15; bit = f'/tmp/bit{os.getpid()}.wav'   # en egen fil per körning, så att två låtar kan skrivas samtidigt
     for namn, y in (('g', M['matta'] + M['bas'] + M['slag']), ('m', M['mel'])):
-        for c in range(N // 4): i = (int(round((c * L4 - KANT) * SR)) + np.arange(int(round((L4 + 2 * KANT) * SR)))) % len(y); sf.write('/tmp/bit.wav', y[i] * g, SR, subtype='PCM_16'); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', '/tmp/bit.wav', '-c:a', 'aac', '-b:a', '88k', '-movflags', '+faststart', '-map_metadata', '-1', f'{mappar[1]}/{c}{namn}.m4a'], check=True)
+        for c in range(N // 4): i = (int(round((c * L4 - KANT) * SR)) + np.arange(int(round((L4 + 2 * KANT) * SR)))) % len(y); sf.write(bit, y[i] * g, SR, subtype='PCM_16'); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', bit, '-c:a', 'aac', '-b:a', '88k', '-movflags', '+faststart', '-map_metadata', '-1', f'{mappar[1]}/{c}{namn}.m4a'], check=True)
 def klocka(spar, midi, t, v=1, pan=0, eko=1.0, lang=5.5):
     """En stor grottklocka, framräknad: mjukt anslag, rena övertoner och ett långsamt svaj i efterklangen."""
     n = int(lang * SR); T = np.arange(n) / SR; f = 440 * 2 ** ((midi - 69) / 12); y = np.zeros((n, 2))

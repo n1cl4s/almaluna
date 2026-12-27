@@ -151,7 +151,7 @@ På kartan flyttas tjejerna till närmaste fria ruta om de hamnar där det inte 
 - **Luckor**: `[x0, x1, namn]`. Hela sträckan ska klaras utan att röra mark, studs eller lian. Prova att den går innan du lägger till en ny.
 - **Poäng** (`src/poang.js`): samma logik som i Tony Hawk's Pro Skater 2 men med en tiondel så stora tal, så en kombo värd en miljon där är värd 100 000 här. Varje trick har en baspoäng (en studs 10 till 50, mer ju längre och högre hoppet är), baspoängen läggs ihop och varje trick höjer multiplikatorn ett steg. Samma trick igen är värt 100, 75, 50, 25 och sedan 10 procent, och byter man syster räknas det som ett nytt trick. När kombon landar blir det summan gånger antalet trick. Blir man träffad är allt borta. I banorna: `q.poang(n, 'namn')` är ett trick, `q.poang(n)` under hundra läggs bara på summan. Prov: `SPEL.PO`.
 - **Kartan**: banor man klarat ligger kvar som portaler (`PORT` i `src/karta.js`).
-- **Bildkvaliteten** (`src/kvalitet.js`) väljs av spelet, aldrig av spelaren. Datorn får `full` och telefonen `mellan`, som ser nästan likadan ut men bara är 4 till 13 % tyngre än `latt`: kontaktskuggor med hälften så många prov, och bakgrunden suddas i en fjärdedels storlek (`mBl` i `src/film.js`). Hackar det i `mellan` går spelet direkt ner till `latt` och minns det i ett dygn (`alma3d-orkar`). Telefoner som säger att de har 4 GB minne eller mindre börjar på `latt`. Räcker inte bildtakten där sänks först skärpan, sedan ritas skuggorna varannan bild, och sist går `sank()` ner ett steg. `?film=av|latt|mellan|full` finns bara för prov.
+- **Bildkvaliteten** (`src/kvalitet.js`) väljs av spelet, aldrig av spelaren. Datorn får `full` och telefonen `mellan`, som ser nästan likadan ut men bara är 4 till 13 % tyngre än `latt`: kontaktskuggor med hälften så många prov, och bakgrunden suddas i en fjärdedels storlek (`mBl` i `src/film.js`). Hackar det i `mellan` går spelet direkt ner till `latt` och minns det i ett dygn (`alma3d-orkar`). Telefoner som säger att de har 4 GB minne eller mindre börjar på `latt`. Räcker inte bildtakten där sänks först skärpan, sedan ritas skuggorna varannan bild, och sist går `sank()` ner ett steg. Från `latt` byts inget mitt i en bana: `av` sparas i `alma3d-sankt2` och används nästa gång en bana laddas under besöket. `?film=av|latt|mellan|full` finns bara för prov.
 - **Skärpan**: banan ritas i färre punkter än skärmen har (`pr`), och filmens sista steg räknar fram skärmens egna punkter (`skarp` i `src/film.js`). Varje kant följs i sin riktning och det som är nära vässas en aning. `SPEL.pr = 1.4` provar en lägre upplösning. Jämna ytor hoppar över den dyra uträkningen. Vad enheten orkar sparas under besöket (`alma3d-takt`), så att nästa bana börjar där den förra slutade.
 - **Grafiken görs klar i förväg** (`src/forvarm.js`): hela banan ritas en gång bakom startbilden, även det dolda, så att shaders och bilder inte skapas mitt i spelet. Nästa bana görs klar lite i taget medan resultatet visas. Shaders måste göras klara mot filmens yta (`kompilera` i `src/film.js`), annars görs de om.
 - **Inga ryck av grafiken** (`src/forvarm.js`): `skuggSmulor` gör klart alla varianter av skuggornas shader innan banan börjar, och `enOmgang` ser till att genomskinliga nät och tyg ritas i en omgång. Annars bygger three.js om materialet varje bild. Byts ett material mitt i spelet måste det ha `forceSinglePass: true` själv.
@@ -193,9 +193,10 @@ Starten hämtar 1,9 MB i stället för 4,2 MB, och hela spelet 3,1 MB. Inget är
 - **Utan nät** (`sw.js`): alla delar sparas i telefonen. Nya sparas innan gamla tas bort.
 - **Felkontrollen av effekterna** (`checkShaderErrors`) är bara på i proven.
 
-- **Övningen** (`ova` i `src/main.js`): från kartan övas banan bakom laddbilden, högst 12 sekunder. Först rör sig tjejerna i alla lägen (`ovKropp`), så att webbläsaren har gjort uträkningen av håret snabb före det första hoppet. Sedan visar kameran tio platser längs banan (`ovBild`) och varje bild tidtas på riktigt med `readPixels` (`ovMat`). Skärmens takt räcker inte som mått, för den visar inte hur nära gränsen telefonen är. En bild får ta högst `KLARAR` millisekunder, annars väljs lägre nivå eller skärpa (`ovDom`). Efter det är bilden fryst: behövs en ändring väntar den till ett fall eller målet (`stegNer`, `gomt`).
-- **De lättare bilderna** görs klara i förväg (`varmLattare` i `src/forvarm.js`). Sänker spelet nivån mitt i en bana byggs inga nya shaders. Filmen för varje nivå sparas i `FILMER`: släng den aldrig med `dispose`, använd `vila()`. `av` görs inte klar i förväg.
-- **Musiken** läggs ut innan banan byggs (`ljud.forbered` i `src/start.js`), så att den spelar under hela laddningen. En takt planeras i kön `KO` och byggs några toner per bild (`lat` och `kor` i `src/ljud.js`). Bygg aldrig en hel takt på en gång, det rycker. Nya instrument ska gå genom `lat`.
+- **Övningen** (`ova` i `src/main.js`): från kartan övas banan bakom laddbilden, högst 12 sekunder räknat från att allt är färdigbyggt. Först rör sig tjejerna i alla lägen (`ovKropp`), så att webbläsaren har gjort uträkningen av håret snabb före det första hoppet. Sedan visar kameran tio platser längs banan (`ovBild`) och varje bild tidtas på riktigt med `readPixels` (`ovMat`). Skärmens takt räcker inte som mått, för den visar inte hur nära gränsen telefonen är. En bild får ta högst `KLARAR` millisekunder, annars väljs lägre nivå eller skärpa (`ovDom`). Efter det är bilden fryst: behövs en ändring väntar den till ett fall eller målet (`stegNer`, `gomt`).
+- **De lättare bilderna** görs klara i förväg (`varmLattare` i `src/forvarm.js`). Sänker spelet nivån mitt i en bana byggs inga nya shaders. Filmen för varje nivå sparas i `FILMER`: släng den aldrig med `dispose`, använd `vila()`. `av` görs inte klar i förväg, så dit byts det bara när en bana laddas.
+- **Banbytet**: `forbered` gör också klart nästa banas himmel, himmelsljus, ljusstrålar och förgrund (`varmTema`) och skuggorna av löv och nät (`varmSkuggor`). Byggs något nytt per tema i `kapitel` ska det in där. Räkna anrop till `gl.linkProgram`, inte `programs.length`, som kan sjunka fast nya byggs.
+- **Musiken** läggs ut innan banan byggs (`ljud.forbered` i `src/start.js`), så att den spelar under hela laddningen. En takt planeras i kön `KO` och byggs några toner per bild (`lat` och `kor` i `src/ljud.js`). Bygg aldrig en hel takt på en gång, det rycker. Nya instrument ska gå genom `lat`. Toner som blivit försenade kastas i `kor`, annars knastrar det när banan börjar. Under laddningen spelas varken slagverk eller platsens brus (`laddar` i `src/ljud.js`), de kommer in med `ljud.framme()` när banan börjar.
 - **Tappat ljud**: `vaktaLjud` märker om ljudets klocka står stilla, och `omstart` bygger om ljudet vid nästa tryck. `matUt` lyssnar på det som går ut och bygger om om det är tyst i tre sekunder. På iPhone får varje bana ett helt nytt ljud vid första trycket (`pulsa`).
 - **Mätvärden**: längst ner i DEV-listan på kartan står senaste banans bildtid, hack och ljudläge (`MATT` i `src/main.js`).
 - **Delarna packas upp** först när en bana byggs, inte när de kommer, annars hackar kartan. Kartans skärpa minns under besöket (`alma3d-kartskarpa`).
@@ -355,7 +356,7 @@ Värld 1, bana 4 (`src/cykel.js`), från Hyllie till Värnhem: först till fots 
 
 ## Konserten
 
-Värld 2, bana 6 (`src/konsert.js`). Varje studs landar på ett taktslag i låten `konsert`. `takt()` på banan ger spelaren musikens klocka, så att hoppen håller takten även om bilden hackar.
+Värld 2, bana 6 (`src/konsert.js`). Varje studs landar på ett taktslag i låten `konsert` (inspelad, se Inspelad musik). `takt()` på banan ger spelaren musikens klocka, så att hoppen håller takten även om bilden hackar.
 
 ## Drömlandets karta
 
@@ -543,9 +544,23 @@ Målet är Oris känsla: riktiga instrument, en ensam melodi, mycket sal och en 
 - **I spelet:** `src/inspelad.js` spelar två spår (`g` = matta, bas och slag, `m` = melodin) i bitar om fyra takter ur `musik/<bana>/`. Bara två bitar ligger uppackade åt gången, för telefonens minne. Raden `insp` i `src/musik.js` säger mapp, version (`v`, höj den när ljudet ändras), styrka och taktens ackord, så att mynt och kombor spelar rätt toner. Lugn, jakt och befriad tonar spåren (`LAGEN_I` i `src/ljud.js`).
 - `verktyg/musik/mansjo.py` är Månsjöns låt (76 slag i minuten, F-dur): ytan, under ytan, upp genom ytan, lugnt vatten. Den börjar med samma steg uppåt som skogens låt. Den går i halva banans tempo, så en takt i låten är två i spelet (`bit: 8`). Under ytan blir melodin dov och får mer sal (`vatten` i `src/ljud.js`). Efter jättemaneten fortsätter låten i den lugna delen (`efter`).
 - `verktyg/musik/klockgrotta.py` är Klockgrottans låt (76 slag i minuten, a-moll som banans klockor): ensamma klockor och piano, och en kör när grottan lyser upp. Klockorna och kören räknas fram.
+- `verktyg/musik/lat.py` är det som låtarna från Molnriket och framåt har gemensamt: ackord med namn (`'G D/F# Em'`), melodier som text (`'D5:1 G5:1 A5:2 | ...'`), kraft per del och slagverk. En ny låt är en lista med delar, melodierna och en slinga som lägger ut kompet. `kolla()` varnar för långa toner utanför ackordet, och raden `ch:` som skrivs ut klistras in i `insp` (med `bit: 8` står varje ackord två gånger).
+
+| Låt | Tonart och tempo | Idé |
+|---|---|---|
+| `molnriket.py` | G-dur, 104 | Harpan är vinden, flöjten är flickorna. Efter molnfärden fortsätter den i den lugna delen (`efter`) |
+| `svamptrippen.py` | e-moll, 92 | Gungar i trioler: kalimba, fagott på tå, klarinett. Mjuk och lite tokig, aldrig läskig |
+| `dimdjungel.py` | e-moll, 58 (`bit: 8`) | Handtrummor och trä, flöjten ropar och okarinan svarar långt bort |
+| `ljustrad.py` | F-dur, 65 (`bit: 8`) | Klättrar uppåt i varje takt, kör i kronan |
+| `mansjois.py` | g-moll, 92 | Månsjöns egen melodi i moll, som vals på speldosa och vinglas |
+| `konsert.py` | G-dur, 140 | Hela orkestern som ett band. Bastrumman ligger på varje slag, för studsarna landar där |
+| `konsert.py 2` | C-dur, 140 | Extranumret, blåset tar över. `ljud.varm('konsert2')` packar upp början i förväg så att bytet inte får någon paus |
+
+- Alla börjar med samma steg uppåt (kvint, grundton, nia), så att drömvärlden hör ihop.
+- Banans tempo (`bpm`) får inte ändras på Konserten, för hoppen räknas efter det.
 - Ägaren vill inte behöva lyssna igenom varje låt i förväg: mät, prova och lägg upp.
 - Kommer musiken inte fram (inget nät, eller spelet öppnat som fil) spelas banans gamla musik.
-- Prov: `node test/kor.mjs inspelad lysskog` och `mansjo`.
+- Prov: `node test/kor.mjs inspelad <bana>` (också `konsert2`) mäter styrka, skarvar, att låten startar i spelet och att den kommer tillbaka efter ljudbytet på iPhone.
 
 ## Drömbanornas känsla
 

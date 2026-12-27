@@ -44,7 +44,7 @@ export function emporia(scen) {
   studsvag.sort((a, c) => a.x - c.x); for (const n of studsvag) if (n.y === undefined) n.y = n.sikt ? n.sikt(0)[1] : n.p.yAt(n.x);
   const ORD = [...'EMPORIA'], BX = [30, 384, 516, 570, 637, 732, 810]; let bi = 0;
   studsvag.forEach((n, i) => { const m = studsvag[i + 1]; if (!m || m.x - n.x > 13.8) return; const [x, y] = n.ut || [n.x, n.y], F = flykt(x, y, { x: m.x, y: m.y, typ: m.typ }, [.27, .5, .73]); if (bi < 7 && m.x > BX[bi]) { v.bokstav(ORD[bi++], F[1][0], F[1][1] + .9, '#4a2a08', '#ffc83a'); F.splice(1, 1); } for (const [a, c] of F) v.stjarnor.push([a, c + .85]); });
-  for (const x of [12, 33, 47, 66, 74, 312, 330, 355, 378, 385.2, 391.8, 399, 490, 497, 511, 539, 567, 609.6, 623, 663.6, 683, 709.4, 730, 743, 770, 808, 830]) for (const q of [-.8, 0, .8]) v.stjarnor.push([x + q, mark(x + q) + 1]);
+  for (const x of [12, 33, 47, 66, 74, 312, 330, 355, 385.2, 391.8, 399, 490, 497, 511, 539, 567, 609.6, 623, 663.6, 683, 709.4, 730, 743, 770, 808, 830]) for (const q of [-.8, 0, .8]) v.stjarnor.push([x + q, mark(x + q) + 1]);
   for (const [a, c] of [V.trapp, V.e1, V.e2, V.e3]) for (let i = 1; i < 6; i++) { const x = mix(a, c, i / 6); v.stjarnor.push([x, mark(x) + 1.05]); }
   v.applen.push([33.5, 3.4], [326, 2.4], [395.6, Y1 + 3.4], [505, Y1 + 2.4], [549.2, Y1 + 3.6], [658.7, Y2 + .62], [726.6, Y3 + 3.2], [816, Y4 + 3.2]);
   v.port(V.slut - 8, Y4, '#ffd23f', '#ff9a3a');
