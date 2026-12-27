@@ -255,7 +255,7 @@ Det är straffar mot en målvakt, och ingen annan är på planen. Tjejerna får 
 3. **Kraften** stiger medan man håller in, och är samma sak som höjden. Över det vita strecket går det över ribban.
 4. **Ansatsen** (`ANSATS`) börjar när man släpper. Under den går det att byta hörn.
 
-Målvakten följer siktet men ser det lite för sent (`MVSEN`), och når olika långt beroende på höjd (`nar`). Byter man hörn i sista stund hinner han inte med. Riktmärken: rakt på honom räddas alltid, hörnet med dåligt tryck går in ungefär varannan gång, med bra tryck fyra av fem. Siffrorna står överst i filen. Prov som visar hur ofta olika skott går in: `NIVA=av node test/kor.mjs planen planen`.
+Målvakten följer siktet men ser det lite för sent (`MVSEN`), och når olika långt beroende på höjd (`nar`). Byter man hörn i sista stund hinner han inte med. Riktmärken: rakt på honom räddas alltid, hörnet med dåligt tryck går in ungefär varannan gång, med bra tryck nästan alltid. Målets bredd och höjd är `MAL` i `src/bollplan.js`. Ändras den ska `MVHAST` följa med, annars blir det för lätt eller för svårt. Siffrorna står överst i filen. Prov som visar hur ofta olika skott går in: `NIVA=av node test/kor.mjs planen planen`.
 
 Målningarna i Extreme Zone ritas i `src/graffiti.js`, och rummens färger ligger i `RUM` i `src/xzone.js`.
 
