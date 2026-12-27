@@ -13,7 +13,7 @@ const HL = new T.Matrix4();
 const MINER = { radd: [1.15, 1.20, .15, .84, .16], oj: [1.45, 1.26, .55, .72, .85], fokus: [-.35, .86, .62, .94, 0], ont: [-.80, .35, -.25, .92, .10] }, LUGN = [.4, 1, 1, 1, 0];
 export class Flicka {
   constructor(vem, data, scen) {
-    this.vem = vem; this.A = vem !== 'luna'; this.kort = vem === 'malvakt' || vem === 'lillebror'; /* kort hår: det sitter fast på huvudet */ this.d = data; const D = this.D = data.D, B = this.B = data.B; this.uMun = { value: new T.Vector4(1, 0, 1, 0) }; this.uOga = { value: new T.Vector4(0, 0, 1, 0) }; this.uK0 = { value: new T.Vector4() }; this.uK1 = { value: new T.Vector4() }; this.uK2 = { value: new T.Vector4() }; this.uKF = { value: Array.from({ length: 7 }, () => new T.Vector3(1, 1, 1)) }; this.hatten = null; this.hattId = ''; this.uAnd = { value: 0 }; this.scen = scen;
+    this.vem = vem; this.A = vem !== 'luna'; this.kort = vem === 'malvakt' || vem === 'lillebror'; /* kort hår: det sitter fast på huvudet */ this.d = data; const D = this.D = data.D, B = this.B = data.B; this.uMun = { value: new T.Vector4(1, 0, 1, 0) }; this.uOga = { value: new T.Vector4(0, 0, 1, 0) }; this.uK0 = { value: new T.Vector4() }; this.uK1 = { value: new T.Vector4() }; this.uK2 = { value: new T.Vector4() }; this.uKF = { value: Array.from({ length: 7 }, () => new T.Vector3(1, 1, 1)) }; this.hatten = null; this.hattId = ''; this.uAnd = { value: 0 }; this.uMoss = { value: 0 }; this.uMH = { value: new T.Matrix4() }; this.uMI = { value: new T.Matrix4() }; this.scen = scen;
     const names = Object.keys(B), bones = this.bones = names.map(() => { const b = new T.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; return b; });
     this.J = Object.fromEntries(names.map(n => [n, V(...data.J[n])])); this.P = names.map(() => V()); this.Q = names.map(() => new T.Quaternion());
     this.mesh = new T.SkinnedMesh(data.g, figurMaterial(vem, data, this)); this.mesh.bind(new T.Skeleton(bones, names.map(n => new T.Matrix4().makeTranslation(...data.J[n].map(v => -v)))), new T.Matrix4());
@@ -215,9 +215,9 @@ export class Flicka {
   /** Köpta kläder: ett plagg per sort eller null för hennes egna (src/klader.js). Formerna kommer från src/kladform.js. */
   kla({ huvud, troja, byxor, skor }) {
     const F = this.uKF.value, c = new T.Color(), satt = (i, f) => { c.set(f); F[i].set(c.r, c.g, c.b); };
-    this.uK0.value.set(troja?.m || 0, troja?.s || 0, 0, troja?.kort || 0); if (troja) { satt(0, troja.a); satt(1, troja.b); } this.uK1.value.set(byxor?.m || 0, byxor?.rem || 0, byxor?.form === 'lang' ? 1 : 0, 0); if (byxor) { satt(2, byxor.a); satt(3, byxor.b); } this.uK2.value.set(skor ? skor.id.startsWith('fotboll') ? 2 : 1 : 0, 0, 0, 0); if (skor) { satt(4, skor.a); satt(5, skor.b); satt(6, skor.c); }
+    this.uK0.value.set(troja?.m || 0, troja?.s || 0, troja?.krage || 0, troja?.kort || 0); if (troja) { satt(0, troja.a); satt(1, troja.b); } this.uK1.value.set(byxor?.m || 0, byxor?.rem || 0, byxor?.form === 'lang' || byxor?.form === 'mjuk' ? 1 : 0, 0); if (byxor) { satt(2, byxor.a); satt(3, byxor.b); } this.uK2.value.set(skor ? skor.id.startsWith('fotboll') ? 2 : 1 : 0, 0, 0, 0); if (skor) { satt(4, skor.a); satt(5, skor.b); satt(6, skor.c); }
     const g = kladNat(this.d, this.vem, { troja: troja?.form, byxor: byxor?.form, skor: skor?.form }); if (g !== this.mesh.geometry) { this.mesh.geometry = g; skuggLod(this.mesh, .018); } this.sula = skor?.form === 'hog' ? .034 : 0;
-    const id = huvud?.nyckel || ''; if (id === this.hattId) return; this.hattId = id; if (this.hatten) { this.hatten.removeFromParent(); this.hatten.geometry.dispose(); this.hatten = null; } if (huvud) { this.hatten = hatt(huvud); this.hatten.visible = this.mesh.visible; (this.mesh.parent || this.scen).add(this.hatten); this.hattLage(); }
+    const id = huvud?.nyckel || ''; if (id === this.hattId) return; this.hattId = id; if (this.hatten) { this.hatten.removeFromParent(); this.hatten.geometry.dispose(); this.hatten = null; } this.uMoss.value = huvud && !huvud.oron ? 1 : 0; if (huvud) { this.hatten = hatt(huvud); this.hatten.visible = this.mesh.visible; (this.mesh.parent || this.scen).add(this.hatten); this.hattLage(); }
   }
   /** Luvan: uppe på vissa banor (s.luva) och när hon sprungit riktigt fort en stund. Inte med mössa, keps eller t-shirt */
   luvSteg(dt, s) {
@@ -228,5 +228,5 @@ export class Flicka {
     this.lm.visible = this.mesh.visible; const j = this.J.head, M = this.lm.matrix; M.copy(this.bones[this.B.head].matrixWorld); if (u < .999) { const p = .055; M.multiply(HL.makeTranslation(0, p - .10, -.10)).multiply(HL.makeRotationX(-1.75 * (1 - u))).multiply(HL.makeScale(mix(.80, 1, u), mix(.45, 1, u), mix(.70, 1, u))).multiply(HL.makeTranslation(0, .10 - p, .10)); } M.multiply(HL.makeTranslation(-j.x, -j.y, -j.z)); this.lm.matrixWorld.copy(M);
     this.bones[this.B.hood].matrixWorld.scale(t1.setScalar(1 - .45 * u)); // den nedfällda luvan töms
   }
-  hattLage() { const h = this.hatten; if (!h) return; const j = this.J.head; h.matrix.copy(this.bones[this.B.head].matrixWorld).multiply(HL.makeTranslation(-j.x, this.d.hy - j.y, -j.z)); h.matrixWorld.copy(h.matrix); }
+  hattLage() { const h = this.hatten; if (!h) return; const j = this.J.head; h.matrix.copy(this.bones[this.B.head].matrixWorld).multiply(HL.makeTranslation(-j.x, this.d.hy - j.y, -j.z)); h.matrixWorld.copy(h.matrix); if (this.uMoss.value) { this.uMH.value.copy(h.matrix); this.uMI.value.copy(h.matrix).invert(); } }
 }
