@@ -13,13 +13,13 @@ En fristående bana. `index.html` är spelets kod och `del/` dess stora data (fi
 | `src/fran_demo.js` | Skolhus, klätternät, lådor, däckgunga, flagga, boll och bokstäver från `demo/` |
 | `src/resa.js` | Emporiabanan: ut från skolan, stationen, tåget, torget och köpcentret i en och samma värld |
 | `src/taget.js` | Stationerna, landskapet, tåget och själva åkturen (`resan`) |
-| `src/arena.js` | Malmö Arena, foajén, shoppen och Hyllie Boulevard |
+| `src/arena.js` | Arenan på andra sidan torget (till höger, Emporia ligger till vänster). Man springer inte in i den |
 | `src/klader.js` | Garderoben: vilka plagg som finns, färger, priser och vad som är köpt (`alma3d-klader`), plus mössor och kepsar |
 | `src/kladform.js` | Sätter ihop plaggens former (`src/klader.bin`) med figurens kropp |
 | `mocka` i `verktyg/forma.js` | Mockasneakern (rosa, svart, mörkbrun, vit, blå): låg och smal med rak sula. Sömmar och märke (stjärna för Alma, måne för Luna) målas i `src/figurmaterial.js`. Inga ränder eller märken från riktiga skomärken |
 | `src/butiker.js` | Stadium och New Yorker på Emporia: rummen, provningen och köpet |
 | `verktyg/plagg.js` | Skulpterar plaggen och skriver `src/klader.bin`. Rör inte kroppen i `figurer.bin` |
-| `src/emporia.js` | Torget, fasaden, våningarna, Stadium, Normal, hindren och takterrassen |
+| `src/emporia.js` | Torget, fasaden, våningarna, Stadium, Normal, hindren och taket |
 | `src/emporiabilder.js` | Butiksfronter, golv och hyllor som målas i koden, hämtade från `demo/emporia` |
 | `src/main.js` | Ljus, kamera, startbild, systern som följer efter, Lo |
 
@@ -299,7 +299,7 @@ Målningarna i Extreme Zone ritas i `src/graffiti.js`, och rummens färger ligge
 
 ## Sömlösa byten
 
-Skolgården, Skateparken, Fotbollsplanen och Emporia hänger ihop utan toning. Det gör även Cykelturen och Extreme Zone, genom köpcentrets gång (`galleri`). `src/gang.js` bygger skolkorridoren och gångtunneln, och samma passage finns i slutet av en bana och i början av nästa. När passagen fyller bilden byter `somlost` i `main.js` bana. Kamera, fart, hår, avstånd och ljus följer med.
+Skolgården, Skateparken, Fotbollsplanen och Emporia hänger ihop utan toning. Det gör även Cykelturen och Extreme Zone, genom köpcentrets gång (`galleri`). `src/gang.js` bygger skolkorridoren, och samma passage finns i slutet av en bana och i början av nästa. När passagen fyller bilden byter `somlost` i `main.js` bana. Kamera, fart, hår, avstånd och ljus följer med.
 
 - Mönstret upprepas var sjätte meter, så flytten mellan banorna måste vara en jämn multipel av sex.
 - Passagens färger är målade i förväg och påverkas inte av banans ljus.
@@ -339,7 +339,11 @@ Ljuset följer resan (`ljus` i `src/moln.js`): stjärnklar natt, norrsken som v�
 - **Farofärgen** är svart med vitt.
 - Små figurer slås ihop med `syns(grupp, x)`, så att telefonen slipper rita dem var för sig.
 
-Från Emporias tak hoppar systrarna med paraplyet. `hoppar` på banan säger var kanten är, `flygSteg` i `main.js` flyger dem in i ett moln och nästa bana börjar när de svävar ner.
+Kedjan i värld 1 är skola, skateboard, fotboll, springa till tåget, åka tåg. **Efter fotbollen** står brädorna kvar vid planen och de springer längs gatan medan resultatet visas (`rullar: { v, in }` i `src/fotbollsplan.js`). Bilden tonas över till samma sorts gata i `src/resa.js` (`tonaOver`), utan tunnel.
+
+**In på Emporia**: framme vid dörrarna (`PORT` i `src/resa.js`) springer båda in av sig själva, bort från kameran (`GA`, `akt`), och bilden tonas till hallen innanför (`INNANFOR`). Skylten sitter i samma plan som väggen, så den glider inte när kameran åker förbi.
+
+**Taket** (`src/emporia.js`): plattor i trianglar, sedumtak, den blå glaskupolen, träväggen, paviljongen och staden bakom. Längst ut syns Emporias guldkant, och där hoppar de. Från Emporias tak hoppar systrarna med paraplyet. `hoppar` på banan säger var kanten är, `flygSteg` i `main.js` flyger dem in i ett moln och nästa bana börjar när de svävar ner.
 
 ## Cykelturen
 
