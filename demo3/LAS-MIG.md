@@ -601,8 +601,11 @@ Studssaker som står på marken (trummor, sköldar, muffins) springer tjejerna o
 - **Kanten** ligger i `figurmaterial.js` (`uAuKant`): svagare på ljusa kläder, halva i ansiktet, mer upptill i håret.
 - **Glorian** är rund och mjuk, med ansiktet fritt. Också den räknas som bakom, annars skär den genom benen.
 - **Ljuset inifrån** (`uAuIn`): hud, hår och kläder lyser i sin egen färg med aurans ton, så att flickorna själva blir ljuskällan. Mindre än hälften i ansiktet, så att ögon och mun syns.
-- **Slingorna** (`SP`): fem tunna ljusband (tre på `latt`) genom platserna där hon var de senaste 0,75 sekunderna (`TB`). De börjar samlade vid kroppen, breder ut sig och böljar. Ägarens förebild är en bild med flödande silkesslingor, inte raka streck och inte ett brett band.
-- **Svansen** (`SVANS` i `src/film.js`, nivåerna `mellan` och `full`): skenet ritas i en fjärdedels storlek och minns de senaste 0,2 sekunderna. Kameran följer flickorna, så minnet flyttas med kamerans rörelse, annars släpar inget. På `latt` står fem allt svagare glorior i stället.
+- **Slingorna** (`SP`): fem tunna ljusband (tre på `latt`) genom platserna där hon var den senaste sekunden (`TB`). De börjar samlade vid kroppen, breder ut sig och böljar. Ägarens förebild är en bild med flödande silkesslingor, inte raka streck och inte ett brett band.
+- **Flytet**: slingornas våg hör till stunden då ljuset lossnade (`fodd`), så den ligger kvar i luften och driver. Räknas den från flickan i stället ser spåret ryckigt ut.
+- **Randen** runt flickorna ska vara tunn. Det är den mörka skogen som ger kontrasten, inte en tjock vit kant.
+- **Mörkret**: `uMork` i `src/skog.js` mörkar bara kulisserna, `uAuM` världen utanför ljuset. Ljuset på flickorna och filmens exponering rörs aldrig, så ansiktena blir inte mörkare.
+- **Svansen** (`SVANS` i `src/film.js`, nivåerna `mellan` och `full`): skenet ritas i en fjärdedels storlek och minns de senaste 0,3 sekunderna. Kameran följer flickorna, så minnet flyttas med kamerans rörelse, annars släpar inget. På `latt` står fem allt svagare glorior i stället.
 - **Marken minns** (`uAuS`): de 8 senaste fotstegen (4 på `latt`) lyser kvar och tonar på 1,5 sekunder. En ring vid landning.
 - **Gula sken** (lyktväxten och gula blommor) är 0,6 gånger så stora på aurabanor, så att flickorna är ljusast.
 - **Världen** lyses upp i sina egna material (`lagg`), och är 15 % mörkare utanför. Ingen riktig lampa.
