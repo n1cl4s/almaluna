@@ -580,7 +580,7 @@ Målet är Oris känsla: riktiga instrument, en ensam melodi, mycket sal och en 
 
 - **Musiken**: låten spelas i fyra grupper (matta, bas, slag, mel) i `src/ljud.js`. `ljud.lage_('normal' | 'lugn' | 'jakt' | 'befriad')` tonar grupperna, tempot är alltid detsamma. Lugn: `bana.lugn` eller båda stilla i 2 s. Jakt: `bana.jagare` eller `bana.strid`. Befriad: när en jakt på minst 3 s tar slut, eller när en kedja på minst 10 landar.
 - **Vyerna** (`VYER`): kameran backar bara utan kombo, utan jakt och utan fara inom tio meter. Hela vyn första gången, sedan 70 %.
-- **Följeslagaren** (`src/foljeslagare.js`): visar vägen till `bana.gomda`. Aldrig närmare än `NARA`.
+- **Ingen följeslagare**: ägaren vill inte ha något litet ljus som flyger efter tjejerna.
 - **Det lilla livet** (`src/smaliv.js`): fjärilar, fiskar och eldflugor. Luften är fortfarande tom när man springer. Gräset böjer sig med `tid.uFot`.
 - **Ekot**: `EKON` i `src/ljud.js`. `ljud.rymd(id)` byter mjukt.
 - **Förgrunden**: former per bana i `FORMER` i `src/forgrund.js`.
