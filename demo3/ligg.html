@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Alma & Luna</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#17223f"><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-title" content="Alma &amp; Luna"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ikon-192.png"><link rel="apple-touch-icon" href="ikon-180.png">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#17223f;touch-action:none;-webkit-user-select:none;user-select:none}
+iframe{position:fixed;left:0;top:0;border:0;transform-origin:0 0}
+#kant{position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+</style>
+</head>
+<body><div id="kant"></div>
+<script>
+// Alltid liggande på telefon och platta. iPhone låter inte en webbsida låsa skärmen, så spelet ligger i en ram som vrids när telefonen hålls stående.
+// Webbläsaren räknar om trycken, och spelet ser alltid en liggande skärm. index.html skickar hit telefoner. Datorer kommer aldrig hit.
+const r = document.createElement('iframe'), m = document.getElementById('kant'), bas = location.pathname.replace(/ligg\.html$/, '');
+r.allow = 'autoplay; fullscreen; gamepad; screen-wake-lock'; r.title = 'Alma & Luna';
+// kamerahålet och hemstrecket: hålls telefonen stående är spelets vänsterkant telefonens överkant
+window.liggKant = e => { const c = getComputedStyle(m), k = ['Top', 'Right', 'Bottom', 'Left'].map(n => c['padding' + n]), sta = innerHeight > innerWidth; ['top', 'right', 'bottom', 'left'].forEach((n, i) => e.style.setProperty('--s' + n, k[sta ? (i + 1) % 4 : i])); };
+const passa = () => { const W = innerWidth, H = innerHeight, sta = H > W; r.style.width = (sta ? H : W) + 'px'; r.style.height = (sta ? W : H) + 'px'; r.style.transform = sta ? `translateX(${W}px) rotate(90deg)` : 'none'; if (scrollX || scrollY) scrollTo(0, 0); try { liggKant(r.contentDocument.documentElement); } catch { /* inte laddad än */ } };
+r.src = bas + (location.search ? location.search + '&' : '?') + 'ram' + location.hash; history.replaceState(null, '', bas + location.search + location.hash);
+document.body.append(r); passa(); addEventListener('resize', passa); addEventListener('orientationchange', () => { setTimeout(passa, 120); setTimeout(passa, 520); }); r.onload = () => { passa(); r.focus(); };
+// adressen följer med banan, så att en länk går att dela och en omladdning hamnar rätt
+let sist = location.hash; setInterval(() => { try { const q = r.contentWindow.location.hash; if (q === sist) return; sist = q; if (q !== location.hash) history.replaceState(null, '', bas + location.search + q); } catch { /* sidan byts */ } }, 700);
+addEventListener('hashchange', () => { const w = r.contentWindow; sist = location.hash; w.location.hash = location.hash; w.location.reload(); });
+</script>
+</body>
+</html>
