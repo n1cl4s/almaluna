@@ -398,7 +398,7 @@ Bana 5 är Bakverken (`src/bakverk.js`): en klättring runt en jättetårta. Ban
 
 Bana 4 är Sockervaddsmolnen (`src/sockervadd.js`): ett tivoli i molnen, också på takt. Studsarna ligger 7 m isär, för det är så långt en perfekt studs bär. Karusellhästarna (`HAST`) går upp och ner på fyra slag, vaddmaskinen (`spinn`) kastar iväg dem längst om man trycker vid pilen, och som vaddboll (`rulla`) studsar de av sig själva. Sockerstormen (`STORM`) håller lagom avstånd efter dem och blir en sockervadd på pinnen vid målet. Faller man tar ett stort moln emot. Prov: `node test/kor.mjs sockervadd sockervadd`. 
 
-- **Inget sken på tjejerna**: ljusbandet efter dem i långa kombos är borttaget, och ringar (`P.ring`) ritas bakom dem. Lägg inte tillbaka något som lyser över figurerna.
+- **Inget sken på tjejerna** (utom på banor med aura, se "Ljusauran"): ljusbandet efter dem i långa kombos är borttaget, och ringar (`P.ring`) ritas bakom dem. Lägg inte tillbaka något som lyser över figurerna.
 - **Spöket** (`src/spoke.js`): det snabbaste varvet på varje bana sparas och springer bredvid nästa gång som en flicka av ljus. Närmare än ett par meter från någon av tjejerna syns det inte. Tiden visas i mål. Cykelturen och Emporia är undantagna. Prov: `node test/kor.mjs spoke sockervadd`.
 - **Sparningen**: världen och banan sparas när en bana börjar (`sparaPlats`), och banan räknas som klarad redan i mål (`sparaMal`), så att man kan stänga av när som helst.
 
@@ -526,6 +526,16 @@ Systern följer ledarens väg med `cur`, som får stå mellan två lägen. Flytt
 
 Syskonen på Cykelturen ropar "heja heja" när de möts och en gång till när tjejerna cyklar iväg (`ljud.hejarop`, `ropa` i `src/syskon.js`). Munnarna följer ropet (`ROP`). Rösterna är gjorda i datorn av en öppen talröst (NST, CC0), inte inspelade barn: `src/heja.bin` byggs av `verktyg/heja.py`. Prov: `node test/kor.mjs hejarop cykel`.
 
+## Inspelad musik
+
+Målet är Oris känsla: riktiga instrument, en ensam melodi, mycket sal och en topp som växer. Låtarna är egna. Kopiera aldrig hans melodier.
+
+- `verktyg/musik/orkester.py` spelar noter med inspelade instrument ur VSCO 2 CE och VCSL (båda CC0). Sången räknas fram. `verktyg/musik/lysskog.py` är låten: `python3 lysskog.py <mapp> ../../musik/lysskog` skriver fyra hela spår i mappen och bitarna som spelet hämtar.
+- Ljuden ligger inte i repot. Klona `sgossner/VSCO-2-CE` till `$PROV/vsco` och `sgossner/VCSL` till `$PROV/vcsl`. Kräver `numpy`, `scipy` och `soundfile`.
+- **I spelet:** `src/inspelad.js` spelar två spår (`g` = matta, bas och slag, `m` = melodin) i bitar om fyra takter ur `musik/<bana>/`. Bara två bitar ligger uppackade åt gången, för telefonens minne. Raden `insp` i `src/musik.js` säger mapp, version (`v`, höj den när ljudet ändras), styrka och taktens ackord, så att mynt och kombor spelar rätt toner. Lugn, jakt och befriad tonar spåren (`LAGEN_I` i `src/ljud.js`).
+- Kommer musiken inte fram (inget nät, eller spelet öppnat som fil) spelas banans gamla musik.
+- Prov: `node test/kor.mjs inspelad lysskog`.
+
 ## Drömbanornas känsla
 
 `src/dromkansla.js` håller ihop allt och körs från `main.js` på lysskog, mansjo, klockgrotta, molnriket, svamptrippen, ljustrad och dimdjungel.
@@ -578,6 +588,17 @@ Två banor har en andra version. Samma plats, men något har hänt med den, och 
 ## Runt saker på marken
 
 Studssaker som står på marken (trummor, sköldar, muffins) springer tjejerna och Lo runt, på framsidan, i stället för rakt igenom (`src/runtom.js`). Det ändrar bara var de ritas i djupled, aldrig banan eller hoppen: hoppar man landar man på saken som vanligt. Det gäller automatiskt nya banor. En sak som man ska springa rakt på, till exempel en knapp, får `runt: false`. Prov: `node test/kor.mjs runtom`.
+
+## Ljusauran
+
+Önskad av ägaren 2026-12-27, inspirerad av Ori: på banor med en rad i `AURA` (`src/aura.js`) lyser flickorna. **Provas bara i Den lysande skogen än så länge.** På alla andra banor gäller fortfarande inget sken på dem. Tänkt sedan: drömbanorna och de mörka mardrömsbanorna, en rad per bana.
+
+- **Skenet** (`skal`) är figurens egen form, lite större, bara baksidan, så att det följer konturen. Det ritas av samma enkla form som skuggan. Djupet räknas som om det stod bakom, annars lyser det över armar och ansikte.
+- **Kanten** ligger i `figurmaterial.js` (`uAuKant`): svagare på ljusa kläder, halva i ansiktet, mer upptill i håret.
+- **Glorian** är rund och mjuk, med ansiktet fritt. Också den räknas som bakom, annars skär den genom benen.
+- **Världen** lyses upp i sina egna material (`lagg`), och är 15 % mörkare utanför. Ingen riktig lampa.
+- Allt andas ±6 % med henne, växer med kombon (kedja 20) och dämpas mjukt vid träff. Inget får ändras i ett hugg.
+- På lättare bildnivåer ritas ett skal i stället för två. Prov: `node test/kor.mjs aura` på både `NIVA=latt` och `full`.
 
 ## Djup i världen
 
