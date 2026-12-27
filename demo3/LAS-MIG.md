@@ -41,6 +41,8 @@ Kartan: `src/karta.js` ritar marken och styrningen, `src/kartstad.js` husen i de
 
 Drömvärlden: `src/skog.js` är första banan (`#lysskog`) med sju delar: gläntan, lila träsket, inne i jätteträdet, rotrutschen, mossjätten, skuggvågen och Nattmalen. `src/skogsliv.js` har fienderna, taggportarna, ljusknopparna, jätten, vågen, slemmet och malen. `DEL` i `skog.js` ger varje del sin färgton. Allt lila slem är farligt; man kommer tillbaka dit man senast stod stadigt.
 
+**Skogen vaknar** (`src/skogsfard.js`) är skogens höjdpunkt, efter Nattmalen (x 784–892). Hon har slukat ljuset, så när hon är fri blir det mörkt. För varje steg framåt tänds skogen (`A.fr` är hur långt ljuset har nått) och nästa ton i melodin spelas: stannar man, väntar både ljuset och musiken. Vid x 851 slår jätteknoppen ut och eldflugorna flyger. Mörkret är en enda platta framför allt, växterna en ritning, eldflugorna en. På `latt` är det 260 eldflugor i stället för 620 och 70 växter i stället för 120. Prov: `node test/kor.mjs skogsfard lysskog`.
+
 Extreme Zone slutar vid dörren och går över i godisbutiken, där golvet rasar. Andra banor slutar med ett hål (`halSteg` i `src/main.js`) och `kapitel()` byter in drömvärlden utan omladdning, med ny himmel och nytt ljus (`bytTema`). Drömmens musik är `dromTakt` i `src/ljud.js`.
 
 ## Drömvärlden, bana 2: Månsjön
@@ -523,6 +525,16 @@ Systern följer ledarens väg med `cur`, som får stå mellan två lägen. Flytt
 ## Syskonens hejarop
 
 Syskonen på Cykelturen ropar "heja heja" när de möts och en gång till när tjejerna cyklar iväg (`ljud.hejarop`, `ropa` i `src/syskon.js`). Munnarna följer ropet (`ROP`). Rösterna är gjorda i datorn av en öppen talröst (NST, CC0), inte inspelade barn: `src/heja.bin` byggs av `verktyg/heja.py`. Prov: `node test/kor.mjs hejarop cykel`.
+
+## Inspelad musik
+
+Målet är Oris känsla: riktiga instrument, en ensam melodi, mycket sal och en topp som växer. Låtarna är egna. Kopiera aldrig hans melodier.
+
+- `verktyg/musik/orkester.py` spelar noter med inspelade instrument ur VSCO 2 CE och VCSL (båda CC0). Sången räknas fram. `verktyg/musik/lysskog.py` är låten: `python3 lysskog.py <mapp> ../../musik/lysskog` skriver fyra hela spår i mappen och bitarna som spelet hämtar.
+- Ljuden ligger inte i repot. Klona `sgossner/VSCO-2-CE` till `$PROV/vsco` och `sgossner/VCSL` till `$PROV/vcsl`. Kräver `numpy`, `scipy` och `soundfile`.
+- **I spelet:** `src/inspelad.js` spelar två spår (`g` = matta, bas och slag, `m` = melodin) i bitar om fyra takter ur `musik/<bana>/`. Bara två bitar ligger uppackade åt gången, för telefonens minne. Raden `insp` i `src/musik.js` säger mapp, version (`v`, höj den när ljudet ändras), styrka och taktens ackord, så att mynt och kombor spelar rätt toner. Lugn, jakt och befriad tonar spåren (`LAGEN_I` i `src/ljud.js`).
+- Kommer musiken inte fram (inget nät, eller spelet öppnat som fil) spelas banans gamla musik.
+- Prov: `node test/kor.mjs inspelad lysskog`.
 
 ## Drömbanornas känsla
 
