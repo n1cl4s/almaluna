@@ -537,6 +537,8 @@ Målet är Oris känsla: riktiga instrument, en ensam melodi, mycket sal och en 
 - Ljuden ligger inte i repot. Klona `sgossner/VSCO-2-CE` till `$PROV/vsco` och `sgossner/VCSL` till `$PROV/vcsl`. Kräver `numpy`, `scipy` och `soundfile`.
 - **I spelet:** `src/inspelad.js` spelar två spår (`g` = matta, bas och slag, `m` = melodin) i bitar om fyra takter ur `musik/<bana>/`. Bara två bitar ligger uppackade åt gången, för telefonens minne. Raden `insp` i `src/musik.js` säger mapp, version (`v`, höj den när ljudet ändras), styrka och taktens ackord, så att mynt och kombor spelar rätt toner. Lugn, jakt och befriad tonar spåren (`LAGEN_I` i `src/ljud.js`).
 - `verktyg/musik/mansjo.py` är Månsjöns låt (76 slag i minuten, F-dur): ytan, under ytan, upp genom ytan, lugnt vatten. Den börjar med samma steg uppåt som skogens låt. Den går i halva banans tempo, så en takt i låten är två i spelet (`bit: 8`). Under ytan blir melodin dov och får mer sal (`vatten` i `src/ljud.js`). Efter jättemaneten fortsätter låten i den lugna delen (`efter`).
+- `verktyg/musik/klockgrotta.py` är Klockgrottans låt (76 slag i minuten, a-moll som banans klockor): ensamma klockor och piano, och en kör när grottan lyser upp. Klockorna och kören räknas fram.
+- Ägaren vill inte behöva lyssna igenom varje låt i förväg: mät, prova och lägg upp.
 - Kommer musiken inte fram (inget nät, eller spelet öppnat som fil) spelas banans gamla musik.
 - Prov: `node test/kor.mjs inspelad lysskog` och `mansjo`.
 

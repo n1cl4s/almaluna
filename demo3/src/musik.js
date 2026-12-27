@@ -14,7 +14,7 @@ export const MUSIK = {
     a: ['0m 8 3 7 0m 5m 7 0m', '0:31:3 3:27:2 5:26:1 6:24:5|0:27:3 3:32:3 6:36:5|0:34:3 3:31:2 5:27:1 6:31:5|0:35:3 3:31:3 6:26:5|0:31:3 3:36:2 5:39:1 6:36:5|0:36:3 3:32:3 6:29:5|0:31:3 3:35:3 6:38:5|0:36:10'],
     b: ['8 3 5m 7 8 3 7 0m', '0:39:3 3:36:3 6:32:5|0:34:3 3:39:3 6:43:5|0:41:3 3:36:3 6:32:5|0:38:3 3:35:3 6:31:5|0:36:3 3:39:3 6:44:5|0:43:3 3:39:3 6:34:5|0:38:3 3:41:3 6:35:5|0:36:10'] }),
   // Klockgrottan: nästan tyst. Djupa stråkar och enstaka plock, för melodin spelar flickorna själva på klockorna
-  klockgrotta: tema({ bpm: 76, rot: 45, lead: ['plock', 'klocka'], pad: 'cello', plockar: [0, 8, 14], bas: 'x---------------', k: '----------------', s: '----------------', h: '----------------', p: 'x---------------', arp: 0, rum: .6, tunn: true,
+  klockgrotta: tema({ insp: { mapp: 'musik/klockgrotta', v: 1, niva: 1.9, efter: 28, ch: ack('0m 0m 8 10 0m 7m 8 3 5m 0m 8 10 8 3 10 0m 8 3 5m 10 3 10 0m 8 3 10 8 7m 0m 8 3 10 0m 7m 8 3 5m 0m 8 10') }, bpm: 76, rot: 45, lead: ['plock', 'klocka'], pad: 'cello', plockar: [0, 8, 14], bas: 'x---------------', k: '----------------', s: '----------------', h: '----------------', p: 'x---------------', arp: 0, rum: .6, tunn: true,
     a: ['0m 0m 8 3 0m 10 8 0m', '|||||||12:19:4'], b: ['8 3 0m 10 8 3 10 0m', '|||||||12:24:4'] }),
   // Cykelturen: visslande sommarlåt som rullar på
   cykel: tema({ bpm: 132, rot: 41, sving: .14, lead: ['vissla', 'marimba'], pad: 'strak', bas: 'x--5x---x--5x-7-', k: 'x-------x-----o-', s: '----x-------x---', h: 'x-x-x-xxx-x-x-x-', p: '----------------', c: '------------x---', arp: 0, rum: .24,

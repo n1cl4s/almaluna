@@ -96,3 +96,9 @@ def skriv(G, NIVA, N, TAKT, mappar, ir=None):
     os.makedirs(mappar[1], exist_ok=True); L4 = 4 * TAKT; KANT = .15
     for namn, y in (('g', M['matta'] + M['bas'] + M['slag']), ('m', M['mel'])):
         for c in range(N // 4): i = (int(round((c * L4 - KANT) * SR)) + np.arange(int(round((L4 + 2 * KANT) * SR)))) % len(y); sf.write('/tmp/bit.wav', y[i] * g, SR, subtype='PCM_16'); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', '/tmp/bit.wav', '-c:a', 'aac', '-b:a', '88k', '-movflags', '+faststart', '-map_metadata', '-1', f'{mappar[1]}/{c}{namn}.m4a'], check=True)
+def klocka(spar, midi, t, v=1, pan=0, eko=1.0, lang=5.5):
+    """En stor grottklocka, framräknad: mjukt anslag, rena övertoner och ett långsamt svaj i efterklangen."""
+    n = int(lang * SR); T = np.arange(n) / SR; f = 440 * 2 ** ((midi - 69) / 12); y = np.zeros((n, 2))
+    for r, a, d in ((.5, .35, 1.0), (1, 1, .85), (2, .55, .55), (3, .22, .36), (4.02, .16, .24), (5.43, .07, .12)):
+        if f * r < 9000: y += np.stack([np.sin(2 * np.pi * f * r * (1 + s * .0006) * T + r) for s in (-1, 1)], 1) * (a * np.exp(-5 * T / (lang * d)))[:, None]
+    spar.lagg(y * (np.clip(T / .006, 0, 1) * np.clip((lang - T) / .3, 0, 1))[:, None] * .10, t, v, pan, eko)
