@@ -474,6 +474,10 @@ Tjejernas kraft ligger till vänster, bokstäverna i mitten, och det man samlat,
 
 Allt målas med `skala()` i `src/tripp.js`. Skogen håller sig i de två första, svala skalorna. Den varma (`ACC = 1`, `acc: 1` i `trippM`) finns **bara på det man studsar på, står på eller följer**. `lugn` säger hur mycket av mönstret som är kvar. Högst ett ansikte i bild, och det sover tills tjejerna är nära (`sovande` i `svampliv.js`). Inga ansikten på blommor eller i bakgrunden, och inga ögon bakom flickornas huvuden. Bilder: `X=10,142:2.1,826 node test/kor.mjs designbild svamptrippen`, `BYT=1` för Lunas värld. På snigeln sitter de grensle (`grensla` i `poser.js`), test: `snigel svamptrippen`.
 
+## Almas segergest
+
+När banan är klar gör Alma två peace-tecken i knappt tre sekunder (`FRED` i `src/systrar.js`) och dansar sedan med Luna. Posen är `fred` i `src/poser.js`. Pek- och långfingret är en egen liten del i `verktyg/forma.js` på benet `lid`, som inte används till något annat. De ligger gömda i huvudet och skjuts fram ur den knutna handen (`fredsHand` i `flicka.js`). Leder Luna kliver Alma fram framför stolpen (`malFram` i `main.js`). Prov: `node test/kor.mjs fred lysskog`.
+
 ## Minerna
 
 `src/miner.js` bestämmer vad systrarna visar i ansiktet, och körs efter `systrar.js`. Båda reagerar, också den man inte styr. Ordning, högst först: träffad (`ont`, sedan `radd`; systern tittar på henne), hittat ett nattglim (`oj`, sedan `glad`), fara framför (`radd`, huvudet vrids mot faran), jagad (`fokus`, med en blick bakåt då och då), systrarna tittar på varandra (systerkast och ny kombonivå).

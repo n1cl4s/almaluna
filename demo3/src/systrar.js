@@ -7,6 +7,8 @@ export const VANTA = 3.6; // så länge står de stilla innan de hittar på någ
 const VISA = [[2, 2], [3, 1], [4, 3], [3, 1], [2, 1], [1, 2], [0, 4], [-9, 2], [1, 2], [2, 1], [3, 3], [2, 1], [4, 1], [5, 2], [4, 4], [-9, 2], [5, 2], [4, 1], [3, 3], [4, 1], [3, 1], [1, 2], [2, 4], [-9, 2], [3, 2], [2, 1], [1, 3], [2, 1], [1, 1], [0, 6], [-9, 6]];
 const NOTF = ['#ffb0e0', '#a8f0ff', '#ffe58a', '#c8b0ff'];
 
+/** så länge håller Alma sina peace-tecken efter målet, i sekunder */
+export const FRED = 2.9;
 export function systrar({ scen, P, FL, ljud }) {
   // ---- bollen ----
   const boll = fotboll(.15); boll.visible = false; scen.add(boll); const B = { lage: 0, s: 0, T: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, ph: 0 };
@@ -52,6 +54,8 @@ export function systrar({ scen, P, FL, ljud }) {
       else if (akt) { if (!ens || led === 'alma') Object.assign(av.alma, { akt: 'boll', bk: B.ph, typ, hand: null, min: 'fokus', vandMot: (FL.alma.pos.x < FL.luna.pos.x || ens ? 1 : -1) * .5 }); if (!ens || led === 'luna') Object.assign(av.luna, { akt: 'sang', hand: null, min: 'sjung', munK: A.mun, vandMot: (FL.luna.pos.x < FL.alma.pos.x || ens ? 1 : -1) * .35 }); }
       else if (kant) { av[led].akt = 'vingla'; av[led].kant = kant * S.dir; av[led].min = 'radd'; }
       if (dans) { A.slut += dt; const d = A.slut; for (const q of ['alma', 'luna']) { const v = q === 'alma', p = (d + (v ? 0 : 1.1)) % 5.2, sn = p > 4.2 && p < 5.1 ? (p - 4.2) / .9 : 0, e = sn * sn * (3 - 2 * sn); Object.assign(av[q], { akt: 'dans', dT: d, sn: sn > 0 ? sin(sn * PI) : 0, min: 'glad', hand: null, vandMot: (v ? .3 : -.2) + e * PI * 2 }); } } else A.slut = 0;
+      // Almas segergest kommer först, sedan dansar hon med
+      if (c.klar > .2 && c.klar < FRED && !c.fall && !(c.borta && led !== 'alma')) Object.assign(av.alma, { akt: 'fred', min: 'glad', hand: null, vandMot: .10, blick: [0, 0] });
       if (A.kast > 0) { A.kast -= dt; Object.assign(av[A.kastare], { akt: 'kast', min: 'glad', hand: null }); av[A.kastad].min = 'glad'; }
       for (const q of ['alma', 'luna']) { const a = av[q]; if (!a.min) a.min = oro > .3 ? 'radd' : c.spelar && S.kedja >= 5 ? 'glad' : c.lugn && c.spelar ? 'forundran' : null; }
       bollSteg(dt, t, av.alma.akt === 'boll' && !(ens && led !== 'alma'), S, c.golv); sangSteg(dt, t, av.luna.akt === 'sang' && !(ens && led !== 'luna'), c.bana);
