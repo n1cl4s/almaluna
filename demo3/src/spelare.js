@@ -157,7 +157,7 @@ export class Spelare {
     const lut = this.lut();
     // ---- i sidled ----
     if (djupt && b.skum && this.mark) this.skumsteg(dt, inp, vatten);
-    else if (this.rutsch) { this.vx += (-lut * 21 + 3) * dt; this.vx = clamp(this.vx, 4.5, 12.5); this.dir = 1; }
+    else if (this.rutsch) { this.vx += (-lut * 21 + 3) * dt; this.vx = clamp(this.vx, 4.5, this.p.topp ? this.p.topp(this.x) : 12.5); this.dir = 1; }
     else {
       const g0 = !this.mark && inp > 0 && this.sikte?.perfekt ? this.sikte : null, behov = g0 && g0.kvar > .08 && this.x < g0.mx ? (g0.mx - g0.kort - this.x) / g0.kvar : 99, mx = g0 ? behov < 90 ? clamp(behov * 1.03, 5.6, max(K.max, g0.fart)) /* farten anpassas mjukt över hela hoppet, så att en perfekt studs landar där den siktar i stället för allt längre fram */ : max(K.max, g0.fart) : (this.kryp ? 3.3 : K.max * (1 + SPRINT * (this.sprint || 0))) * (djupt ? .82 : simma ? .58 : vatten ? .74 : 1) * (this.mark ? 1 - .14 * lut * sign(this.vx) : 1), a = this.mark ? K.acc : K.luft;
       if (inp) { if (sign(inp) !== sign(this.vx) && abs(this.vx) > 2.6 && this.mark && !this.kryp) { if (this.broms <= 0) this.h.broms(this); this.broms = .12; this.vx += inp * a * 1.65 * dt; } else if (abs(this.vx) > mx && sign(this.vx) === sign(inp)) this.vx -= sign(this.vx) * min(abs(this.vx) - mx, (this.kryp ? 40 : this.fartT > 0 ? 3.5 : 7) * dt); else this.vx = clamp(this.vx + inp * a * dt, -max(mx, abs(this.vx)), max(mx, abs(this.vx))); if (!this.broms) this.dir = sign(inp); }
