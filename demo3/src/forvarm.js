@@ -20,6 +20,13 @@ export const varmBanan = (R, scen, cam, film, rita) => {
   for (const o of scen.children) ga(o, true);
   scen.add(smulor.g); R.shadowMap.needsUpdate = true; try { rita(); } finally { for (const [o, k, v] of om) o[k] = v; smulor.bort(); R.shadowMap.needsUpdate = true; }
 };
+/** Gör klart de lättare bilderna också. Räcker inte takten byter spelet till dem mitt i en bana, och då får inga nya shaders behöva byggas.
+ *  byt(niva) byter bild. Shaders som bara den lättare bilden använder hålls kvar (usedTimes), annars slänger three.js dem när vi byter tillbaka. */
+export const varmLattare = (R, nivaer, nu, byt, rita) => {
+  if (!nivaer.length) return; const halls = new Set(), hall = () => { for (const p of R.info.programs) if (!halls.has(p)) { halls.add(p); p.usedTimes++; } };
+  hall(); for (const n of nivaer) { byt(n); R.shadowMap.needsUpdate = true; rita(); hall(); } byt(nu); R.shadowMap.needsUpdate = true; rita();
+  for (const p of halls) if (p.usedTimes > 1) p.usedTimes--;
+};
 /** Bilderna i en grupp som inte syns än, en i taget: anropa det som returneras en gång per bild. */
 export const varmBilder = (R, rot) => {
   const k = new Set(); rot.traverse(o => { for (const m of [o.material].flat()) if (m) { for (const v of Object.values(m)) if (v?.isTexture) k.add(v); for (const u of Object.values(m.uniforms || {})) if (u?.value?.isTexture) k.add(u.value); } });

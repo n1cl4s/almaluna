@@ -98,5 +98,5 @@ export function film(R, scen, cam, SOL, ljus, tjejer, niva) {
   /** Shaders beror på vilken yta det ritas till, så de måste göras klara mot filmens yta och inte mot skärmen. */
   const kompilera = (rot, i = null) => { const lager = cam.layers.mask; cam.layers.set(0); R.setRenderTarget(A); const m = R.compile(rot, cam, i); R.setRenderTarget(null); cam.layers.mask = lager; return m; };
   /** skala: hur stor del av skärmens punkter banan ritas i. matt(v): bildens storlek i de punkterna. */
-  return { rita, kompilera, matt, skala(v) { skala = Math.min(1, v); mUt.uniforms.uSkala.value = skala; }, dispose() { for (const r of alla) { r.depthTexture?.dispose(); r.dispose(); } for (const m of mat_) m.dispose(); yta.geometry.dispose(); } };
+  return { rita, kompilera, matt, skala(v) { skala = Math.min(1, v); mUt.uniforms.uSkala.value = skala; }, /* släpper ytorna ur grafikminnet men behåller de färdiga shaders, så att bilden kan tas fram igen utan hack */ vila() { for (const r of alla) { r.depthTexture?.dispose(); r.dispose(); } W = H = 0; slackt = false; } };
 }
