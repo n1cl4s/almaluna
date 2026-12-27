@@ -182,7 +182,12 @@ Starten hämtar 1,9 MB i stället för 4,2 MB, och hela spelet 3,1 MB. Inget är
 - **Utan nät** (`sw.js`): alla delar sparas i telefonen. Nya sparas innan gamla tas bort.
 - **Felkontrollen av effekterna** (`checkShaderErrors`) är bara på i proven.
 
-Prov: `laddning` (första besöket, brutet nät, utan nät, uppdatering, länk rakt till en bana) och `ritlast` (ritanrop, trianglar och räknetid per bana). Ändras något här måste båda gå igenom.
+- **Övningen** (`ova` i `src/main.js`): från kartan spelas banan upp bakom laddbilden tills takten är mätt och bilden har slutat ändras, högst 3,5 sekunder. Skärpa och nivå ställs alltså in där och inte under de första stegen.
+- **De lättare bilderna** görs klara i förväg (`varmLattare` i `src/forvarm.js`). Sänker spelet nivån mitt i en bana byggs inga nya shaders. Filmen för varje nivå sparas i `FILMER`: släng den aldrig med `dispose`, använd `vila()`. `av` görs inte klar i förväg.
+- **Musiken** läggs ut innan banan byggs (`ljud.forbered` i `src/start.js`), så att den spelar under hela laddningen.
+- **Delarna packas upp** först när en bana byggs, inte när de kommer, annars hackar kartan. Kartans skärpa minns under besöket (`alma3d-kartskarpa`).
+
+Prov: `start` (från kartan till banan som stark och svag telefon), `laddning` (första besöket, brutet nät, utan nät, uppdatering, länk rakt till en bana) och `ritlast` (ritanrop, trianglar och räknetid per bana). Ändras något här måste båda gå igenom.
 
 ## Fart och skimmer
 

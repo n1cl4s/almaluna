@@ -18,9 +18,15 @@ const franAdress = () => { const q = new URLSearchParams(location.search), v = q
 // telefoner börjar på mellan om de inte säger att de har lite minne. Orkar de inte går spelet ner till latt av sig självt och minns det i ett dygn
 const ORKAR = 'alma3d-orkar', DAGAR = 864e5, orkarInte = () => { try { return Date.now() - (+localStorage.getItem(ORKAR) || 0) < DAGAR; } catch { return false; } };
 const franEnhet = () => { const tel = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 820; return navigator.deviceMemory <= 4 ? 'latt' : tel ? orkarInte() ? 'latt' : 'mellan' : navigator.hardwareConcurrency <= 4 ? 'latt' : 'full'; };
-const satt = niva => Object.assign(K, NIVAER[niva], { niva });
+const max0 = v => Math.max(1, v), satt = niva => Object.assign(K, NIVAER[niva], { niva });
 const onskad = () => { const a = franAdress(); if (a) return a; const v = franEnhet(), tak = lagrat(sessionStorage, SANKT); return tak && STEG.indexOf(tak) < STEG.indexOf(v) ? tak : v; }; // har enheten inte orkat stannar den lägre nivån hela besöket
 satt(onskad());
+/** Provet har valt nivån i adressen */
+export const tvingad = () => franAdress() !== null;
+/** Nivåerna spelet kan behöva gå ner till, den närmaste först. 'av' är sista utvägen och görs inte klar i förväg. */
+export const lagre = () => STEG.slice(1, max0(STEG.indexOf(K.niva))).reverse();
+/** Byter nivå en stund utan att minnas det, medan den lättare bilden görs klar bakom laddbilden. */
+export const lana = niva => satt(niva);
 
 /** Klarar grafikkortet filmens bildformat? Frågas innan R skapas, för kantutjämningen går bara att välja då. */
 export const kanFilm = () => { try { const g = document.createElement('canvas').getContext('webgl2'), ja = !!g && !!(g.getExtension('EXT_color_buffer_float') || g.getExtension('EXT_color_buffer_half_float')); g?.getExtension('WEBGL_lose_context')?.loseContext(); return ja; } catch { return true; } };
