@@ -49,31 +49,31 @@ export function ljustrad(scen) {
     const g = new T.Mesh(B.geo(), v.sm); g.castShadow = g.receiveShadow = true; scen.add(g); const p = v.platta({ x0: x - w, x1: x + w, y, typ: 'trä', stock: true, flyktig: true }); E.löv.push({ p, g, x, y, w, t: 0 }); v.b(x).mellan([stam(y) + sign(x - MITT) * 1.4, y - 1.6, -5], [x, y - .2, -1.1], .16, .06, '#2a6a5a', 0, 7); return p;
   };
   const bagge = nyBagge(v, E, scen, r);
-  const mynt = (x, y) => E.mynt.push({ x, y, t: 0 }), båge = (a, b, n, h = 1.2) => v.rad(a[0], a[1] + .9, b[0], b[1] + .9, n, h);
+  /* inga hjärtmynt här, ägarens önskan */ const båge = (a, b, n, h = 1.2) => v.rad(a[0], a[1] + .9, b[0], b[1] + .9, n, h);
 
   // ==== 1. Rötterna: spring, hoppa, studsa på en skalbagge ====
-  v.rad(3, 1.1, 7, 1.1, 5); bagge(10, .5, { gar: [8.4, 11.6], f: '#9a4af0' }); v.rad(9, 2.6, 12, 2.6, 4, .8); v.bokstav('L', 13.6, 3.3); bagge(16, .6, { gar: [14.6, 17.4], f: '#9a4af0' }); v.rad(14.8, 2.4, 18.4, 2.4, 4, .9); mynt(43.5, 1.6); v.rad(39, 1.4, 42.4, 1.4, 4);
+  v.rad(3, 1.1, 7, 1.1, 5); bagge(10, .5, { gar: [8.4, 11.6], f: '#9a4af0' }); v.rad(9, 2.6, 12, 2.6, 4, .8); v.bokstav('L', 13.6, 3.3); bagge(16, .6, { gar: [14.6, 17.4], f: '#9a4af0' }); v.rad(14.8, 2.4, 18.4, 2.4, 4, .9); v.rad(39, 1.4, 42.4, 1.4, 4);
   // varv 1 →  tre breda hyllor
-  hylla(23.6, 27, 2.4); hylla(28.6, 31.8, 4.0); hylla(33.2, 36.6, 5.6); båge([21.6, .8], [24.6, 2.4], 4); båge([26.6, 2.4], [29.2, 4], 4); båge([31.4, 4], [33.8, 5.6], 4); mynt(35.9, 3.6);
+  hylla(23.6, 27, 2.4); hylla(28.6, 31.8, 4.0); hylla(33.2, 36.6, 5.6); båge([21.6, .8], [24.6, 2.4], 4); båge([26.6, 2.4], [29.2, 4], 4); båge([31.4, 4], [33.8, 5.6], 4);
   // varv 2 ←  två flygande baggar bär över gapet
   bagge(31.4, 7.1, { dy: .15, f: '#ffd05a' }); bagge(28.6, 8.1, { dy: .15, f: '#ffd05a' }); båge([33.4, 5.6], [31.4, 7.4], 3, .9); båge([31.2, 7.6], [28.8, 8.4], 3, 1.3); hylla(23.2, 26.8, 8.6); v.äpple(30, 11.0);
   // varv 3 →  kastblomman
   blomma(24.1, 8.6, 17, [31.4, 12.2]); v.rad(25.2, 12.2, 30.2, 14.0, 5, 1.0); hylla(29.6, 33.4, 12.2); hylla(34.8, 37.2, 13.9); båge([33, 12.2], [35.4, 13.9], 3); v.bokstav('U', 27.6, 14.6);
   // ==== 2. Stammen: kanontunnor i sicksack ====
-  kanon(35.6, 16.6, [24.4, 19.6]); kanon(24.4, 19.6, [35.6, 23.4]); kanon(35.6, 23.4, [27.2, 27.2]); mynt(37.6, 25.2); mynt(22.4, 27.8); hylla(23.2, 28.2, 25.6, { ton: 1 }); v.bokstav('N', 24.6, 27.6);
+  kanon(35.6, 16.6, [24.4, 19.6]); kanon(24.4, 19.6, [35.6, 23.4]); kanon(35.6, 23.4, [27.2, 27.2]); hylla(23.2, 28.2, 25.6, { ton: 1 }); v.bokstav('N', 24.6, 27.6);
   // varv 5 →  löv som faller när man stått på dem
-  lov(30.3, 27.0); lov(33.0, 28.5); lov(35.8, 30.0); båge([28, 25.6], [30.3, 27], 3); båge([30.8, 27], [33, 28.5], 3); båge([33.5, 28.5], [35.8, 30], 3); mynt(37.7, 32.2);
+  lov(30.3, 27.0); lov(33.0, 28.5); lov(35.8, 30.0); båge([28, 25.6], [30.3, 27], 3); båge([30.8, 27], [33, 28.5], 3); båge([33.5, 28.5], [35.8, 30], 3);
   // varv 6 ←  lian
   hylla(30.4, 33.6, 32.0, { ton: 1 }); båge([35.2, 30], [33, 32], 3); v.gunga(27.2, 38.6, { lian: true, L: 5.3, amp: .36, freq: 1.2, färg: '#b0783a', rep: '#3aa84a', w: 3.0 }); v.b(27).mellan([stam(39), 38.4, -5], [27.2, 38.7, -.1], .5, .2, '#4a3a48', 1, 9); v.rad(29.4, 34.8, 25, 35.4, 4, -.5); hylla(21.8, 24.6, 34.9, { ton: 1 }); v.äpple(27.2, 36.6);
   // ==== 3. Molnen: sikta själv ====
-  kanon(23.0, 37.7, [36.2, 41.2], { sikta: .5 }); kanon(36.2, 41.2, [28.6, 45.4]); mynt(33, 45.2); hylla(25.6, 30.0, 43.8, { ton: 1 });
+  kanon(23.0, 37.7, [36.2, 41.2], { sikta: .5 }); kanon(36.2, 41.2, [28.6, 45.4]); hylla(25.6, 30.0, 43.8, { ton: 1 });
   // varv 8  tre baggar i ett S
-  bagge(32.2, 45.4, { dy: .2, f: '#ffd05a' }); bagge(34.7, 46.6, { dy: .2, f: '#ffd05a' }); bagge(32.4, 48.1, { dy: .2, f: '#ffd05a' }); båge([30, 43.8], [32.2, 45.8], 3, .9); båge([32.4, 46], [34.7, 47.2], 3, 1.2); båge([34.8, 47.4], [32.8, 49.2], 3, 1.2); v.bokstav('A', 36.0, 49.4); hylla(26.2, 30.4, 50.2, { ton: 2 }); mynt(24.6, 45.4);
+  bagge(32.2, 45.4, { dy: .2, f: '#ffd05a' }); bagge(34.7, 46.6, { dy: .2, f: '#ffd05a' }); bagge(32.4, 48.1, { dy: .2, f: '#ffd05a' }); båge([30, 43.8], [32.2, 45.8], 3, .9); båge([32.4, 46], [34.7, 47.2], 3, 1.2); båge([34.8, 47.4], [32.8, 49.2], 3, 1.2); v.bokstav('A', 36.0, 49.4); hylla(26.2, 30.4, 50.2, { ton: 2 });
   // ==== 4. Kronan: tre kastblommor i flipperspel ====
   blomma(26.8, 50.2, 15.5, [34.6, 52.6]); hylla(33.2, 36.0, 52.3, { ton: 2 }); blomma(34.6, 52.3, 15.5, [25.6, 55.0]); hylla(24.2, 27.0, 54.7, { ton: 2 }); blomma(25.6, 54.7, 15.5, [33, 57.4]); hylla(31.0, 37.4, 57.4, { ton: 2 });
   for (const [a, b] of [[[26.8, 50.6], [34.6, 52.6]], [[34.6, 52.6], [25.6, 55]], [[25.6, 55], [32.4, 57.4]]]) båge([mix(a[0], b[0], .15), a[1] + 1.4], [mix(a[0], b[0], .85), b[1] + .9], 5, 1.7); v.äpple(30, 58.6);
   // guldkanonen: långt skott över molnen till ön
-  kanon(36.2, 60.2, [63, 59.2], { guld: 1, bage: 9, T: 2.3 }); for (let i = 1; i < 17; i++) { const t = i / 17; v.stjarnor.push([mix(36.2, 63, t), mix(60.2, 59.2, t) + 36 * t * (1 - t)]); } mynt(56, 67.4);
+  kanon(36.2, 60.2, [63, 59.2], { guld: 1, bage: 9, T: 2.3 }); for (let i = 1; i < 17; i++) { const t = i / 17; v.stjarnor.push([mix(36.2, 63, t), mix(60.2, 59.2, t) + 36 * t * (1 - t)]); }
   hylla(60, 73, 58, { ton: 2, gren: false }); v.b(66).lagg(new T.ConeGeometry(5.8, 7, 11).rotateX(PI).scale(1, 1, .5), '#3c3a50', 0, laga(66.5, 54, -1.4));
   for (const [x, z, s, f] of [[61.5, -3, 1.0, 3], [66, -4.6, 1.4, 4], [72, -3.2, 1.1, 3]]) { v.b(x).mellan([x, 57.4, z], [x, 60.6 + s, z], .24, .15, '#4a3a48', 1, 9); krona(x, 61.4 + s, z, 1.15 * s, f); }
   v.slutmal(69.5, 58);
