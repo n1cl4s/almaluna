@@ -7,8 +7,8 @@ const mel = s => s.split('|').map(t => t.trim() ? t.trim().split(/\s+/).map(n =>
 const tema = o => ({ steg: 16, sving: 0, ...o, a: { ch: ack(o.a[0]), mel: mel(o.a[1]) }, b: { ch: ack(o.b[0]), mel: mel(o.b[1]) } });
 
 export const MUSIK = {
-  // Månsjön har en egen vaggvisa med harpa, spelad av sjoTakt i ljud.js
-  mansjo: { sjo: 1, bpm: 152, steg: 16 },
+  // Månsjöns inspelade låt (verktyg/musik/mansjo.py). Den går i halva tempot, så varje takt i låten är två här (bit: 8). Reserven är vaggvisan med harpa, spelad av sjoTakt i ljud.js
+  mansjo: { insp: { mapp: 'musik/mansjo', v: 1, niva: 1.7, bit: 8, efter: 56, vatten: 1, ch: ack('0 0 9m 9m 0 0 5 5 0 0 7 7 9m 9m 5 5 0 0 5 5 2m 2m 7 7 9m 9m 5 5 0 0 7 7 2m 2m 9m 9m 5 5 7 7 5 5 7 7 4m 4m 9m 9m 5 5 0 0 2m 2m 7 7 0 0 5 5 9m 9m 7 7 0 0 7 7 9m 9m 5 5 0 0 5 5 2m 2m 7 7') }, sjo: 1, rot: 41, bpm: 152, steg: 16 },
   // Frusna Månsjön: speldosa över en lätt skridskovals i tre (tolv steg), med is i klockorna. Trummorna kommer först i jakten
   mansjois: tema({ bpm: 92, steg: 12, rot: 43, sving: 0, lead: ['klocka', 'flojt'], pad: 'strak', bas: 'x--x--5--7--', k: 'x-----x-----', s: '---o-----o--', h: '--x--x--x--x', p: 'x--x--x--x--', arp: 1, rum: .5,
     a: ['0m 8 3 7 0m 5m 7 0m', '0:31:3 3:27:2 5:26:1 6:24:5|0:27:3 3:32:3 6:36:5|0:34:3 3:31:2 5:27:1 6:31:5|0:35:3 3:31:3 6:26:5|0:31:3 3:36:2 5:39:1 6:36:5|0:36:3 3:32:3 6:29:5|0:31:3 3:35:3 6:38:5|0:36:10'],
@@ -119,7 +119,7 @@ export const MUSIK = {
     b: ['8 10 0m 0m 8 10 3 7', '0:24:3 3:20:3 6:24:2 8:27:8|0:26:3 3:22:3 6:26:2 8:29:8|0:27:4 4:26:2 6:24:2 8:19:8|0:19:2 2:22:2 4:24:2 6:27:2 8:31:8|0:32:6 6:31:2 8:27:4 12:24:4|0:29:6 6:26:2 8:22:8|0:27:4 4:22:4 8:19:4 12:22:4|0:23:8 8:26:8'] }),
   // Den lysande skogen: stilla, ensam gitarr och djupa stråkar
   // insp: den inspelade låten (verktyg/musik/lysskog.py) spelas när den har hämtats. Raderna under är reserven, till exempel utan nät
-  lysskog: tema({ insp: { mapp: 'musik/lysskog', v: 1, niva: 2.05, ch: ack('0m 8 0m 8 0m 8 3 10 0m 8 5m 7m 8 10 7m 0m 8 10 3 10 8 3 10 0m 8 3 5m 7 0m 8 3 10 0m 8 3 10 0m 8 5m 7m') }, bpm: 70, rot: 45, lead: ['plock', 'strak'], pad: 'cello', plockar: [0, 6, 8, 10, 14], bas: 'x---------------', k: '----------------', s: '----------------', h: '----------------', p: 'x---------o-----', arp: 0, rum: .5, tunn: true,
+  lysskog: tema({ insp: { mapp: 'musik/lysskog', v: 1, niva: 2.05, efter: 28, ch: ack('0m 8 0m 8 0m 8 3 10 0m 8 5m 7m 8 10 7m 0m 8 10 3 10 8 3 10 0m 8 3 5m 7 0m 8 3 10 0m 8 3 10 0m 8 5m 7m') }, bpm: 70, rot: 45, lead: ['plock', 'strak'], pad: 'cello', plockar: [0, 6, 8, 10, 14], bas: 'x---------------', k: '----------------', s: '----------------', h: '----------------', p: 'x---------o-----', arp: 0, rum: .5, tunn: true,
     a: ['0m 8 3 10 0m 8 5m 7s', '4:19:4 8:22:2 10:24:6|4:20:4 8:19:8|4:22:4 8:19:2 10:15:6|4:17:4 8:14:8|4:19:4 8:24:2 10:27:6|4:24:4 8:20:8|2:17:4 6:20:4 10:24:6|0:19:12'],
     b: ['5m 0m 8 3 5m 0m 10 7', '0:24:10 12:22:4|0:19:14|0:20:8 8:24:8|0:22:12 12:19:4|0:20:8 8:17:8|0:15:12 12:19:4|0:22:8 8:17:8|0:19:14'] }),
   // Djungelruinerna: trätrummor, marimba och flöjt
