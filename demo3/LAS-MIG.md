@@ -16,7 +16,7 @@ En fristående bana. `index.html` är spelets kod och `del/` dess stora data (fi
 | `src/arena.js` | Malmö Arena, foajén, shoppen och Hyllie Boulevard |
 | `src/klader.js` | Garderoben: vilka plagg som finns, färger, priser och vad som är köpt (`alma3d-klader`), plus mössor och kepsar |
 | `src/kladform.js` | Sätter ihop plaggens former (`src/klader.bin`) med figurens kropp |
-| `mocka` i `verktyg/plagg.js` | Mockasneakern (rosa, svart, mörkbrun, vit, blå): låg och smal med rak sula. Sömmar och märke (stjärna för Alma, måne för Luna) målas i `src/figurmaterial.js`. Inga ränder eller märken från riktiga skomärken |
+| `mocka` i `verktyg/forma.js` | Mockasneakern (rosa, svart, mörkbrun, vit, blå): låg och smal med rak sula. Sömmar och märke (stjärna för Alma, måne för Luna) målas i `src/figurmaterial.js`. Inga ränder eller märken från riktiga skomärken |
 | `src/butiker.js` | Stadium och New Yorker på Emporia: rummen, provningen och köpet |
 | `verktyg/plagg.js` | Skulpterar plaggen och skriver `src/klader.bin`. Rör inte kroppen i `figurer.bin` |
 | `src/emporia.js` | Torget, fasaden, våningarna, Stadium, Normal, hindren och takterrassen |
@@ -41,6 +41,8 @@ Hopp och kombo: på banor med `rytm: true` är hoppen svävande (`G` och `tyngd`
 Kartan: `src/karta.js` ritar marken och styrningen, `src/kartstad.js` husen i de tre områdena (skolan, Hyllie, Värnhem). `NASTA` och `TAND` i `karta.js` avgör vilken bana som går att starta och vilka områden som är upplysta.
 
 Drömvärlden: `src/skog.js` är första banan (`#lysskog`) med sju delar: gläntan, lila träsket, inne i jätteträdet, rotrutschen, mossjätten, skuggvågen och Nattmalen. `src/skogsliv.js` har fienderna, taggportarna, ljusknopparna, jätten, vågen, slemmet och malen. `DEL` i `skog.js` ger varje del sin färgton. Allt lila slem är farligt; man kommer tillbaka dit man senast stod stadigt.
+
+**Skogen vaknar** (`src/skogsfard.js`) är skogens höjdpunkt, efter Nattmalen (x 784–892). Hon har slukat ljuset, så när hon är fri blir det mörkt. För varje steg framåt tänds skogen (`A.fr` är hur långt ljuset har nått) och nästa ton i melodin spelas: stannar man, väntar både ljuset och musiken. Vid x 851 slår jätteknoppen ut och eldflugorna flyger. Mörkret är en enda platta framför allt, växterna en ritning, eldflugorna en. På `latt` är det 260 eldflugor i stället för 620 och 70 växter i stället för 120. Prov: `node test/kor.mjs skogsfard lysskog`.
 
 Extreme Zone slutar vid dörren och går över i godisbutiken, där golvet rasar. Andra banor slutar med ett hål (`halSteg` i `src/main.js`) och `kapitel()` byter in drömvärlden utan omladdning, med ny himmel och nytt ljus (`bytTema`). Drömmens musik är `dromTakt` i `src/ljud.js`.
 
@@ -85,7 +87,7 @@ Materialet (`src/figurmaterial.js`) har två nivåer. Telefonen får mjukt ljus 
 - Näsan och munnen följer Luna i startbilden (`src/start.webp`): smal näsrygg, liten näsa långt ner nära munnen och mjuka, ljust rosa läppar med ett litet leende. Ägaren valde den här bland flera (`lapp`, `lo`, `lu`, `lin`): ändra den inte utan att han ber om det. Höjden på näsan och munnen står på två ställen som måste vara lika: `NY`/`MY` i `verktyg/forma.js` och `nas`/`mun` i `ANS`. Bara Alma och Luna har den, de andra har kvar sin.
 - **Almas egna drag**, önskade av ägaren: när hon är riktigt glad (`le` i `flicka.js`) ler hon stort med tänderna, och håret går till axlarna och är vågigt och lite rufsigt (`AL`, `VG` och `krus` i `byggHar`). Luna har rakare, längre hår och ler med stängd mun.
 - Ögonspringans mått står på två ställen som måste vara lika: `oU`/`oN` i `verktyg/forma.js` och `OGA` i `figurmaterial.js`. Irisens storlek är `IRIS`.
-- Kläder: Alma har fotbollströja och korta svarta strumpor. Luna har svart hoodie **utan tryck** och svarta, vida mjukisbyxor med mudd. Skorna är i egen design: Alma har svarta fotbollsskor med vita dobbar och en stjärna, Luna svarta sneakers med tunn sula med en måne. Formen ligger i `verktyg/forma.js`, färg och mönster i `src/figurmaterial.js`. Bilder i spelet: `node test/kor.mjs klader skolgard`.
+- Kläder: Alma har fotbollströja och korta svarta strumpor. Luna har svart hoodie **utan tryck** och svarta, vida mjukisbyxor med mudd. Båda börjar med svarta mockasneakers i egen design (`mocka` i `verktyg/forma.js`, färgerna i `EGNA_SKOR` i `src/klader.js`), med en stjärna för Alma och en måne för Luna. De gamla skorna finns i butiken. Formen ligger i `verktyg/forma.js`, färg och mönster i `src/figurmaterial.js`. Bilder i spelet: `node test/kor.mjs klader skolgard`.
 - **Ingen ljus kant på hårtopparna**: `hTopp` i `src/figurmaterial.js` släcker kantljus och spegling i topparna och längs slingornas kanter. Lägger du till nytt ljus på håret ska det gångras med `hTopp`.
 - **Duken får aldrig ha hål**: på bildnivån `av` ritas banan rakt på duken, och halvgenomskinliga strån och löv släpper då igenom sidans ljusblå bakgrund. `tat()` i `main.js` fyller igen den, och `uHelt` tar bort halva strån när kantutjämning saknas.
 - Almas hår är svart med bruna toppar. Lösa strån (`stra` i `flicka.js`) tonar bort på håll så att de inte flimrar.
