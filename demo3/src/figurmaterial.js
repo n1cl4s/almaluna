@@ -70,7 +70,7 @@ const sko = {
 // Ansiktet målas direkt på huvudets mjuka form, med kanter som är skarpa på alla avstånd. Förebilden är src/start.png.
 // W halva ögats bredd, up och ner dess höjd, iris irisens radie, bryn brynens höjd, mun munnens höjd och tand hur mycket tänder som syns från början (båda ler med stängd mun)
 // W, up, ner: ögats halva bredd och höjd, ox: hur långt från mitten det sitter, b0 och bl: var brynet börjar och hur långt det är. GLES är de andra figurernas mått
-const GLES = { ox: .0610, b0: .0205, bl: .0730 }, ANS = { alma: { W: .0319, up: .0202, ner: .0146, iris: .0185, bryn: .1825, ox: .0410, b0: .0148, bl: .0640, mun: .0680, bred: .0368 }, luna: { W: .0313, up: .0194, ner: .0136, iris: .0177, bryn: .1795, ox: .0410, b0: .0148, bl: .0640, mun: .0660, bred: .0360 } };
+const GLES = { ox: .0610, b0: .0205, bl: .0730 }, ANS = { alma: { W: .0319, up: .0202, ner: .0146, iris: .0185, bryn: .1825, ox: .0510, b0: .0178, bl: .0640, mun: .0680, bred: .0368 }, luna: { W: .0313, up: .0194, ner: .0136, iris: .0177, bryn: .1795, ox: .0510, b0: .0178, bl: .0640, mun: .0660, bred: .0360 } };
 // uOga: blick x, blick y, hur öppet ögat är (0..1), bryn upp. uMun: leende, öppen mun, bredd
 const ansikte = (c, A) => `float ax = abs(q.x), sx = q.x < 0. ? -1. : 1., fr = smoothstep(.0, .045, q.z), px = max(fwidth(q.x), fwidth(q.y)) * .75 + .00025; vec3 hy = col, varm = ${C(c.blush)};
   // rosiga kinder och näsa, varmare haka
@@ -80,13 +80,13 @@ const ansikte = (c, A) => `float ax = abs(q.x), sx = q.x < 0. ? -1. : 1., fr = s
   glansF += fr * (.09 * exp(-(pow((ax - .071) / .042, 2.) + pow((q.y - .100) / .030, 2.))) - .10 * exp(-(pow(q.x / .016, 2.) + pow((q.y - .108) / .014, 2.))) - .07 * exp(-(pow(q.x / .060, 2.) + pow((q.y - .215) / .030, 2.))) - .05 * exp(-(pow((ax - ${f4(A.ox)}) / .045, 2.) + pow((q.y - .150) / .030, 2.))));
   // ---- ögonen: mandelform med tjock mjuk linje upptill som svänger ut i en flärp ----
   /* på långt håll täcker ett öga bara några bildpunkter: då växer det lite, linjerna blir grövre och vitan klarare, så att blicken syns. fj är 0 nära och 1 långt bort */
-  float fj = smoothstep(.0014, .0050, px), ES = 1. + .24 * fj, pe = px / ES, OX = ${f4(A.ox)} + ${f4(Math.max(0, .061 - A.ox) * .4)} * fj /* de växer utåt, inte in över näsan */, ox = (ax - OX) / ES, W = ${f4(A.W)}, s = ox / W, oy = (q.y - .1430) / ES - .13 * ox, sc = clamp(1. - s * s, 0., 1.), op = uOga.z, hu = pow(sc, .60) * (1. - .10 * s), hn = pow(sc, .72) * (1. + .16 * s);
+  float fj = smoothstep(.0014, .0050, px), ES = 1. + .24 * fj, pe = px / ES, ox = (ax - ${f4(A.ox)}) / ES, W = ${f4(A.W)}, s = ox / W, oy = (q.y - .1430) / ES - .13 * ox, sc = clamp(1. - s * s, 0., 1.), op = uOga.z, hu = pow(sc, .60) * (1. - .10 * s), hn = pow(sc, .72) * (1. + .16 * s);
   float nere = -${f4(A.ner)} * hn * mix(.62, 1., op), uppe = mix(nere, ${f4(A.up)} * hu, op), in_ = smoothstep(1. + pe / W, 1. - pe / W, abs(s)), oppet = smoothstep(-pe, pe, uppe - oy) * smoothstep(-pe, pe, oy - nere) * in_;
   // skugga i ögonhålan, ögonlock och veck
   col = mix(col, hy * vec3(.66, .43, .42), .50 * fr * exp(-(pow((ax - ${f4(A.ox - .003)}) / .034, 2.) + pow((q.y - .1640 - .10 * ox) / .0110, 2.)))); { float v = oy - ${f4(A.up)} * hu * .98 - .0105 * (1. - .35 * s * s); col = mix(col, hy * vec3(.46, .26, .24), .55 * fr * exp(-pow(v / .0016, 2.)) * smoothstep(1.02, .72, abs(s))); }
   col = mix(col, hy * vec3(.70, .47, .45), .42 * fr * in_ * exp(-pow((nere - oy - .0030) / .0030, 2.)) * step(oy, nere));
   col = mix(col, hy * vec3(.62, .40, .38), .35 * fr * in_ * exp(-pow((oy - nere + .0034) / (.0008 + pe * .5), 2.)));
-  if (oppet > .001) { vec2 p = vec2(q.x - sx * (OX - .0018), q.y - .1452) / ES - uOga.xy; float R = ${f4(A.iris)} * (1. + .10 * fj); vec2 p0 = p;
+  if (oppet > .001) { vec2 p = vec2(q.x - sx * ${f4(A.ox - .0018)}, q.y - .1452) / ES - uOga.xy; float R = ${f4(A.iris)} * (1. + .10 * fj); vec2 p0 = p;
 #ifdef FULL
     if (length(p) < R) p -= vec2(dot(ogaV, ogaT), dot(ogaV, ogaB)) * R * .10 * (1. - length(p) / R); /* regnbågshinnan ligger en bit in, som under glas */
 #endif
