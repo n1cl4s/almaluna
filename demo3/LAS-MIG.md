@@ -16,6 +16,7 @@ En fristående bana. `index.html` är spelets kod och `del/` dess stora data (fi
 | `src/arena.js` | Malmö Arena, foajén, shoppen och Hyllie Boulevard |
 | `src/klader.js` | Garderoben: vilka plagg som finns, färger, priser och vad som är köpt (`alma3d-klader`), plus mössor och kepsar |
 | `src/kladform.js` | Sätter ihop plaggens former (`src/klader.bin`) med figurens kropp |
+| `mocka` i `verktyg/forma.js` | Mockasneakern (rosa, svart, mörkbrun, vit, blå): låg och smal med rak sula. Sömmar och märke (stjärna för Alma, måne för Luna) målas i `src/figurmaterial.js`. Inga ränder eller märken från riktiga skomärken |
 | `src/butiker.js` | Stadium och New Yorker på Emporia: rummen, provningen och köpet |
 | `verktyg/plagg.js` | Skulpterar plaggen och skriver `src/klader.bin`. Rör inte kroppen i `figurer.bin` |
 | `src/emporia.js` | Torget, fasaden, våningarna, Stadium, Normal, hindren och takterrassen |
@@ -86,7 +87,7 @@ Materialet (`src/figurmaterial.js`) har två nivåer. Telefonen får mjukt ljus 
 - Näsan och munnen följer Luna i startbilden (`src/start.webp`): smal näsrygg, liten näsa långt ner nära munnen och mjuka, ljust rosa läppar med ett litet leende. Ägaren valde den här bland flera (`lapp`, `lo`, `lu`, `lin`): ändra den inte utan att han ber om det. Höjden på näsan och munnen står på två ställen som måste vara lika: `NY`/`MY` i `verktyg/forma.js` och `nas`/`mun` i `ANS`. Bara Alma och Luna har den, de andra har kvar sin.
 - **Almas egna drag**, önskade av ägaren: när hon är riktigt glad (`le` i `flicka.js`) ler hon stort med tänderna, och håret går till axlarna och är vågigt och lite rufsigt (`AL`, `VG` och `krus` i `byggHar`). Luna har rakare, längre hår och ler med stängd mun.
 - Ögonspringans mått står på två ställen som måste vara lika: `oU`/`oN` i `verktyg/forma.js` och `OGA` i `figurmaterial.js`. Irisens storlek är `IRIS`.
-- Kläder: Alma har fotbollströja och korta svarta strumpor. Luna har svart hoodie **utan tryck** och svarta, vida mjukisbyxor med mudd. Skorna är i egen design: Alma har svarta fotbollsskor med vita dobbar och en stjärna, Luna svarta sneakers med tunn sula med en måne. Formen ligger i `verktyg/forma.js`, färg och mönster i `src/figurmaterial.js`. Bilder i spelet: `node test/kor.mjs klader skolgard`.
+- Kläder: Alma har fotbollströja och korta svarta strumpor. Luna har svart hoodie **utan tryck** och svarta, vida mjukisbyxor med mudd. Båda börjar med svarta mockasneakers i egen design (`mocka` i `verktyg/forma.js`, färgerna i `EGNA_SKOR` i `src/klader.js`), med en stjärna för Alma och en måne för Luna. De gamla skorna finns i butiken. Formen ligger i `verktyg/forma.js`, färg och mönster i `src/figurmaterial.js`. Bilder i spelet: `node test/kor.mjs klader skolgard`.
 - **Ingen ljus kant på hårtopparna**: `hTopp` i `src/figurmaterial.js` släcker kantljus och spegling i topparna och längs slingornas kanter. Lägger du till nytt ljus på håret ska det gångras med `hTopp`.
 - **Duken får aldrig ha hål**: på bildnivån `av` ritas banan rakt på duken, och halvgenomskinliga strån och löv släpper då igenom sidans ljusblå bakgrund. `tat()` i `main.js` fyller igen den, och `uHelt` tar bort halva strån när kantutjämning saknas.
 - Almas hår är svart med bruna toppar. Lösa strån (`stra` i `flicka.js`) tonar bort på håll så att de inte flimrar.
@@ -398,7 +399,7 @@ Bana 5 är Bakverken (`src/bakverk.js`): en klättring runt en jättetårta. Ban
 
 Bana 4 är Sockervaddsmolnen (`src/sockervadd.js`): ett tivoli i molnen, också på takt. Studsarna ligger 7 m isär, för det är så långt en perfekt studs bär. Karusellhästarna (`HAST`) går upp och ner på fyra slag, vaddmaskinen (`spinn`) kastar iväg dem längst om man trycker vid pilen, och som vaddboll (`rulla`) studsar de av sig själva. Sockerstormen (`STORM`) håller lagom avstånd efter dem och blir en sockervadd på pinnen vid målet. Faller man tar ett stort moln emot. Prov: `node test/kor.mjs sockervadd sockervadd`. 
 
-- **Inget sken på tjejerna**: ljusbandet efter dem i långa kombos är borttaget, och ringar (`P.ring`) ritas bakom dem. Lägg inte tillbaka något som lyser över figurerna.
+- **Inget sken på tjejerna** (utom på banor med aura, se "Ljusauran"): ljusbandet efter dem i långa kombos är borttaget, och ringar (`P.ring`) ritas bakom dem. Lägg inte tillbaka något som lyser över figurerna.
 - **Spöket** (`src/spoke.js`): det snabbaste varvet på varje bana sparas och springer bredvid nästa gång som en flicka av ljus. Närmare än ett par meter från någon av tjejerna syns det inte. Tiden visas i mål. Cykelturen och Emporia är undantagna. Prov: `node test/kor.mjs spoke sockervadd`.
 - **Sparningen**: världen och banan sparas när en bana börjar (`sparaPlats`), och banan räknas som klarad redan i mål (`sparaMal`), så att man kan stänga av när som helst.
 
@@ -588,6 +589,17 @@ Två banor har en andra version. Samma plats, men något har hänt med den, och 
 ## Runt saker på marken
 
 Studssaker som står på marken (trummor, sköldar, muffins) springer tjejerna och Lo runt, på framsidan, i stället för rakt igenom (`src/runtom.js`). Det ändrar bara var de ritas i djupled, aldrig banan eller hoppen: hoppar man landar man på saken som vanligt. Det gäller automatiskt nya banor. En sak som man ska springa rakt på, till exempel en knapp, får `runt: false`. Prov: `node test/kor.mjs runtom`.
+
+## Ljusauran
+
+Önskad av ägaren 2026-12-27, inspirerad av Ori: på banor med en rad i `AURA` (`src/aura.js`) lyser flickorna. **Provas bara i Den lysande skogen än så länge.** På alla andra banor gäller fortfarande inget sken på dem. Tänkt sedan: drömbanorna och de mörka mardrömsbanorna, en rad per bana.
+
+- **Skenet** (`skal`) är figurens egen form, lite större, bara baksidan, så att det följer konturen. Det ritas av samma enkla form som skuggan. Djupet räknas som om det stod bakom, annars lyser det över armar och ansikte.
+- **Kanten** ligger i `figurmaterial.js` (`uAuKant`): svagare på ljusa kläder, halva i ansiktet, mer upptill i håret.
+- **Glorian** är rund och mjuk, med ansiktet fritt. Också den räknas som bakom, annars skär den genom benen.
+- **Världen** lyses upp i sina egna material (`lagg`), och är 15 % mörkare utanför. Ingen riktig lampa.
+- Allt andas ±6 % med henne, växer med kombon (kedja 20) och dämpas mjukt vid träff. Inget får ändras i ett hugg.
+- På lättare bildnivåer ritas ett skal i stället för två. Prov: `node test/kor.mjs aura` på både `NIVA=latt` och `full`.
 
 ## Djup i världen
 

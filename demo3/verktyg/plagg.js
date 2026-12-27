@@ -1,7 +1,7 @@
 // Skulpterar kläderna man köper på Emporia och sparar src/klader.bin. Kroppen, ansiktet och håret i src/figurer.bin rörs inte.
 //   node verktyg/plagg.js
 import fs from 'fs'; import zlib from 'zlib'; import path from 'path'; import { fileURLToPath } from 'url';
-import { figur, ell, cap, U, Sub, And, pl, add, mix, ss, clamp, B } from './forma.js';
+import { figur, ell, cap, U, Sub, And, pl, add, mix, ss, clamp, mocka, B } from './forma.js';
 const R = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), { min, max, abs, sin, cos, exp, atan2, hypot } = Math;
 // ---- byxor: r = radien vid höft, knä och vrist, ut = hur långt ut benen flyttas, mudd = resår nertill, fall = hur långt ner de går ----
 const byxor = ({ r, ut, mudd, fall, veck, sits = 1, fram = 0, hal }) => K => { const { D, luna, hp, knee, ank, footY, legW, parts } = K, q0 = [1, -1], H = q => add(hp(q), [q * ut * .3, 0, 0]), N = q => add(knee(q), [q * ut, 0, 0]), V = q => add(ank(q), [q * ut, mudd ? .055 : .03, 0]), botten = footY + fall, s = sits;
@@ -39,9 +39,11 @@ const skor = ({ sula, lag }) => K => { const { D, luna, ank, parts } = K, delar 
     const lz = [.022, .042, .062, .082].map((z, i) => { const at = (dx, z2) => { let y = .17; for (let j = 0; j < 32; j++) y -= upper([x + dx, y, z2]) * .7; return [x + dx, y + .001, z2]; }, m = i % 2 ? 1 : -1; return U(.002, cap(at(-.018, z - m * .005), at(0, z), .0038), cap(at(0, z), at(.018, z + m * .005), .0038)); });
     delar.push({ k: 'shoe', f: stor(upper), ...bx, h: .0082, w: W }, { k: 'sole', f: stor(sole), ...bx, hi: [x + .090, .055, t * SK + .028], h: lag ? .0056 : .0078, w: W }, { k: 'lace', f: stor(U(.001, ...lz)), lo: [x - .036, .03, .005], hi: [x + .036, .17, .115], h: .0037, w: W, noAO: 1 }); }
   return { delar, runt: [...parts.filter(p => !['shoe', 'sole', 'lace'].includes(p.k)), ...delar.filter(p => p.k !== 'lace')] }; };
+// tjejernas gamla skor ligger kvar i kroppens delar och används till skorna i butiken
+const gamla = K => ({ delar: K.gamlaSkor, runt: [...K.parts.filter(p => !['shoe', 'sole', 'lace'].includes(p.k)), ...K.gamlaSkor.filter(p => !p.noAO)] });
 const ALLT = {
-  alma: { lang: byxor({ r: [.066, .053, .045], ut: .004, mudd: .0375, fall: .030, veck: .8 }), baggy: byxor({ r: [.076, .073, .070], ut: .016, fall: -.012, veck: 1.25, sits: 1.05 }), hog: skor({ sula: .034 }), lag: skor({ sula: 0, lag: 1 }) },
-  luna: { utsvang: byxor({ r: [.0725, .0530, .0840], ut: .007, fall: .004, veck: .5, fram: .014, hal: .054 }), mjuk: byxor({ r: [.0740, .0600, .0570], ut: .004, mudd: .0465, fall: .044, veck: .7, hal: .030 }), baggy: byxor({ r: [.082, .079, .080], ut: .018, fall: -.014, veck: 1.2, sits: 1.05 }), raka: byxor({ r: [.071, .056, .054], ut: .004, fall: .004, veck: .9 }), sweat: over({ vid: 1.05, arm: .003, fall: .004 }), tshirt: over({ vid: 1.10, arm: .012, fall: .038, kort: 1 }), hog: skor({ sula: .034 }) },
+  alma: { lang: byxor({ r: [.066, .053, .045], ut: .004, mudd: .0375, fall: .030, veck: .8 }), baggy: byxor({ r: [.076, .073, .070], ut: .016, fall: -.012, veck: 1.25, sits: 1.05 }), hog: skor({ sula: .034 }), lag: skor({ sula: 0, lag: 1 }), mocka, fotboll: gamla },
+  luna: { utsvang: byxor({ r: [.0725, .0530, .0840], ut: .007, fall: .004, veck: .5, fram: .014, hal: .054 }), mjuk: byxor({ r: [.0740, .0600, .0570], ut: .004, mudd: .0465, fall: .044, veck: .7, hal: .030 }), baggy: byxor({ r: [.082, .079, .080], ut: .018, fall: -.014, veck: 1.2, sits: 1.05 }), raka: byxor({ r: [.071, .056, .054], ut: .004, fall: .004, veck: .9 }), sweat: over({ vid: 1.05, arm: .003, fall: .004 }), tshirt: over({ vid: 1.10, arm: .012, fall: .038, kort: 1 }), hog: skor({ sula: .034 }), mocka, lag: gamla },
 };
 const bufs = []; let off = 0; const put = a => { const b = Buffer.from(a.buffer), o = off, pad = (4 - b.length % 4) % 4; bufs.push(b, Buffer.alloc(pad)); off += b.length + pad; return [o, a.length]; }, head = {};
 // varje tal sparas som skillnaden mot det förra, en axel i taget: då packas filen till ungefär hälften
