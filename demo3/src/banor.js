@@ -156,8 +156,8 @@ const ALLA = [
   { id: 'xzone', namn: 'Extreme Zone', färg: '#7dffb0', bygg: scen => xzone(scen), tema: TEMAN.xzone, vidare: 'godisbutik' },
   { id: 'godisbutik', film: true, namn: 'Godisbutiken', färg: '#ff6fa6', bygg: scen => fard(scen, godisbutik(scen), 'godisbutik'), tema: TEMAN.godisbutik, vidare: 'godis' },
   { id: 'drom', namn: 'Drömmarnas dal', färg: '#ff7ad0', bygg: scen => drom(scen), tema: TEMAN.drom },
-  { id: 'lysskog', rus: true, langt: 1.17, namn: 'Den lysande skogen', färg: '#6ff0ff', bygg: scen => fard(scen, skog(scen), 'lysskog'), tema: TEMAN.lysskog, vidare: 'mansjo' },
-  { id: 'mansjo', namn: 'Månsjön', färg: '#ffe6b0', bygg: scen => fard(scen, mansjo(scen), 'mansjo'), tema: TEMAN.mansjo, vidare: 'klockgrotta' },
+  { id: 'lysskog', rus: true, namn: 'Den lysande skogen', färg: '#6ff0ff', bygg: scen => fard(scen, skog(scen), 'lysskog'), tema: TEMAN.lysskog, vidare: 'mansjo' },
+  { id: 'mansjo', langt: x => 1.17 - .17 * Math.min(1, Math.max(0, (x - 612) / 24)) /* vid sista stranden syns vattnets underkant annars */, namn: 'Månsjön', färg: '#ffe6b0', bygg: scen => fard(scen, mansjo(scen), 'mansjo'), tema: TEMAN.mansjo, vidare: 'klockgrotta' },
   { id: 'mansjois', namn: 'Frusna Månsjön', färg: '#a8ecff', bygg: scen => mansjois(scen), tema: TEMAN.mansjois }, // samma sjö när den frusit. Öppnas på kartan, se forvandla.js
   { id: 'klockgrotta', rus: true, namn: 'Klockgrottan', färg: '#ffd27a', bygg: scen => fard(scen, klockgrotta(scen), 'klockgrotta'), tema: TEMAN.klockgrotta, vidare: 'molnriket' },
   { id: 'molnriket', rus: true, namn: 'Molnriket', färg: '#ffb0d0', bygg: scen => fard(scen, molnriket(scen), 'molnriket'), tema: TEMAN.molnriket, vidare: 'svamptrippen' },
