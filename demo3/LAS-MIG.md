@@ -295,6 +295,13 @@ Ljuset följer resan (`ljus` i `src/moln.js`): stjärnklar natt, norrsken som v�
 - **Stormkungen** (`G.kung`): står man bakom en hel vindsnurra när han blåser vänds vinden mot honom.
 - **Farofärgen** är mörkgrått med gult.
 
+**Molnfärden** (`src/molnfard.js`) är banans höjdpunkt: regnbågen efter åskan, x 806–930.
+- **Ett tal styr allt**, hur långt ner man åkt: farten (`topp`, från 7,5 till 19 m/s), färgen, kameran och musiken. Lugnet först är det som gör farten stor.
+- **Färgens framkant** (`fr`): regnbågen är blek framför tjejerna och rullar ut under dem (`uFr`), molnen vaknar i rosa, guld och turkos (`uS`, framkanten på skärmen), och soluppgången tänds (`ljus()`). Turkos, rosa och guld är aldrig fara här, den är lila.
+- **Musiken**: `ljud.resa(u)` drar upp matta, bas och slag. Melodin sparas till hoppet (`ljud.svav()`): en takt med hela orkestern, sedan bara flöjt och klocka. `ljud.resa(null)` lämnar tillbaka banans vanliga musik.
+- **Svävningen** är fem sekunder och går inte att missa. Man landar mitt på molnet före Stormkungen, vem man än är. Drömlandets vanliga utsikt (`VYER`) är av under färden (`egenVy`).
+- Prov: `node test/kor.mjs molnfard molnriket`.
+
 ## Svamptrippen
 
 `src/svamp.js` är banan, `src/svampliv.js` det som lever i den och `src/tripp.js` färgerna och materialen. Den kommer efter Molnriket eller från kartan.

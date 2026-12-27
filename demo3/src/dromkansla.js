@@ -33,7 +33,7 @@ export function dromkansla({ scen, ljud, golv }) {
       const vill = jagad ? 'jakt' : spelar && lever && !kombo && (stilla > 2 || bana.lugn?.(S.x, S.y)) ? 'lugn' : 'normal'; ljud.lage_(vill); if (ljud.takten()) lage = ljud.lage; else if (lage !== 'befriad' || (lossT += dt) > 2) lage = vill;
       ljud.dampa(id === 'mansjo' && S.y < -1); ljud.rymd(id === 'mansjo' && S.y < -1 ? 'under' : id);
       // ---- vyerna ----
-      if (!nu && spelar && lever && !kombo && !jagad) for (const z of VYER[id] || []) if (S.x > z.x0 && S.x < z.x1 && S.y > (z.y0 ?? -99) && !z.inne) { if (faraNara(S, bana)) continue; nu = z; nuT = 0; z.inne = 1; storst = z.avstand - 1; if (z.n++) storst *= .7; ljud.svall(2, 3); break; }
+      if (!nu && spelar && lever && !kombo && !jagad && !bana.egenVy?.()) for (const z of VYER[id] || []) if (S.x > z.x0 && S.x < z.x1 && S.y > (z.y0 ?? -99) && !z.inne) { if (faraNara(S, bana)) continue; nu = z; nuT = 0; z.inne = 1; storst = z.avstand - 1; if (z.n++) storst *= .7; ljud.svall(2, 3); break; }
       for (const z of VYER[id] || []) if (z.inne && (S.x < z.x0 - 3 || S.x > z.x1 + 3)) z.inne = 0;
       const kvar = nu && nuT < HALL && !kombo && spelar && lever && S.x > nu.x0 - .5 && S.x < nu.x1 + .5 && !faraNara(S, bana); if (nu) nuT += dt; raw = clamp(raw + (kvar ? dt / IN : -dt / UT)); if (nu && !kvar) { VY.mal = nu.mal; nu = raw > 0 ? nu : null; if (nu) nuT = HALL; } const k = VY.k = mjukt(raw), m = nu?.mal || VY.mal; VY.d = 1 + storst * k; if (m) { VY.x = clamp((m[0] - S.x) * .28, -5, 5) * k; VY.y = clamp((m[1] - S.y) * .22, -1, 3.4) * k; }
       // ---- ljuset som samlas ----
