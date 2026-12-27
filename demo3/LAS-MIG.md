@@ -382,7 +382,7 @@ Bana 5 är Bakverken (`src/bakverk.js`): en klättring runt en jättetårta. Ban
 
 Bana 4 är Sockervaddsmolnen (`src/sockervadd.js`): ett tivoli i molnen, också på takt. Studsarna ligger 7 m isär, för det är så långt en perfekt studs bär. Karusellhästarna (`HAST`) går upp och ner på fyra slag, vaddmaskinen (`spinn`) kastar iväg dem längst om man trycker vid pilen, och som vaddboll (`rulla`) studsar de av sig själva. Sockerstormen (`STORM`) håller lagom avstånd efter dem och blir en sockervadd på pinnen vid målet. Faller man tar ett stort moln emot. Prov: `node test/kor.mjs sockervadd sockervadd`. 
 
-- **Inget sken på tjejerna**: ljusbandet efter dem i långa kombos är borttaget, och ringar (`P.ring`) ritas bakom dem. Lägg inte tillbaka något som lyser över figurerna.
+- **Inget sken på tjejerna** (utom på banor med aura, se "Ljusauran"): ljusbandet efter dem i långa kombos är borttaget, och ringar (`P.ring`) ritas bakom dem. Lägg inte tillbaka något som lyser över figurerna.
 - **Spöket** (`src/spoke.js`): det snabbaste varvet på varje bana sparas och springer bredvid nästa gång som en flicka av ljus. Närmare än ett par meter från någon av tjejerna syns det inte. Tiden visas i mål. Cykelturen och Emporia är undantagna. Prov: `node test/kor.mjs spoke sockervadd`.
 - **Sparningen**: världen och banan sparas när en bana börjar (`sparaPlats`), och banan räknas som klarad redan i mål (`sparaMal`), så att man kan stänga av när som helst.
 
@@ -558,6 +558,17 @@ Två banor har en andra version. Samma plats, men något har hänt med den, och 
 ## Runt saker på marken
 
 Studssaker som står på marken (trummor, sköldar, muffins) springer tjejerna och Lo runt, på framsidan, i stället för rakt igenom (`src/runtom.js`). Det ändrar bara var de ritas i djupled, aldrig banan eller hoppen: hoppar man landar man på saken som vanligt. Det gäller automatiskt nya banor. En sak som man ska springa rakt på, till exempel en knapp, får `runt: false`. Prov: `node test/kor.mjs runtom`.
+
+## Ljusauran
+
+Önskad av ägaren 2026-12-27, inspirerad av Ori: på banor med en rad i `AURA` (`src/aura.js`) lyser flickorna. **Provas bara i Den lysande skogen än så länge.** På alla andra banor gäller fortfarande inget sken på dem. Tänkt sedan: drömbanorna och de mörka mardrömsbanorna, en rad per bana.
+
+- **Skenet** (`skal`) är figurens egen form, lite större, bara baksidan, så att det följer konturen. Det ritas av samma enkla form som skuggan. Djupet räknas som om det stod bakom, annars lyser det över armar och ansikte.
+- **Kanten** ligger i `figurmaterial.js` (`uAuKant`): svagare på ljusa kläder, halva i ansiktet, mer upptill i håret.
+- **Glorian** är rund och mjuk, med ansiktet fritt. Också den räknas som bakom, annars skär den genom benen.
+- **Världen** lyses upp i sina egna material (`lagg`), och är 15 % mörkare utanför. Ingen riktig lampa.
+- Allt andas ±6 % med henne, växer med kombon (kedja 20) och dämpas mjukt vid träff. Inget får ändras i ett hugg.
+- På lättare bildnivåer ritas ett skal i stället för två. Prov: `node test/kor.mjs aura` på både `NIVA=latt` och `full`.
 
 ## Djup i världen
 
