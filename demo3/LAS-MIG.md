@@ -58,7 +58,9 @@ Extreme Zone slutar vid dörren och går över i godisbutiken, där golvet rasar
 6. Ålens jakt
 7. Lillmånen: lossa tre skuggknutar
 
-**Manetfärden** (`src/manetfard.js`) är banans höjdpunkt, mellan staden och manetlyftet (x 281–288). En jättemanet vaknar i mörkret, lyfter båda genom ytan och ställer ner dem på näckrosbladet. Molnfärden är fart framåt, den här är sakta rakt upp: två stora ögonblick ska aldrig kännas likadana.
+**Jättemaneten** (`src/manetfard.js`) är banans höjdpunkt och skjutsen till Klockgrottan. Den sover på botten vid x 285 och glimmar till när man simmar förbi. När Lillmånen sitter på himlen reser den sig ur sjön bakom stranden (x 650, z -9), tjejerna svävar upp och sätter sig, och resultatet visas medan den hänger i månljuset. Sedan bär den dem bort (`skjuts`, `skjutsSteg` i `src/main.js`), och i Klockgrottan sänker `manetin` ner dem. Månsjön har alltså ingen port och går inte tillbaka till kartan. Startar man Klockgrottan från kartan faller man ner som vanligt. Prov: `node test/kor.mjs manetfard mansjo`.
+
+**De stora ögonblicken ska aldrig kännas likadana.** Molnfärden är *fart* (framåt, dagsljus, låg kamera). Jättemaneten är *stillhet* (en lång, nästan tyst färd till nästa bana). Skogen är *lek* (de springer själva, tonerna följer stegen, en svärm eldflugor följer med). Klocksången är *spela själv* (fri flygning), och bara den har full orkester och vid kamera. Andra gången man spelar en bana är färden på jättemaneten och Klocksången kortare (`src/sedda.js`, `alma3d-sedda`).
 - **Ljuset**: `TAND` (ringens radie och styrka) delas med vattenytan (`TANDKOD`), norrskenet (`uN` i `sjohimmel`) och lyktorna, 54 små maneter i en enda ritning (30 på `latt`). Allt är turkos och mint, för rött och orange är fara här.
 - **Hoppet** under färden ger en puls: en ljusring över vattnet och en ton på harpan.
 - **Musiken** (`ljud.manetsang`): dova stråkar som växer under vattnet, och hela sången när ytan bryts. `ljud.resa(null)` lämnar tillbaka banans musik.
@@ -173,7 +175,7 @@ På kartan flyttas tjejerna till närmaste fria ruta om de hamnar där det inte 
 - **Lunas kör** (`kor`) och **Almas gong** (`gong`): stå still på ringen med rätt syster. Är hon borta får den andra göra det.
 - **Gruvvagnen** (`vagn`): `RALS`, `HAL` (glapp), `BOM` (hoppa) och `HANG` (hoppa inte) i `grotta.js`.
 - **Lysmaskarna** (`MASK` i `grotta.js`): vaknar när tjejerna är nära, och ljuset vandrar sedan från mask till mask mot ett gömt rum. Fyra stråk, ett per rum.
-- **Klocksången** (`src/klocksang.js`) är banans höjdpunkt, efter Tystnaden (x 832–902). En jätteklocka står i vägen i en mörk sal. När någon landar på den blir det tre slag: varje slag kastar dem högre och får svar av fler klockor, och efter det tredje sjunger hela berget. Klockorna räknar själva ut när ekot når dem (`uS`), så de är en enda ritning, deras sken en och ljudvågorna en. `G.dampa(k)` släcker grottan igen fast bossen är klar. På `latt` hänger 60 klockor i stället för 130. Prov: `node test/kor.mjs klocksang klockgrotta`.
+- **Klocksången** (`src/klocksang.js`) är banans höjdpunkt, efter Tystnaden (x 832–902). Jätteklockan kastar upp dem i luften och där flyger man fritt: vänster och höger styr, hopp stiger. Varje klocka man rör vid spelar nästa ton och tänder klockorna runt sig. När alla 12 (`NARA`) har ringt, eller tiden är ute, sjunger hela berget. Rör man ingenting driver de själva mot klockorna. Alla klockor är en ritning, `ti` säger när var och en tänds och ringer. `G.dampa(k)` släcker grottan igen fast bossen är klar. Prov: `node test/kor.mjs klocksang klockgrotta`.
 - **Farofärgen** är giftgrön.
 - **Ståposen** heter `HJALTE` i `src/poser.js`, och vinden i håret (`vi`) sitter i `src/flicka.js`. Efter `VANTA` sekunder (`src/systrar.js`) börjar de med boll och sång.
 
@@ -195,6 +197,8 @@ Starten hämtar 1,9 MB i stället för 4,2 MB, och hela spelet 3,1 MB. Inget är
 
 - **Övningen** (`ova` i `src/main.js`): från kartan övas banan bakom laddbilden, högst 12 sekunder räknat från att allt är färdigbyggt. Först rör sig tjejerna i alla lägen (`ovKropp`), så att webbläsaren har gjort uträkningen av håret snabb före det första hoppet. Sedan visar kameran tio platser längs banan (`ovBild`) och varje bild tidtas på riktigt med `readPixels` (`ovMat`). Skärmens takt räcker inte som mått, för den visar inte hur nära gränsen telefonen är. En bild får ta högst `KLARAR` millisekunder, annars väljs lägre nivå eller skärpa (`ovDom`). Efter det är bilden fryst: behövs en ändring väntar den till ett fall eller målet (`stegNer`, `gomt`).
 - **De lättare bilderna** görs klara i förväg (`varmLattare` i `src/forvarm.js`). Sänker spelet nivån mitt i en bana byggs inga nya shaders. Filmen för varje nivå sparas i `FILMER`: släng den aldrig med `dispose`, använd `vila()`. `av` görs inte klar i förväg, så dit byts det bara när en bana laddas.
+- **Färre shaders**: skriv aldrig in färger och tal som skiljer mellan kopior i själva programmet (`${farg}` i `fragmentShader`). Då bygger varje kopia ett eget, och laddningen blir längre. Lägg dem i `uniforms`, och ge material med `onBeforeCompile` samma `customProgramCacheKey`. Månsjön hade 40 program bara för maneterna.
+- **Färre ritanrop**: `slaIhop` i `src/bygge.js` gör ett nät av många. Bara för små saker som ligger i nolläge, aldrig rör sig och aldrig släcks. Allt ritas då även när bara en bit syns, så stora saker som moln och träd tjänar inte på det.
 - **Banbytet**: `forbered` gör också klart nästa banas himmel, himmelsljus, ljusstrålar och förgrund (`varmTema`) och skuggorna av löv och nät (`varmSkuggor`). Byggs något nytt per tema i `kapitel` ska det in där. Räkna anrop till `gl.linkProgram`, inte `programs.length`, som kan sjunka fast nya byggs.
 - **Musiken** läggs ut innan banan byggs (`ljud.forbered` i `src/start.js`), så att den spelar under hela laddningen. En takt planeras i kön `KO` och byggs några toner per bild (`lat` och `kor` i `src/ljud.js`). Bygg aldrig en hel takt på en gång, det rycker. Nya instrument ska gå genom `lat`. Toner som blivit försenade kastas i `kor`, annars knastrar det när banan börjar. Under laddningen spelas varken slagverk eller platsens brus (`laddar` i `src/ljud.js`), de kommer in med `ljud.framme()` när banan börjar.
 - **Tappat ljud**: `vaktaLjud` märker om ljudets klocka står stilla, och `omstart` bygger om ljudet vid nästa tryck. `matUt` lyssnar på det som går ut och bygger om om det är tyst i tre sekunder. På iPhone får varje bana ett helt nytt ljud vid första trycket (`pulsa`).
@@ -682,3 +686,12 @@ De sju drömbanorna och Malmö är inte ändrade. Drömbanorna är byggda som sj
 - Se på honom i studion: `LO({ fart, still, luft, vy, vrid }, [[kamera], [blick]], 1)`.
 - Han springer `NARA` framför tjejerna och stannar på en ledig plats intill (`ledig`) när de stannar. Avståndet står i `src/lo.js`.
 - Prov: `node test/kor.mjs lo skolgard`, `node test/kor.mjs hemresa skuggslottet`.
+
+## Alltid liggande på telefon
+
+iPhone låter inte en webbsida låsa skärmen. `index.html` skickar därför telefoner och plattor (pekskärm utan mus) till `ligg.html`, som visar spelet i en ram. Hålls telefonen stående vrids ramen ett kvarts varv, och spelet ser alltid en liggande skärm. Webbläsaren räknar om trycken själv.
+
+- Spelet laddas inte om när telefonen vrids. Adressen ser ut som vanligt och följer med banan.
+- Kamerahålet och hemstrecket: ramen räknar ut kanterna och ger dem till spelet som `--stop`, `--sright`, `--sbottom` och `--sleft`. Skriv `var(--stop,env(safe-area-inset-top))` i stilarna, aldrig bara `env(...)`, för den är alltid 0 inne i ramen.
+- Avbryt aldrig sidan med `stop()` och bygg vidare på den: då slutar webbläsaren rita. Därför finns `ligg.html`.
+- Från en fil (`file://`) används ingen ram. Provet `node test/kor.mjs liggande` startar därför en egen liten server.

@@ -17,7 +17,7 @@ export function packaUppLank(s) {
   return { tid: (v.getUint16(3) * 256 + u[5]) / 100, luna: u[2], d: new Int16Array(L) };
 }
 // en öppnad länk: spöket läggs undan för besöket och adressen städas
-try { const q = new URLSearchParams(location.search).get('u'), i = q ? q.indexOf('.') : -1; if (i > 0 && /^[a-z]+$/.test(q.slice(0, i))) { sessionStorage.setItem(NYCKEL, q); sessionStorage.removeItem('alma3d-direkt'); history.replaceState(null, '', location.pathname + '#' + q.slice(0, i)); } } catch { /* inbäddad eller trasig länk */ }
+try { const q = new URLSearchParams(location.search).get('u'), i = q ? q.indexOf('.') : -1; if (i > 0 && /^[a-z]+$/.test(q.slice(0, i))) { sessionStorage.setItem(NYCKEL, q); sessionStorage.removeItem('alma3d-direkt'); history.replaceState(null, '', location.pathname + location.search + '#' + q.slice(0, i)); } } catch { /* inbäddad eller trasig länk */ }
 /** Kompisens varv, eller null */
 export const utmaningen = () => { try { const q = sessionStorage.getItem(NYCKEL), i = q.indexOf('.'), r = packaUppLank(q.slice(i + 1)); return r && r.tid > 1 ? { id: q.slice(0, i), ...r } : null; } catch { return null; } };
 export const slutUtmanad = () => { try { sessionStorage.removeItem(NYCKEL); } catch {} };
