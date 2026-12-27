@@ -173,6 +173,7 @@ På kartan flyttas tjejerna till närmaste fria ruta om de hamnar där det inte 
 - **Lunas kör** (`kor`) och **Almas gong** (`gong`): stå still på ringen med rätt syster. Är hon borta får den andra göra det.
 - **Gruvvagnen** (`vagn`): `RALS`, `HAL` (glapp), `BOM` (hoppa) och `HANG` (hoppa inte) i `grotta.js`.
 - **Lysmaskarna** (`MASK` i `grotta.js`): vaknar när tjejerna är nära, och ljuset vandrar sedan från mask till mask mot ett gömt rum. Fyra stråk, ett per rum.
+- **Klocksången** (`src/klocksang.js`) är banans höjdpunkt, efter Tystnaden (x 832–902). En jätteklocka står i vägen i en mörk sal. När någon landar på den blir det tre slag: varje slag kastar dem högre och får svar av fler klockor, och efter det tredje sjunger hela berget. Klockorna räknar själva ut när ekot når dem (`uS`), så de är en enda ritning, deras sken en och ljudvågorna en. `G.dampa(k)` släcker grottan igen fast bossen är klar. På `latt` hänger 60 klockor i stället för 130. Prov: `node test/kor.mjs klocksang klockgrotta`.
 - **Farofärgen** är giftgrön.
 - **Ståposen** heter `HJALTE` i `src/poser.js`, och vinden i håret (`vi`) sitter i `src/flicka.js`. Efter `VANTA` sekunder (`src/systrar.js`) börjar de med boll och sång.
 
