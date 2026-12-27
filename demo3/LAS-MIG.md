@@ -179,7 +179,7 @@ Starten hämtar 1,9 MB i stället för 4,2 MB, och hela spelet 3,1 MB. Inget är
 - **Utan nät** (`sw.js`): alla delar sparas i telefonen. Nya sparas innan gamla tas bort.
 - **Felkontrollen av effekterna** (`checkShaderErrors`) är bara på i proven.
 
-Prov: `laddning` (första besöket, brutet nät, utan nät, uppdatering, länk rakt till en bana) och `ritkoll` (ritanrop, trianglar och räknetid per bana). Ändras något här måste båda gå igenom.
+Prov: `laddning` (första besöket, brutet nät, utan nät, uppdatering, länk rakt till en bana) och `ritlast` (ritanrop, trianglar och räknetid per bana). Ändras något här måste båda gå igenom.
 
 ## Fart och skimmer
 
