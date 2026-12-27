@@ -101,6 +101,7 @@ export function konserten(scen) {
       const niv = P.kedja >= 12 ? 3 : P.kedja >= 8 ? 2 : P.kedja >= 4 ? 1 : 0; if (niv > sistT) { q.ljud.heja?.(); q.P.konfetti(P.x + 2, P.y + 2.5, 26 * niv); } sistT = niv; hej += dt;
       if (P.x > 219 && !fest) { fest = 1; q.P.konfetti(222, 7, 120); q.P.konfetti(216, 6, 80); q.ljud.heja?.(); }
       // publiken ropar in dem: ny låt och nya färger
+      if (q.spelar && !extra && P.x > EXTRA - 60) q.ljud.varm?.('konsert2');
       if (q.spelar && P.x > EXTRA && !extra) { extra = .001; V0.value = 1; q.ljud.tema('konsert2'); q.ljud.heja?.(); for (const x of [-6, 0, 6]) q.P.konfetti(P.x + x, 7, 50); } if (extra) extra += dt;
       if (P.x > FINAL && fest < 2) { fest = 2; q.skak(.4); q.poang(1000); q.ljud.heja?.(); for (const x of [418, 426, 434]) q.P.konfetti(x, 7, 80); }
       // eldfontäner på slaget vid trappan och finalen

@@ -13,13 +13,13 @@ En fristående bana. `index.html` är spelets kod och `del/` dess stora data (fi
 | `src/fran_demo.js` | Skolhus, klätternät, lådor, däckgunga, flagga, boll och bokstäver från `demo/` |
 | `src/resa.js` | Emporiabanan: ut från skolan, stationen, tåget, torget och köpcentret i en och samma värld |
 | `src/taget.js` | Stationerna, landskapet, tåget och själva åkturen (`resan`) |
-| `src/arena.js` | Malmö Arena, foajén, shoppen och Hyllie Boulevard |
+| `src/arena.js` | Arenan på andra sidan torget (till höger, Emporia ligger till vänster). Man springer inte in i den |
 | `src/klader.js` | Garderoben: vilka plagg som finns, färger, priser och vad som är köpt (`alma3d-klader`), plus mössor och kepsar |
 | `src/kladform.js` | Sätter ihop plaggens former (`src/klader.bin`) med figurens kropp |
 | `mocka` i `verktyg/forma.js` | Mockasneakern (rosa, svart, mörkbrun, vit, blå): låg och smal med rak sula. Sömmar och märke (stjärna för Alma, måne för Luna) målas i `src/figurmaterial.js`. Inga ränder eller märken från riktiga skomärken |
 | `src/butiker.js` | Stadium och New Yorker på Emporia: rummen, provningen och köpet |
 | `verktyg/plagg.js` | Skulpterar plaggen och skriver `src/klader.bin`. Rör inte kroppen i `figurer.bin` |
-| `src/emporia.js` | Torget, fasaden, våningarna, Stadium, Normal, hindren och takterrassen |
+| `src/emporia.js` | Torget, fasaden, våningarna, Stadium, Normal, hindren och taket |
 | `src/emporiabilder.js` | Butiksfronter, golv och hyllor som målas i koden, hämtade från `demo/emporia` |
 | `src/main.js` | Ljus, kamera, startbild, systern som följer efter, Lo |
 
@@ -302,7 +302,7 @@ Målningarna i Extreme Zone ritas i `src/graffiti.js`, och rummens färger ligge
 
 ## Sömlösa byten
 
-Skolgården, Skateparken, Fotbollsplanen och Emporia hänger ihop utan toning. Det gör även Cykelturen och Extreme Zone, genom köpcentrets gång (`galleri`). `src/gang.js` bygger skolkorridoren och gångtunneln, och samma passage finns i slutet av en bana och i början av nästa. När passagen fyller bilden byter `somlost` i `main.js` bana. Kamera, fart, hår, avstånd och ljus följer med.
+Skolgården, Skateparken, Fotbollsplanen och Emporia hänger ihop utan toning. Det gör även Cykelturen och Extreme Zone, genom köpcentrets gång (`galleri`). `src/gang.js` bygger skolkorridoren, och samma passage finns i slutet av en bana och i början av nästa. När passagen fyller bilden byter `somlost` i `main.js` bana. Kamera, fart, hår, avstånd och ljus följer med.
 
 - Mönstret upprepas var sjätte meter, så flytten mellan banorna måste vara en jämn multipel av sex.
 - Passagens färger är målade i förväg och påverkas inte av banans ljus.
@@ -342,7 +342,11 @@ Ljuset följer resan (`ljus` i `src/moln.js`): stjärnklar natt, norrsken som v�
 - **Farofärgen** är svart med vitt.
 - Små figurer slås ihop med `syns(grupp, x)`, så att telefonen slipper rita dem var för sig.
 
-Från Emporias tak hoppar systrarna med paraplyet. `hoppar` på banan säger var kanten är, `flygSteg` i `main.js` flyger dem in i ett moln och nästa bana börjar när de svävar ner.
+Kedjan i värld 1 är skola, skateboard, fotboll, springa till tåget, åka tåg. **Efter fotbollen** står brädorna kvar vid planen och de springer längs gatan medan resultatet visas (`rullar: { v, in }` i `src/fotbollsplan.js`). Bilden tonas över till samma sorts gata i `src/resa.js` (`tonaOver`), utan tunnel.
+
+**In på Emporia**: framme vid dörrarna (`PORT` i `src/resa.js`) springer båda in av sig själva, bort från kameran (`GA`, `akt`), och bilden tonas till hallen innanför (`INNANFOR`). Skylten sitter i samma plan som väggen, så den glider inte när kameran åker förbi.
+
+**Taket** (`src/emporia.js`): plattor i trianglar, sedumtak, den blå glaskupolen, träväggen, paviljongen och staden bakom. Längst ut syns Emporias guldkant, och där hoppar de. Från Emporias tak hoppar systrarna med paraplyet. `hoppar` på banan säger var kanten är, `flygSteg` i `main.js` flyger dem in i ett moln och nästa bana börjar när de svävar ner.
 
 ## Cykelturen
 
@@ -354,7 +358,7 @@ Värld 1, bana 4 (`src/cykel.js`), från Hyllie till Värnhem: först till fots 
 
 ## Konserten
 
-Värld 2, bana 6 (`src/konsert.js`). Varje studs landar på ett taktslag i låten `konsert`. `takt()` på banan ger spelaren musikens klocka, så att hoppen håller takten även om bilden hackar.
+Värld 2, bana 6 (`src/konsert.js`). Varje studs landar på ett taktslag i låten `konsert` (inspelad, se Inspelad musik). `takt()` på banan ger spelaren musikens klocka, så att hoppen håller takten även om bilden hackar.
 
 ## Drömlandets karta
 
@@ -542,9 +546,23 @@ Målet är Oris känsla: riktiga instrument, en ensam melodi, mycket sal och en 
 - **I spelet:** `src/inspelad.js` spelar två spår (`g` = matta, bas och slag, `m` = melodin) i bitar om fyra takter ur `musik/<bana>/`. Bara två bitar ligger uppackade åt gången, för telefonens minne. Raden `insp` i `src/musik.js` säger mapp, version (`v`, höj den när ljudet ändras), styrka och taktens ackord, så att mynt och kombor spelar rätt toner. Lugn, jakt och befriad tonar spåren (`LAGEN_I` i `src/ljud.js`).
 - `verktyg/musik/mansjo.py` är Månsjöns låt (76 slag i minuten, F-dur): ytan, under ytan, upp genom ytan, lugnt vatten. Den börjar med samma steg uppåt som skogens låt. Den går i halva banans tempo, så en takt i låten är två i spelet (`bit: 8`). Under ytan blir melodin dov och får mer sal (`vatten` i `src/ljud.js`). Efter jättemaneten fortsätter låten i den lugna delen (`efter`).
 - `verktyg/musik/klockgrotta.py` är Klockgrottans låt (76 slag i minuten, a-moll som banans klockor): ensamma klockor och piano, och en kör när grottan lyser upp. Klockorna och kören räknas fram.
+- `verktyg/musik/lat.py` är det som låtarna från Molnriket och framåt har gemensamt: ackord med namn (`'G D/F# Em'`), melodier som text (`'D5:1 G5:1 A5:2 | ...'`), kraft per del och slagverk. En ny låt är en lista med delar, melodierna och en slinga som lägger ut kompet. `kolla()` varnar för långa toner utanför ackordet, och raden `ch:` som skrivs ut klistras in i `insp` (med `bit: 8` står varje ackord två gånger).
+
+| Låt | Tonart och tempo | Idé |
+|---|---|---|
+| `molnriket.py` | G-dur, 104 | Harpan är vinden, flöjten är flickorna. Efter molnfärden fortsätter den i den lugna delen (`efter`) |
+| `svamptrippen.py` | e-moll, 92 | Gungar i trioler: kalimba, fagott på tå, klarinett. Mjuk och lite tokig, aldrig läskig |
+| `dimdjungel.py` | e-moll, 58 (`bit: 8`) | Handtrummor och trä, flöjten ropar och okarinan svarar långt bort |
+| `ljustrad.py` | F-dur, 65 (`bit: 8`) | Klättrar uppåt i varje takt, kör i kronan |
+| `mansjois.py` | g-moll, 92 | Månsjöns egen melodi i moll, som vals på speldosa och vinglas |
+| `konsert.py` | G-dur, 140 | Hela orkestern som ett band. Bastrumman ligger på varje slag, för studsarna landar där |
+| `konsert.py 2` | C-dur, 140 | Extranumret, blåset tar över. `ljud.varm('konsert2')` packar upp början i förväg så att bytet inte får någon paus |
+
+- Alla börjar med samma steg uppåt (kvint, grundton, nia), så att drömvärlden hör ihop.
+- Banans tempo (`bpm`) får inte ändras på Konserten, för hoppen räknas efter det.
 - Ägaren vill inte behöva lyssna igenom varje låt i förväg: mät, prova och lägg upp.
 - Kommer musiken inte fram (inget nät, eller spelet öppnat som fil) spelas banans gamla musik.
-- Prov: `node test/kor.mjs inspelad lysskog` och `mansjo`.
+- Prov: `node test/kor.mjs inspelad <bana>` (också `konsert2`) mäter styrka, skarvar, att låten startar i spelet och att den kommer tillbaka efter ljudbytet på iPhone.
 
 ## Drömbanornas känsla
 
@@ -609,7 +627,7 @@ Studssaker som står på marken (trummor, sköldar, muffins) springer tjejerna o
 - **Ljuset inifrån** (`uAuIn`): hud, hår och kläder lyser i sin egen färg med aurans ton, så att flickorna själva blir ljuskällan. Mindre än hälften i ansiktet, så att ögon och mun syns.
 - **Slingorna** (`SP`): fem tunna ljusband (tre på `latt`) genom platserna där hon var den senaste sekunden (`TB`). De börjar samlade vid kroppen, breder ut sig och böljar. Ägarens förebild är en bild med flödande silkesslingor, inte raka streck och inte ett brett band.
 - **Flytet**: slingornas våg hör till stunden då ljuset lossnade (`fodd`), så den ligger kvar i luften och driver. Räknas den från flickan i stället ser spåret ryckigt ut.
-- **Ljusfigurer** (`uAuSk`): flickorna är nästan vitt ljus, som Ori. Hår och kläder syns som svaga toner, inga linjer ritas inuti, och kanten smälter ihop med skenet. Ögonen (`ogF`) är mörkare än ansiktet så att det går att läsa, men aldrig svarta. Mössor och kepsar följer med (`hattMaterial` i `src/klader.js`). Nya saker som flickorna bär måste kopplas på samma sätt, annars står de kvar i sina egna färger. 0 ger vanliga färger, och på banor utan aura är det alltid 0.
+- **Skuggfigurer** (`uAuSk`): flickorna är gråblå med svaga drag, och ljuset ligger som en kant runt dem. Tonen är skogens blå dis (`uAuD`: färg och täthet, två sista talen i raden). Den räknas inte på avståndet, så de ser likadana ut med telefonen stående (kameran 32 m bort) och liggande (12 m). I slemmet tunnas diset ut mjukt, annars försvinner de mot det lila. Pupill, iris, fransar och bryn (`ogF`, `mattF`) är bara lite mörkare än huden. Görs de mörka ser ögonen ut som solglasögon. Mössor och kepsar följer med (`hattMaterial` i `src/klader.js`). Nya saker som flickorna bär måste kopplas på samma sätt. 0 ger vanliga färger, och på banor utan aura är det alltid 0.
 - **Färgen** byts i banans rad: ljuset på världen, skenet, och sist den ljusaste färgen (`uAuV`). Figurerna tar sin ton från skenets färg (`uAuC`). Ljuset täcker en del av bakgrunden (`lj` i `src/aura.js`), annars blir guld på blått grått.
 - **Randen** runt flickorna ska vara tunn. Det är den mörka skogen som ger kontrasten, inte en tjock vit kant.
 - **Mörkret**: `uMork` i `src/skog.js` mörkar bara kulisserna, `uAuM` världen utanför ljuset. Ljuset på flickorna och filmens exponering rörs aldrig, så ansiktena blir inte mörkare.

@@ -3,7 +3,7 @@
 // 1. Pilarna siktar: en linje på gräset visar vart. 2. Ringen runt bollen krymper och växer. Tryck när den är liten, då går skottet hårdare.
 // 3. Håll in: kraftmätaren stiger och visar hur högt det går. Över det vita strecket går det över ribban. 4. Släpp: hon tar ansats och skjuter.
 // Under ansatsen går det att ändra sig. Målvakten följer siktet lite för sent, så byter man hörn i sista stund hinner han inte med.
-import * as T from 'three'; import { Bygg, laga, slump } from './bygge.js'; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { tunnel } from './gang.js'; import { byggFordon, stallFordon } from './skatepark.js'; import { fotboll } from './fotboll.js'; import { malvakt, RACK } from './malvakt.js';
+import * as T from 'three'; import { Bygg, laga, slump } from './bygge.js'; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { byggFordon, stallFordon } from './skatepark.js'; import { fotboll } from './fotboll.js'; import { malvakt, RACK } from './malvakt.js';
 import { skott } from './poser.js'; import { MAL, framgras, konstgras, kortsida, langsida, lyktstolpe, stangsel, tegelhus } from './bollplan.js';
 const { sin, cos, PI, abs, min, max, floor, exp, sign, hypot, random } = Math, clamp = (v, a = 0, b = 1) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mjuk = (a, b, k, dt) => a + (b - a) * (1 - exp(-k * dt));
 const X0 = 18, X1 = 54, ZB = -7, ZF = 8, MYN = 78, SLUT = 63, R = .21, G = 15, XS = X1 - 7.8, SKOTT = 2;
@@ -27,14 +27,13 @@ export const planBygge = (v, scen, ox = 0) => { const sm = v.sm, r = slump(29), 
   v.r = r0; return { GL, GR, bakY }; };
 
 export function fotbollsplanen(scen) {
-  const v = new Varld(scen, TEMAN.planen, { seed: 63, minX: -18, maxX: MYN + 18, har: false, skog: false, ridå: 0, land: [[-40, 0], [700, 0]], asfalt: [[-50, 15], [58, 900]], markMax: MYN + 60, sank: planSank, utanGras: (x, z) => x > MYN - 1 || planUtan(x, z) }), sm = v.sm, r = slump(31), Y = .02; v.mark = () => 0;
-  const { GL, GR, bakY } = planBygge(v, scen); let opp = 0, opv = 1; framgras(scen, X1 + .1, MYN - .2, () => 0, () => 1.98, x => 1 - ss(MYN - 7, MYN, x), v.gm);
-  { let tn = 0; for (const [x, z, s] of [[64, -9, 1.4], [70, -10, 1.3]]) v.träd(x, z, tn++ % 3, s, floor(r() * 3)); tegelhus(v.b(66), 68, bakY(68, -21) - .2, -21, 13); }
+  const v = new Varld(scen, TEMAN.planen, { seed: 63, minX: -18, maxX: MYN + 18, har: false, skog: false, ridå: 0, land: [[-40, 0], [700, 0]], asfalt: [[-50, 15], [58, 900]], markMax: MYN + 60, sank: planSank, utanGras: planUtan }), sm = v.sm, r = slump(31), Y = .02; v.mark = () => 0;
+  const { GL, GR, bakY } = planBygge(v, scen); let opp = 0, opv = 1; framgras(scen, X1 + .1, MYN + 24, () => 0, () => 1.98, () => 1, v.gm);
+  { let tn = 0; for (const [x, z, s] of [[64, -9, 1.4], [70, -10, 1.3], [77, -8.4, 1.4], [84, -10, 1.5], [91, -8.8, 1.3], [98, -10, 1.5]]) v.träd(x, z, tn++ % 3, s, floor(r() * 3)); tegelhus(v.b(66), 68, bakY(68, -21) - .2, -21, 13); }
   // det som bara syns när kameran står bakom skytten: marken, stängslet och träden på kamerans egen sida
   const BAK = new T.Group(); { const B = new Bygg(905); langsida(B, X0, X1, ZF, Y, { korg: false }); const o = new T.Mesh(B.geo(), sm); o.castShadow = o.receiveShadow = true; BAK.add(o); const gr = new T.Mesh(new T.PlaneGeometry(150, 90).rotateX(-PI / 2), new T.MeshStandardMaterial({ color: '#6f9f3c', roughness: 1 })); gr.position.set(X0 + 60, -.05, 2 + 45); gr.receiveShadow = true; BAK.add(gr); const fore = new Set(scen.children), r0 = v.r, ST = new Bygg(906); v.r = slump(78); v.b = () => ST; /* stammarna hör också hit, inte till banan */ let tn = 0; for (const [x, z, s] of [[60, 5, 1.5], [63.5, 9.5, 1.9], [60.5, 14, 1.7], [66, 17, 2.1], [58, 19, 1.8], [68, 6, 2.0], [71, 12, 2.2], [48, 14, 1.6], [40, 15.5, 1.7], [53, 16, 1.9]]) v.träd(x, z, tn++ % 3, s, floor(r() * 3)); v.r = r0; delete v.b; { const o = new T.Mesh(ST.geo(), sm); o.castShadow = o.receiveShadow = true; BAK.add(o); } for (const o of [...scen.children]) if (!fore.has(o)) BAK.add(o); scen.add(BAK); BAK.visible = false; }
   // skylten till tåget
   { const x = 67, B = v.b(x); B.ror(.05, .05, 2.3, '#6f787e', 4, laga(x, 1.1, -2.4), 10); const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#1c222c'; g.fillRect(0, 0, 512, 128); g.fillStyle = '#fff'; g.font = '900 66px system-ui,Arial'; g.textAlign = 'center'; g.fillText('Åkarp  →', 256, 86); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const o = new T.Mesh(new T.PlaneGeometry(2.2, .55), new T.MeshStandardMaterial({ map: t, roughness: .7 })); o.position.set(x, 2.1, -2.35); scen.add(o); }
-  tunnel(scen, MYN, -1, 150, '#64883c').ram(v.b(MYN));
 
   // ---- bollen, målvakten och siktet ----
   const B0 = fotboll(R); scen.add(B0); const b = { x: XS, y: R, z: 0, vx: 0, vy: 0, vz: 0, fri: 0 };
@@ -48,10 +47,10 @@ export function fotbollsplanen(scen) {
 
   // ==== straffarna ====
   // fas: vila (på väg in) · in (går till sin plats) · sikta · ansats (springer mot bollen) · flyg · efter · byt · fel (missade båda) · slut
-  const M = { fas: 'vila', T: 0, k: 0, tur: 0, ord: ['alma', 'luna'], mal: [0, 0], skott: [0, 0], res: [[], []], sz: 0, sy: .35, ladda: 0, mz: 0, my: 0, lut: 0, utfall: '', jub: 0, forsok: 0, ring: 0, bra: 0, TF: .5, px: 0 }, ak = { alma: 9, luna: 9 }, SPAR = []; let c = null, hej = 0, parkerad = 0, va = 0, skak = 0, sv = 0;
+  const M = { fas: 'vila', T: 0, k: 0, tur: 0, ord: ['alma', 'luna'], mal: [0, 0], skott: [0, 0], res: [[], []], sz: 0, sy: .35, ladda: 0, mz: 0, my: 0, lut: 0, utfall: '', jub: 0, forsok: 0, ring: 0, bra: 0, TF: .5, px: 0 }, ak = { alma: 9, luna: 9 }, SPAR = []; let c = null, hej = 0, va = 0, skak = 0, sv = 0;
   const vem = () => M.ord[M.tur], till = f => { M.fas = f; M.T = 0; }, visa = () => c?.straff?.(M.fas === 'vila' || M.fas === 'slut' && M.T > 1.6 ? null : { ord: M.ord, res: M.res, tur: M.fas === 'slut' ? -1 : M.tur, antal: SKOTT });
   const laggBoll = () => Object.assign(b, { x: XS, y: R, z: 0, vx: 0, vy: 0, vz: 0, fri: 0 }), nyttSikte = () => { Object.assign(M, { sz: 0, sy: .35, ladda: 0, vill: 0, ring: 0, bra: 0 }); SPAR.length = 0; }, omgang = () => { Object.assign(M, { tur: 0, mal: [0, 0], skott: [0, 0], res: [[], []], jub: 0 }); laggBoll(); nyttSikte(); };
-  const nolla = () => { omgang(); Object.assign(M, { fas: 'vila', T: 0, k: 0, ord: ['alma', 'luna'], mz: 0, my: 0, lut: 0, utfall: '', forsok: 0 }); hej = va = parkerad = 0; opp = 0; opv = 1; MV.lage = 'sta'; visa(); };
+  const nolla = () => { omgang(); Object.assign(M, { fas: 'vila', T: 0, k: 0, ord: ['alma', 'luna'], mz: 0, my: 0, lut: 0, utfall: '', forsok: 0 }); hej = va = 0; opp = 0; opv = 1; MV.lage = 'sta'; visa(); };
   /** Når målvakten bollen? z och y är där bollen passerar mållinjen, från är där han stod när skottet gick */
   const nar = (z, y, fran, T) => { const d = abs(z - fran), n = (MVNAR + MVHAST * max(0, T - MVREA)) * (y > 1.5 ? mix(1, .74, clamp((y - 1.5) / .45)) : y < .5 ? .94 : 1); return d < n; };
   const skjut = S => { const z = M.sz, y = M.sy; M.skott[M.tur]++; ak[S.vem] = 0; M.TF = mix(TSEN, TBRA, M.bra); c.ljud.boll(9); if (M.bra > .8) c.P.gnistor(b.x, b.y, 14, '#7dff6a', 5); c.P.gnistor(b.x, b.y, 10, '#ffffff', 4); c.P.damm(b.x - .2, 0, 4, .5, '#bfe0a0'); c.skak(.14);
@@ -60,14 +59,14 @@ export function fotbollsplanen(scen) {
     else { M.res[M.tur].push(0); S.inkassera(); if (u === 'raddning') { b.fri = 0; M.fast = 1; c.ljud.boll(9); c.ljud.vid?.(b.x).pang?.(.5); c.P.gnistor(b.x, b.y, 14, '#ffb45a', 5); c.skak(.25); } else if (u === 'stolpe') { Object.assign(b, { x: X1 - .3, vx: -7, vy: 2.4, vz: sign(M.z || 1) * 1.6 }); c.ljud.boll(3); c.ljud.skarv?.(1); skak = 1; c.visa('Stolpe!', false); c.skak(.3); } else { Object.assign(b, { vx: V * .5, vy: 1, vz: M.z * .9 }); c.ljud.oj?.(); } }
     till('efter'); visa(); };
 
-  Object.assign(U, { rytm: true, hogt: false, golvF: '#6fa03a', studsvag: [], minK: 3.2, maxK: 1e4, slut: SLUT, maxX: MYN + 18, rullar: { eko: 1, vid: [MYN + 42, -42] }, sjunger() {}, lugn: () => false, oro: () => M.fas === 'vila' ? 0 : .3, M, b, MV, nar,
+  Object.assign(U, { rytm: true, hogt: false, golvF: '#6fa03a', studsvag: [], minK: 3.2, maxK: 1e4, slut: SLUT, maxX: MYN + 18, rullar: { eko: 1, v: 6.4, byt: 1, in: 2.6 }, sjunger() {}, lugn: () => false, oro: () => M.fas === 'vila' ? 0 : .3, M, b, MV, nar,
     // under straffarna står kameran bakom skytten och ser rakt mot målet
     vrid: () => va, kamera: () => M.k > .02 && M.fas !== 'slut' ? { x: mix(XS - 3, XS + 2.0 + 1.5 * M.fram, M.k), d: mix(1.4, -3.7, M.k), upp: mix(0, -1.25 + .25 * M.fram, M.k), k: 3.4 } : null,
     inifran() { hej = 1; }, ater() { nolla(); }, tillbaka(S) { Object.assign(S, { x: clamp(S.x, 3, X1 - 3), y: 0, vx: 0, vy: 0, mark: true, dod: 0, p: null }); }, kanBytas: () => M.fas === 'vila' || M.fas === 'slut',
     akt: q => { const st = M.fas !== 'vila' && !(M.fas === 'slut' && M.T > 1.6) && !(M.fas === 'in' && q === c?.vem); return q === c?.vem && (M.fas === 'ansats' && M.T > ANSATS - .30 || ak[q] < .55 && (M.fas === 'flyg' || M.fas === 'efter')) ? { pose: skott(M.fas === 'ansats' ? M.T - ANSATS : ak[q]), snabb: 30, vandMot: PI / 2 - .10 } : M.fas === 'ansats' && q === c?.vem ? { vandMot: PI / 2 - .34 } : M.jub && M.T > .2 && M.T < 1.7 ? { jubel: true, ...(st ? { vandMot: PI / 2 - (q === vem() ? .9 : -.5) } : {}) } : st ? { vandMot: q === vem() ? PI / 2 - .26 : PI / 2 + .55, titta: 0 } : null; },
     // den som väntar på sin tur står en bit bredvid
     medspelare(f, dt, S) { if (M.fas === 'vila' || M.fas === 'slut' && M.T > 1.4) { if (sv > .01) { sv = mjuk(sv, 0, 5, dt); f.z = mix(f.z, -3.3, sv); } return; } sv = mjuk(sv, 1, 3.2, dt); const x = XS - 1.2; f.x0 = f.x0 ?? f.x; const gx = mix(f.x, x, sv); f.vx = sv < .93 ? 5 : 0; f.x = gx; f.y = 0; f.vy = 0; f.mark = true; f.dir = 1; f.z = mix(f.z, -3.3, sv); f.h = { mark: true, kryp: false }; },
-    steg(dt, t, S, q) { c = q; c.vem = S.vem; this.minK = 3.2; for (const e in ak) ak[e] += dt; M.T += dt; hej += dt; S.skate = null; stallFordon(FO, q, S, !q.spelar && M.fas === 'slut', parkerad ? { alma: [SLUT - .6, 0, -.95], luna: [SLUT + .8, 0, -.95] } : PARK); if (M.fas === 'slut' && M.T > 1.5) parkerad = 1; q.ljud.hjul?.(0);
+    steg(dt, t, S, q) { c = q; c.vem = S.vem; this.minK = 3.2; for (const e in ak) ak[e] += dt; M.T += dt; hej += dt; S.skate = null; stallFordon(FO, q, S, false, PARK); /* brädorna står kvar, härifrån springer de till tåget */ q.ljud.hjul?.(0);
       if (M.fas === 'vila' && q.spelar && S.x > X0 + 1.6 && S.mark) { M.ord = S.vem === 'alma' ? ['alma', 'luna'] : ['luna', 'alma']; omgang(); till('in'); q.ljud.start?.(); visa(); }
       const straff = M.fas !== 'vila' && M.fas !== 'slut';
       S.styr = straff ? (d, i) => { S.vy = 0; S.y = 0; S.mark = true; S.p = null; S.dir = 1; S.sikte = null; S.trygg = S.x; S.kryp = S.rutsch = S.glid = false; const gx = XS + FRAN[0], gz = FRAN[1], pil = f => { M.sz = clamp(M.sz + i * f * d, -MAL.b - .3, MAL.b + .3); };
