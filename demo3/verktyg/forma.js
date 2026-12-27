@@ -102,6 +102,8 @@ export function figur(G, plagg) {
     const aW = p => { const t = along(p), e = ss(D.up - .035, D.up + .035, t), h = ss(D.up + D.fo - .025, D.up + D.fo + .022, t), zt = p[2] - .032, fi = ss(D.up + D.fo + .058, D.up + D.fo + .078, t) * (1 - ss(.0, .012, zt)); return [[B['arm' + E], 1 - e], [B['fore' + E], e * (1 - h)], [B['hand' + E], h * (1 - fi)], [B['fing' + E], h * fi]]; };
     const far = add(W, d, .16), lo = [0, 1, 2].map(i => min(S[i], far[i]) - .075), hi = [0, 1, 2].map(i => max(S[i], far[i]) + .075); if (lang) { if (q > 0) lo[0] = L[0]; else hi[0] = L[0]; }
     if (mv) for (const i of [0, 1, 2]) { lo[i] -= .05; hi[i] += .05; } if (mv) { const w0 = p => (p[0] - W[0]) * d[0] + (p[1] - W[1]) * d[1]; parts.push({ k: 'vante', f: And(.004, U(.012, hand), p => -.044 - w0(p)), lo, hi, h: .0082, w: aW }); } else parts.push({ k: 'skin', f, lo, hi, h: .0072, w: aW });
+    // Almas peace-tecken: pek- och långfingret som en egen liten del. De ligger gömda i huvudet och skjuts fram ur den knutna handen (fredsHand i src/flicka.js). Benet lid används inte till något annat
+    if (G === 'alma') { const c = [-1, 1].map(g => cap(at(.058, .002, .010 + g * .0095), at(.150, .000, .010 + g * .0400), .0128, .0112)), vf = U(.003, ...c), e = at(.150, 0, .010), g0 = at(.058, 0, .010); parts.push({ k: 'skin', f: vf, lo: [0, 1, 2].map(i => min(e[i], g0[i]) - .062), hi: [0, 1, 2].map(i => max(e[i], g0[i]) + .062), h: .0052, w: () => [[B['lid' + E], 1]], noAO: true }); }
   }
   // ---- överdel ----
   const sleeveLen = lang ? D.up + D.fo + .004 : D.up * .66, hemY = mam ? .400 : tv2 ? D.hipY - .230 : luna ? D.hipY - .045 : D.hipY - .035, cw = luna ? 1.1 : 1;
@@ -179,7 +181,7 @@ export function figur(G, plagg) {
   }
   // ---- leder ----
   for (const [n, v] of Object.entries({ hips: [0, D.hipY, 0], spine: [0, D.spine, 0], chest: [0, D.chest, 0], neck: [0, D.neck, -.014], head: [0, D.head + .02, -.008], hemF: [0, hemY + .15, .07], hemB: [0, hemY + .15, -.07], hemL: [.1, hemY + .15, 0], hemR: [-.1, hemY + .15, 0], hood: [0, D.shY + .045, -.05] })) J[n] = v;
-  for (const q of [1, -1]) { const E = q > 0 ? 'L' : 'R'; Object.assign(J, { ['arm' + E]: sh(q), ['fore' + E]: el(q), ['hand' + E]: wr(q), ['fing' + E]: kn(q), ['thigh' + E]: hp(q), ['shin' + E]: knee(q), ['foot' + E]: ank(q), ['toe' + E]: [ank(q)[0], .02, .075], ['eye' + E]: eyeC(q), ['lid' + E]: eyeC(q), ['brow' + E]: [q * .06, O(.205), .12] }); }
+  for (const q of [1, -1]) { const E = q > 0 ? 'L' : 'R'; Object.assign(J, { ['arm' + E]: sh(q), ['fore' + E]: el(q), ['hand' + E]: wr(q), ['fing' + E]: kn(q), ['thigh' + E]: hp(q), ['shin' + E]: knee(q), ['foot' + E]: ank(q), ['toe' + E]: [ank(q)[0], .02, .075], ['eye' + E]: eyeC(q), ['lid' + E]: G === 'alma' ? kn(q) : eyeC(q), ['brow' + E]: [q * .06, O(.205), .12] }); }
   // ---- nät + vikter + skugga i veck ----
   let runt = parts; if (plagg) { const q = plagg({ D, luna, J, parts, sh, el, wr, hp, knee, ank, ad, footY, hemY, topW, legW, pants, seat, torso, top }); runt = q.runt; parts.splice(0, parts.length, ...q.delar); }
   const body = runt.filter(p => !p.noAO), pos = [], nor = [], fx = [], si = [], sw = [], idx = []; let stat = '';

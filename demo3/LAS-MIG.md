@@ -55,6 +55,12 @@ Extreme Zone slutar vid dörren och går över i godisbutiken, där golvet rasar
 6. Ålens jakt
 7. Lillmånen: lossa tre skuggknutar
 
+**Manetfärden** (`src/manetfard.js`) är banans höjdpunkt, mellan staden och manetlyftet (x 281–288). En jättemanet vaknar i mörkret, lyfter båda genom ytan och ställer ner dem på näckrosbladet. Molnfärden är fart framåt, den här är sakta rakt upp: två stora ögonblick ska aldrig kännas likadana.
+- **Ljuset**: `TAND` (ringens radie och styrka) delas med vattenytan (`TANDKOD`), norrskenet (`uN` i `sjohimmel`) och lyktorna, 54 små maneter i en enda ritning (30 på `latt`). Allt är turkos och mint, för rött och orange är fara här.
+- **Hoppet** under färden ger en puls: en ljusring över vattnet och en ton på harpan.
+- **Musiken** (`ljud.manetsang`): dova stråkar som växer under vattnet, och hela sången när ytan bryts. `ljud.resa(null)` lämnar tillbaka banans musik.
+- Prov: `node test/kor.mjs manetfard mansjo`.
+
 Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll (på dator piltangenterna eller WASD). Hopp är ett snabbt simtag med snurr. Nära ytan blir det ett språng ur vattnet, och en hopkrupen blåsfisk pyser i väg. Kroppen ritas av `dyk` i `src/poser.js`.
 
 ## Systrarna, gömda rum och giftigt vatten
@@ -236,6 +242,7 @@ Hinner man får man 10 poäng per sekund som är kvar. Ett utrop visas med `q.ut
 
 På Emporia går man in på Stadium (Alma) och New Yorker (Luna). Knappen kommer när man står vid den lysande mattan, och spelet pausar så länge man är inne. Man trycker på ett plagg för att prova och betalar med mynten man samlat. Allt har fasta priser, inget slumpas, och det köpta är kvar för alltid.
 
+- **Garderoben på kartan** (galgen, `kgard`): samma provrum som butikerna men i tjejernas rum (`hemma` i `src/butiker.js`). Den visar bara det de äger, kostar inget, och man byter tjej med knappen uppe till vänster. Knappen finns så fort de har köpt något. Prov: `node test/kor.mjs garderob karta`.
 - Vill man lägga till ett plagg skriver man en rad i `PLAGG`. Behöver det en ny form läggs den i `verktyg/plagg.js`, och sedan kör man `node verktyg/plagg.js` och `node verktyg/bygg.js`.
 - Mönstren målas i `src/figurmaterial.js` (`nyTopp`, `nyByx`, `nySko`). Matchtröjorna har lagens färger men inga märken, sponsorer eller tillverkares ränder.
 - Färgerna är mätta mot bakgrunden på alla banor. Beige, ljusgrått, lila och mellanblå jeans togs bort för att flickorna försvann. Brunt är rödbrunt av samma skäl. Vanligt blå (`blajeans`) och mörkblå (`morkjeans`, `morkbla`) mättes om i december och är med igen: på 26 banor syns de ungefär lika bra som svart, ljusblå och grå. Svagast är mörkblått i Skuggstaden. Vitt är svagast på Molnriket, Svamptrippen och Glassberget.
@@ -477,6 +484,10 @@ Tjejernas kraft ligger till vänster, bokstäverna i mitten, och det man samlat,
 ## Svamptrippen är lugn
 
 Allt målas med `skala()` i `src/tripp.js`. Skogen håller sig i de två första, svala skalorna. Den varma (`ACC = 1`, `acc: 1` i `trippM`) finns **bara på det man studsar på, står på eller följer**. `lugn` säger hur mycket av mönstret som är kvar. Högst ett ansikte i bild, och det sover tills tjejerna är nära (`sovande` i `svampliv.js`). Inga ansikten på blommor eller i bakgrunden, och inga ögon bakom flickornas huvuden. Bilder: `X=10,142:2.1,826 node test/kor.mjs designbild svamptrippen`, `BYT=1` för Lunas värld. På snigeln sitter de grensle (`grensla` i `poser.js`), test: `snigel svamptrippen`.
+
+## Almas segergest
+
+När banan är klar gör Alma två peace-tecken i knappt tre sekunder (`FRED` i `src/systrar.js`) och dansar sedan med Luna. Posen är `fred` i `src/poser.js`. Pek- och långfingret är en egen liten del i `verktyg/forma.js` på benet `lid`, som inte används till något annat. De ligger gömda i huvudet och skjuts fram ur den knutna handen (`fredsHand` i `flicka.js`). Leder Luna kliver Alma fram framför stolpen (`malFram` i `main.js`). Prov: `node test/kor.mjs fred lysskog`.
 
 ## Minerna
 
