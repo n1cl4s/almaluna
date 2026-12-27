@@ -1,6 +1,6 @@
 // Ljusföljeslagaren: ett litet varmvitt nattglim som svävar snett bakom den man spelar i alla drömbanor. Den visar vägen till de gömda glimmarna och flyger sedan tillbaka.
 // Den kommer aldrig närmare någon av tjejerna än NARA, och dess glöd ligger bakom dem, så att inget lyser över figurerna.
-import * as T from 'three'; import { Bygg, laga } from './bygge.js'; import { FX } from './kvalitet.js';
+import { auraKant } from './figurmaterial.js'; import * as T from 'three'; import { Bygg, laga } from './bygge.js'; import { FX } from './kvalitet.js';
 const { sin, cos, PI, hypot, max, min, exp } = Math, FARG = '#fff2d0', NARA = 1.2, BAK = 1.4, UPP = 2.25, HEMLIG = 8.5, FART = 4, IGEN = 12;
 export function foljeslagare({ scen }) {
   const g = new T.Group(), sm = new T.MeshStandardMaterial({ vertexColors: true, roughness: .7, emissive: '#8a7650', emissiveIntensity: 1 }), B = new Bygg(931), a = new Bygg(932); // samma form som i gomda.js
@@ -25,6 +25,6 @@ export function foljeslagare({ scen }) {
       else { const hem = F.lage === 'hem' ? 2.2 : 1, c = 2 * Math.sqrt(k * hem); /* fjädern räknas mot hennes fart, annars halkar den efter när hon springer */ F.vx += ((mx - F.x) * k * hem - (F.vx - S.vx) * c) * dt; F.vy += ((my - F.y) * k * hem - (F.vy - S.vy * .6) * c) * dt; F.x += F.vx * dt; F.y += F.vy * dt; if (F.lage === 'hem' && hypot(mx - F.x, my - F.y) < 1) F.lage = 'folj'; }
       for (let i = 0; i < 3; i++) { undan(S); if (folj) undan(folj); }
       F.narmast = min(hypot(F.x - S.x, F.y - S.y - .9), folj ? hypot(F.x - folj.x, F.y - folj.y - .9) : 9);
-      g.position.set(F.x, F.y - .2, -.5); g.rotation.y = .5 * max(-1, min(1, F.vx * .2)); g.rotation.z = -.05 * max(-3, min(3, F.vx - S.vx * .7)); gl.position.set(F.x, F.y, -.75); gl.material.uniforms.a.value = .5 + .05 * sin(t * 1.7); if (lampa) { lampa.x = F.x; lampa.y = F.y; }
+      g.position.set(F.x, F.y - .2, -.5); g.rotation.y = .5 * max(-1, min(1, F.vx * .2)); g.rotation.z = -.05 * max(-3, min(3, F.vx - S.vx * .7)); gl.position.set(F.x, F.y, -.75); { const m = auraKant.pa ? .6 : 1; /* där flickorna lyser ska de vara ljusast */ gl.scale.setScalar(m); gl.material.uniforms.a.value = (.5 + .05 * sin(t * 1.7)) * m; } if (lampa) { lampa.x = F.x; lampa.y = F.y; }
     } };
 }
