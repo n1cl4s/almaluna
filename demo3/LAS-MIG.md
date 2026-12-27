@@ -543,6 +543,16 @@ Två banor har en andra version. Samma plats, men något har hänt med den, och 
 
 `node test/kor.mjs forvandla` gör båda gåtorna på kartan, `mansjois mansjois` och `glassmalt glassmalt` spelar banorna med en van och en ovan robot.
 
+## Djup i världen
+
+Det man ser långt borta är platsen eller den man möter sedan, med samma former som på riktigt (`src/djup.js`). Det får aldrig skada, aldrig stå framför det man kan landa på, och ligger alltid i dis.
+
+- **Nöjesfältet**: pariserhjulet (`FJ` i `src/nojesfalt.js`) syns från första steget och växer tills det riktiga tar över. Hörnen räknas om från kamerans plats i `fjarrMaterial`, så det skakar aldrig. Spökvagnen åker i kulissens berg- och dalbana. Ändras kurvan i kulissen (`bk`) måste `bk` i `FJ` ändras likadant.
+- **Skuggslottet**: kungen skymtar tre gånger bakom pelarna (`SKYMT`), närmare varje gång. Det är samma kung som i striden, så inget extra ligger i minnet.
+- **Glassberget**: jättekulan rullar förbi bakom bergen två gånger (`BORTA`) innan den jagar dem.
+
+`passager` startar en sådan stund när man kommer till en plats, en gång per försök. Prov: `node test/kor.mjs djup`.
+
 ## En idé per bana
 
 Varje bana lär ut en enda sak, i fyra steg: den **visas** där inget kan hända, **byggs ut**, **vänds**, och **prövas** på riktigt. Stegen och idén står i `src/ide.js`, och `visas(id, x)` gör att ett fall i den trygga början inte kostar något hjärta. `node test/kor.mjs ide` kontrollerar varje bana: stegen ligger i ordning, inget farligt i början, mark under det första man studsar på, och att idén verkligen syns där.
