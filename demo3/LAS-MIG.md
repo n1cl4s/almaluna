@@ -260,7 +260,14 @@ Stora ord mitt på skärmen: bara kombonivåer, Perfekt, Studs, poäng, namn på
 
 `src/fotbollsplan.js` (`#planen`) ligger direkt efter Skateparken. `planBygge` bygger planen och allt runt den, och Skateparken bygger samma sak i sin bortre ände (`PLANX`). De rullar fram till grinden, hoppar av och går in: bilden av den ena banan tonas över den andra (`tonaOver` i `src/main.js`), så att bytet inte syns.
 
-Det är straffar mot en vanlig målvakt, och ingen annan är på planen. Tjejerna får två skott var och måste göra ett mål var. Missar någon båda tappar hon ett hjärta och de börjar om. Pilarna siktar, håller man in hopp stiger siktet, och släpper man går skottet. Målvakten går efter siktet men ser det lite för sent (`MVSEN`), och hon når olika långt beroende på höjd (`nar`). Det går alltså att lura henne. Siffrorna står överst i filen. Prov som visar hur ofta olika skott går in: `NIVA=av node test/kor.mjs planen planen`.
+Det är straffar mot en målvakt, och ingen annan är på planen. Tjejerna får två skott var och måste göra ett mål var. Missar någon båda tappar hon ett hjärta och de börjar om. Så här går en straff till:
+
+1. **Sikta** med pilarna. En linje på gräset visar vart (`straffsikte`). Det finns inget sikte i målet, så blicken är på målvakten.
+2. **Ringen** runt bollen krymper och växer (`RINGT`). Trycker man när den är liten och grön går skottet hårdare: bollen är framme på `TBRA` i stället för `TSEN` sekunder.
+3. **Kraften** stiger medan man håller in, och är samma sak som höjden. Över det vita strecket går det över ribban.
+4. **Ansatsen** (`ANSATS`) börjar när man släpper. Under den går det att byta hörn.
+
+Målvakten följer siktet men ser det lite för sent (`MVSEN`), och når olika långt beroende på höjd (`nar`). Byter man hörn i sista stund hinner han inte med. Riktmärken: rakt på honom räddas alltid, hörnet med dåligt tryck går in ungefär varannan gång, med bra tryck nästan alltid. Målets bredd och höjd är `MAL` i `src/bollplan.js`. Ändras den ska `MVHAST` följa med, annars blir det för lätt eller för svårt. Siffrorna står överst i filen. Prov som visar hur ofta olika skott går in: `NIVA=av node test/kor.mjs planen planen`.
 
 Målningarna i Extreme Zone ritas i `src/graffiti.js`, och rummens färger ligger i `RUM` i `src/xzone.js`.
 
@@ -446,7 +453,7 @@ Tjejernas kraft ligger till vänster, bokstäverna i mitten, och det man samlat,
 
 ## Målvakten
 
-`src/malvakt.js` har poserna och `malvakt` i `verktyg/forma.js` formen: Almas kropp med kort rufsigt hår och handskar. Han räddar enligt `nar()` i `fotbollsplan.js`, så utseendet ändrar inte hur svårt det är. Bilder: `node test/kor.mjs malvakt planen`. Hur ofta det blir mål: `node test/kor.mjs planen planen`.
+`src/malvakt.js` har poserna och `malvakt` i `verktyg/forma.js` formen: en 15-åring, längre och smalare än tjejerna, med kort hår och handskar. Han räddar enligt `nar()` i `fotbollsplan.js`, så utseendet ändrar inte hur svårt det är. Bilder: `node test/kor.mjs malvakt planen`. Hur ofta det blir mål: `node test/kor.mjs planen planen`.
 
 ## Svamptrippen är lugn
 

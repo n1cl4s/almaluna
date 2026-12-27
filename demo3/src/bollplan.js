@@ -1,7 +1,7 @@
 // Kvarteret runt skateparken: den gulröda bollplanen, tegelhusen, stängslet och gräset framför. Används av både Skateparken och Fotbollsplanen.
 import * as T from 'three'; import { Bygg, laga, slump, gras, GLSL } from './bygge.js';
 const { PI, max, min, abs, sin, cos, ceil } = Math, clamp = (v, a = 0, b = 1) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t;
-export const RODF = '#c8283c', GULF = '#f2c21c', MAL = { b: 1.5, h: 2.15 }; // målets halva bredd och höjd
+export const RODF = '#c8283c', GULF = '#f2c21c', MAL = { b: 2.1, h: 2.15 }; // målets halva bredd och höjd
 
 /** Gult galler mellan två punkter i z- eller x-led, med röda stolpar. tat = avstånd mellan stängerna */
 const galler = (B, [x0, z0], [x1, z1], y, h, tat = .16, nere = .10) => { const L = Math.hypot(x1 - x0, z1 - z0), ry = -Math.atan2(z1 - z0, x1 - x0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, n = max(2, Math.round(L / tat)); for (const q of [y + nere, y + h - .06, ...(h > 1.5 ? [y + h * .52] : [])]) B.lada(L, .06, .045, GULF, 4, laga(cx, q, cz, 0, ry, 0), .01); for (let i = 0; i <= n; i++) { const u = i / n; B.lagg(STANG, GULF, 4, laga(mix(x0, x1, u), y + nere + (h - nere - .06) / 2, mix(z0, z1, u), 0, ry, 0, [.045, h - nere - .06, .022])); } };
