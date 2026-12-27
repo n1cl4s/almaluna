@@ -77,10 +77,12 @@ Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll 
 
 Materialet (`src/figurmaterial.js`) har två nivåer. Telefonen får mjukt ljus i huden, våta ögon där reflexen följer solen, strån i håret och kantljus på skuggsidan. På `full` tillkommer vävda tyger, lyster i tyget, ljus genom näsa och fingrar och djup i ögat (`#ifdef FULL`). Rösterna Wee och Mums ligger i `src/wee.bin` och `src/mums.bin` och spelas av `ljud.rost`.
 
-- Ansiktena målas i `ansikte` i `src/figurmaterial.js`, direkt på huvudets form, så att ögon, fransar, bryn och mun är skarpa på alla avstånd. Måtten står i `ANS`. Båda ler med stängd mun. Blicken flyttar sig i små ögonkast och är inte låst mot kameran, så att de inte stirrar. Blick, blinkning, bryn och leende styrs av `uOga` och `uMun` från `flicka.js`.
+- Ansiktena målas i `ansikte` i `src/figurmaterial.js`, direkt på huvudets form, så att ögon, fransar, bryn och mun är skarpa på alla avstånd. Måtten står i `ANS`. Den lugna minen är ett leende med stängd mun. Blicken flyttar sig i små ögonkast och är inte låst mot kameran, så att de inte stirrar. Blick, blinkning, bryn och leende styrs av `uOga` och `uMun` från `flicka.js`.
 - Andningen räknas ut i `andas` i `flicka.js`. `puls` stiger när de springer och hoppar och sjunker på några sekunder, och styr hur fort och djupt de andas och om munnen är öppen. `and` (0 tomma lungor, 1 fulla) lyfter axlar, bröst och huvud, och `uAnd` vidgar bröstkorgen i `figurmaterial.js`. De börjar inte leka förrän de har hämtat andan (`systrar.js`).
 - Förebilden är `src/start.png`. Håret (`byggHar` och `harForm` i `flicka.js`) är nio styrkedjor bak och en på varje sida om ansiktet (`locks`) som svänger ihop som en massa. 28 breda lockar (`lockar`) följer kedjorna, med våg (`vag`), svängd topp (`flip`) och fyra stora toppar (`KL`). Slingorna fram (`fram`) hålls bredvid ansiktet. Alma är nästan svart i håret, Luna brun med ljusare toppar.
 - Ögonens storlek och plats står i `ANS`: `W`, `up`, `ner` och `iris` är storleken, `ox` avståndet från mitten, `b0` och `bl` brynet. Ägaren tyckte att de var för stora och satt för brett isär, så de är 15 % mindre och sitter 1 cm närmare näsan var (`ox: .0510`). 2 cm provades och såg inte bra ut. Gör dem inte större igen. De andra figurerna har de gamla måtten (`GLES`). Prov: `node test/kor.mjs ansikte skolgard`, bilder i `/tmp/w/ansikte`.
+- Näsan och munnen följer Luna i startbilden (`src/start.webp`): smal näsrygg, liten näsa långt ner nära munnen och mjuka, ljust rosa läppar med ett litet leende. Ägaren valde den här bland flera (`lapp`, `lo`, `lu`, `lin`): ändra den inte utan att han ber om det. Höjden på näsan och munnen står på två ställen som måste vara lika: `NY`/`MY` i `verktyg/forma.js` och `nas`/`mun` i `ANS`. Bara Alma och Luna har den, de andra har kvar sin.
+- **Almas egna drag**, önskade av ägaren: när hon är riktigt glad (`le` i `flicka.js`) ler hon stort med tänderna, och håret går till axlarna och är vågigt och lite rufsigt (`AL`, `VG` och `krus` i `byggHar`). Luna har rakare, längre hår och ler med stängd mun.
 - Ögonspringans mått står på två ställen som måste vara lika: `oU`/`oN` i `verktyg/forma.js` och `OGA` i `figurmaterial.js`. Irisens storlek är `IRIS`.
 - Kläder: Alma har fotbollströja och långa vita strumpor. Luna har svart hoodie **utan tryck** och svarta, vida mjukisbyxor med mudd. Skorna är i egen design: Alma har svarta fotbollsskor med vita dobbar och en stjärna, Luna svarta sneakers med tunn sula med en måne. Formen ligger i `verktyg/forma.js`, färg och mönster i `src/figurmaterial.js`. Bilder i spelet: `node test/kor.mjs klader skolgard`.
 - **Ingen ljus kant på hårtopparna**: `hTopp` i `src/figurmaterial.js` släcker kantljus och spegling i topparna och längs slingornas kanter. Lägger du till nytt ljus på håret ska det gångras med `hTopp`.
@@ -235,9 +237,14 @@ Hinner man får man 10 poäng per sekund som är kvar. Ett utrop visas med `q.ut
 
 På Emporia går man in på Stadium (Alma) och New Yorker (Luna). Knappen kommer när man står vid den lysande mattan, och spelet pausar så länge man är inne. Man trycker på ett plagg för att prova och betalar med mynten man samlat. Allt har fasta priser, inget slumpas, och det köpta är kvar för alltid.
 
+- **Garderoben på kartan** (galgen, `kgard`): samma provrum som butikerna men i tjejernas rum (`hemma` i `src/butiker.js`). Den visar bara det de äger, kostar inget, och man byter tjej med knappen uppe till vänster. Knappen finns så fort de har köpt något. Prov: `node test/kor.mjs garderob karta`.
 - Vill man lägga till ett plagg skriver man en rad i `PLAGG`. Behöver det en ny form läggs den i `verktyg/plagg.js`, och sedan kör man `node verktyg/plagg.js` och `node verktyg/bygg.js`.
 - Mönstren målas i `src/figurmaterial.js` (`nyTopp`, `nyByx`, `nySko`). Matchtröjorna har lagens färger men inga märken, sponsorer eller tillverkares ränder.
-- Färgerna är mätta mot bakgrunden på alla banor. Beige, ljusgrått, lila och mellanblå jeans togs bort för att flickorna försvann. Brunt är rödbrunt av samma skäl.
+- Färgerna är mätta mot bakgrunden på alla banor. Beige, ljusgrått, lila och mellanblå jeans togs bort för att flickorna försvann. Brunt är rödbrunt av samma skäl. Vanligt blå (`blajeans`) och mörkblå (`morkjeans`, `morkbla`) mättes om i december och är med igen: på 26 banor syns de ungefär lika bra som svart, ljusblå och grå. Svagast är mörkblått i Skuggstaden. Vitt är svagast på Molnriket, Svamptrippen och Glassberget.
+- Kepsarna med L, A och L A (`marke` i `PLAGG`) har egna platta, geometriska bokstäver utan punkter, inga lagmärken. De finns i båda butikerna. Färgen `svart` betyder svart med vit skärm, `helsvart` är helt svart.
+- Den ribbade mössan sitter tajt: huvudet och håret kläms ihop 13 % under den (`KLAM` i `src/figurmaterial.js`, samma mått i `hatt`), och kanten viks in mot håret så att det inte blir en glipa. `HT` är höjden. Mössan med öron använder den gamla formen.
+- Hoodien, tröjan utan luva (`sweat`) och de baggy mjukisbyxorna delar färglistan `SET`, så att allt går att matcha. Läggs en färg till där finns den på alla tre.
+- Nya byxor: `hal` är hålet nertill och `fram` flyttar benets slut framåt. Är benet trängre än skorna sticker de igenom.
 - Prov: `node test/kor.mjs butik emporia`.
 
 ## Lunas luva och löpningen
@@ -555,6 +562,10 @@ Två banor har en andra version. Samma plats, men något har hänt med den, och 
 **Glassberget smälter** (`src/glassmalt.js`). Idén: *kulan smälter under fötterna.* Man springer på kulor som flyter i smält glass. Vägen och solen (`SOL`) gör dem mindre, kranen (`KRAN`) gör dem stora. Över bommarna (`BOM`) hoppar man, och under portarna (`PORT`) kommer man bara när kulan är liten. Till sist en jättekula utför hela berget. På Glassberget växte kulan och jagade dem, här krymper den och bär dem. Material och strutar delas med `glass.js` (`glasverkstad`).
 
 `node test/kor.mjs forvandla` gör båda gåtorna på kartan, `mansjois mansjois` och `glassmalt glassmalt` spelar banorna med en van och en ovan robot.
+
+## Runt saker på marken
+
+Studssaker som står på marken (trummor, sköldar, muffins) springer tjejerna och Lo runt, på framsidan, i stället för rakt igenom (`src/runtom.js`). Det ändrar bara var de ritas i djupled, aldrig banan eller hoppen: hoppar man landar man på saken som vanligt. Det gäller automatiskt nya banor. En sak som man ska springa rakt på, till exempel en knapp, får `runt: false`. Prov: `node test/kor.mjs runtom`.
 
 ## Djup i världen
 
