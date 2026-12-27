@@ -10,7 +10,7 @@ export const TANDKOD = `{ float rd = length((p.xz - vec2(${MX.toFixed(1)}, 0.)) 
 // tiden i sekunder: vaknar, stiger, bryter ytan, svävar, sjunker
 const UPP = 4.6, HOJD = 11.5, NER = 10.4, SLUT = 13.4;
 const yBana = t => t < UPP ? mix(DJUP, -TOPP + .1, clamp(t / UPP) ** 1.9) : t < NER ? mix(-TOPP + .1, HOJD - TOPP, 1 - (1 - clamp((t - UPP) / 3.6)) ** 2.6) + .22 * sin((t - UPP) * 1.5) * ss(UPP + 2, UPP + 4, t) : mix(HOJD - TOPP + .22 * sin((NER - UPP) * 1.5), .22 - TOPP, ss(NER, SLUT, t));
-const armar = (t, luna, k) => { const g = sin(t * 1.9 + (luna ? 1.2 : 0)); return pose({ hy: -.015 + .012 * g, hdp: -.26 * k, cp: -.07 * k, aLx: mix(.40, .86, k), aLy: mix(-.55, .52, k) + .06 * g, aLz: .16, aRx: -mix(.40, .86, k), aRy: mix(-.55, .52, k) - .06 * g, aRz: .16, eLx: 1, eLy: -.7, eRx: -1, eRy: -.7, cuL: .08, cuR: .08, fLx: .03, fRx: -.03, fLz: .05, fRz: -.06 }); };
+export const armar = (t, luna, k) => { const g = sin(t * 1.9 + (luna ? 1.2 : 0)); return pose({ hy: -.015 + .012 * g, hdp: -.26 * k, cp: -.07 * k, aLx: mix(.40, .86, k), aLy: mix(-.55, .52, k) + .06 * g, aLz: .16, aRx: -mix(.40, .86, k), aRy: mix(-.55, .52, k) - .06 * g, aRz: .16, eLx: 1, eLy: -.7, eRx: -1, eRy: -.7, cuL: .08, cuR: .08, fLx: .03, fRx: -.03, fLz: .05, fRz: -.06 }); };
 
 export function manetfard(v, scen, manet) {
   const g = manet(R, '#7af0ff', '#1a8ad8', 34, 12, .30), un = g.children[0].material.uniforms, A0 = un.a.value.clone(), B0 = un.b.value.clone(), A = { lage: 'vila', T: 0, x: MX, y: DJUP, k: 0, g }, MP = { typ: 'gunga', cx: MX, cy: 0, vx: 0, vy: 0, dip: 0, dv: 0, x0: 0, x1: 0, yAt: () => MP.cy }; let p0 = [0, 0], p1 = null, pu = 0, plask = 0, i1 = 0;
