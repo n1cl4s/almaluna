@@ -76,7 +76,7 @@ export function dimdjungel(scen) {
   for (const B of ly.values()) if (B.p.length) nat(B.geo(), LJ, scen, false);
   // fjärilar som lyfter när man springer förbi
   const FJ = (() => { const n = 44, W = new T.PlaneGeometry(.22, .17).rotateX(-PI / 2).translate(.11, 0, 0), m = new T.MeshBasicMaterial({ side: T.DoubleSide, fog: false }), S2 = [1, -1].map(() => { const o = new T.InstancedMesh(W, m, n); o.frustumCulled = false; scen.add(o); return o; }), O = new T.Object3D(), A = []; for (let i = 0; i < n; i++) { A.push({ x: r() * 40, y: .8 + r() * 6, z: -4 + r() * 4.5, f: r() * 6, s: .6 + r() * .6, up: 0 }); for (const o of S2) o.setColorAt(i, new T.Color([TUR, GULD, ROSA, '#ffffff'][i % 4])); } return (dt, t, kx, P) => { A.forEach((q, i) => { const X = q.x + floor((kx - q.x + 20) / 40) * 40 + sin(t * .7 * q.s + q.f) * 1.2; if (abs(X - P.x) < 1.6 && abs(q.y + q.up - P.y - .8) < 1.8) q.uv = 1; q.uv = max(0, (q.uv || 0) - dt * .5); q.up = mjuk(q.up, q.uv > 0 ? 2.6 : 0, q.uv > 0 ? 2 : .4, dt); const fl = sin(t * 13 * q.s + q.f) * .9; S2.forEach((o, k) => { O.position.set(X, q.y + q.up + .35 * sin(t * 1.3 * q.s + q.f * 2), q.z); O.rotation.set(0, .5 * sin(t * .5 + q.f) + (k ? PI : 0), .25 + fl * .8); O.scale.setScalar(q.s); O.updateMatrix(); o.setMatrixAt(i, O.matrix); }); }); S2.forEach(o => { o.instanceMatrix.needsUpdate = true; }); }; })();
-  v.port(SLUT - 6, 0, GULD, VIT);
+  v.slutmal(SLUT - 6, 0);
   const D1 = new T.Color('#5aa89a'), D2 = new T.Color('#c8a878'), DM = new T.Color(), S1 = new T.Color('#fff0c8'), F1 = new T.Color('#7ae0cc'); let KX = 0;
   const nolla = () => { Object.assign(D, { u: 0, vak: 0, T: 0, y: 0 }); };
   return Q.klar({ nolla, vidFortsatt(X) { if (X < 285) nolla(); for (const n of NB) n.T = 0; },

@@ -145,6 +145,7 @@ export const STANDARD = {
   bloom: { troskel: .75, styrka: .055 },
   vinjett: { styrka: .34, farg: [0, 0, 0] },
   bak: { farg: [.2, .2, .2], styrka: 0 }, // mellantonen bakom flickorna, så att de syns mot bakgrunden. Sätts per bana i BAK
+  luft: { farg: [.6, .66, .8], styrka: 0, mark: 0 }, // ljusa banor: blekare fjärran och mättad mark. Sätts per bana i LUFT
   over: {}, // temavärden som läggs in av anpassaTeman i kvalitet.js
 };
 // morgonljuset på skolan är gjort för filmbilden. Emporiabanan börjar utanför skolan och har samma ljus
@@ -172,7 +173,7 @@ const FILM = {
   mansjois: { foljDimma: 1, dis: { styrka: .15 }, lov: { pa: 0 }, stral: { farg: [.58, .81, 1], styrka: .05 }, solHimmel: [.12, .09, -1], bloom: { troskel: .55, styrka: .09 }, vinjett: { styrka: .42, farg: [.14, .30, .50] }, grade: { gronTillRod: 0 } },
   klockgrotta: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.39, .69, 1], styrka: .14 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
   molnriket: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .62, .22], styrka: .06 }, bloom: { troskel: .8, styrka: .035 }, grade: { gronTillRod: 0 } },
-  svamptrippen: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.58, 1, .87], styrka: .20 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
+  svamptrippen: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.58, 1, .87], styrka: .08 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
   konsert: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { pa: 0 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
   skuggstad: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { pa: 0 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
   godis: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .87, .58], styrka: .10 }, vinjett: { styrka: .06, farg: [.10, .14, .30] }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
@@ -205,6 +206,9 @@ for (const id in FILM) { const t = TEMAN[id], f = TEMAN[id].film = starkare(FILM
 const BAK = { konsert: [[.20, .075, .27], .46, .5], nattemporia: [[.34, .17, .10], .52, .5], nojesfaltet: [[.05, .16, .27], .42, .45], fallet: [[.10, .26, .40], .50, .6], skuggslottet: [[.08, .11, .19], .40, .5], dimdjungel: [[.10, .30, .24], .26, -.2], morkskogen: [[.06, .25, .25], .38, .35], klockgrotta: [[.05, .14, .36], .20, .4], lysskog: [[.03, .13, .19], .34, .3], mansjois: [[.08, .24, .38], .26, .1], mansjo: [[.08, .20, .36], .30, .3], skuggstad: [[.17, .10, .34], .26, .35],
   bakverk: [[.10, .18, .42], .16, -.6], orkester: [[.20, .10, .40], .22, -.6], sockervadd: [[.12, .20, .52], .16, -.6], svamptrippen: [[.10, .30, .36], .36, -.6], emporia: [[.30, .22, .16], .26, -.6], molnriket: [[.10, .20, .42], .16, -.6], glass: [[.10, .22, .50], .16, -.6], glassmalt: [[.40, .20, .22], .16, -.6] };
 for (const id in BAK) { const [farg, styrka, kant] = BAK[id]; TEMAN[id].film = { ...TEMAN[id].film, bak: { farg, styrka } }; TEMAN[id].kant = kant; }
+// Skillnad mellan det man springer på och det som är bakom (film.js): [färgen långt bort], hur mycket den tar över, och hur mycket mörkare och mer mättad marken är. Prov: test/kontrast.mjs
+const LUFT = { sockervadd: [[.70, .78, 1.04], .46, .95], molnriket: [[.30, .42, .66], .12, .45], drom: [[.46, .44, .86], .35, .6], svamptrippen: [[.26, .62, .66], .14, .6], bakverk: [[.86, .82, .80], .40, .45], godis: [[.62, .80, 1.06], .24, .75] };
+for (const id in LUFT) { const [farg, styrka, mark] = LUFT[id]; TEMAN[id].film = { ...TEMAN[id].film, luft: { farg, styrka, mark } }; }
 
 // Banans accentfärg: de få löven och kornen i luften och kantljuset på tjejerna
 const ACCENT = { skolgard: '#f2c26a', emporia: '#f2c26a', skatepark: '#f0b45a', planen: '#ffd23a', cykel: '#ffb870', xzone: '#ff7a5a', godis: '#ffb04a', choklad: '#ffc880', glass: '#ff9a6a', glassmalt: '#ff7a9a', sockervadd: '#ffd27a', bakverk: '#ff9a7a', orkester: '#ffc23a', lysskog: '#ffd27a', mansjo: '#ffd8a0', mansjois: '#fff0c0', klockgrotta: '#ffd27a', ljustrad: '#ffd27a', molnriket: '#ffe0a0', svamptrippen: '#ffbe82', dimdjungel: '#ffe27a', konsert: '#ffb04a', skuggstad: '#ffcc1f', morkskogen: '#ffb53a', nojesfaltet: '#ffc02a', nattemporia: '#ffb83a', fallet: '#ffc23a', skuggslottet: '#ffc02a', godisbutik: '#ffd0a0', hemresan: '#ffd8a8' };
