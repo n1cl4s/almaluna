@@ -230,6 +230,7 @@ Hinner man får man 10 poäng per sekund som är kvar. Ett utrop visas med `q.ut
 
 På Emporia går man in på Stadium (Alma) och New Yorker (Luna). Knappen kommer när man står vid den lysande mattan, och spelet pausar så länge man är inne. Man trycker på ett plagg för att prova och betalar med mynten man samlat. Allt har fasta priser, inget slumpas, och det köpta är kvar för alltid.
 
+- **Garderoben på kartan** (galgen, `kgard`): samma provrum som butikerna men i tjejernas rum (`hemma` i `src/butiker.js`). Den visar bara det de äger, kostar inget, och man byter tjej med knappen uppe till vänster. Knappen finns så fort de har köpt något. Prov: `node test/kor.mjs garderob karta`.
 - Vill man lägga till ett plagg skriver man en rad i `PLAGG`. Behöver det en ny form läggs den i `verktyg/plagg.js`, och sedan kör man `node verktyg/plagg.js` och `node verktyg/bygg.js`.
 - Mönstren målas i `src/figurmaterial.js` (`nyTopp`, `nyByx`, `nySko`). Matchtröjorna har lagens färger men inga märken, sponsorer eller tillverkares ränder.
 - Färgerna är mätta mot bakgrunden på alla banor. Beige, ljusgrått, lila och mellanblå jeans togs bort för att flickorna försvann. Brunt är rödbrunt av samma skäl. Vanligt blå (`blajeans`) och mörkblå (`morkjeans`, `morkbla`) mättes om i december och är med igen: på 26 banor syns de ungefär lika bra som svart, ljusblå och grå. Svagast är mörkblått i Skuggstaden. Vitt är svagast på Molnriket, Svamptrippen och Glassberget.
