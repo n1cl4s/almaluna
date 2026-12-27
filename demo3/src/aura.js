@@ -3,7 +3,7 @@
 import * as T from 'three'; import { FX, K as NIVA } from './kvalitet.js'; import { TON } from './skog.js'; import { SVANS } from './film.js'; import { auraKant } from './figurmaterial.js';
 const { max, min, sin, cos, PI, exp, random, hypot } = Math, mjuk = (a, b, k, dt) => a + (b - a) * (1 - exp(-k * dt)), mix = (a, b, t) => a + (b - a) * t, clamp = v => max(0, min(1, v));
 // per bana: [ljus på världen, dess styrka, färg på flickornas sken, kanten, glorian, ljuset inifrån, spåret efter dem, hur mörk skogen bakom är, hur mycket mörkare världen är utanför ljuset, hur mycket flickorna är skuggfigurer, färgen där ljuset är som starkast, disets färg på flickorna, hur tätt det är]. Provas på en bana i taget: lägg till en rad här så är den på
-export const AURA = { lysskog: ['#e9f3ff', 4.2, '#d8eaff', .5, .26, .8, 1, 1, .42, 1, '#ffffff', '#0b4259', .81] };
+export const AURA = { lysskog: ['#e9f3ff', 4.2, '#d8eaff', .5, .26, .8, 1, 1, .42, 0, '#ffffff', '#0b4259', .81] };
 const GULD = new T.Color('#fffaf0'), R0 = 4.5, R1 = 6.5, G0 = 1.6, G1 = 2.1, ANTAL = 90;
 const un = { uAuP: { value: new T.Vector4(0, -99, 0, R0) }, uAuF: { value: new T.Vector3() }, uAuM: { value: 0 }, uAuS: { value: Array.from({ length: 8 }, () => new T.Vector4(0, -99, 0, 0)) } };
 // Läggs sist i ljusberäkningen. Allt utanför ljuset är lite mörkare, så att det syns. Räknas i kamerans mått, för de finns redan i alla material
