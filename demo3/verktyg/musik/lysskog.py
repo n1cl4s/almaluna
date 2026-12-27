@@ -59,3 +59,9 @@ if __name__ == '__main__':
     allt = sum(M.values()); g = 10 ** (-21 / 20) / np.sqrt((allt ** 2).mean()); g = min(g, .89 / np.abs(allt).max()); print('topp', np.abs(allt).max(), {k: round(20 * np.log10(np.sqrt((v ** 2).mean()) * g + 1e-9), 1) for k, v in M.items()})
     for k, v in M.items(): sf.write(f'{ut}/{k}.wav', v * g, SR, subtype='PCM_16')
     sf.write(f'{ut}/allt.wav', allt * g, SR, subtype='PCM_16')
+    # spelet hämtar låten i bitar om fyra takter: g = matta, bas och slag, m = melodin. Lite extra i båda ändar, så att bitarna kan tonas ihop
+    if len(sys.argv) > 2:
+        import subprocess, os; mal = sys.argv[2]; os.makedirs(mal, exist_ok=True); L4 = 4 * TAKT; KANT = .15
+        for namn, y in (('g', M['matta'] + M['bas'] + M['slag']), ('m', M['mel'])):
+            for c in range(N // 4):
+                i = (int(round((c * L4 - KANT) * SR)) + np.arange(int(round((L4 + 2 * KANT) * SR)))) % len(y); sf.write('/tmp/bit.wav', y[i] * g, SR, subtype='PCM_16'); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', '/tmp/bit.wav', '-c:a', 'aac', '-b:a', '88k', '-movflags', '+faststart', '-map_metadata', '-1', f'{mal}/{c}{namn}.m4a'], check=True)
