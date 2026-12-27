@@ -127,6 +127,8 @@ export const ljud = {
   sank(v = .5, l = .5) { if (!sankt || !A || !pa) return; const t = A.currentTime, g = sankt.gain; if (this.mild) v = max(v, .78); /* där man hoppar på slaget måste musiken höras */ g.cancelScheduledValues(t); g.setTargetAtTime(v, t, .03); g.setTargetAtTime(1, t + l, .22); },
   // banan (eller kartan) väljer sitt tema; samma tema igen fortsätter där det var
   tema(id) { this.plats(id); if (RESA) this.resa(null); if (moteTill) this.mote(0); const ny = MUSIK[id] || MUSIK.skolgard; fas = 0; if (ny === M && tk) return; M = ny; INSP.stopp(A); INSP.hamta(A, M.insp); if (A && grupp && LAGE === 'normal') for (const k in grupp) for (const g of [grupp[k].torr, grupp[k].vat]) g.gain.setTargetAtTime(1, A.currentTime, .1); tk = 0; ackord_ = []; KO.length = 0; takta(); if (A) nasta = A.currentTime + .15; },
+  /** Gör en annan låt redo, så att tema() kan byta till den utan paus */
+  varm(id) { INSP.varm(A, MUSIK[id]?.insp); },
   // under ytan blir allt dovt
   under(pa) { if (pa === dovt || !dov) return; dovt = pa; vatten(); },
   simtag() { this.sp(t => { sus(t, .22, .10, 500, 1300, .9); ton(300, t, .16, .05, 'sine', ut, 620); }); },
@@ -136,6 +138,7 @@ export const ljud = {
   forbered(id, sek) { tystad = document.hidden; if (!A) return; kor(9, true); const kvar = nasta; this.tema(id); nasta = max(nasta, kvar); this.tick(sek); },
   // räknar fram musiken utan högtalare, för provet
   async rendera(id, fran, n, bel = [], lage = 'normal') { ackord_ = []; M = MUSIK[id]; takta(); const C = new OfflineAudioContext(1, Math.round(44100 * TAKT * n), 44100); A = null; plock.clear(); this.start(C); mus.gain.value = .5; tk = fran; if (lage !== 'normal') { LAGE = lage; for (const k in grupp) grupp[k].torr.gain.value = grupp[k].vat.gain.value = lageNiva(lage, k); jaktG.gain.value = lage === 'jakt' ? .66 : 0; } for (let i = 0; i < n; i++) takt(i * TAKT); const sp = this.sp; for (const [tid, namn, arg] of bel) { this.sp = g => g(tid); this[namn](arg); } this.sp = sp; return (await C.startRendering()).getChannelData(0); },
+  provinfo(id) { const { bpm, insp: I } = MUSIK[id]; return { bpm, takter: I.ch.length, H: (I.bit || 4) / 4, vatten: !!I.vatten, sjo: !!MUSIK[id].sjo }; },
   // provet: den inspelade låten genom spelets hela ljudkedja. Alla bitar packas upp först, eftersom provet räknar fortare än tiden
   async provinsp(id, n, under = 0) { ackord_ = []; M = MUSIK[id]; takta(); const C = new OfflineAudioContext(1, Math.round(44100 * TAKT * n), 44100); A = null; this.start(C); mus.gain.value = .5; tk = 0; INSP.stopp(C); await INSP.alla(C, M.insp); dovt = under; for (let i = 0; i < n; i++) if (!inspTakt(i * TAKT)) throw new Error('bit saknas i takt ' + i); return (await C.startRendering()).getChannelData(0); },
   // provet: hejaropet ovanpå banans musik, som ljuddata

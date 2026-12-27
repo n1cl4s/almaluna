@@ -2,16 +2,18 @@
 // Kommer en bit inte fram (inget nät) svarar takt() null, och då spelar ljud.js banans vanliga musik i stället.
 const KANT = .15, TONA = .06;
 export function inspelning() {
-  const data = new Map(), klara = new Map(); let nu = null, start = 0, igang = false, behall = false, miss = false, fran = null;
+  const data = new Map(), klara = new Map(), redo = new Map() /* första biten av en låt som snart ska ta över */; let nu = null, start = 0, igang = false, behall = false, miss = false, fran = null;
   const hamtaFil = u => { if (!data.has(u)) data.set(u, fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.arrayBuffer(); }).catch(() => { data.delete(u); miss = true; return null; })); return data.get(u); };
   const url = (I, c, s) => `${I.mapp}/${c}${s}.m4a?v=${I.v}`;
-  const packaUpp = (A, I, c) => { const k = I.mapp + c; if (klara.has(k) && klara.get(k).A === A) return; const P = { A, b: null }; klara.set(k, P); Promise.all(['g', 'm'].map(async s => { const d = await hamtaFil(url(I, c, s)); return d && A.decodeAudioData(d.slice(0)); })).then(([g, m]) => { if (g && m) P.b = { g, m }; else klara.delete(k); }).catch(() => klara.delete(k)); };
+  const packaUpp = (A, I, c) => { const k = I.mapp + c; if (klara.has(k) && klara.get(k).A === A) return; const V = redo.get(k); if (V?.b && V.A === A) { klara.set(k, V); return; } const P = { A, b: null }; klara.set(k, P); Promise.all(['g', 'm'].map(async s => { const d = await hamtaFil(url(I, c, s)); return d && A.decodeAudioData(d.slice(0)); })).then(([g, m]) => { if (g && m) P.b = { g, m }; else klara.delete(k); }).catch(() => klara.delete(k)); };
   const slut = (n, t, sek) => { if (!n) return; for (const q of n.k) { q.v.gain.cancelScheduledValues(t); q.v.gain.setValueAtTime(q.niva, t); q.v.gain.linearRampToValueAtTime(0, t + sek); try { q.s.stop(t + sek + .02); } catch {} } };
   return {
     /** Spelar inspelningen just nu? */
     get pa() { return igang; },
     /** Hämtar de första bitarna så snart banan är vald */
-    hamta(A, I) { miss = false; fran = null; if (!I || location.protocol === 'file:') return; for (const c of [0, 1]) { if (A) packaUpp(A, I, c); else for (const s of ['g', 'm']) hamtaFil(url(I, c, s)); } },
+    hamta(A, I) { miss = false; fran = null; if (!I || location.protocol === 'file:') return; for (const c of [0, 1]) { if (A) packaUpp(A, I, c); else for (const s of ['g', 'm']) hamtaFil(url(I, c, s)); } redo.clear(); },
+    /** Packar upp början av nästa låt i förväg, så att den kan ta över utan paus. Får ropas varje bild */
+    varm(A, I) { if (!A || !I || location.protocol === 'file:') return; const k = I.mapp + 0; if (redo.get(k)?.A === A) return; const P = { A, b: null }; redo.clear(); redo.set(k, P); Promise.all(['g', 'm'].map(s => fetch(url(I, 0, s)).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(d => A.decodeAudioData(d)))).then(([g, m]) => { P.b = { g, m }; }).catch(() => {}); },
     /** Bara för provet: väntar in alla bitar och behåller dem */
     async alla(A, I) { behall = true; for (let c = 0; c < I.ch.length / (I.bit || 4); c++) { packaUpp(A, I, c); const k = I.mapp + c; for (let v = 0; v < 400 && !klara.get(k)?.b; v++) await new Promise(r => setTimeout(r, 25)); } },
     /** Är låten på väg? Efter tolv sekunder, eller om nätet är borta, får banans vanliga musik ta över */

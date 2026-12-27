@@ -350,7 +350,7 @@ Värld 1, bana 4 (`src/cykel.js`), från Hyllie till Värnhem: först till fots 
 
 ## Konserten
 
-Värld 2, bana 6 (`src/konsert.js`). Varje studs landar på ett taktslag i låten `konsert`. `takt()` på banan ger spelaren musikens klocka, så att hoppen håller takten även om bilden hackar.
+Värld 2, bana 6 (`src/konsert.js`). Varje studs landar på ett taktslag i låten `konsert` (inspelad, se Inspelad musik). `takt()` på banan ger spelaren musikens klocka, så att hoppen håller takten även om bilden hackar.
 
 ## Drömlandets karta
 
@@ -538,9 +538,23 @@ Målet är Oris känsla: riktiga instrument, en ensam melodi, mycket sal och en 
 - **I spelet:** `src/inspelad.js` spelar två spår (`g` = matta, bas och slag, `m` = melodin) i bitar om fyra takter ur `musik/<bana>/`. Bara två bitar ligger uppackade åt gången, för telefonens minne. Raden `insp` i `src/musik.js` säger mapp, version (`v`, höj den när ljudet ändras), styrka och taktens ackord, så att mynt och kombor spelar rätt toner. Lugn, jakt och befriad tonar spåren (`LAGEN_I` i `src/ljud.js`).
 - `verktyg/musik/mansjo.py` är Månsjöns låt (76 slag i minuten, F-dur): ytan, under ytan, upp genom ytan, lugnt vatten. Den börjar med samma steg uppåt som skogens låt. Den går i halva banans tempo, så en takt i låten är två i spelet (`bit: 8`). Under ytan blir melodin dov och får mer sal (`vatten` i `src/ljud.js`). Efter jättemaneten fortsätter låten i den lugna delen (`efter`).
 - `verktyg/musik/klockgrotta.py` är Klockgrottans låt (76 slag i minuten, a-moll som banans klockor): ensamma klockor och piano, och en kör när grottan lyser upp. Klockorna och kören räknas fram.
+- `verktyg/musik/lat.py` är det som låtarna från Molnriket och framåt har gemensamt: ackord med namn (`'G D/F# Em'`), melodier som text (`'D5:1 G5:1 A5:2 | ...'`), kraft per del och slagverk. En ny låt är en lista med delar, melodierna och en slinga som lägger ut kompet. `kolla()` varnar för långa toner utanför ackordet, och raden `ch:` som skrivs ut klistras in i `insp` (med `bit: 8` står varje ackord två gånger).
+
+| Låt | Tonart och tempo | Idé |
+|---|---|---|
+| `molnriket.py` | G-dur, 104 | Harpan är vinden, flöjten är flickorna. Efter molnfärden fortsätter den i den lugna delen (`efter`) |
+| `svamptrippen.py` | e-moll, 92 | Gungar i trioler: kalimba, fagott på tå, klarinett. Mjuk och lite tokig, aldrig läskig |
+| `dimdjungel.py` | e-moll, 58 (`bit: 8`) | Handtrummor och trä, flöjten ropar och okarinan svarar långt bort |
+| `ljustrad.py` | F-dur, 65 (`bit: 8`) | Klättrar uppåt i varje takt, kör i kronan |
+| `mansjois.py` | g-moll, 92 | Månsjöns egen melodi i moll, som vals på speldosa och vinglas |
+| `konsert.py` | G-dur, 140 | Hela orkestern som ett band. Bastrumman ligger på varje slag, för studsarna landar där |
+| `konsert.py 2` | C-dur, 140 | Extranumret, blåset tar över. `ljud.varm('konsert2')` packar upp början i förväg så att bytet inte får någon paus |
+
+- Alla börjar med samma steg uppåt (kvint, grundton, nia), så att drömvärlden hör ihop.
+- Banans tempo (`bpm`) får inte ändras på Konserten, för hoppen räknas efter det.
 - Ägaren vill inte behöva lyssna igenom varje låt i förväg: mät, prova och lägg upp.
 - Kommer musiken inte fram (inget nät, eller spelet öppnat som fil) spelas banans gamla musik.
-- Prov: `node test/kor.mjs inspelad lysskog` och `mansjo`.
+- Prov: `node test/kor.mjs inspelad <bana>` (också `konsert2`) mäter styrka, skarvar, att låten startar i spelet och att den kommer tillbaka efter ljudbytet på iPhone.
 
 ## Drömbanornas känsla
 

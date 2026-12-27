@@ -9,8 +9,8 @@ const tema = o => ({ steg: 16, sving: 0, ...o, a: { ch: ack(o.a[0]), mel: mel(o.
 export const MUSIK = {
   // Månsjöns inspelade låt (verktyg/musik/mansjo.py). Den går i halva tempot, så varje takt i låten är två här (bit: 8). Reserven är vaggvisan med harpa, spelad av sjoTakt i ljud.js
   mansjo: { insp: { mapp: 'musik/mansjo', v: 1, niva: 1.7, bit: 8, efter: 56, vatten: 1, ch: ack('0 0 9m 9m 0 0 5 5 0 0 7 7 9m 9m 5 5 0 0 5 5 2m 2m 7 7 9m 9m 5 5 0 0 7 7 2m 2m 9m 9m 5 5 7 7 5 5 7 7 4m 4m 9m 9m 5 5 0 0 2m 2m 7 7 0 0 5 5 9m 9m 7 7 0 0 7 7 9m 9m 5 5 0 0 5 5 2m 2m 7 7') }, sjo: 1, rot: 41, bpm: 152, steg: 16 },
-  // Frusna Månsjön: speldosa över en lätt skridskovals i tre (tolv steg), med is i klockorna. Trummorna kommer först i jakten
-  mansjois: tema({ bpm: 92, steg: 12, rot: 43, sving: 0, lead: ['klocka', 'flojt'], pad: 'strak', bas: 'x--x--5--7--', k: 'x-----x-----', s: '---o-----o--', h: '--x--x--x--x', p: 'x--x--x--x--', arp: 1, rum: .5,
+  // Frusna Månsjön (inspelad: verktyg/musik/mansjois.py): speldosa över en lätt skridskovals i tre (tolv steg), med is i klockorna. Trummorna kommer först i jakten
+  mansjois: tema({ insp: { mapp: 'musik/mansjois', v: 1, niva: 1.85, ch: ack('0m 8 0m 8 0m 7m 8 3 5m 0m 8 7 8 10 3 0m 5m 0m 8 7 0m 8 3 10 0m 8 5m 7 8 0m 8 7 0m 7m 8 3 5m 0m 8 7') }, bpm: 92, steg: 12, rot: 43, sving: 0, lead: ['klocka', 'flojt'], pad: 'strak', bas: 'x--x--5--7--', k: 'x-----x-----', s: '---o-----o--', h: '--x--x--x--x', p: 'x--x--x--x--', arp: 1, rum: .5,
     a: ['0m 8 3 7 0m 5m 7 0m', '0:31:3 3:27:2 5:26:1 6:24:5|0:27:3 3:32:3 6:36:5|0:34:3 3:31:2 5:27:1 6:31:5|0:35:3 3:31:3 6:26:5|0:31:3 3:36:2 5:39:1 6:36:5|0:36:3 3:32:3 6:29:5|0:31:3 3:35:3 6:38:5|0:36:10'],
     b: ['8 3 5m 7 8 3 7 0m', '0:39:3 3:36:3 6:32:5|0:34:3 3:39:3 6:43:5|0:41:3 3:36:3 6:32:5|0:38:3 3:35:3 6:31:5|0:36:3 3:39:3 6:44:5|0:43:3 3:39:3 6:34:5|0:38:3 3:41:3 6:35:5|0:36:10'] }),
   // Klockgrottan: nästan tyst. Djupa stråkar och enstaka plock, för melodin spelar flickorna själva på klockorna
@@ -21,11 +21,11 @@ export const MUSIK = {
     a: ['0 5 0 7 0 5 7 0', '0:24:3 4:28:2 6:31:4 12:28:2|0:29:4 6:28:2 8:26:6|0:24:3 4:28:2 6:31:4 12:33:2|0:31:8 10:26:4|0:24:3 4:28:2 6:31:4 12:28:2|0:33:4 6:31:2 8:29:6|0:26:3 4:29:3 8:31:3 12:29:2|0:28:8'],
     b: ['5 0 7 9m 5 0 7 7', '0:33:3 4:31:3 8:29:6|0:28:3 4:31:3 8:24:6|0:26:3 4:29:3 8:31:6|0:33:6 8:28:6|0:33:3 4:31:3 8:29:6|0:28:3 4:31:3 8:36:6|0:35:4 6:33:2 8:31:6|0:26:3 4:29:3 8:31:6'] }),
   // Konsertens extranummer: gitarren tar över. Samma tempo, så att studsarna fortsätter på slaget
-  konsert2: tema({ bpm: 140, rot: 48, lead: ['git', 'brass'], pad: 'orgel', bas: 'x-xxx-xxx-xxx-5-', k: 'x---x---x---x-x-', s: '----x-------x---', h: 'x-x-x-x-x-x-x-x-', c: '----x-------x---', p: '--------------x-', arp: 0, rum: .34,
+  konsert2: tema({ insp: { mapp: 'musik/konsert2', v: 1, niva: 1.5, ch: ack('0 7 9m 5 0 7 5 7 9m 5 0 7 9m 5 2m 7 0 5 9m 7 5 0 2m 7 5 7 4m 9m 5 7 0 7') }, bpm: 140, rot: 48, lead: ['git', 'brass'], pad: 'orgel', bas: 'x-xxx-xxx-xxx-5-', k: 'x---x---x---x-x-', s: '----x-------x---', h: 'x-x-x-x-x-x-x-x-', c: '----x-------x---', p: '--------------x-', arp: 0, rum: .34,
     a: ['0 0 5 5 9m 7 5 7', '0:31:3 4:28:2 6:24:6|0:31:3 4:33:2 6:31:6|0:33:3 4:29:2 6:24:6|0:33:3 4:36:2 6:33:6|0:33:2 2:33:2 4:36:4 8:33:6|0:31:2 2:31:2 4:35:4 8:31:6|0:29:4 4:33:4 8:36:6|0:35:4 6:31:2 8:26:6'],
     b: ['9m 5 0 7 9m 5 7 7', '0:36:6 8:33:6|0:36:4 6:33:2 8:29:6|0:36:6 8:31:6|0:35:4 6:31:2 8:26:6|0:33:3 4:36:3 8:40:6|0:41:4 6:36:2 8:33:6|0:38:6 8:35:6|0:35:2 4:35:2 8:35:6'] }),
-  // Konserten: glad discopop med bastrumma på varje slag, så att man hör när man ska landa
-  konsert: tema({ bpm: 140, rot: 43, lead: ['brass', 'klocka'], pad: 'orgel', bas: 'x-x-x-x-x-x-x-5-', k: 'x---x---x---x---', s: '----x-------x---', h: '--x---x---x---x-', c: '----x-------x---', p: '----------------', arp: 0, rum: .32,
+  // Konserten (inspelad: verktyg/musik/konsert.py, extranumret också): glad discopop med bastrumma på varje slag, så att man hör när man ska landa
+  konsert: tema({ insp: { mapp: 'musik/konsert', v: 1, niva: 1.5, ch: ack('0 0 9m 5 0 0 5 7 0 4m 5 7 9m 4m 5 7 9m 5 0 7 9m 5 2m 7 0 7 9m 5 0 7 5 7 5 7 9m 0 5 7 9m 7 0 7 9m 5 0 7 5 7') }, bpm: 140, rot: 43, lead: ['brass', 'klocka'], pad: 'orgel', bas: 'x-x-x-x-x-x-x-5-', k: 'x---x---x---x---', s: '----x-------x---', h: '--x---x---x---x-', c: '----x-------x---', p: '----------------', arp: 0, rum: .32,
     a: ['0 7 9m 5 0 7 5 7', '0:24:2 2:24:2 4:28:2 6:31:4 12:28:2|0:26:4 6:23:2 8:26:6|0:24:2 2:24:2 4:28:2 6:33:4 12:31:2|0:29:4 6:28:2 8:24:6|0:24:2 2:24:2 4:28:2 6:31:4 12:33:2|0:35:4 6:31:2 8:26:6|0:29:3 4:33:3 8:36:6|0:35:4 6:31:2 8:26:6'],
     b: ['5 7 4m 9m 5 7 0 7', '0:33:3 4:31:2 6:29:6|0:31:3 4:29:2 6:26:6|0:31:3 4:28:3 8:23:6|0:24:3 4:28:3 8:33:6|0:33:3 4:36:3 8:33:6|0:35:3 4:31:3 8:26:6|0:36:8 10:31:4|0:35:4 4:31:4 8:26:6'] }),
   // Nöjesfältet: ett positiv som går av sig självt, busigt i moll
@@ -50,7 +50,7 @@ export const MUSIK = {
     a: ['0 0 9m 9m 5 5 7 7', '0:28:6 8:31:4 12:33:4|0:31:10|0:28:6 8:33:4 12:31:4|0:28:10|0:29:6 8:33:4 12:36:4|0:33:8 10:31:4|0:31:6 8:26:4 12:28:4|0:26:10'],
     b: ['5 7 4m 9m 5 7 0 0', '0:33:6 8:36:6|0:35:6 8:31:6|0:31:4 6:28:4 12:31:4|0:33:12|0:36:6 8:33:6|0:38:6 8:35:6|0:36:14|0:31:4 6:28:8'] }),
   // Dimdjungeln: handtrummor med små förskjutningar, trämarimba och en flöjt som svarar långt borta
-  dimdjungel: tema({ bpm: 116, rot: 40, sving: .10, lead: ['flojt', 'marimba'], pad: 'cello', plockar: [3, 6, 11, 14], bas: 'x--x--x---x--5--', k: 'x--x--x---x-x---', s: '----x-------x--x', h: 'x-xx-xx-x-xx-xx-', p: 'x--x---x--x---x-', arp: 0, rum: .46,
+  dimdjungel: tema({ insp: { mapp: 'musik/dimdjungel', v: 1, niva: 2, bit: 8, ch: ack('0m 0m 0m 0m 10 10 0m 0m 0m 0m 3 3 10 10 5m 5m 8 8 3 3 10 10 0m 0m 8 8 10 10 0m 0m 7m 7m 8 8 3 3 5m 5m 10 10 0m 0m 8 8 3 3 10 10 0m 0m 8 8 5m 5m 7 7 0m 0m 10 10 8 8 10 10') }, bpm: 116, rot: 40, sving: .10, lead: ['flojt', 'marimba'], pad: 'cello', plockar: [3, 6, 11, 14], bas: 'x--x--x---x--5--', k: 'x--x--x---x-x---', s: '----x-------x--x', h: 'x-xx-xx-x-xx-xx-', p: 'x--x---x--x---x-', arp: 0, rum: .46,
     a: ['0m 0m 10 10 8 8 10 0m', '0:36:6 8:39:3 12:41:4|0:43:8 10:41:3|0:38:6 8:41:3 12:43:4|0:46:9|0:48:4 6:46:2 8:43:6|0:39:4 6:41:2 8:43:6|0:41:6 8:38:6|0:36:12'],
     b: ['3 10 8 8 3 10 5m 0m', '0:43:4 6:46:4 12:48:4|0:50:6 8:46:6|0:48:4 6:46:2 8:43:6|0:39:9|0:43:4 6:46:4 12:48:4|0:53:6 8:50:6|0:48:4 6:44:4 12:41:4|0:43:4 6:41:2 8:36:8'] }),
   // Mörkskogen: smygande trummor i moll och en flöjtlik klocka
@@ -98,11 +98,11 @@ export const MUSIK = {
     a: ['0m7 8 3 10 0m7 8 3 10', '0:19:2 2:22:2 4:24:3 8:22:2 10:19:4|0:20:3 4:24:3 8:27:6|0:22:2 2:24:2 4:27:3 8:24:2 10:22:4|0:22:3 4:26:3 8:29:6|0:19:2 2:22:2 4:24:3 8:27:2 10:24:4|0:27:3 4:24:3 8:20:6|0:27:2 2:24:2 4:22:3 8:19:2 10:22:4|0:29:3 4:26:3 8:22:6'],
     b: ['5m 0m7 8 7 5m 0m7 8 7', '0:29:3 4:27:2 6:24:6|0:22:2 2:24:2 4:19:6|0:24:3 4:27:3 8:32:6|0:31:4 4:26:4 8:23:6|0:32:3 4:29:2 6:24:6|0:27:2 2:24:2 4:22:6|0:32:3 4:27:3 8:24:6|0:23:4 4:26:4 8:31:6'] }),
   // Svamptrippen: sävligt och gungande, marimba och flöjt som slingrar sig
-  svamptrippen: tema({ bpm: 92, rot: 40, sving: .16, lead: ['marimba', 'flojt'], pad: 'orgel', ostinat: [0, -1, -1, 2, -1, 3, -1, 1, 0, -1, 2, -1, 4, -1, 3, -1], bas: 'x---o-x---5-x-o-', k: 'x-------x--o----', s: '----------------', h: '--x---x---x--ox-', p: 'x-----o---x-----', arp: 0, rum: .5,
+  svamptrippen: tema({ insp: { mapp: 'musik/svamptrippen', v: 1, niva: 1.85, ch: ack('0m 5 0m 5 0m 5 8 3 0m 5 8 7 5m 0m 1 8 5m 0m 1 7 8 3 5 0m 8 3 5m 7 0m 1 0m 1 0m 5 8 3 0m 5 8 7') }, bpm: 92, rot: 40, sving: .16, lead: ['marimba', 'flojt'], pad: 'orgel', ostinat: [0, -1, -1, 2, -1, 3, -1, 1, 0, -1, 2, -1, 4, -1, 3, -1], bas: 'x---o-x---5-x-o-', k: 'x-------x--o----', s: '----------------', h: '--x---x---x--ox-', p: 'x-----o---x-----', arp: 0, rum: .5,
     a: ['0m7 1 0m7 10 0m7 1 8 7', '0:19:3 3:22:3 6:24:4 12:22:2|0:25:6 6:20:4 12:17:4|2:19:2 4:22:2 8:27:6|0:26:4 6:22:4 12:17:2|0:19:3 3:24:3 6:27:4 12:24:2|0:25:8 10:29:4|0:27:4 4:24:4 8:20:8|0:23:12'],
     b: ['5m 0m7 1 0m7 5m 10 1 7', '0:24:6 6:29:6|0:27:4 6:22:6|0:25:4 4:29:4 8:32:8|0:31:12|0:29:4 4:24:4 8:20:8|0:26:6 8:22:8|0:25:4 4:20:4 8:17:8|0:19:4 4:23:4 8:26:8'] }),
   // Molnriket: ljus och luftig, flöjt och vissling över rullande plock
-  molnriket: tema({ bpm: 104, rot: 43, lead: ['flojt', 'vissla'], pad: 'strak', ostinat: [0, -1, 2, 1, 3, -1, 2, 1, 0, -1, 2, 1, 3, 2, 1, -1], bas: 'x-----x-----5---', k: 'x-------x-------', s: '----------------', h: '--o---o---o---o-', p: '----------------', arp: 0, rum: .42,
+  molnriket: tema({ insp: { mapp: 'musik/molnriket', v: 1, niva: 1.75, efter: 36, ch: ack('0 5 0 5 0 7 9m 5 0 5 2m 7 9m 5 0 7 9m 5 2m 7s 5 7 4m 9m 5 0 2m 7 5 0 7 9m 5 0 2m 7 0 5 9m 7 0 7 9m 5 0 5 2m 7') }, bpm: 104, rot: 43, lead: ['flojt', 'vissla'], pad: 'strak', ostinat: [0, -1, 2, 1, 3, -1, 2, 1, 0, -1, 2, 1, 3, 2, 1, -1], bas: 'x-----x-----5---', k: 'x-------x-------', s: '----------------', h: '--o---o---o---o-', p: '----------------', arp: 0, rum: .42,
     a: ['0 5 0 7 9m 5 7s 7', '0:16:4 4:19:4 8:24:8|0:21:6 6:17:2 8:21:8|0:16:4 4:19:4 8:28:6 14:26:2|0:26:8 8:23:8|0:24:4 4:28:4 8:24:4 12:21:4|0:21:4 4:24:4 8:29:8|0:26:6 6:24:2 8:19:8|0:23:12'],
     b: ['5 7 4m 9m 5 0 2m 7', '0:29:6 6:28:2 8:24:8|0:26:6 6:23:2 8:19:8|0:28:4 4:31:4 8:28:8|0:24:12 12:26:4|0:29:4 4:33:4 8:29:8|0:28:8 8:24:8|0:26:4 4:29:4 8:26:8|0:23:4 4:26:4 8:31:8'] }),
   // Skolgården: kampglad och solig, bleckblås över rullande bas
@@ -147,7 +147,7 @@ export const MUSIK = {
     a: ['0 4m 5 5m 0 9m 5 7', '0:19:8 8:23:8|0:23:6 6:19:2 8:16:8|0:21:8 8:24:8|0:20:12 12:17:4|0:19:4 4:24:4 8:28:8|0:24:8 8:21:8|0:24:4 4:21:4 8:17:8|0:19:12'],
     b: ['9m 5 0 7 9m 5 2m 7s', '0:24:10 10:28:6|0:29:8 8:24:8|0:28:6 6:26:2 8:24:8|0:26:12|0:28:8 8:31:8|0:33:10 10:29:6|0:29:8 8:26:8|0:31:14'] }),
   // Jätteträdet: skuttig äventyrslek med vissling
-  ljustrad: tema({ bpm: 130, rot: 41, sving: .18, lead: ['vissla', 'marimba'], pad: 'strak', bas: 'x--5--o-x-5-o-5-', k: 'x-------x-----o-', s: '----x-------x---', h: 'x-x-x-xxx-x-x-xx', p: '----------------', c: '------------x---', arp: 0,
+  ljustrad: tema({ insp: { mapp: 'musik/ljustrad', v: 1, niva: 2, bit: 8, ch: ack('0 0 5 5 0 0 7 7 0 0 4m 4m 5 5 0 0 9m 9m 5 5 2m 2m 7 7 9m 9m 4m 4m 5 5 0 0 2m 2m 9m 9m 10 10 7 7 0 0 5 5 9m 9m 7 7 5 5 0 0 2m 2m 7 7 8 8 10 10 0 0 7 7 0 0 4m 4m 5 5 0 0 9m 9m 5 5 2m 2m 7 7') }, bpm: 130, rot: 41, sving: .18, lead: ['vissla', 'marimba'], pad: 'strak', bas: 'x--5--o-x-5-o-5-', k: 'x-------x-----o-', s: '----x-------x---', h: 'x-x-x-xxx-x-x-xx', p: '----------------', c: '------------x---', arp: 0,
     a: ['0 5 0 7 9m 5 7 0', '0:16:2 2:19:2 4:24:4 8:23:2 10:21:2 12:19:4|0:21:4 4:17:2 6:21:2 8:24:8|0:19:2 2:16:2 4:19:4 8:24:2 10:26:2 12:28:4|0:26:6 6:23:2 8:19:8|0:28:4 4:24:4 8:21:4 12:24:4|0:29:2 2:28:2 4:26:2 6:24:2 8:21:8|0:23:2 2:26:2 4:31:4 8:29:2 10:26:2 12:23:4|0:24:12'],
     b: ['5 0 2m 7 5 4m 2m 7', '0:29:6 6:28:2 8:24:4 12:21:4|0:28:6 6:24:2 8:19:8|0:26:4 4:29:4 8:33:8|0:31:12 12:26:4|0:33:4 4:29:4 8:24:4 12:29:4|0:31:6 6:28:2 8:23:8|0:29:4 4:26:4 8:21:4 12:26:4|0:23:4 4:26:4 8:31:8'] }),
   // Kartan: lugnt äventyr, flöjt över plockad gitarr
