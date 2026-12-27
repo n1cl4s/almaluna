@@ -98,12 +98,12 @@ export function konserten(scen) {
         if (Array.isArray(n.extra)) for (const o of n.extra) o.scale.setScalar(1 + .07 * slag + .16 * n.bl); else if (n.extra?.isGroup) { n.extra.rotation.z = .30 * n.bl * sin(t * 26) + .03 * sin(t * 2 + n.x); n.extra.rotation.x = .16 * n.bl * cos(t * 22); } else if (n === DIS || n === STJA) n.extra.rotation.y = t * .7; else if (n.extra) { n.extra.rotation.z = .12 * sin(pos * PI / 2 + n.x); n.extra.position.y = n.y - .9 + .10 * abs(sin(pos * PI)); } }
       for (const n of TA) if (n.slog) { n.slog = 0; L0.value.set(n.x, 0); logg.push([n.x, pos, P.kedja]); q.ljud.vid(n.x).klockton(n.skala, .75); q.P.gnistor(n.x, .6, 8, NEON[floor(n.x) % 6], 4); }
       for (const h of HAV) { if (h.dv > 3) { h.dv = 0; q.ljud.heja?.(); } h.dip = 0; }
-      const niv = P.kedja >= 12 ? 3 : P.kedja >= 8 ? 2 : P.kedja >= 4 ? 1 : 0; if (niv > sistT) { q.ljud.heja?.(); q.P.konfetti(P.x + 2, P.y + 2.5, 26 * niv); } sistT = niv; hej += dt;
-      if (P.x > 219 && !fest) { fest = 1; q.P.konfetti(222, 7, 120); q.P.konfetti(216, 6, 80); q.ljud.heja?.(); }
+      const niv = P.kedja >= 12 ? 3 : P.kedja >= 8 ? 2 : P.kedja >= 4 ? 1 : 0; if (niv > sistT) { q.ljud.heja?.(); } sistT = niv; hej += dt;
+      if (P.x > 219 && !fest) { fest = 1; q.ljud.heja?.(); }
       // publiken ropar in dem: ny låt och nya färger
       if (q.spelar && !extra && P.x > EXTRA - 60) q.ljud.varm?.('konsert2');
-      if (q.spelar && P.x > EXTRA && !extra) { extra = .001; V0.value = 1; q.ljud.tema('konsert2'); q.ljud.heja?.(); for (const x of [-6, 0, 6]) q.P.konfetti(P.x + x, 7, 50); } if (extra) extra += dt;
-      if (P.x > FINAL && fest < 2) { fest = 2; q.skak(.4); q.poang(1000); q.ljud.heja?.(); for (const x of [418, 426, 434]) q.P.konfetti(x, 7, 80); }
+      if (q.spelar && P.x > EXTRA && !extra) { extra = .001; V0.value = 1; q.ljud.tema('konsert2'); q.ljud.heja?.(); } if (extra) extra += dt;
+      if (P.x > FINAL && fest < 2) { fest = 2; q.skak(.4); q.poang(1000); q.ljud.heja?.(); }
       // eldfontäner på slaget vid trappan och finalen
       if (P.x > 386) { if (floor(pos) !== eld) { eld = floor(pos); if (eld % 2 === 0) for (const x of [388.4, 408, 425, 435]) if (abs(x - q.kx) < 22) for (let i = 0; i < 16; i++) q.P.ny({ x: x + (Math.random() - .5) * .3, y: .1, z: -2.6, vx: (Math.random() - .5) * 1.2, vy: 7 + Math.random() * 5, g: 9, dr: .6, s: .30, vs: -.15, a: .9, T: .8, k: 1, f: i % 3 ? '#ffb03a' : '#ff5a8a' }); } } } });
 }

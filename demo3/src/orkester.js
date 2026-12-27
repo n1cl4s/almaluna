@@ -108,6 +108,6 @@ export function godisorkestern(scen) {
       if (!P.styr && q.spelar && P.y < 1 && P.vy < 1 && abs(P.x - RADD) < 1.9) { Object.assign(P, { mark: false, p: null, vy: 23.4, vx: 5.6, dir: 1, sikte: null, trygg: RADD - 4 }); q.ljud.puka?.(1.5); q.P.gnistor(P.x, .6, 26, GUL, 8); q.skak(.3); }
       if (P.rutsch && P.p) { const i = floor((P.x - KANA[0]) / 1.25); if (i !== sistKana) { sistKana = i; q.ljud.vid(P.x).harpton?.(11 - floor((P.x - KANA[0]) / (KANA[1] - KANA[0]) * 9) + (i % 3), .55); } if (random() < dt * 30) q.P.ny({ x: P.x - .3, y: P.y + .1, z: .3, vx: -2, vy: 1.5, g: 5, dr: .8, s: .12, a: 1, T: .5, f: FARG[floor(random() * 6)] }); }
       // sista slaget på tårttrumman: hela orkestern jublar och fyrverkeriet börjar
-      if (!klar && STOR.tr && q.spelar) { klar = 1; q.poang(1000); q.skak(.4); q.ljud.klockton(0, .8, 1); q.ljud.heja?.(); for (const x of [FINAL - 6, FINAL + 2, FINAL + 10]) q.P.konfetti(x, 7, 70); }
+      if (!klar && STOR.tr && q.spelar) { klar = 1; q.poang(1000); q.skak(.4); q.ljud.klockton(0, .8, 1); q.ljud.heja?.(); }
       if (klar && (hopp -= dt) < 0) { hopp = 2 * S; fyr++; const X = q.kx - 9 + (fyr * 7.3 % 18), Y = 8 + (fyr * 3.1 % 5), f = FARG[fyr % 6]; for (let i = 0; i < 36; i++) { const a = i / 36 * 6.283, w = (6 + random()) * (i % 2 ? 1 : .55); q.P.ny({ x: X, y: Y, z: -14, vx: cos(a) * w, vy: sin(a) * w, g: 3.2, dr: 1.5, s: .42, a: 1, T: 1.5, f: i % 2 ? f : VIT }); } } } });
 }
