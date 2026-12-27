@@ -90,7 +90,7 @@ export function bakverken(scen) {
   const puff = (x, y, n, f, k = 1) => { for (let i = 0; i < n; i++) { const a = random() * 6.283; c?.P.ny({ x: x + cos(a) * .6, y: y + random() * .2, z: .4 + random() * .6, vx: cos(a) * 3.4 * k, vy: 2 + random() * 3.4 * k, g: 9, dr: .8, s: .16 + random() * .22, a: 1, T: .7, f }); } };
   const hyllaFore = x => HYLLOR.filter(q => q[0] + 1 < x).at(-1) || [2, 18, 0];
   U.takt = () => { const u = pos - floor(pos); return [(1 - u) * S - .045, S]; };
-  return Object.assign(U, { rytm: true, torn: true, nu: () => pos, hogt: true, fron: false, golvF: '#ffe8d0', studsvag, minK: 3.5, maxK: SLUT + 2, slut: X1 + 58, maxX: SLUT + 12, NODER, HYLLOR, PLAT, grad: () => C, lugn: () => false, oro: () => jakt === 1 || strid() ? .7 : 0, sjunger() {}, inne: () => true,
+  return Object.assign(U, { rytm: true, torn: true, nu: () => pos, hogt: true, fron: false, golvF: '#ffe8d0', studsvag, minK: 3.5, maxK: SLUT + 2, slut: X1 + 58, maxX: SLUT + 12, NODER, HYLLOR, PLAT, grad: () => C, ytaVid: x => x > 20.3 && x < X1 + .3 ? C + .05 : undefined, lugn: () => false, oro: () => jakt === 1 || strid() ? .7 : 0, sjunger() {}, inne: () => true,
     ljus: () => { const h = uH.value; return { sol: HIMMEL.bakverk.styrka, fyll: .58, env: .55, solF: SF.copy(S1).lerp(S2, h), fyllF: FF, dimma: DM.copy(D1).lerp(D2, h) }; },
     vy: x => { const j = jakt === 1 ? 1 : 0, f = ss(X1 + 10, X1 + 20, x) * (1 - ss(X1 + 40, X1 + 50, x)); const B = strid() ? 1 : 0; return { d: -2.1 + .9 * j + 1.2 * f + 3.6 * B, upp: .5 + .5 * j + .9 * f + 1.5 * B }; },
     ater() { hej = langst = jakt = jT = kors = 0; C = -7; VISP.visible = false; },
