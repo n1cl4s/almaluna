@@ -99,10 +99,11 @@ Materialet (`src/figurmaterial.js`) har två nivåer. Telefonen får mjukt ljus 
 
 ## Rörelsekänsla och prov
 
+- **Banor som är vakna**: har man klarat en drömbana eller mardrömsbana (`VAKNA` i `src/main.js`) är den ljusare och klarare nästa gång, och blommorna lyser från början. Den lysande skogen och Staden upp och ner behåller sitt mörker. Prov: `node test/kor.mjs vaken mansjo`.
 - Fart: efter en rutschkana, studs eller gunga behålls extra fart i `FART` sekunder (`src/spelare.js`), och ett hopp i hög fart går lite högre.
 - Ny kombonivå: `milstolpe()` i `src/main.js` saktar tiden 0,35 s, knuffar kameran och tänder kanten. Den gör inget under en vaken boss eller ett fall.
 - Farofärg: allt som gör ont är lila och magenta i Den lysande skogen, och rött och orange i Månsjön. Inget ofarligt ska ha de färgerna.
-- Hopplogiken (`src/spelare.js`): mellan två studsar får man hoppa en gång från marken. Hoppar man två gånger i rad från marken räknas kombon in och tar slut (`frånMarken`), och det gör den också när man missar ett tryck (`miss`).
+- Hopplogiken (`src/spelare.js`): mellan två studsar får man hoppa en gång från marken. Hoppar man två gånger i rad från marken räknas kombon in och tar slut (`frånMarken`), och det gör den också när man missar ett tryck (`miss`). Ett tryck som är nästan i tid är **bra** (`BRA`): kombon lever vidare men växer inte, högst `BRARAD` gånger i rad. Sedan är det en miss.
 - Tröttheten, som i Tony Hawk 2: varje perfekt studs tar `ORK` av krafterna hos den som hoppar (`S.slit`, `S.trott`). `trotta` gör studsen lägre och upp till `KORT` meter kortare, men farten framåt är alltid densamma så att det flyter. På musikbanor (`takt`) krymper bara längden, så att studsarna landar på slaget. Tajmingen (`fonster`) krymper från `PERFEKT` mot `SMAL`. Systern vilar, så ett systerkast ger nya krafter. Svetten, flåset och den pulserande bytknappen visar det utan ord. Prov: `node test/kor.mjs kombosvar sockervadd` spelar som nybörjare, vanlig, duktig och perfekt.
 - Inget får stoppa flytet i en kombo: ingen slow motion och inget stopp vid perfekta studsar. Hjälpen att landa (`hjalp`) styr mjukt och får aldrig bromsa in ett hopp. En perfekt studs landar där den siktar, och ligger nästa studs för nära siktar den på den efter.
 - Kameran håller alltid flickorna i bild (`iBild` i `src/main.js`), även när Luna svävar högt. Prov: `node test/kor.mjs ibild skolgard`.
@@ -568,7 +569,8 @@ Målet är Oris känsla: riktiga instrument, en ensam melodi, mycket sal och en 
 - Alla börjar med samma steg uppåt (kvint, grundton, nia), så att drömvärlden hör ihop.
 - Banans tempo (`bpm`) får inte ändras på Konserten, för hoppen räknas efter det.
 - Ägaren vill inte behöva lyssna igenom varje låt i förväg: mät, prova och lägg upp.
-- Kommer musiken inte fram (inget nät, eller spelet öppnat som fil) spelas banans gamla musik.
+- **Aldrig synt ovanpå en inspelad låt** (ägarens önskan). Jakten får bara trummor (`jaktLager`), och kombo, rus och befriad lägger inga egna toner.
+- Har låten aldrig börjat efter tolv sekunder (inget nät, eller spelet öppnat som fil) spelas banans gamla musik. Har den börjat en gång byts den aldrig ut: kommer en bit sent är det tyst tills den är framme (`spelat` i `src/inspelad.js`).
 - Prov: `node test/kor.mjs inspelad <bana>` (också `konsert2`) mäter styrka, skarvar, att låten startar i spelet och att den kommer tillbaka efter ljudbytet på iPhone.
 
 ## Drömbanornas känsla

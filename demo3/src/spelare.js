@@ -11,7 +11,10 @@ const FART = 1.2; // så länge behåller man extra fart efter en rutschkana, en
 const MAGNET = 2.0, VILA = .9; // hur fort farten rättas mot nästa studs, och hur länge man får stå på marken innan kombon räknas in
 const ANSATS = 2.8; // meter att springa på innan kanten, efter ett fall
 export const PERFEKT = .16; // så här många sekunder före eller efter nedslaget räknas trycket som perfekt
-const SMAL = .045, SVAR = 5.5;
+const SMAL = .050, SVAR = 5.5;
+// Nästan i tid är "bra": kombon lever vidare men växer inte, och studsen är en vanlig studs. BRA är hur många sekunder utanför det perfekta som räknas, och BRARAD hur många bra i rad kombon tål.
+// Efter det är det en miss, som räknar in kombon. TUMME: på pekskärm kommer trycket fram lite sent, så där får det vara det
+const BRA = .07, BRARAD = 2, TUMME = typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches ? .02 : 0;
 // Tröttheten, som i Tony Hawk 2: varje perfekt studs tar på krafterna hos den som hoppar, och hoppen blir kortare. Systern vilar så länge, så ett systerkast ger nya krafter.
 // KORT är hur många meter för kort den tröttaste studsen blir, ORK vad en studs kostar, VILAR vad den andra får tillbaka per studs, och HAMTA hur många sekunder det tar att hämta sig när kombon är slut.
 const LAGST = .93; // hoppets fart när benen är som tröttast: 14 % lägre hopp
@@ -20,13 +23,17 @@ const ORK = .1, VILAR = .035, HAMTA = 2.2, KORT = 2.2, FRISK = .2;
 // GREPP hur mycket för lågt och hur långt utanför kanten hon får vara, VANTA hur länge hon hänger innan hon kan klättra och KLATTRA hur lång tid det tar
 const KROPP = 1.58, GREPP = [.26, 1.5, .42], VANTA = .26, KLATTRA = .54, NER = .46;
 export class Spelare {
-  constructor(bana, h) { this.b = bana; this.h = h; this.vem = 'alma'; Object.assign(this, { x: .35, y: bana.mark(.35), vx: 0, vy: 0, dir: 1, mark: true, p: null, kant: 0, buf: 0, hall: false, glid: false, kryp: false, rutsch: false, broms: 0, volt: 0, voltT: 0, snurr: 0, dod: 0, trygg: .35, steg: 0, klar: false, hojd: 0, kedja: 0, sedanLand: 9, sedanStuds: 9, studsV: 0, sedanTryck: 9, spam: false, sikte: null, topp: 0, vilat: 0, markhopp: 0, slit: { alma: 0, luna: 0 } }); }
+  constructor(bana, h) { this.b = bana; this.h = h; this.vem = 'alma'; Object.assign(this, { x: .35, y: bana.mark(.35), vx: 0, vy: 0, dir: 1, mark: true, p: null, kant: 0, buf: 0, hall: false, glid: false, kryp: false, rutsch: false, broms: 0, volt: 0, voltT: 0, snurr: 0, dod: 0, trygg: .35, steg: 0, klar: false, hojd: 0, kedja: 0, sedanLand: 9, sedanStuds: 9, studsV: 0, sedanTryck: 9, spam: false, sikte: null, topp: 0, vilat: 0, markhopp: 0, braRad: 0, slit: { alma: 0, luna: 0 } }); }
   get g() { return this.b.spanst || STD; }
   // hur trött den som hoppar är: 0 de första studsarna, 1 när benen är helt slut
   get trott() { const u = clamp((this.slit[this.vem] - FRISK) / (1 - FRISK)); return u * u * (3 - 2 * u) * .5 + u * .5; }
   get buffert() { return this.b.rytm ? .22 : .16; }
   // Som i Tony Hawk: ju längre kombo, desto snävare tajming. Fönstret krymper mot SMAL, fortast i början: efter SVAR studsar är två tredjedelar av vägen gången
   get fonster() { return this.snall ? .30 : SMAL + (PERFEKT - SMAL) * Math.exp(-this.kedja / SVAR); }
+  // samma sak efter nedslaget
+  get sent() { return this.fonster + TUMME; }
+  // nästan i tid. Ger false när kombon redan har räddats så många gånger den tål
+  bra() { if (this.spam || this.kedja && this.braRad >= BRARAD) return false; if (this.kedja) this.braRad++; this.sedanStuds = 9; this.h.bra?.(this, this.kedja); return true; }
   // perfekt timing: hopp precis vid nedslaget. Varje i rad ger lite högre hopp (bara på banor med rytm)
   itid() { return !!this.b.rytm && !this.spam && this.buf > 0 && this.buffert - this.buf <= this.fonster; }
   // simma under ytan: hon dyker ner med farten hon hade, vänder mjukt och glider sedan i långa vågor en bit under ytan. Hopp nära ytan tar henne ut igen
@@ -38,11 +45,11 @@ export class Spelare {
   dyksteg(dt, v) { const f = abs(this.vx), bo = this.b.mark(this.x) + .30; this.simF = (this.simF || 0) + dt * (1.6 + f * .52); const mal = v.y - 1.62 + (.05 + .035 * min(5, f)) * sin(this.simF); this.simV = (this.simV || 0) + ((mal - this.y) * 19 - (this.simV || 0) * 4.6) * dt; this.y += this.simV * dt; if (this.y < bo) { this.y = bo; this.simV = max(0, this.simV); }
     this.lutar = (this.lutar || 0) + (clamp(atan2(this.simV, max(1.5, f)), -1.15, .8) - (this.lutar || 0)) * (1 - exp(-9 * dt)); this.vrid = 0; Object.assign(this, { vy: 0, p: null, hoppat: false, voltT: 0, glid: false, kryp: false }); }
   /** namn och bas: vad tricket heter och är värt, se poang.js. Utan namn är det en vanlig studs, bas 0 är inget trick alls */
-  perfekt(namn, bas) { const ny = ++this.kedja > this.topp; if (ny) this.topp = this.kedja; const a = this.vem === 'alma' ? 'luna' : 'alma'; this.slit[this.vem] = min(1, this.slit[this.vem] + ORK); this.slit[a] = max(0, this.slit[a] - VILAR); this.sikta(true); this.h.perfekt?.(this, this.kedja, ny, namn, bas); }
+  perfekt(namn, bas) { this.braRad = 0; const ny = ++this.kedja > this.topp; if (ny) this.topp = this.kedja; const a = this.vem === 'alma' ? 'luna' : 'alma'; this.slit[this.vem] = min(1, this.slit[this.vem] + ORK); this.slit[a] = max(0, this.slit[a] - VILAR); this.sikta(true); this.h.perfekt?.(this, this.kedja, ny, namn, bas); }
   // kombon är slut och räknas in, som när man landar ett trick
-  inkassera() { const n = this.topp; this.topp = this.kedja = 0; if (n) this.h.inkassera?.(this, n); }
+  inkassera() { const n = this.topp; this.topp = this.kedja = this.braRad = 0; if (n) this.h.inkassera?.(this, n); }
   // kombon tappas: man ramlade innan den landade
-  tappa() { this.topp = this.kedja = 0; }
+  tappa() { this.topp = this.kedja = this.braRad = 0; }
   // studsvägen: sikta på nästa studshinder. Perfekt studs ger rätt kraft och lite högre toppfart, men styra och träffa gör man själv
   sikta(perfekt, minst = 2) {
     this.sikte = null; const V = this.b.studsvag; if (!V || this.y > 30 && !this.b.torn || this.vx < -1) return;
@@ -77,10 +84,10 @@ export class Spelare {
   // kraften i mätaren känns i benen: höjden ändras, aldrig farten. Trötthet från kombon och låg kraft får tillsammans aldrig ta mer än LAGST
   ben(b = 1) { const k = sqrt(this.h.hojd?.(this.vem) ?? 1); return k > 1 ? b * k : max(min(b, LAGST), b * k); }
   // studsa på något som inte är en platta, till exempel en rullande boll
-  studsa(vy) { vy *= this.g.v; this.markhopp = 0; this.kastad = false; this.egenT = 0; const dyk = this.dyk; this.dyk = 0; if (dyk) { this.h.dyk?.(this, true); vy = min(vy * 1.5, max(vy, 21 * this.g.v ** .7)); } this.fartT = FART; this.studsV = vy; this.hoppY = this.y; this.sedanStuds = 0; if (this.itid()) { this.buf = 0; this.sedanStuds = 9; this.perfekt(); vy = this.sikte ? this.sikte.vy : vy * 1.08 * this.bonus(); } else { if (!this.b.takt) vy *= max(1, this.ben()); /* en vanlig studs blir högre med full kraft men aldrig lägre: då skulle man kunna fastna */ if (this.b.rytm && this.sedanTryck > this.fonster && this.sedanTryck < .45) this.h.miss?.('För tidigt!'); this.sikta(false); } this.vy = vy; }
+  studsa(vy) { vy *= this.g.v; this.markhopp = 0; this.kastad = false; this.egenT = 0; const dyk = this.dyk; this.dyk = 0; if (dyk) { this.h.dyk?.(this, true); vy = min(vy * 1.5, max(vy, 21 * this.g.v ** .7)); } this.fartT = FART; this.studsV = vy; this.hoppY = this.y; this.sedanStuds = 0; if (this.itid()) { this.buf = 0; this.sedanStuds = 9; this.perfekt(); vy = this.sikte ? this.sikte.vy : vy * 1.08 * this.bonus(); } else { if (!this.b.takt) vy *= max(1, this.ben()); /* en vanlig studs blir högre med full kraft men aldrig lägre: då skulle man kunna fastna */ if (this.b.rytm && this.sedanTryck > this.fonster && this.sedanTryck < .45 && !(this.sedanTryck <= this.fonster + BRA && this.bra())) this.h.miss?.('För tidigt!'); this.sikta(false); } this.vy = vy; }
   yta(x) { return this.b.mark(x); }
   // hamrar man på knappen räknas det inte som perfekt
-  tryck() { if (!this.mark && this.sedanStuds > this.fonster && this.sedanStuds < .4) { this.sedanStuds = 9; this.h.miss?.('För sent!'); } this.spam = this.sedanTryck < .15; this.sedanTryck = 0; this.luftT = this.mark ? 9 : 0; this.buf = this.buffert; this.hall = true; } slapp() { this.hall = false; }
+  tryck() { this.spam = this.sedanTryck < .15; if (!this.mark && this.sedanStuds > this.sent && this.sedanStuds < .4 && !(this.b.rytm && this.sedanStuds <= this.sent + BRA && this.bra())) { this.sedanStuds = 9; this.h.miss?.('För sent!'); } this.sedanTryck = 0; this.luftT = this.mark ? 9 : 0; this.buf = this.buffert; this.hall = true; } slapp() { this.hall = false; }
   // körs en gång per bild, efter att banan har flyttat sina plattformar
   folj() { const p = this.p; if (this.mark && p) { if (p.typ === 'gunga') this.x += p.vx; this.y = p.yAt(this.x); } }
   lut() { const e = .12, f = this.p ? this.p.yAt : this.b.mark; if (this.p && this.p.typ === 'gunga') return 0; return this.mark ? clamp((f(this.x + e) - f(this.x - e)) / (2 * e), -1.2, 1.2) : 0; }
@@ -167,8 +174,8 @@ export class Spelare {
     // på banor med krav: den som själv hoppat får lite hjälp att landa på nästa studs, så att ett vanligt hopp inte flyger förbi. Den som bara håller åt höger får ingen
     const hjalp = b.nat !== undefined && this.sikte && !this.sikte.perfekt && !this.mark && this.hoppat && inp > 0; if (hjalp && this.x < this.sikte.mx + .4) { const kv = max(.10, tidKvar(this.vy, this.sikte.my - this.y, this.hall, this.g)); /* hjälpen styr mjukt och bromsar aldrig in ett hopp, så att det flyter */ this.vx += (clamp((this.sikte.mx - this.x) / kv, this.g.kontakt ? 3.6 : 5.6, K.max + 1.2) - this.vx) * min(1, (this.g.kontakt ? 14 : 7) * dt); }
     // ---- hopp ----
-    this.sedanLand += dt; if (this.sedanStuds <= this.fonster && this.sedanStuds + dt > this.fonster) this.miss(); /* studsade utan att trycka i tid */ this.sedanStuds += dt; this.vilat = this.mark && !this.rutsch ? (this.vilat || 0) + dt : 0; if (!this.kedja) for (const q in this.slit) this.slit[q] = max(0, this.slit[q] - dt / HAMTA); if (this.vilat > VILA) { this.markhopp = 0; if (this.topp) this.inkassera(); }
-    if (!this.mark && this.sedanStuds < this.fonster && this.buf > this.buffert - this.fonster && this.b.rytm && !this.spam && this.vy > 0) { this.sedanStuds = 9; this.buf = 0; this.sistNod = this.nodInnan; this.perfekt(); if (this.sikte) { this.vy = this.sikte.vy; this.hoppat = true; } else this.vy += this.studsV * (1.08 * this.bonus() - 1); }
+    this.sedanLand += dt; if (this.sedanStuds <= this.sent + BRA && this.sedanStuds + dt > this.sent + BRA) this.miss(); /* studsade utan att trycka i tid */ this.sedanStuds += dt; this.vilat = this.mark && !this.rutsch ? (this.vilat || 0) + dt : 0; if (!this.kedja) for (const q in this.slit) this.slit[q] = max(0, this.slit[q] - dt / HAMTA); if (this.vilat > VILA) { this.markhopp = 0; if (this.topp) this.inkassera(); }
+    if (!this.mark && this.sedanStuds < this.sent && this.buf > this.buffert - this.sent && this.b.rytm && !this.spam && this.vy > 0) { this.sedanStuds = 9; this.buf = 0; this.sistNod = this.nodInnan; this.perfekt(); if (this.sikte) { this.vy = this.sikte.vy; this.hoppat = true; } else this.vy += this.studsV * (1.08 * this.bonus() - 1); }
     if (this.buf > 0 && this.kant > 0 && !this.kryp && !(this.rutsch && this.kedja > 0 && this.p.rutsch)) { if (this.p && (this.p.typ === 'gunga' || this.rutsch)) this.fartT = FART; const pv = this.p && this.p.typ === 'gunga' ? this.p.vx / max(this.h.dt, .004) : 0; this.vx += clamp(pv * .7, -2.5, 2.5); if (this.b.rytm && !this.frånMarken()) this.sikta(false); else if (this.sedanLand <= this.fonster && this.itid()) this.perfekt(); else if (this.b.rytm) this.sikta(false); /* ett vanligt hopp från marken håller kombon vid liv */ else this.sikte = null; this.sedanLand = 9; this.vy = this.sikte?.perfekt && this.kedja ? this.sikte.vy : K.hopp * this.g.v * (this.b.rytm ? .95 : 1) * this.ben(this.bonus()) + (this.rutsch ? 1.5 : 0) + min(1.5, max(0, abs(this.vx) - K.max) * .35) + (this.simma && this.vatten ? b.simHopp || 0 : 0); if (this.under && this.vatten) { const ner = this.vatten.y - .80 - this.y; if (ner > 0) this.vy = sqrt(this.vy * this.vy + 50 * ner); } /* djupare ner: samma höjd ovanför ytan som förr */ this.mark = false; if (this.p && this.p.dv !== undefined) this.p.dv += 1.6; this.p = null; this.kant = 0; this.buf = 0; this.hoppat = true; this.h.hopp(this); }
     // ---- i luften ----
     const vyF = this.vy; // farten före tyngden: höjden räknas på medelfarten, så att hoppen blir lika höga i 60, 90 och 120 Hz
