@@ -543,6 +543,10 @@ Två banor har en andra version. Samma plats, men något har hänt med den, och 
 
 `node test/kor.mjs forvandla` gör båda gåtorna på kartan, `mansjois mansjois` och `glassmalt glassmalt` spelar banorna med en van och en ovan robot.
 
+## Runt saker på marken
+
+Studssaker som står på marken (trummor, sköldar, muffins) springer tjejerna och Lo runt, på framsidan, i stället för rakt igenom (`src/runtom.js`). Det ändrar bara var de ritas i djupled, aldrig banan eller hoppen: hoppar man landar man på saken som vanligt. Det gäller automatiskt nya banor. En sak som man ska springa rakt på, till exempel en knapp, får `runt: false`. Prov: `node test/kor.mjs runtom`.
+
 ## Djup i världen
 
 Det man ser långt borta är platsen eller den man möter sedan, med samma former som på riktigt (`src/djup.js`). Det får aldrig skada, aldrig stå framför det man kan landa på, och ligger alltid i dis.
