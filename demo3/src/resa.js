@@ -1,6 +1,6 @@
 // Resan till Emporia: ut från skolan, till stationen, med tåget till Hyllie, över torget och in i köpcentret.
 // Allt ligger i en och samma värld (x i meter), så att ingenting behöver laddas om på vägen.
-import * as T from 'three'; import { Bygg, laga, sakMaterial, slump, gras } from './bygge.js'; import { Varld } from './delar.js'; import { TEMAN } from './teman.js'; import { storBoll } from './fran_demo.js'; import { bana as flykt } from './studsvag.js'; import { tagset, X1, X2, resan } from './taget.js'; import { arena } from './arena.js'; import { emporia as inredning } from './emporia.js';
+import * as T from 'three'; import { Bygg, laga, sakMaterial, slump, gras } from './bygge.js'; import { Varld } from './delar.js'; import { TEMAN } from './teman.js'; import { storBoll } from './fran_demo.js'; import { bana as flykt } from './studsvag.js'; import { tagset, X1, X2, resan } from './taget.js'; import { arena } from './arena.js'; import * as VK from './verklig.js'; import { emporia as inredning } from './emporia.js';
 const { sin, cos, PI, max, min, abs, floor, round, hypot, sqrt } = Math, clamp = (v, a = 0, b = 1) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 export const TUNNEL = [250, 336], TORG = 5, V = { trapp: [336, 349], dorr: 500, e1: [590, 602], e2: [690, 702], e3: [786, 798], slut: 844 }, Y1 = 5, PORT = [404.4, -19.5], INNANFOR = 480, Y2 = 10.5, Y3 = 16, Y4 = 21.5;
 // höjden man går på: rulltrapporna är raka backar
@@ -22,7 +22,7 @@ export function emporia(scen) {
   const S = { v, b, sm, mesh, scen, r, mark, laga, studs, boll, robot, NOD, studsvag, vaggar, fjadra, langt, V, Y1, Y2, Y3, Y4, STAL, MORK, VIT, GUL, ROD, BLA };
 
   // ================= 1. gatan från fotbollsplanen bort till stationen. De springer, brädorna står kvar vid planen =================
-  for (const [x, z, k, s, f] of [[-26, -9, 0, 1.4, 1], [-18, -8, 1, 1.3, 0], [-10, -9.6, 2, 1.45, 2], [-2, -8.2, 0, 1.3, 1], [5, -9.6, 1, 1.4, 0]]) v.träd(x, z, k, s, f);
+  for (const [x, z, k, s, f] of [[-26, -9, 0, 1.4, 1], [-18, -8, 1, 1.3, 0], [-10, -9.6, 2, 1.45, 2], [-3, -15.5, 0, 1.5, 1], [18.6, -9.4, 1, 1.4, 0]]) v.träd(x, z, k, s, f);
   const bank = (x, kraft = 11, f = '#c2a058') => { const B = b(x), y = mark(x); for (const q of [-.7, .7]) B.lada(.12, .5, .62, '#8d9290', 5, laga(x + q, y + .25, -.1), .03); studs(x, .62, 2.04, kraft, B2 => { for (let i = 0; i < 4; i++) B2.lada(2.0, .075, .16, f, 1, laga(0, -.04, -.28 + i * .187), .018); }, { z: -.1 }); };
   const lykta = (x, h = 3.5, z = -.1) => { const B = b(x), y = mark(x); B.ror(.055, .045, h - .2, '#4a5555', 4, laga(x, y + h / 2 - .1, z), 10).ror(.10, .10, .5, '#4a5555', 4, laga(x, y + .25, z), 10); studs(x, h, 1.24, 11.6, B2 => B2.ror(.10, .10, .12, '#4a5555', 4, laga(0, -.42, 0), 10).klot(.24, '#fff4d6', 8, laga(0, -.24, 0, 0, 0, 0, [1, .85, 1]), 2).lagg(new T.SphereGeometry(.42, 22, 8, 0, PI * 2, 0, PI / 2).scale(1, .62, 1), '#c9d0cf', 4, laga(0, -.26, 0)).ror(.42, .42, .04, '#8b9594', 4, laga(0, -.26, 0), 22), { z }); };
   // brevlåda, cykelställ och busskur på vägen till stationen
@@ -30,8 +30,11 @@ export function emporia(scen) {
   bank(9); racke(15.6);
   { const x = 22.4, B = b(x), y = 0; for (const q of [-1.7, 1.7]) for (const z of [-1.5, .7]) B.ror(.05, .05, 2.4, MORK, 4, laga(x + q, 1.2, z), 9); B.lada(3.4, 2.0, .05, '#cfe2e8', 6, laga(x, 1.25, -1.5), .01).lada(2.4, .08, .4, '#c2a058', 1, laga(x, .55, -1.2), .02); studs(x, 2.5, 3.6, 11.4, B2 => B2.lada(3.8, .12, 2.6, '#4c5a60', 4, laga(0, -.06, -.4), .04).lada(3.84, .05, 2.64, '#8fa0a6', 4, laga(0, -.10, -.4), .01)); }
   boll(30, 'boll', { l: 2 }); lykta(37); bank(43.6); racke(50); lykta(56.6);
-  for (const [x, z, k, s, f] of [[13, -7.4, 1, 1.3, 1], [27, -9.4, 0, 1.5, 2], [39, -8.6, 2, 1.3, 0], [51, -9.4, 0, 1.45, 1], [62, -10.2, 1, 1.3, 2]]) v.träd(x, z, k, s, f);
-  for (let x = 10; x < 64; x += 5) v.buske(x + r() * 2, -8.9 - r(), .8 + r() * .4, floor(r() * 3));
+  for (const [x, z, k, s, f] of [[27, -7.6, 0, 1.3, 2], [40.5, -14.6, 2, 1.5, 0], [8, -18, 0, 1.6, 1]]) v.träd(x, z, k, s, f);
+  // Vägen som den är på riktigt: parkeringen bakom stenblocken, dammen, bygget med grävmaskinen och boden, och det vita huset (src/verklig.js)
+  { const Y = (x, z) => v.markYZ(x, z), i = (fn, x, z, ...q) => VK[fn](b(x), x, Y(x, z) - .02, z, ...q); VK.parkering(b(6), -4, 16.5, Y(6, -8.2) + .02, Y(6, -14) + .06, -8.2, -14, 7); for (const [x, w] of [[-1.5, 2.8], [2.6, 2.4], [9.4, 3.0], [13.6, 2.3]]) i('stenblock', x, -7.7, w); i('pollare', 6, -7.6); VK.bil(b(3), 3.4, Y(3, -11) + .08, -11, '#39424c'); VK.bil(b(12), 12, Y(12, -10.6) + .08, -10.6, '#e9edf0', -1); i('gangskylt', 17.6, -7.4);
+    i('damm', 29.5, -9.0, 8); i('jordhog', 40.6, -10.2, 1.7); i('gravmaskin', 35.6, -11, 1.05); i('bod', 45.4, -11.6); i('vitthus', 31, -20.5, 17); i('jordhog', 48.8, -9.6, 1.1, '#9a958a'); VK.stationshus(b(54), 53.4, Y(56, -9) - .1, -10.4); for (const x of [56.6, 58.6, 60.6, 62.6]) i('stalpollare', x, -7.1); i('cykelstall', 47.6, -7.6, 1); b(60).lada(17, .12, 2.9, '#c2bfb4', 5, laga(60.2, Y(60, -8.2) + .02, -8.2, .06), .02).lada(17, .02, .5, '#5b6266', 0, laga(60.2, Y(60, -7.6) + .10, -7.6, .06), .005); }
+  for (let x = 20; x < 27; x += 3) v.buske(x + r() * 2, -8.9 - r(), .8 + r() * .4, floor(r() * 3));
 
   // ================= 2-4. stationen, tåget och Hyllie =================
   const tag = tagset(S, { TUNNEL, bank, lykta, racke });
