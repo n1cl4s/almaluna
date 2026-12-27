@@ -4,7 +4,7 @@
 const TRAFF = 34, FALL = 12, MAT = 30, HARDFALL = 25, HSTART = 2, HMAX = 3, $ = i => document.getElementById(i), BADA = ['alma', 'luna'];
 const HJ = '<svg viewBox="0 0 32 30"><use href="#hjform"/></svg>', visat = { alma: -1, luna: -1 };
 export const energi = { alma: 100, luna: 100, hjartan: { alma: HSTART, luna: HSTART }, TRAFF, FALL, MAT, HARDFALL, HSTART, HMAX,
-  rita(vem) { for (const q of BADA) { const e = $('pb-' + q), v = this[q], h = this.hjartan[q]; e.style.setProperty('--n', v + '%'); e.classList.toggle('aktiv', q === vem); e.classList.toggle('hel', q !== vem && v >= 100 && h >= HSTART); /* hos systern syns mätaren bara när hon har tappat något */ e.classList.toggle('lag', v > 0 && v <= 34); e.classList.toggle('tom', v <= 0 && h <= 0); e.setAttribute('aria-valuenow', v);
+  rita(vem) { for (const q of BADA) { const e = $('pb-' + q), v = this[q], h = this.hjartan[q]; e.style.setProperty('--n', v + '%'); e.classList.toggle('aktiv', q === vem); e.classList.toggle('lag', v > 0 && v <= 34); e.classList.toggle('tom', v <= 0 && h <= 0); e.setAttribute('aria-valuenow', v);
     if (visat[q] !== h) { const ny = visat[q] >= 0 && h > visat[q], w = e.querySelector('.hj'); visat[q] = h; w.innerHTML = Array.from({ length: Math.max(HSTART, h) }, (_, i) => `<i class="${i >= h ? 'slut' : ny && i === h - 1 ? 'ny' : ''}">${HJ}</i>`).join(''); w.setAttribute('aria-label', h + (h === 1 ? ' hjärta' : ' hjärtan')); } } },
   blink(q, k) { const e = $('pb-' + q); e.classList.remove('ont', 'gott'); void e.offsetWidth; e.classList.add(k); },
   skada(vem, n) { this[vem] = Math.max(0, this[vem] - n); this.blink(vem, 'ont'); this.rita(vem); return this[vem] > 0; },
