@@ -678,3 +678,12 @@ De sju drömbanorna och Malmö är inte ändrade. Drömbanorna är byggda som sj
 - Se på honom i studion: `LO({ fart, still, luft, vy, vrid }, [[kamera], [blick]], 1)`.
 - Han springer `NARA` framför tjejerna och stannar på en ledig plats intill (`ledig`) när de stannar. Avståndet står i `src/lo.js`.
 - Prov: `node test/kor.mjs lo skolgard`, `node test/kor.mjs hemresa skuggslottet`.
+
+## Alltid liggande på telefon
+
+iPhone låter inte en webbsida låsa skärmen. `index.html` skickar därför telefoner och plattor (pekskärm utan mus) till `ligg.html`, som visar spelet i en ram. Hålls telefonen stående vrids ramen ett kvarts varv, och spelet ser alltid en liggande skärm. Webbläsaren räknar om trycken själv.
+
+- Spelet laddas inte om när telefonen vrids. Adressen ser ut som vanligt och följer med banan.
+- Kamerahålet och hemstrecket: ramen räknar ut kanterna och ger dem till spelet som `--stop`, `--sright`, `--sbottom` och `--sleft`. Skriv `var(--stop,env(safe-area-inset-top))` i stilarna, aldrig bara `env(...)`, för den är alltid 0 inne i ramen.
+- Avbryt aldrig sidan med `stop()` och bygg vidare på den: då slutar webbläsaren rita. Därför finns `ligg.html`.
+- Från en fil (`file://`) används ingen ram. Provet `node test/kor.mjs liggande` startar därför en egen liten server.
