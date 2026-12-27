@@ -46,6 +46,8 @@ Drömvärlden: `src/skog.js` är första banan (`#lysskog`) med sju delar: glän
 
 Extreme Zone slutar vid dörren och går över i godisbutiken, där golvet rasar och de åker med jättegodiset som ett skynke till Lösgodisdalen. Andra banor slutar med ett hål (`halSteg` i `src/main.js`) och `kapitel()` byter in drömvärlden utan omladdning, med ny himmel och nytt ljus (`bytTema`). Drömmens musik är `dromTakt` i `src/ljud.js`.
 
+> **Läs inte hela filen.** Sök fram rubriken du behöver (`grep -n '^## ' LAS-MIG.md`) och läs bara den. Stämmer något inte med koden gäller koden: rätta raden här.
+
 ## Drömvärlden, bana 2: Månsjön
 
 `src/mansjo.js` är banan, `src/mansjoliv.js` är det som lever i den. Den kommer direkt efter Den lysande skogen (`vidare: 'mansjo'`) eller från kartan.
@@ -110,7 +112,7 @@ Materialet (`src/figurmaterial.js`) har två nivåer. Telefonen får mjukt ljus 
 - Hopplogiken (`src/spelare.js`): mellan två studsar får man hoppa en gång från marken. Hoppar man två gånger i rad från marken räknas kombon in och tar slut (`frånMarken`), och det gör den också när man missar ett tryck (`miss`). Ett tryck som är nästan i tid är **bra** (`BRA`): kombon lever vidare men växer inte, högst `BRARAD` gånger i rad. Sedan är det en miss.
 - Tröttheten, som i Tony Hawk 2: varje perfekt studs tar `ORK` av krafterna hos den som hoppar (`S.slit`, `S.trott`). `trotta` gör studsen lägre och upp till `KORT` meter kortare, men farten framåt är alltid densamma så att det flyter. På musikbanor (`takt`) krymper bara längden, så att studsarna landar på slaget. Tajmingen (`fonster`) krymper från `PERFEKT` mot `SMAL`. Systern vilar, så ett systerkast ger nya krafter. Svetten, flåset och den pulserande bytknappen visar det utan ord. Prov: `node test/kor.mjs kombosvar sockervadd` spelar som nybörjare, vanlig, duktig och perfekt.
 - Inget får stoppa flytet i en kombo: ingen slow motion och inget stopp vid perfekta studsar. Hjälpen att landa (`hjalp`) styr mjukt och får aldrig bromsa in ett hopp. En perfekt studs landar där den siktar, och ligger nästa studs för nära siktar den på den efter.
-- `langt` på en bana (i `src/banor.js`) backar kameran, så att mer av världen syns. Den lysande skogen har 1.17: flickorna blir ungefär 15 % mindre i bild.
+- Kameran står 1,17 gånger längre bort än förut på alla banor, så att mer av världen syns. `langt` på en bana (i `src/banor.js`) ger ett eget tal, eller en funktion av x där en kant annars syns (Månsjöns sista strand).
 - Kameran håller alltid flickorna i bild (`iBild` i `src/main.js`), även när Luna svävar högt. Prov: `node test/kor.mjs ibild skolgard`.
 - **Skumgroparna i Extreme Zone**: man simmar fritt åt alla håll som i Månsjön (`skumsteg` i `src/spelare.js`), och hopp tar en alltid upp. Kuberna viker undan runt flickorna i shadern (`HAL` i `src/xzone.js`). Test: `skumsim xzone`.
 - Landningar (`src/landning.js`): varje bana har sitt underlag (trä, mossa, sten, vatten, socker, vadd, plåt) med eget ljud (`land` och `steg` i `src/ljud.js`) och eget stänk.
@@ -132,7 +134,7 @@ Materialet (`src/figurmaterial.js`) har två nivåer. Telefonen får mjukt ljus 
 
 ## Hjärtan och kraft
 
-- `src/energi.js`: varje tjej har egen kraft och egna hjärtan. Båda syns hela tiden, den man spelar är störst. Man börjar varje bana med två hjärtan (`HSTART`) och kan ha högst sex (`HMAX`).
+- `src/energi.js`: varje tjej har egen kraft och egna hjärtan. Båda syns hela tiden, den man spelar är störst. Man börjar varje bana med två hjärtan (`HSTART`) och kan ha högst tre (`HMAX`).
 - **Fyra hjärtan att hämta per bana** läggs ut av `byggHj` i `src/main.js`, på platser där det annars ligger en stjärna, så att de alltid går att nå. En bana kan bestämma själv med `bana.hjartan = [[x, y], …]`. Den man spelar just då får hjärtat.
 - **Hundra samlade ger ett nytt liv**: räknaren uppe till vänster visar det man samlar (stjärnor, mynt, ljus), aldrig hoppoängen, och hjärtat bredvid kommer fram när man når hundra. Vid 100 (`LIV` i `src/main.js`) blir det ett hjärta till, eller så kommer systern tillbaka om hon är borta. Räknaren följer med mellan banorna (`alma3d-samlat`), men börjar man om en bana gäller det man hade när den började. Prov: `node test/kor.mjs liv lysskog`.
 - **Mynt ger inget liv** (banor med `pengar: true`): de sparas bara i plånboken, och räknaren visar vad som finns där.
@@ -156,7 +158,7 @@ På kartan flyttas tjejerna till närmaste fria ruta om de hamnar där det inte 
 
 ## Mål, luckor och bildkvalitet
 
-- **Mål** (`src/mal.js`): fyra per bana, i tabellen `MAL`: ordet, en kombo, tre luckor och en poäng. De sparas i webbläsaren (`alma3d-mal`) och visas i pausen, i slutet och på kartan.
+- **Mål** (`src/mal.js`): fyra per bana, i tabellen `MAL`: ordet, en kombo, tre luckor och en poäng. De sparas i webbläsaren (`alma3d-mal`) och visas bara på kartan.
 - **Luckor**: `[x0, x1, namn]`. Hela sträckan ska klaras utan att röra mark, studs eller lian. Prova att den går innan du lägger till en ny.
 - **Poäng** (`src/poang.js`): samma logik som i Tony Hawk's Pro Skater 2 men med en tiondel så stora tal, så en kombo värd en miljon där är värd 100 000 här. Varje trick har en baspoäng (en studs 10 till 50, mer ju längre och högre hoppet är), baspoängen läggs ihop och varje trick höjer multiplikatorn ett steg. Samma trick igen är värt 100, 75, 50, 25 och sedan 10 procent, och byter man syster räknas det som ett nytt trick. När kombon landar blir det summan gånger antalet trick. Blir man träffad är allt borta. I banorna: `q.poang(n, 'namn')` är ett trick, `q.poang(n)` under hundra läggs bara på summan. Prov: `SPEL.PO`.
 - **Kartan**: banor man klarat ligger kvar som portaler (`PORT` i `src/karta.js`).
@@ -284,7 +286,7 @@ På Emporia går man in på Stadium (Alma) och New Yorker (Luna). Knappen kommer
 
 Bubblor (`saga`) används bara för instruktioner, till exempel "Vinden! Fram med paraplyet!". Inget småprat och inga kommentarer om det man redan ser. Användaren har valt vilka som är kvar: Vart tog Lo vägen, Vinden, Göm dig bakom en vindsnurra, Byt i luften, I min värld finns inte väggen, Där är hennes färger, och på Cykelturen Titta, där är våra syskon och Hej Alma och Luna, vad duktiga ni är (`syskon.js`). Lägg inte till fler utan att fråga.
 
-Stora ord mitt på skärmen: bara kombonivåer, Perfekt, Studs, poäng, namn på glapp, klockan (skola, tåg, Entré), MÅL och Stolpe. "Iskallt!" kommer bara när man trillar i på Glassberget. Bossar, liv, dagens utmaning och banans slut visas med ljud och rörelse, utan text.
+Stora ord mitt på skärmen: bara kombonivåer, Perfekt, räknare som "2 / 3", "Det ringer in!", "Tåget gick!", MÅL och Stolpe. Aldrig poäng, mynt eller namn på glapp. Bossar, liv, dagens utmaning och banans slut visas med ljud och rörelse, utan text.
 
 ## De riktiga platserna
 
@@ -453,7 +455,7 @@ Ingen bana ska gå att klara genom att bara hålla åt höger. `KRAV` i `src/ban
 
 ## Medaljer och bollar
 
-`src/pris.js`. Guld kräver tre saker: tre fjärdedelar av stjärnorna, hela ordet, och tempo (en kombo på 60 % av banans kombomål, eller en bra tid). Två av tre ger silver. Märkena under medaljen visar vilka som är klara. Antalet guldmedaljer låser upp fotbollar och matchande paraplyer (`SET`), alltid i samma ordning och aldrig på slump. Man väljer på kartan med medaljknappen. Rutornas färg delas av alla bollar (`fargaBoll` i `src/fotboll.js`).
+`src/pris.js`. Guld kräver tre saker: tre fjärdedelar av stjärnorna, hela ordet, och tempo (en kombo på 60 % av banans kombomål, eller en bra tid). Två av tre ger silver. I slutet visas bara medaljen och det man samlat. Antalet guldmedaljer låser upp fotbollar och matchande paraplyer (`SET`), alltid i samma ordning och aldrig på slump. Man väljer på kartan med medaljknappen. Rutornas färg delas av alla bollar (`fargaBoll` i `src/fotboll.js`).
 
 ## Konsertens extranummer
 
@@ -496,7 +498,7 @@ Missade tryck visas inte med text: `Flicka.fel()` och `ljud.tock()` säger om de
 
 ## Översta raden
 
-Tjejernas kraft ligger till vänster, bokstäverna i mitten, och det man samlat, hjärtat som fylls, klockan och paus till höger. Allt ligger i `#hud` i `sida.html`. `node test/kor.mjs hud skolgard` kollar tre skärmbredder och säger till om något krockar eller hamnar utanför.
+Tjejernas kraft ligger till vänster, och det man samlat, klockan och paus till höger. Bokstäverna i mitten syns en stund när man tar en, och hjärtat bredvid stjärnorna när man når 100. Allt ligger i `#hud` i `sida.html`. `node test/kor.mjs hud skolgard` kollar tre skärmbredder och säger till om något krockar eller hamnar utanför.
 
 ## Kraften, ansatsen och nära ögat
 
