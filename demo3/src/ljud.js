@@ -89,7 +89,8 @@ const byggBit = ms => { const J = jobb; if (!J || J.klar) return; const slut = p
   if (J.i < BIT || J.q < J.L.length) return; J.klar = J.C.startRendering().then(b => { if (jobb === J) { jobb = null; if (J.M === M) FARD.set(J.nr, b); } }).catch(() => { if (jobb === J) { jobb = null; kanBit = false; } }); };
 const tystaBit = (t, sek) => { const n = spelas; spelas = null; if (!n || n.A !== A || t > n.t0 + TAKT * BIT - .03) return; /* svansen får klinga ut */ n.g.gain.setValueAtTime(1, t); n.g.gain.linearRampToValueAtTime(0, t + sek); try { n.s.stop(t + sek + .05); } catch {} };
 // Spelar takten som börjar vid t ur en färdig bit. false = ingen bit än
-const bitTakt = t => { if (bygger || !live()) return false; const nr = floor(tk / BIT) % bitar(), inne = tk % BIT, b = FARD.get(nr); bestall(nr); bestall((nr + 1) % bitar()); if (!FARD.has((nr + 2) % bitar())) bestall((nr + 2) % bitar());
+/* bara Skolgården än så länge: lägg till fler i BITBANOR när det låter bra där */ const BITBANOR = new Set([MUSIK.skolgard]);
+const bitTakt = t => { if (bygger || !live() || !BITBANOR.has(M)) return false; const nr = floor(tk / BIT) % bitar(), inne = tk % BIT, b = FARD.get(nr); bestall(nr); bestall((nr + 1) % bitar()); if (!FARD.has((nr + 2) % bitar())) bestall((nr + 2) % bitar());
   if (!b || fas || LAGE !== 'normal') { tystaBit(max(t, A.currentTime), .06); return false; } if (spelas && spelas.A === A && spelas.nr === nr && Math.abs(spelas.t0 + inne * TAKT - t) < .03) return true;
   const T0 = max(A.currentTime + .005, t); tystaBit(T0, .06); const s = A.createBufferSource(), g = A.createGain(); s.buffer = b; g.gain.setValueAtTime(0, T0); g.gain.linearRampToValueAtTime(1, T0 + (inne || T0 > t + .01 ? .03 : .002)); s.connect(g).connect(mus); s.start(T0, inne * TAKT + (T0 - t)); spelas = { A, nr, t0: t - inne * TAKT, s, g }; return true; };
 const takt = t => { if (!bygger && M.insp && inspTakt(t)) return; if (M.sjo) return sjoTakt(t); const stum = bitTakt(t); const FO = M.form || FORM, [del, li] = FO[floor(tk / 8) % FO.length], D = M[del], k = tk % 8, C = D.ch[k], rot = M.rot + fas, r = rot + C.r, N = M.steg, tunn = li < 0, at = q => t + q * S16 + (q % 2 ? M.sving * S16 : 0), ackord = i => r + 24 + C.t[i % C.t.length] + 12 * floor(i / C.t.length);
@@ -159,7 +160,7 @@ export const ljud = {
   /** Lägger ut banans musik i förväg, innan den byggs. Då spelar den medan allt laddas, i stället för att vara tyst tills banan syns. Takten som redan spelas får spela klart. */
   forbered(id, sek) { laddar = true; tystad = document.hidden; if (!A) return; kor(9, true); const kvar = nasta; this.tema(id); nasta = max(nasta, kvar);
     // de första takterna hinner oftast bli klara innan banan byggs. Då har telefonen nästan inget ljud att räkna på medan den laddar
-    const ut_ = () => this.tick(sek); if (M.insp || M.sjo || A.state !== 'running') return ut_(); bestall(0); byggBit(200); const J = jobb; return J?.klar ? Promise.race([J.klar, new Promise(r => setTimeout(r, 900))]).then(ut_) : ut_(); },
+    const ut_ = () => this.tick(sek); if (!BITBANOR.has(M) || A.state !== 'running') return ut_(); bestall(0); byggBit(200); const J = jobb; return J?.klar ? Promise.race([J.klar, new Promise(r => setTimeout(r, 900))]).then(ut_) : ut_(); },
   // räknar fram musiken utan högtalare, för provet
   async rendera(id, fran, n, bel = [], lage = 'normal') { ackord_ = []; M = MUSIK[id]; takta(); const C = new OfflineAudioContext(1, Math.round(44100 * TAKT * n), 44100); A = null; plock.clear(); this.start(C); mus.gain.value = .5; tk = fran; if (lage !== 'normal') { LAGE = lage; for (const k in grupp) grupp[k].torr.gain.value = grupp[k].vat.gain.value = lageNiva(lage, k); jaktG.gain.value = lage === 'jakt' ? .66 : 0; } for (let i = 0; i < n; i++) takt(i * TAKT); const sp = this.sp; for (const [tid, namn, arg] of bel) { this.sp = g => g(tid); this[namn](arg); } this.sp = sp; return (await C.startRendering()).getChannelData(0); },
   provinfo(id) { const { bpm, insp: I } = MUSIK[id]; return { bpm, takter: I.ch.length, H: (I.bit || 4) / 4, vatten: !!I.vatten, sjo: !!MUSIK[id].sjo }; },
@@ -289,7 +290,8 @@ export const ljud = {
   tickar(brattom) { this.sp(t => { bongo(t, brattom ? 620 : 480, .13); marimba(brattom ? 91 : 86, t, .05, .1); }); },
   // fröken pratar: mjuka stavelser utan ord
   prat(n, arg) { this.sp(t => { for (let i = 0; i < n; i++) { const h = (arg ? 215 : 290) * (1 + .28 * sin(i * 2.3) + (i === n - 1 ? (arg ? -.2 : .3) : 0)); ton(h, t + i * .115, .10, .075, 'triangle', ut, h * (i % 2 ? 1.18 : .86)); ton(h * 2.6, t + i * .115, .06, .02, 'sine'); } }); },
-  klocka() { this.sank(.45, 1.6); this.sp(t => { for (let i = 0; i < 5; i++) for (const [m, v, l] of [[1, .16, 1.9], [2.02, .09, 1.2], [2.76, .07, .9], [5.4, .04, .4]]) ton(620 * m, t + i * .42, l, v * (1 - i * .1)); [72, 76, 79, 84].forEach((n, i) => spela(strang(n), t + .5 + i * .12, .4, ut)); }); },
+  /** Banan är klar: fyra mjuka strängar, ingen bjällra */
+  klar() { this.sank(.45, 1.2); this.sp(t => { [72, 76, 79, 84].forEach((n, i) => spela(strang(n), t + .05 + i * .12, .4, ut)); }); },
   // tåget: tvåtonssignal, dörrar som pyser och skarvarna i rälsen
   tagsignal() { this.sp(t => { for (const [i, a, b2] of [[0, 370, 466], [.34, 311, 392]]) for (const q of [a, b2]) { ton(q, t + i, .42, .07, 'triangle'); ton(q * 2, t + i, .36, .02, 'sine'); } }); },
   dorrar() { this.sp(t => { [88, 84, 81].forEach((n, i) => marimba(n, t + i * .11, .13)); sus(t + .3, .5, .13, 5200, 1600, .7); }); },

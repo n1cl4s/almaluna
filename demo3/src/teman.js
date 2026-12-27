@@ -154,12 +154,17 @@ TEMAN.mansjois = { ...TEMAN.mansjo, fog: '#16365c', solI: 2.7, fyllI: 1.15, exp:
 // Glassberget när det smälter: hög sommarsol och varm dis
 TEMAN.glassmalt = { ...TEMAN.glass, fog: '#ffe0b8', sol: '#fff0cc', fyll: '#ffc8b0', shaft: '#ffd070', solRikt: [-20, 52], sky: S('#ffd8a0', '#3a8af0', '#3a8af0', '#ffd8a0', '#fff4e0', .9), partikel: { accent: '#ff7a9a' } };
 TEMAN.emporia = { ...TEMAN.skolgard };
+// hörnen är nästan inte mörkare på dagen, då blir bilden ren
+const DAG = { styrka: .04 };
+const DAGVARLD = ['skolgard', 'skatepark', 'planen', 'emporia', 'cykel'], GODISVARLD = ['godis', 'choklad', 'glass', 'glassmalt', 'sockervadd', 'bakverk', 'orkester', 'godisbutik'];
+/** Banorna i dagsljus: ren luft och inga mörka hörn */
+export const DAGSBANOR = new Set([...DAGVARLD, ...GODISVARLD]);
 const FILM = {
-  skolgard: { over: MORGON, dis: { fjarr: [.50, .60, .70], sol: [1.20, .88, .54] }, stral: { farg: [1, .87, .63], styrka: .36 } },
-  emporia: { over: MORGON, foljDimma: 1, dis: { styrka: .22 } },
-  planen: { dis: { fjarr: [.67, .74, .79], sol: [1, .87, .63], styrka: .12 }, lov: { pa: 0 }, grade: { gronTillRod: 0 } },
-  skatepark: { dis: { fjarr: [.67, .74, .79], sol: [1, .87, .63], styrka: .12 }, lov: { pa: 0 }, grade: { gronTillRod: 0 } },
-  cykel: { dis: { fjarr: [.69, .72, .75], sol: [1, .87, .58], styrka: .12 }, lov: { pa: 0 }, grade: { gronTillRod: 0 } },
+  skolgard: { vinjett: DAG, over: MORGON, dis: { fjarr: [.50, .60, .70], sol: [1.20, .88, .54] }, stral: { farg: [1, .87, .63], styrka: .36 } },
+  emporia: { vinjett: DAG, over: MORGON, foljDimma: 1, dis: { styrka: .22 } },
+  planen: { vinjett: DAG, dis: { fjarr: [.67, .74, .79], sol: [1, .87, .63], styrka: .12 }, lov: { pa: 0 }, grade: { gronTillRod: 0 } },
+  skatepark: { vinjett: DAG, dis: { fjarr: [.67, .74, .79], sol: [1, .87, .63], styrka: .12 }, lov: { pa: 0 }, grade: { gronTillRod: 0 } },
+  cykel: { vinjett: DAG, dis: { fjarr: [.69, .72, .75], sol: [1, .87, .58], styrka: .12 }, lov: { pa: 0 }, grade: { gronTillRod: 0 } },
   xzone: { dis: { fjarr: [.27, .26, .32], sol: [.27, .26, .32], styrka: .25 }, lov: { pa: 0 }, stral: { pa: 0 }, bloom: { troskel: .9 }, vinjett: { styrka: .2 }, grade: { gronTillRod: 0 } },
   // drömlandet målar det mesta av sitt dis i lagren bakom, så här räcker lite. Månen lyser rakt bakifrån
   lysskog: { foljDimma: 1, dis: { styrka: .08 }, lov: { pa: 0 }, stral: { farg: [.39, .96, 1], styrka: .09 }, solHimmel: [.07, .12, -1], bloom: { troskel: .55, styrka: .09 }, vinjett: { styrka: .50, farg: [.10, .16, .22] }, grade: { gronTillRod: 0 } },
@@ -205,6 +210,8 @@ for (const id in BAK) { const [farg, styrka, kant] = BAK[id]; TEMAN[id].film = {
 const ACCENT = { skolgard: '#f2c26a', emporia: '#f2c26a', skatepark: '#f0b45a', planen: '#ffd23a', cykel: '#ffb870', xzone: '#ff7a5a', godis: '#ffb04a', choklad: '#ffc880', glass: '#ff9a6a', glassmalt: '#ff7a9a', sockervadd: '#ffd27a', bakverk: '#ff9a7a', orkester: '#ffc23a', lysskog: '#ffd27a', mansjo: '#ffd8a0', mansjois: '#fff0c0', klockgrotta: '#ffd27a', ljustrad: '#ffd27a', molnriket: '#ffe0a0', svamptrippen: '#ffbe82', dimdjungel: '#ffe27a', konsert: '#ffb04a', skuggstad: '#ffcc1f', morkskogen: '#ffb53a', nojesfaltet: '#ffc02a', nattemporia: '#ffb83a', fallet: '#ffc23a', skuggslottet: '#ffc02a', godisbutik: '#ffd0a0', hemresan: '#ffd8a8' };
 for (const id in ACCENT) if (TEMAN[id]) TEMAN[id].partikel = { ...TEMAN[id].partikel, accent: ACCENT[id] };
 // Drömlandet: luften är tom, och tjejerna har en guldkant mot det blå. I Månsjön är kanten månvit
+for (const id of DAGVARLD) TEMAN[id].partikel = { ...TEMAN[id].partikel, ren: 1 }; // inget damm i dagsljuset
+for (const id of GODISVARLD) if (TEMAN[id]) TEMAN[id].partikel = { ...TEMAN[id].partikel, tom: 1 };
 for (const id of ['lysskog', 'mansjo', 'mansjois', 'klockgrotta', 'molnriket', 'svamptrippen', 'dimdjungel', 'ljustrad']) { TEMAN[id].partikel = { ...TEMAN[id].partikel, tom: 1 }; TEMAN[id].rim = id === 'mansjo' || id === 'mansjois' ? '#fff0d0' : '#ffd890'; TEMAN[id].kant = .45; if (TEMAN[id].gras) TEMAN[id].gras = [...TEMAN[id].gras.slice(0, 2), 1e-9]; /* inga småblommor i gräset */ }
 // Malmö: varm sol från sidan, långa skuggor och svala skuggsidor
 for (const id of ['skatepark', 'planen', 'cykel']) Object.assign(TEMAN[id], { sol: '#ffd9a8', fyll: '#9ab8d8' }); for (const id of ['skolgard', 'emporia', 'xzone']) TEMAN[id].fyll = '#9ab8d8';
