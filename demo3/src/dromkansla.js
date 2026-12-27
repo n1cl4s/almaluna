@@ -5,12 +5,13 @@ const { sin, cos, PI, abs, hypot, max, min } = Math, clamp = (v, a = 0, b = 1) =
 // vyerna: zonen där de börjar, vart blicken glider och hur mycket längre bort kameran går. y0 = minsta höjd för zonen
 export const VYER = {
   lysskog: [{ x0: 323, x1: 339, y0: 23, mal: [356, 27], avstand: 1.6 }, { x0: 417, x1: 432, mal: [446, 7], avstand: 1.6 }, { x0: 744.5, x1: 760, mal: [785, 9], avstand: 1.6 }],
+  mansjois: [{ x0: 4, x1: 12, mal: [22, 9], avstand: 1.6 }, { x0: 244.5, x1: 252, mal: [270, 9], avstand: 1.6 }],
   mansjo: [{ x0: 4, x1: 12, mal: [22, 9], avstand: 1.6 }, { x0: 281, x1: 290, y0: -.6, mal: [312, 14], avstand: 1.6 }],
   klockgrotta: [{ x0: 6, x1: 14, mal: [24, 6], avstand: 1.6 }, { x0: 243, x1: 250, mal: [262, 7], avstand: 1.6 }, { x0: 381, x1: 396, y0: 22, mal: [404, 24], avstand: 1.6 }],
   molnriket: [{ x0: 4, x1: 12, mal: [22, 11], avstand: 1.6 }, { x0: 349, x1: 361, y0: 18, mal: [374, 28], avstand: 1.6 }, { x0: 908, x1: 932, mal: [945, 12], avstand: 1.6 }],
   svamptrippen: [{ x0: 2, x1: 8, mal: [16, 9], avstand: 1.6 }, { x0: 812, x1: 835, mal: [850, 9], avstand: 1.6 }],
 };
-const ACCENT = { lysskog: '#8df6ff', mansjo: '#a8ffe0', klockgrotta: '#ffe6a0', molnriket: '#fff0c0', svamptrippen: '#8dffd8', ljustrad: '#ffe9a0', dimdjungel: '#ffe9a0' }, IN = 2.5, UT = 1.5, HALL = 6, N = 24;
+const ACCENT = { lysskog: '#8df6ff', mansjo: '#a8ffe0', mansjois: '#a8ecff', klockgrotta: '#ffe6a0', molnriket: '#fff0c0', svamptrippen: '#8dffd8', ljustrad: '#ffe9a0', dimdjungel: '#ffe9a0' }, IN = 2.5, UT = 1.5, HALL = 6, N = 24;
 export function dromkansla({ scen, ljud, golv }) {
   const FS = foljeslagare({ scen }), SL = smaliv({ scen, golv }), J = {}, VY = { k: 0, d: 1, x: 0, y: 0 }; let id = null, stilla = 0, jaktT = 0, lossT = 0, jagad = false, lage = 'normal', nu = null, nuT = 0, raw = 0, storst = 0, langKedja = 0;
   // ljusprickarna som dras ihop: en enda ritning med 24 punkter

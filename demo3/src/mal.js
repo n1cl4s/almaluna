@@ -8,6 +8,7 @@ export const MAL = {
   planen: { kombo: 2, poang: 4000, luckor: [] },
   emporia: { kombo: 10, poang: 6500, luckor: [[15.8, 29.8, 'Busskursflyget'], [535.9, 549, 'Soffsurfaren'], [606.4, 619.6, 'Fontänhoppet']] },
   cykel: { kombo: 10, poang: 6500, luckor: [[252.2, 259.4, 'Målflyget'], [392.2, 397.8, 'Bryggskuttet'], [438.2, 448.6, 'Dammflyget']] },
+  glassmalt: { kombo: 4, poang: 3000, luckor: [[50.6, 53.4, 'Rånhoppet'], [269, 271, 'Högt över glassen'], [329.4, 331.6, 'Sista bommen']] },
   glass: { kombo: 7, poang: 3000, luckor: [[165.3, 170, 'Rånskuttet'], [196.3, 201, 'Våffelflyget'], [324.3, 332, 'Jätteskuttet']] },
   bakverk: { kombo: 8, poang: 4000, luckor: [] },
   sockervadd: { kombo: 10, poang: 6500, luckor: [[18.3, 21.2, 'Molnkliv'], [112.3, 115.2, 'Karusellhoppet'], [293.3, 296.8, 'Stormsprånget']] },
@@ -25,6 +26,7 @@ export const MAL = {
   molnriket: { kombo: 9, poang: 5500, luckor: [[50.2, 59.8, 'Molnhoppet'], [231.6, 243.6, 'Lakansprånget'], [741, 751.4, 'Åsksprånget']] },
   svamptrippen: { kombo: 6, poang: 2500, luckor: [[144.8, 153.6, 'Andetaget'], [198.4, 208.2, 'Hattsprånget'], [261, 289.4, 'Sporsvävet']] },
   dimdjungel: { kombo: 10, poang: 6000, luckor: [[45, 59, 'Trumvirveln'], [139, 153, 'Lianhoppet'], [343, 357, 'Tempelsprånget']] },
+  mansjois: { kombo: 5, poang: 3500, luckor: [[317.9, 326.6, 'Ishoppet'], [341.9, 350.6, 'Vakflyget'], [369.9, 382.6, 'Månsprånget']] },
   mansjo: { kombo: 6, poang: 2500, luckor: [[17.5, 27.5, 'Grodhoppet'], [50.5, 60.5, 'Näckrosspranget'], [309.4, 325, 'Manethoppet']] },
 };
 const las = () => { try { return JSON.parse(localStorage.getItem(NYCKEL) || '{}'); } catch { return {}; } };

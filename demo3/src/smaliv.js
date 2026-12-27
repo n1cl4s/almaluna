@@ -2,7 +2,7 @@
 // Allt är tre ritningar med fast antal, och inget nytt skapas medan man spelar.
 import * as T from 'three'; import { tid } from './bygge.js'; import { FX, K } from './kvalitet.js';
 const { sin, cos, PI, abs, hypot, max, min, exp, floor } = Math, TAU = PI * 2, clamp = (v, a = 0, b = 1) => max(a, min(b, v));
-const BRED = 27, RADD = 2.5, FLY = 3, ATER = 4, FARG = { lysskog: ['#7af0ff', '#ffd27a'], mansjo: ['#a8ffe0', '#8df6ff'], klockgrotta: ['#8ad8ff', '#ffe6a0'], molnriket: ['#ffffff', '#ffe2a8'], svamptrippen: ['#8dffd8', '#ffd0a0'], ljustrad: ['#ffe9a0', '#8affd8'], dimdjungel: ['#ffe9a0', '#8affd8'] };
+const BRED = 27, RADD = 2.5, FLY = 3, ATER = 4, FARG = { lysskog: ['#7af0ff', '#ffd27a'], mansjo: ['#a8ffe0', '#8df6ff'], mansjois: ['#a8ffe0', '#e8fbff'], klockgrotta: ['#8ad8ff', '#ffe6a0'], molnriket: ['#ffffff', '#ffe2a8'], svamptrippen: ['#8dffd8', '#ffd0a0'], ljustrad: ['#ffe9a0', '#8affd8'], dimdjungel: ['#ffe9a0', '#8affd8'] };
 const slu = n => { const v = sin(n * 127.1) * 43758.5453; return v - floor(v); };
 // kryp: två vingar och en kropp. fisk: en flat kropp med stjärt som slår. w = (x, y, z, storlek), s = (flax, ljus, riktning, fas)
 const byggd = (P, N, vert) => { const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); const w = new T.InstancedBufferAttribute(new Float32Array(N * 4), 4), s = new T.InstancedBufferAttribute(new Float32Array(N * 4), 4), f = new T.InstancedBufferAttribute(new Float32Array(N * 3), 3); w.setUsage(T.DynamicDrawUsage); s.setUsage(T.DynamicDrawUsage); g.setAttribute('w', w); g.setAttribute('s', s); g.setAttribute('f', f); g.instanceCount = N;

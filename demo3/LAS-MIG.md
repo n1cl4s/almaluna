@@ -499,6 +499,20 @@ Syskonen på Cykelturen ropar "heja heja" när de möts och en gång till när t
 - `GLID` i `src/main.js` för flickan i en båge på en halv sekund mellan marken och sätet, och `kam.ekU/ekD/ekK` lämnar över kameran under 0,8 sekunder. En ny åktur ska börja i flickans fart och lämna farten med ut (`fartT`), aldrig flytta henne i ett ryck.
 - Prov: `node test/kor.mjs akflyt karta` skriver fart och största språng när man kliver på och av. Roboten kommer inte av cykeln, så den får man känna på själv.
 
+## Banor som förvandlas
+
+Två banor har en andra version. Samma plats, men något har hänt med den, och hela banan bygger på det. De öppnas på kartan, utan texter (`src/forvandla.js`, `FORVANDLAD`).
+
+- **Drömlandet:** när Månsjön är klar och Molnriket är öppet har ett litet snömoln kommit vilse där. Går man fram följer det med och lutar åt det håll det vill. Över Månsjön snöar det tills sjön fryser. Då kan man gå ut på isen, och där ligger ringen till **Frusna Månsjön** (`mansjois`).
+- **Godislandet:** när Glassberget är klart och Sockervaddsmolnen är öppna träffar solen en spegel av guldpapper. Vrids alla tre rätt når strålen fram, den stora struten smälter och i pölen ligger ringen till **Glassberget smälter** (`glassmalt`).
+- Det som är gjort sparas i `alma3d-karta` (`frus`, `smalt`, `folie`). Den första versionen finns alltid kvar i sin egen ring. Länkarna `#mansjois` och `#glassmalt` går direkt till banorna.
+
+**Frusna Månsjön** (`src/mansjois.js`). Idén: *farten bär.* Den tunna isen håller i `HALL` sekunder, så den som åker klarar sig och den som står går igenom. Tryggt först, sedan längre stråk, sedan omvänt (vid den frusna vågen måste man stå still med flit, vägen går under isen), till sist jakten där skuggålen bryter upp isen (`uB`) och fryser i språnget. `TUNN`, `VAK` och `VAG` säger var allt ligger. Himlen, djupet och maneterna kommer från `mansjo.js` (`sjohimmel`, `sjolager`, `sjosnitt`, `sjomanet`). Rött och orange är fortfarande bara ålen. Skridskostegen är `skrida` i `poser.js`, och banan sätter `FL.alma.skridskor`.
+
+**Glassberget smälter** (`src/glassmalt.js`). Idén: *kulan smälter under fötterna.* Man springer på kulor som flyter i smält glass. Vägen och solen (`SOL`) gör dem mindre, kranen (`KRAN`) gör dem stora. Över bommarna (`BOM`) hoppar man, och under portarna (`PORT`) kommer man bara när kulan är liten. Till sist en jättekula utför hela berget. På Glassberget växte kulan och jagade dem, här krymper den och bär dem. Material och strutar delas med `glass.js` (`glasverkstad`).
+
+`node test/kor.mjs forvandla` gör båda gåtorna på kartan, `mansjois mansjois` och `glassmalt glassmalt` spelar banorna med en van och en ovan robot.
+
 ## Svårighetskurvan
 
 - `node test/kor.mjs svarighet karta` låter samma ovana spelare köra banorna flera gånger och skriver tid, fall, träffar, omstarter och var det händer (`IDS=choklad,glass ANTAL=3 TID=260`).
