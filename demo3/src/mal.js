@@ -40,10 +40,10 @@ const IKON = {
   poang: `<svg ${S0}><path d="M7 3h10v6a5 5 0 01-10 0zM7 5H3.500c0 3.500 1.500 5 3.800 5M17 5h3.500c0 3.500-1.500 5-3.800 5M12 14v4M8 21h8"/></svg>`,
 };
 const tal = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
-/** Målraden som visas i pausen, i slutet och på kartan. nya: de mål som togs nyss */
+/** Målraden som visas på kartan. nya: de mål som togs nyss */
 export const malRad = (id, ord = 'ALMA', nya = null) => { const m = MAL[id]; if (!m) return ''; const h = hamta(id), rad = [['ord', h.o, ord], ['kombo', h.k, m.kombo], ...(m.luckor.length ? [['lucka', h.l.length >= m.luckor.length, `${h.l.length}/${m.luckor.length}`]] : []), ['poang', h.p, tal(m.poang)]]; return `<span class="malrad">${rad.map(([k, har, t]) => `<em class="${har ? 'har' : ''}${nya?.has(k) ? ' ny' : ''}">${IKON[k]}${t}</em>`).join('')}</span>`; };
 
-// c: { fest(x, y), poang(n) }. Målen visas i pausen och i slutet, inte mitt i spelet
+// c: { fest(x, y), poang(n) }. Målen visas på kartan, inte i spelet
 export function mal(c) {
   let id = '', m = null, har = null, fran = null, bast = 0; const nya = new Set();
   const spara = () => { try { const a = las(); a[id] = har; localStorage.setItem(NYCKEL, JSON.stringify(a)); } catch {} };

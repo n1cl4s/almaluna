@@ -267,7 +267,8 @@ export const ljud = {
   tickar(brattom) { this.sp(t => { bongo(t, brattom ? 620 : 480, .13); marimba(brattom ? 91 : 86, t, .05, .1); }); },
   // fröken pratar: mjuka stavelser utan ord
   prat(n, arg) { this.sp(t => { for (let i = 0; i < n; i++) { const h = (arg ? 215 : 290) * (1 + .28 * sin(i * 2.3) + (i === n - 1 ? (arg ? -.2 : .3) : 0)); ton(h, t + i * .115, .10, .075, 'triangle', ut, h * (i % 2 ? 1.18 : .86)); ton(h * 2.6, t + i * .115, .06, .02, 'sine'); } }); },
-  klocka() { this.sank(.45, 1.6); this.sp(t => { for (let i = 0; i < 5; i++) for (const [m, v, l] of [[1, .16, 1.9], [2.02, .09, 1.2], [2.76, .07, .9], [5.4, .04, .4]]) ton(620 * m, t + i * .42, l, v * (1 - i * .1)); [72, 76, 79, 84].forEach((n, i) => spela(strang(n), t + .5 + i * .12, .4, ut)); }); },
+  /** Banan är klar: fyra mjuka strängar, ingen bjällra */
+  klar() { this.sank(.45, 1.2); this.sp(t => { [72, 76, 79, 84].forEach((n, i) => spela(strang(n), t + .05 + i * .12, .4, ut)); }); },
   // tåget: tvåtonssignal, dörrar som pyser och skarvarna i rälsen
   tagsignal() { this.sp(t => { for (const [i, a, b2] of [[0, 370, 466], [.34, 311, 392]]) for (const q of [a, b2]) { ton(q, t + i, .42, .07, 'triangle'); ton(q * 2, t + i, .36, .02, 'sine'); } }); },
   dorrar() { this.sp(t => { [88, 84, 81].forEach((n, i) => marimba(n, t + i * .11, .13)); sus(t + .3, .5, .13, 5200, 1600, .7); }); },

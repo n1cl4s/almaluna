@@ -3,7 +3,7 @@ import * as T from 'three';
 const { abs, max, min, floor, sin } = Math, las = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } }, spar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 export const MARKEN = { topp: ['🌳', 'Trädtoppen'], tak: ['🏫', 'Takloppet'], boll: ['⚽', 'Bollkungen'], jakt: ['🚜', 'Undan klipparen'] };
 export function sekvenser(c) {
-  const { bana, S, scen, ljud, P } = c, M = bana.mark, har = las('alma3d-marken', {}), nya = new Set();
+  const { bana, S, scen, ljud, P } = c, M = bana.mark, har = las('alma3d-marken', {});
   // x0–x1 = var sekvensen gäller · d/upp = kameran · ton/lager = musiken
   const Z = [
     { id: 'topp', x0: 72, x1: 96, d: 2.2, upp: .9, ton: 5, lager: 2, mal: 1, rakna: (z, dt) => { if (S.y - M(S.x) > 7.6) z.n = 1; }, visa: z => z.n ? '🌳 ✓' : `🌳 ${max(0, floor(S.y - M(S.x)))} / 8 m` },
@@ -12,13 +12,13 @@ export function sekvenser(c) {
     { id: 'jakt', x0: 929, x1: 1002, d: .6, upp: .3, ton: 3, lager: 2, mal: 1, rakna: z => { if (S.x > 999 && !z.miss) z.n = 1; }, visa: z => z.miss ? '🚜 ✗' : z.n ? '🚜 ✓' : '🚜 ♥' },
   ];
   const el = document.getElementById('sek'); let nu = null, text = '';
-  const belona = (id, x, y) => { c.poang(500); ljud.apple(); nya.add(id); har[id] = 1; spar('alma3d-marken', har); };
+  const belona = (id, x, y) => { c.poang(500); ljud.apple(); har[id] = 1; spar('alma3d-marken', har); };
   // spöket: en ljus skugga som springer det snabbaste varvet
   const sm = new T.MeshBasicMaterial({ color: '#bfeaff', transparent: true, opacity: .32, depthWrite: false }), spoke = new T.Group(); { const k = new T.Mesh(new T.CapsuleGeometry(.24, .6, 4, 10), sm), h = new T.Mesh(new T.SphereGeometry(.24, 14, 10), sm); k.position.y = .56; h.position.y = 1.32; spoke.add(k, h); } spoke.visible = false; scen.add(spoke);
   let bast = las('alma3d-spoke', null), tid = 0, bana_ = [];
   const api = {
     kam: { d: 0, upp: 0 }, lager: 0,
-    ny() { tid = 0; bana_ = []; nya.clear(); for (const z of Z) Object.assign(z, { n: 0, miss: false, klar: false }); nu = null; },
+    ny() { tid = 0; bana_ = []; for (const z of Z) Object.assign(z, { n: 0, miss: false, klar: false }); nu = null; },
     traff() { if (nu && nu.id === 'jakt') nu.miss = true; },
     stamp(h) { if (nu && nu.id === 'boll' && h.x > nu.x0 && h.x < nu.x1 && !nu.tagna?.has(h)) { (nu.tagna ||= new Set()).add(h); nu.n++; } },
     steg(dt, t, spelar) {
@@ -32,11 +32,8 @@ export function sekvenser(c) {
       const i = floor(tid * 10); while (bana_.length <= i) bana_.push([+S.x.toFixed(2), +S.y.toFixed(2)]);
       const a = bast?.p[i], b = bast?.p[i + 1] || a; spoke.visible = !!a; if (a) { const u = tid * 10 - i; spoke.position.set(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, -.6); }
     },
-    // slutrutan: tiden, bästa tiden och märkena
-    slut() {
-      const f = v => `${floor(v / 60)}:${(v % 60).toFixed(1).padStart(4, '0')}`, gammal = bast?.t; if (!gammal || tid < gammal) { bast = { t: +tid.toFixed(1), p: bana_ }; spar('alma3d-spoke', bast); }
-      return `<i class="tider">⏱ ${f(tid)}${gammal ? (tid < gammal ? ' · nytt rekord!' : ` · bäst ${f(gammal)}`) : ''}</i><span class="marken">${Object.entries(MARKEN).map(([id, [ik, namn]]) => `<em class="${har[id] ? 'har' : ''}${nya.has(id) ? ' ny' : ''}" title="${namn}">${ik}</em>`).join('')}</span>`;
-    },
+    // banan är klar: spara bästa loppet, som spöket springer
+    slut() { if (!bast?.t || tid < bast.t) { bast = { t: +tid.toFixed(1), p: bana_ }; spar('alma3d-spoke', bast); } },
     get lage() { return { nu: nu?.id, tid, marken: { ...har } }; },
   };
   api.ny(); return api;
