@@ -234,6 +234,7 @@ På Emporia går man in på Stadium (Alma) och New Yorker (Luna). Knappen kommer
 - Färgerna är mätta mot bakgrunden på alla banor. Beige, ljusgrått, lila och mellanblå jeans togs bort för att flickorna försvann. Brunt är rödbrunt av samma skäl. Vanligt blå (`blajeans`) och mörkblå (`morkjeans`, `morkbla`) mättes om i december och är med igen: på 26 banor syns de ungefär lika bra som svart, ljusblå och grå. Svagast är mörkblått i Skuggstaden. Vitt är svagast på Molnriket, Svamptrippen och Glassberget.
 - Kepsarna med L, A och L A (`marke` i `PLAGG`) har egna platta, geometriska bokstäver utan punkter, inga lagmärken. De finns i båda butikerna. Färgen `svart` betyder svart med vit skärm, `helsvart` är helt svart.
 - Den ribbade mössan sitter tajt: huvudet och håret kläms ihop 13 % under den (`KLAM` i `src/figurmaterial.js`, samma mått i `hatt`), och kanten viks in mot håret så att det inte blir en glipa. `HT` är höjden. Mössan med öron använder den gamla formen.
+- Hoodien, tröjan utan luva (`sweat`) och de baggy mjukisbyxorna delar färglistan `SET`, så att allt går att matcha. Läggs en färg till där finns den på alla tre.
 - Nya byxor: `hal` är hålet nertill och `fram` flyttar benets slut framåt. Är benet trängre än skorna sticker de igenom.
 - Prov: `node test/kor.mjs butik emporia`.
 

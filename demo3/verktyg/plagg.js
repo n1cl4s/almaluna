@@ -41,7 +41,7 @@ const skor = ({ sula, lag }) => K => { const { D, luna, ank, parts } = K, delar 
   return { delar, runt: [...parts.filter(p => !['shoe', 'sole', 'lace'].includes(p.k)), ...delar.filter(p => p.k !== 'lace')] }; };
 const ALLT = {
   alma: { lang: byxor({ r: [.066, .053, .045], ut: .004, mudd: .0375, fall: .030, veck: .8 }), baggy: byxor({ r: [.076, .073, .070], ut: .016, fall: -.012, veck: 1.25, sits: 1.05 }), hog: skor({ sula: .034 }), lag: skor({ sula: 0, lag: 1 }) },
-  luna: { utsvang: byxor({ r: [.0725, .0530, .0840], ut: .007, fall: .004, veck: .5, fram: .014, hal: .054 }), mjuk: byxor({ r: [.0740, .0600, .0570], ut: .004, mudd: .0465, fall: .044, veck: .7, hal: .030 }), baggy: byxor({ r: [.082, .079, .080], ut: .018, fall: -.014, veck: 1.2, sits: 1.05 }), raka: byxor({ r: [.071, .056, .054], ut: .004, fall: .004, veck: .9 }), tshirt: over({ vid: 1.10, arm: .012, fall: .038, kort: 1 }), hog: skor({ sula: .034 }) },
+  luna: { utsvang: byxor({ r: [.0725, .0530, .0840], ut: .007, fall: .004, veck: .5, fram: .014, hal: .054 }), mjuk: byxor({ r: [.0740, .0600, .0570], ut: .004, mudd: .0465, fall: .044, veck: .7, hal: .030 }), baggy: byxor({ r: [.082, .079, .080], ut: .018, fall: -.014, veck: 1.2, sits: 1.05 }), raka: byxor({ r: [.071, .056, .054], ut: .004, fall: .004, veck: .9 }), sweat: over({ vid: 1.05, arm: .003, fall: .004 }), tshirt: over({ vid: 1.10, arm: .012, fall: .038, kort: 1 }), hog: skor({ sula: .034 }) },
 };
 const bufs = []; let off = 0; const put = a => { const b = Buffer.from(a.buffer), o = off, pad = (4 - b.length % 4) % 4; bufs.push(b, Buffer.alloc(pad)); off += b.length + pad; return [o, a.length]; }, head = {};
 // varje tal sparas som skillnaden mot det förra, en axel i taget: då packas filen till ungefär hälften
