@@ -1,7 +1,7 @@
 // Varje tjej har en egen mätare och egna hjärtan. Hinder, fiender och hårda fall tar kraft. Choklad ger Alma 30 % och mjölk ger Luna 30 %.
 // När kraften är slut svimmar hon och tappar ett hjärta. Har hon hjärtan kvar vaknar hon med full kraft, annars tar systern över tills hennes glaslåda är krossad.
 // Två hjärtan var från början, och fyra att hämta på varje bana. Den man spelar just då får hjärtat, så man får byta tjej för att fylla på hos den andra.
-const TRAFF = 34, FALL = 12, MAT = 30, HARDFALL = 25, HSTART = 2, HMAX = 6, $ = i => document.getElementById(i), BADA = ['alma', 'luna'];
+const TRAFF = 34, FALL = 12, MAT = 30, HARDFALL = 25, HSTART = 2, HMAX = 3, $ = i => document.getElementById(i), BADA = ['alma', 'luna'];
 const HJ = '<svg viewBox="0 0 32 30"><use href="#hjform"/></svg>', visat = { alma: -1, luna: -1 };
 export const energi = { alma: 100, luna: 100, hjartan: { alma: HSTART, luna: HSTART }, TRAFF, FALL, MAT, HARDFALL, HSTART, HMAX,
   rita(vem) { for (const q of BADA) { const e = $('pb-' + q), v = this[q], h = this.hjartan[q]; e.style.setProperty('--n', v + '%'); e.classList.toggle('aktiv', q === vem); e.classList.toggle('lag', v > 0 && v <= 34); e.classList.toggle('tom', v <= 0 && h <= 0); e.setAttribute('aria-valuenow', v);
@@ -10,6 +10,8 @@ export const energi = { alma: 100, luna: 100, hjartan: { alma: HSTART, luna: HST
   skada(vem, n) { this[vem] = Math.max(0, this[vem] - n); this.blink(vem, 'ont'); this.rita(vem); return this[vem] > 0; },
   // giftigt vatten drar jämnt så länge man är i det
   dra(vem, n) { this[vem] = Math.max(0, this[vem] - n); this.rita(vem); return this[vem] > 0; }, GIFT: 10,
+  /** En träff: tre tar ett hjärta i värld 1, två räcker i de andra världarna */
+  traff: hem => hem ? TRAFF : 50,
   // bara den vars mat det är kan ta den
   mat(vem) { this[vem] = Math.min(100, this[vem] + MAT); this.blink(vem, 'gott'); this.rita(vem); },
   /** Ger true om hjärtat fick plats */
