@@ -20,6 +20,15 @@ export const varmBanan = (R, scen, cam, film, rita) => {
   for (const o of scen.children) ga(o, true);
   scen.add(smulor.g); R.shadowMap.needsUpdate = true; try { rita(); } finally { for (const [o, k, v] of om) o[k] = v; smulor.bort(); R.shadowMap.needsUpdate = true; }
 };
+/** Skuggan av det som har hål i sig (löv, nät) får ett eget material per föremål, och det görs först när skuggan ritas. Här ritas de en gång som osynliga smulor med ett eget litet ljus, så att nästa bana är klar innan den syns. */
+export const varmSkuggor = (R, rot) => {
+  const s = new T.Scene(), G = new T.PlaneGeometry(.001, .001), sedda = new Set(), L = [], c = new T.PerspectiveCamera(), l = new T.DirectionalLight();
+  rot.traverse(o => { if (!o.isMesh || !o.castShadow || o.isSkinnedMesh || o.customDepthMaterial) return; for (const m of [o.material].flat()) { const k = m.uuid + !!o.isInstancedMesh + !!o.instanceColor; if (!(m.alphaTest > 0) || sedda.has(k)) continue; sedda.add(k); const q = o.isInstancedMesh ? new T.InstancedMesh(G, m, 1) : new T.Mesh(G, m); if (o.isInstancedMesh) { q.setMatrixAt(0, new T.Matrix4()); if (o.instanceColor) q.setColorAt(0, new T.Color()); } q.castShadow = true; q.frustumCulled = false; L.push(q); } });
+  if (!L.length) return; const forst = new T.Mesh(G, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false })), sist = forst.clone(), tand = v => { for (const q of L) q.visible = v; };
+  for (const q of [forst, sist]) { q.castShadow = true; q.frustumCulled = false; } tand(false); forst.onBeforeShadow = () => tand(true); sist.onAfterShadow = () => tand(false); s.add(forst, ...L, sist);
+  l.castShadow = true; l.shadow.mapSize.setScalar(16); s.add(l); const yta = new T.WebGLRenderTarget(1, 1), fore = R.getRenderTarget(); R.shadowMap.needsUpdate = true;
+  try { R.setRenderTarget(yta); R.render(s, c); } finally { R.setRenderTarget(fore); R.shadowMap.needsUpdate = true; for (const q of L) q.dispose?.(); l.shadow.map?.dispose(); l.dispose(); yta.dispose(); forst.material.dispose(); G.dispose(); }
+};
 /** Gör klart de lättare bilderna också. Räcker inte takten byter spelet till dem mitt i en bana, och då får inga nya shaders behöva byggas.
  *  byt(niva) byter bild. Shaders som bara den lättare bilden använder hålls kvar (usedTimes), annars slänger three.js dem när vi byter tillbaka. */
 export const varmLattare = (R, nivaer, nu, byt, rita) => {
