@@ -275,6 +275,10 @@ Bubblor (`saga`) används bara för instruktioner, till exempel "Vinden! Fram me
 
 Stora ord mitt på skärmen: bara kombonivåer, Perfekt, Studs, poäng, namn på glapp, klockan (skola, tåg, Entré), MÅL och Stolpe. "Iskallt!" kommer bara när man trillar i på Glassberget. Bossar, liv, dagens utmaning och banans slut visas med ljud och rörelse, utan text.
 
+## De riktiga platserna
+
+`src/verklig.js` bygger det som känns igen från ägarens foton: idrottshallen, baracken, pingisborden, korgarna, hagen och markiserna på Skolgården, huset med mörkblå gavlar och cykelställen vid Skateparken och Fotbollsplanen, och parkeringen, dammen, bygget, det vita huset och stationshuset på vägen till tåget (`resa.js`, `taget.js`). Allt är bakgrund utan krockar och läggs i banans egna bitar (`b(x)`), så det kostar inga nya ritanrop eller shaders. Inga foton, ortsnamn, skolnamn eller företagsnamn får läggas in. På vägen till tåget är spåret mellan z −2,75 och −6,4: ställ saker bakom −7.
+
 ## Skateparken
 
 `src/skatepark.js`. Den kommer efter Skolgården och är byggd efter foton av den riktiga parken: en plan yta av ljus betong, låga pyramider, räcken med röda stolpar, lådor med röd kant och kvartsramper längs bortre sidan. Inga målningar, ingen publik på läktare. Betongen byter färg med `BET`.

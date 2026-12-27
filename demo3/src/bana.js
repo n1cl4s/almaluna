@@ -1,6 +1,6 @@
 // Skolgården: marken, hindren och alla lager från förgrund till himmel.
 // Mått utgår från Alma (1,5 m): dörr 2,2 · bänk 0,68 · fönster 1,5 · plattformar minst 1,5 breda.
-import * as T from 'three'; import { Bygg, sakMaterial, lovMaterial, markMaterial, vattenMaterial, krona, gras, laga, slump, tid } from './bygge.js'; import { TEMAN } from './teman.js'; import { nat, storBoll, skolsaker } from './fran_demo.js'; import { skolhus, HUS } from './skolhus.js'; import { rast, RUM } from './rast.js'; import { bana as flykt } from './studsvag.js';
+import * as T from 'three'; import { Bygg, sakMaterial, lovMaterial, markMaterial, vattenMaterial, krona, gras, laga, slump, tid } from './bygge.js'; import { TEMAN } from './teman.js'; import { nat, storBoll, skolsaker } from './fran_demo.js'; import { skolhus, HUS } from './skolhus.js'; import { rast, RUM } from './rast.js'; import { bana as flykt } from './studsvag.js'; import * as V from './verklig.js';
 const { sin, cos, PI, max, min, abs, floor, sqrt, hypot } = Math, clamp = (v, a = 0, b = 1) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const TRA = '#c2a058', TRA2 = '#7d6a4c', ROD = '#b8402f', GUL = '#d8a632', BLA = '#3a6f96', GRON = '#2f6a4c', TEGEL = '#94503f', VIT = '#e6e7e1', PANEL = '#e4e5df', MORK = '#2a3838', STAL = '#aab2b3';
 // ---- markens form: [x, y] med mjuka kurvor emellan ----
@@ -78,7 +78,7 @@ export function byggBana(scen) {
   // ---- husen ----
   const hus = skolhus({ b, markYZ, mark, platta, mesh, T, PANEL, TEGEL, MORK, STAL });
   for (const h of HUS) hus.lang(h);
-  hus.bakom(-22, 62, -13.5, 7.3); hus.bakom(212, 288, -17, 5.6); hus.bakom(300, 372, -15, 7.3); hus.bakom(512, 596, -17, 7.3); hus.bakom(600, 644, -14, 5.6); hus.bakom(746, 794, -17, 7.3); hus.bakom(802, 856, -15, 5.6); hus.bakom(930, 994, -14, 7.3); hus.entre(1015.5, -4.2);
+  hus.bakom(30, 62, -13.5, 7.3); hus.bakom(-46, -16, -19, 5.6); hus.bakom(212, 288, -17, 5.6); hus.bakom(300, 372, -15, 7.3); hus.bakom(512, 596, -17, 7.3); hus.bakom(600, 644, -14, 5.6); hus.bakom(746, 794, -17, 7.3); V.hallsida(b, 802, 856, .1, -14); hus.bakom(930, 994, -14, 7.3); hus.entre(1015.5, -4.2);
 
   // ================= banan =================
   // 1. Grusplanen: stängsel, bänkar, mål och lyktor
@@ -135,6 +135,10 @@ export function byggBana(scen) {
     for (const { k, mt, L } of grupp.values()) { const t = new T.InstancedMesh(KF[k], mt, L.length); L.forEach((q, i) => t.setMatrixAt(i, q)); t.computeBoundingSphere(); scen.add(t); } }
   for (const x of [2, 24, 44, 98.5, 120, 142, 163, 188, 306, 334, 354, 412, 444, 469, 492, 603, 623, 665, 690, 727, 750, 812, 836, 877, 911, 939, 975, 994, 1016]) lykta(x, inne(x) ? -1.1 + 0 : -3.4, 0, inne(x) ? 3.0 : 3.6);
   for (const x of [11, 38, 57.5, 103, 135, 173, 205, 292, 318, 340, 405, 433, 478, 509, 604, 629, 657, 677, 709, 733, 748, 817, 843, 869, 902, 934, 967, 1008, 1027]) soptunna(x);
+  // som på den riktiga skolan: idrottshallen och baracken innanför grinden, pingisborden, korgarna, hagen och cykelställen (src/verklig.js)
+  V.idrottshall(b(2), 2, markYZ(2, -17) - .3, -17); V.barack(b(20), 20.5, markYZ(20, -9.5) - .1, -9.5);
+  for (const [x, z] of [[5.6, -6.2], [10.2, -7.6], [608, -5.4], [613, -6.6]]) V.pingis(b(x), x, markYZ(x, z), z); for (const [x, z] of [[-3, -6.5], [14.4, -7], [47, -7.2], [320, -7.4], [350, -7.2], [617, -6.4], [823, -8], [838, -8.4], [958, -7.4]]) V.korg(b(x), x, markYZ(x, z), z);
+  for (const x of [2.4, 605.2, 1004]) V.hage(b(x), x, mark(x), -2.5); for (const [x, z, n] of [[33, -6, 4], [304, -6.2, 4], [806, -6.4, 5], [940, -6.2, 4]]) V.cykelstall(b(x), x, markYZ(x + 4, z) - .03, z, n);
   // entréns runda blomlåda och betongpollare
   { const B = b(1014); B.ror(1.25, 1.25, .6, '#8b8c88', 5, laga(1014, .3, -2.6), 28).ror(1.12, 1.12, .06, '#4a3a2c', 0, laga(1014, .6, -2.6), 28); const pk = []; for (let i = 0; i < 60; i++) { const a = r() * 6.28, d = sqrt(r()) * 1.0; pk.push([1014 + cos(a) * d, .6, -2.6 + sin(a) * d, .24 + r() * .2, i % 3 ? 0 : 1 + i % 2]); } mesh(gras(pk, 77, '#3c6326', '#93ad57'), gm()); for (const x of [1002, 1006, 1010]) B.ror(.09, .09, .95, '#22292a', 4, laga(x, .48, -1.75), 12); }
 
