@@ -12,7 +12,7 @@ export function sekvenser(c) {
     { id: 'jakt', x0: 929, x1: 1002, d: .6, upp: .3, ton: 3, lager: 2, mal: 1, rakna: z => { if (S.x > 999 && !z.miss) z.n = 1; }, visa: z => z.miss ? '🚜 ✗' : z.n ? '🚜 ✓' : '🚜 ♥' },
   ];
   const el = document.getElementById('sek'); let nu = null, text = '';
-  const belona = (id, x, y) => { c.poang(500); c.visa(`${MARKEN[id][0]} ${MARKEN[id][1]}!`); ljud.apple(); nya.add(id); har[id] = 1; spar('alma3d-marken', har); };
+  const belona = (id, x, y) => { c.poang(500); ljud.apple(); nya.add(id); har[id] = 1; spar('alma3d-marken', har); };
   // spöket: en ljus skugga som springer det snabbaste varvet
   const sm = new T.MeshBasicMaterial({ color: '#bfeaff', transparent: true, opacity: .32, depthWrite: false }), spoke = new T.Group(); { const k = new T.Mesh(new T.CapsuleGeometry(.24, .6, 4, 10), sm), h = new T.Mesh(new T.SphereGeometry(.24, 14, 10), sm); k.position.y = .56; h.position.y = 1.32; spoke.add(k, h); } spoke.visible = false; scen.add(spoke);
   let bast = las('alma3d-spoke', null), tid = 0, bana_ = [];
@@ -23,7 +23,7 @@ export function sekvenser(c) {
     stamp(h) { if (nu && nu.id === 'boll' && h.x > nu.x0 && h.x < nu.x1 && !nu.tagna?.has(h)) { (nu.tagna ||= new Set()).add(h); nu.n++; } },
     steg(dt, t, spelar) {
       const z = spelar && S.y < 30 ? Z.find(q => S.x > q.x0 && S.x < q.x1) || null : null;
-      if (z !== nu) { nu = z; if (z) { z.tagna = null; if (!z.klar) { z.n = 0; z.miss = false; z.start?.(z); c.visa(`${MARKEN[z.id][1]}!`); } } ljud.zon(z ? z.ton : 0); }
+      if (z !== nu) { nu = z; if (z) { z.tagna = null; if (!z.klar) { z.n = 0; z.miss = false; z.start?.(z); } } ljud.zon(z ? z.ton : 0); }
       api.kam = nu ? { d: nu.d, upp: nu.upp } : { d: 0, upp: 0 }; api.lager = nu ? nu.lager : 0;
       let s = '';
       if (nu) { if (!nu.klar) { nu.rakna(nu, dt); if (nu.n >= nu.mal) { nu.klar = true; belona(nu.id, S.x, S.y); } } s = nu.klar ? `${MARKEN[nu.id][0]} ✓` : nu.visa(nu); }

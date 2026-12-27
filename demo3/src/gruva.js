@@ -88,7 +88,7 @@ export function djungel(scen) {
   X.steg = (dt, t, spelar) => {
     const S = c.S, w = S.vagn; if (w) S.tryggY = -1e9;
     // i vagnen sköter fysiken baggarna, så de vanliga reglerna får vila
-    bas.steg(dt, t, spelar && !w); if (w && spelar) { E.tid += dt; if (S.mark) E.luftK = 0; for (const m of E.mynt) if (!m.t && abs(S.x - m.x) < .95 && m.y > S.y - .5 && m.y < S.y + 2.1) { m.t = 1; m.g.visible = false; X.taMynt(m.x, m.y); c.visa('+1 mynt', true); } }
+    bas.steg(dt, t, spelar && !w); if (w && spelar) { E.tid += dt; if (S.mark) E.luftK = 0; for (const m of E.mynt) if (!m.t && abs(S.x - m.x) < .95 && m.y > S.y - .5 && m.y < S.y + 2.1) { m.t = 1; m.g.visible = false; X.taMynt(m.x, m.y); } }
     if (w && S.mark && spelar && S.dod <= 0) { ljudT -= dt * abs(S.vx) / 9.6; if (ljudT <= 0) { ljudT = .15; c.ljud.steg(true, 1.1); } if (Math.random() < dt * (S.lyft < -.3 ? 60 : 9)) c.P.gnistor(S.x - w.d * .5, S.y - .36, 1, '#ffcf6a', 3); }
     for (const b of BU) { b.k = max(0, b.k - dt * 1.6); b.g.scale.x = 1 - .55 * sin(b.k * PI * 3) * b.k; }
     for (const q of RAS) { const a = q.d > 0 ? q.x0 : q.x1, nara = w && !w.fly && q.l === w.l && (a - S.x) * q.d < 11 && (a - S.x) * q.d > -12; if (nara && !q.t && spelar) { q.t = .001; c.ljud.vid(a).kluck(); } if (!q.t) continue; q.t += dt; const f = max(0, q.t - .42); q.g.position.set(q.x0 + (f ? 0 : .06 * sin(q.t * 70)), q.y - 13 * f * f, 0); q.g.rotation.z = -f * .3 * q.d; q.g.visible = f < 1.6; if (f > 0 && !q.p) { q.p = 1; c.ljud.vid(a).pang(); c.P.damm((q.x0 + q.x1) / 2, q.y - .4, 10, 1.6, '#e6d0a0'); } if (!f) q.p = 0; }
