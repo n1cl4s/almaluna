@@ -1,0 +1,10 @@
+// Skogen vaknar, efter Nattmalen i Den lysande skogen.   node test/kor.mjs skogsfard lysskog
+export default async ({ p }) => { await p.waitForFunction('window.SPEL&&SPEL.S', null, { timeout: 90000 }); const r = await p.evaluate(() => {
+  const G = SPEL, S = () => G.S, F = G.bana.SF, B = G.bana.boss, fel = [], kolla = (ok, vad) => ok || fel.push(vad), liv = () => { G.energi.alma = G.energi.luna = 100; }; G.hand = true; if (G.lage !== 'spel') G.borja(); G.kor(1);
+  const seger = () => { G.flytta(780, G.bana.mark(780)); G.kor(1, liv); for (let i = 0; i < 3; i++) { B.obero = 0; B.traff(); } G.kor(2, liv); };
+  kolla(F.lage === 'vila', 'började innan malen är fri'); const ut = {}; for (const vem of ['alma', 'luna']) { if (S().vem !== vem) G.byt(); seger(); kolla(B.klar && F.lage === 'vaknar', vem + ': skogen vaknar inte'); kolla(F.k > .5, vem + ': det blir inte mörkt');
+    const bort = G.bana.mark(860) !== undefined; G.kor(3, liv); kolla(F.n === 0 && F.fr < 790, vem + ': ljuset går utan att hon rör sig'); let hopp = 0, n0 = 0, sek = 0; G.ned.h = 1; G.kor(30, dt => { liv(); hopp = Math.max(hopp, F.n - n0); n0 = F.n; sek += 1 / 60; return F.lage !== 'krona'; }); kolla(F.lage === 'krona', vem + ': kronan slår aldrig ut'); kolla(hopp <= 1, vem + ': flera toner på en gång ' + hopp); kolla(F.n >= 22, vem + ': för få toner ' + F.n); ut[vem] = [F.n, +S().x.toFixed(1)];
+    G.ned.h = 0; G.kor(5, liv); kolla(F.fr > 895, vem + ': hela skogen tänds inte'); kolla(F.k < .1, vem + ': mörkret ligger kvar'); G.ned.h = 1; G.kor(20, () => { liv(); return S().x < 888; }); G.ned.h = 0; kolla(S().x >= 888, vem + ': når inte porten ' + S().x); G.igen(); G.kor(1); kolla(F.lage === 'vila' && !B.klar, vem + ': börjar inte om'); }
+  // stanna, vänd och hoppa mitt i: ljuset går aldrig tillbaka
+  seger(); G.ned.h = 1; G.kor(3, liv); G.ned.h = 0; const a = F.fr; G.ned.v = 1; G.kor(1.5, liv); G.ned.v = 0; kolla(F.fr >= a - .01, 'ljuset gick tillbaka'); G.bild(); return { fel, ut }; });
+  if (r.fel.length) throw new Error(r.fel.join('\n')); return JSON.stringify(r.ut); };

@@ -160,9 +160,9 @@ export function figur(G, plagg) {
     const E = q > 0 ? 'L' : 'R', a = ank(q), k = knee(q), x = a[0], side = { lo: [x - .085, 0, -.10], hi: [x + .085, 0, .10] };
     if (!luna && !bror && !tv1) {
       const leg = U(.010, cap(add(k, [0, .16, 0]), k, .0465, .0375), ell(add(k, [0, .004, .012]), [.026, .030, .029]), cap(k, add(k, [0, -.09, -.008]), .0370, .0395), cap(add(k, [0, -.09, -.008]), add(a, [0, .03, 0]), .0395, .0265));
-      parts.push({ k: 'skin', f: leg, lo: [x - .08, a[1] + (tv2 ? .035 : mv ? .240 : .185), -.08], hi: [x + .08, k[1] + .15, .08], h: .0088, w: legW });
+      parts.push({ k: 'skin', f: leg, lo: [x - .08, a[1] + (tv2 ? .035 : mv ? .240 : .070), -.08], hi: [x + .08, k[1] + .15, .08], h: .0088, w: legW });
     }
-    const sy = a[1] + (sneak ? .06 : mv ? .290 : .235), vad = [x, sneak ? sy : a[1] + .17, sneak ? -.004 : -.007], vr = sneak ? .031 : .0455, sock = p => U(.02, cap(add(a, [0, -.01, 0]), vad, .0295, vr), cap(vad, [x, sy, -.005], vr, sneak ? .031 : .0450), cap([x, sy - .008, -.004], [x, sy + .004, -.005], sneak ? .032 : .0480))(p) + (sneak ? 0 : .0016 * sin(p[1] * 260) * ss(sy - .03, sy - .015, p[1]));
+    const kort = G === 'alma' /* korta strumpor som slutar en bit ovanför skon */, sy = a[1] + (sneak ? .06 : kort ? .112 : .290), vad = [x, sneak ? sy : a[1] + (kort ? .085 : .17), sneak ? -.004 : -.007], vr = sneak ? .031 : kort ? .0335 : .0455, sock = p => U(.02, cap(add(a, [0, -.01, 0]), vad, .0295, vr), cap(vad, [x, sy, -.005], vr, sneak ? .031 : kort ? .0345 : .0450), cap([x, sy - .008, -.004], [x, sy + .004, -.005], sneak ? .032 : kort ? .0365 : .0480))(p) + (sneak ? 0 : (kort ? .0008 : .0016) * sin(p[1] * 260) * ss(sy - .03, sy - .015, p[1]));
     parts.push({ k: 'sock', f: And(.004, sock, pl([0, 1, 0], [x, sy + .010, 0])), lo: [x - .078, a[1] - .03, -.080], hi: [x + .078, sy + .03, .075], h: .0082, w: legW });
     const L = D.foot, b = -.068, t = b + L, ox = q * .006;
     // skorna är 14 % större än foten, men skaftet är kvar så att det ryms i strumpa och byxa
