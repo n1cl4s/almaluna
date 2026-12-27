@@ -531,7 +531,7 @@ Målet är Oris känsla: riktiga instrument, en ensam melodi, mycket sal och en 
 - Ljuden ligger inte i repot. Klona `sgossner/VSCO-2-CE` till `$PROV/vsco` och `sgossner/VCSL` till `$PROV/vcsl`. Kräver `numpy`, `scipy` och `soundfile`.
 - **I spelet:** `src/inspelad.js` spelar två spår (`g` = matta, bas och slag, `m` = melodin) i bitar om fyra takter ur `musik/<bana>/`. Bara två bitar ligger uppackade åt gången, för telefonens minne. Raden `insp` i `src/musik.js` säger mapp, version (`v`, höj den när ljudet ändras), styrka och taktens ackord, så att mynt och kombor spelar rätt toner. Lugn, jakt och befriad tonar spåren (`LAGEN_I` i `src/ljud.js`).
 - Kommer musiken inte fram (inget nät, eller spelet öppnat som fil) spelas banans gamla musik.
-- Prov: `node test/kor.mjs inspelad lysskog`. `lyssna/` är en sida för att jämföra med den gamla.
+- Prov: `node test/kor.mjs inspelad lysskog`.
 
 ## Drömbanornas känsla
 
