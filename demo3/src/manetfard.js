@@ -1,8 +1,8 @@
 // Jättemaneten: den väldiga vännen i Månsjön, och skjutsen till Klockgrottan.
-// Mitt i sjön sover den på botten och glimmar till när de simmar förbi. När Lillmånen har satt sig på himlen reser den sig ur vattnet bakom stranden, hel med alla sina trådar. Tjejerna svävar upp, sätter sig tätt ihop och åker. Resultatet visas medan maneten hänger i månljuset, och sedan bär den dem uppåt och bort.
+// Mitt i sjön sover den på botten och glimmar till när de simmar förbi. När Lillmånen har satt sig på himlen reser den sig ur vattnet bakom stranden, hel med alla sina trådar. Tjejerna svävar upp, sätter sig tätt ihop och åker. Resultatet kommer upp på sidan medan de åker, och resan stannar aldrig.
 // I Klockgrottan (manetin) sänker den sig genom hålet i taket och ställer ner dem. SKJUTS.pa talar om för nästa bana att de kommer med maneten.
-// Det är spelets stillaste stund: ingen orkester. Hopp under färden ger en puls: en ljusring över vattnet och en ton på harpan. Andra gången är den kortare (sedda.js).
-import * as T from 'three'; import { tid } from './bygge.js'; import { pose } from './poser.js'; import { sedd, minnsSedd } from './sedda.js';
+// Det är spelets stillaste stund: ingen orkester. Hopp under färden ger en puls: en ljusring över vattnet och en ton på harpan.
+import * as T from 'three'; import { tid } from './bygge.js'; import { pose } from './poser.js';
 const { sin, cos, max, min, exp, abs, PI } = Math, clamp = (v, a = 0, b = 1) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, mjuk = (a, b, k, dt) => a + (b - a) * (1 - exp(-k * dt)), ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 export const SKJUTS = { pa: 0, off: null /* var i bild de var när bytet skedde */ }, R = 4.3, TOPP = R * .70, MX = 285.6, DJUP = -11.4, PX = 650, PZ = -9; // var den sover, och var den reser sig vid stranden
 /** ljuset i sjön: uTr = ringens radie, uTk = hur starkt allt lyser, uPr/uPk = den senaste pulsen */
@@ -18,35 +18,34 @@ const ny = manet => { const g = manet(R, '#7af0ff', '#1a8ad8', 40, 12, .30), un 
 const plats = (A, f, h, t) => ({ x: A.x + h * .32, y: A.y + TOPP - .04, zz: A.z + .85, mark: true, p: null, hang: null, simma: false, vatten: null, vx: 0, vy: 0, dir: 1, dyk: null, akt: null, pose: sitter(t, h, f.leg), snabb: 5, vand: h * .10, glad: 1 });
 const stilla = { vx: 0, vy: 0, mark: true, p: null, simma: false, glid: false, hoppat: false, dir: 1, buf: 0, sikte: null, voltT: 0, kant: 0, rutsch: false, kryp: false };
 
-const LYFT = 2.2, VISA = 6.2; // så länge svävar de upp, och så länge sitter de innan resultatet kommer
+const LYFT = 2.2, VISA = .5; // så länge svävar de upp, och så snart kommer resultatet upp på sidan. Resan stannar aldrig för det
 export function manetfard(v, scen, manet) {
-  const D = ny(manet), A = { lage: 'vila', T: 0, x: MX, y: DJUP, z: -.15, k: 0, g: D.g }; let pu = 0, i1 = 0, nara = 0, snabb = 0, p0 = [0, 0], p1 = [0, 0], hog = 0, T0 = 0;
+  const D = ny(manet), A = { lage: 'vila', T: 0, x: MX, y: DJUP, z: -.15, k: 0, g: D.g }; let pu = 0, i1 = 0, nara = 0, p0 = [0, 0], p1 = [0, 0], hog = 0;
   // stjärnfallet: ett enda, långt bort och långsamt
   const uF = { value: -1 }, fall = new T.Mesh(new T.PlaneGeometry(9, .5), new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, blending: T.AdditiveBlending, uniforms: { uF }, vertexShader: 'varying vec2 q; void main(){ q = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 q; uniform float uF; void main(){ float y = abs(q.y - .5) * 2., s = pow(q.x, 2.6) * smoothstep(mix(.02, .5, q.x), 0., y) + 1.4 * exp(-pow(length((q - vec2(.965, .5)) * vec2(18., 1.6)), 2.) * 5.); gl_FragColor = vec4(vec3(.86, .97, 1.) * s * smoothstep(0., .15, uF) * smoothstep(1., .55, uF), 1.); }' })); fall.rotation.z = -.30; fall.renderOrder = 2.01; fall.frustumCulled = false; fall.visible = false; scen.add(fall);
-  const nolla = () => { Object.assign(A, { lage: 'vila', T: 0, x: MX, y: DJUP, z: -.15, k: 0, klar: 0 }); TAND.uTr.value = TAND.uTk.value = TAND.uPk.value = 0; uF.value = -1; fall.visible = false; pu = i1 = nara = hog = T0 = 0; }; nolla();
+  const nolla = () => { Object.assign(A, { lage: 'vila', T: 0, x: MX, y: DJUP, z: -.15, k: 0, klar: 0, R: 0, U: 0 }); TAND.uTr.value = TAND.uTk.value = TAND.uPk.value = 0; uF.value = -1; fall.visible = false; pu = i1 = nara = hog = 0; }; nolla();
   const puls = c => { TAND.uPr.value = 1; TAND.uPk.value = .8; pu = 1; c.ljud.harpton([4, 6, 7, 9, 8, 11][i1++ % 6], .55); }, borta = () => A.lage === 'lyfter' || A.lage === 'rider' || A.lage === 'ut';
   return Object.assign(A, { pagar: () => A.lage !== 'vila', borta,
     nolla(c) { if (A.lage !== 'vila') c?.ljud.resa(null); nolla(); },
     /** det blir lite dunklare där den sover, så att den syns */ mork: S => A.lage === 'vila' && S.x > 262 && S.x < 306 && S.y < -1 ? .42 : 0,
-    /** resultatet är visat: den bär dem uppåt och bort */ ut(c) { if (A.lage !== 'ut') { A.lage = 'ut'; A.T = 0; c.ljud.lyft(); puls(c); minnsSedd('manetfard'); } },
+    /** resultatet är visat: den bär dem uppåt och bort */ ut(c) { if (A.lage !== 'ut') { A.lage = 'ut'; A.T = 0; c.ljud.lyft(); puls(c); } },
     styr(S) { if (!borta()) return false; if (S.buf > 0 && A.lage === 'rider') { S.buf = 0; A.puls = 1; } const e = A.lage === 'lyfter' ? ss(0, LYFT, A.T) : 1; Object.assign(S, stilla, { x: mix(p0[0], A.x + .32, e), y: mix(p0[1], A.y + TOPP - .04, e) + 2.2 * e * (1 - e), mark: e > .98, trygg: S.x, sedanLand: 9 }); S.hojd = 0; return true; },
     /** manen = sekunder sedan månen kom hem till himlen, eller -1 */
     steg(dt, t, S, c, manen) {
       { const h = A.lage === 'rider' || A.lage === 'ut' ? .50 : 0; c.FL.alma.handH = c.FL.luna.handH = h; } /* händerna ligger i knät när de sitter */
       if (A.lage === 'vila') { const n = S.dod <= 0 && c.spelar && Math.hypot(S.x - MX, (S.y + 6) * .7) < 9 ? 1 : 0; if (n && !nara) { pu = 1; c.ljud.harpton(4, .4); c.ljud.harpton(7, .3); for (let i = 0; i < 16; i++) c.P.ny({ x: MX + (Math.random() - .5) * 7, y: DJUP + 2 + Math.random() * 2, z: (Math.random() - .5) * 2, vy: 1.6, dr: .2, s: .08 + .14 * Math.random(), vs: .1, a: .7, T: 2.2, f: '#d8fffa' }); } nara = n; A.k = mjuk(A.k, n ? .8 : .12, 1.4, dt); A.x = MX; A.y = DJUP + .25 * sin(t * .7); A.z = -.15;
-        if (manen > 7.2 && c.spelar) { A.lage = 'kommer'; A.T = 0; snabb = sedd('manetfard'); A.x = PX; A.y = -18; A.z = PZ; A.k = .5; TAND.uTr.value = 0; c.ljud.manetsang(1); } }
+        if (manen > 7.2 && c.spelar) { A.lage = 'kommer'; A.T = 0; A.x = PX; A.y = -18; A.z = PZ; A.k = .5; TAND.uTr.value = 0; c.ljud.manetsang(1); } }
       A.T += dt; if (A.lage !== 'vila') { A.k = mjuk(A.k, 1, 1.2, dt); TAND.uTr.value = min(60, TAND.uTr.value + dt * 11); TAND.uTk.value = mjuk(TAND.uTk.value, .5, 1.2, dt); }
       if (A.lage === 'kommer') { const y0 = A.y; A.y = mix(-18, 5.4, 1 - (1 - clamp(A.T / 4.2)) ** 2.4) + .15 * sin(t * 1.3); if (y0 < -TOPP && A.y >= -TOPP) { c.ljud.vid(PX).plask(); c.skak(.25); for (let i = 0; i < 26; i++) c.P.ny({ x: PX + (Math.random() - .5) * 8, y: .2, z: PZ + (Math.random() - .5) * 3, vx: (Math.random() - .5) * 4, vy: 3 + Math.random() * 6, g: 9, dr: .3, s: .10 + .16 * Math.random(), a: .9, T: 1.4, f: ['#d8fffa', '#8df6ff', '#ffffff'][i % 3] }); }
         if (S.x > PX - 5 && A.T > 3.2 && S.mark && S.dod <= 0 && c.spelar) { A.lage = 'lyfter'; A.T = 0; hog = A.y; p0 = [S.x, S.y]; const f = c.FL[S.vem === 'alma' ? 'luna' : 'alma'].pos; p1 = [f.x, f.y]; c.ljud.lyft(); c.ljud.manetsang(2); } }
       else if (borta()) { if (A.lage === 'lyfter') { A.y = hog + .10 * sin(A.T * 2); if (Math.random() < dt * 30) c.P.ny({ x: S.x + (Math.random() - .5) * 1.6, y: S.y - .2, z: mix(0, PZ, ss(0, LYFT, A.T)), vy: -.4, dr: .3, s: .08 + .08 * Math.random(), a: .8, T: 1.1, f: '#c8fff4' }); if (A.T >= LYFT) { A.lage = 'rider'; A.T = 0; } }
-        else if (A.lage === 'rider') { A.y = mix(hog, 17.4, ss(0, 6, A.T)) + .22 * sin(t * 1.1) * ss(2, 6, A.T); A.x = PX + 2.4 * ss(0, 7, A.T); if (A.T > (snabb ? 2.6 : VISA)) A.klar = 1; if (!snabb && A.T > 3.2 && A.T < 5.4) { const u = (A.T - 3.2) / 2.2; uF.value = u; fall.visible = true; fall.position.set(A.x + mix(-26, 4, u), mix(27, 18, u), -48); } else fall.visible = false; if (A.puls) { A.puls = 0; puls(c); } }
-        else { fall.visible = false; T0 = T0 || A.y; A.y += dt * (1.2 + 7 * ss(0, 2.4, A.T)); A.x += dt * 2.4 * ss(0, 2, A.T); }
+        else { A.R += dt; if (A.lage === 'ut') A.U += dt; const G = A.R * A.R / (A.R + 1.1); A.y = hog + 2.5 * G + .2 * sin(A.R * 1.1) * min(1, A.R / 2) + 1.1 * A.U * A.U; A.x = PX + .75 * G + .8 * A.U * A.U; if (A.R > VISA) A.klar = 1; if (A.R > 2.6 && A.R < 4.8) { const u = (A.R - 2.6) / 2.2; uF.value = u; fall.visible = true; fall.position.set(A.x + mix(-26, 4, u), mix(27, 18, u), -48); } else fall.visible = false; if (A.puls) { A.puls = 0; puls(c); } }
         if (!c.spelar) this.styr(S); }
       TAND.uPr.value += dt * 17; TAND.uPk.value = mjuk(TAND.uPk.value, 0, 1.5, dt); pu = mjuk(pu, 0, 2.4, dt);
       D.g.visible = abs(A.x - (v.KX ?? 0)) < 40; if (D.g.visible) D.satt(A.x, A.y, A.z, A.k, pu, t);
     },
     akt(vem, f, S) { if (!borta()) return null; const h = vem === S.vem ? 1 : -1; if (A.lage === 'lyfter') { const e = ss(0, LYFT, A.T), q = h > 0 ? p0 : p1; return { x: mix(q[0], A.x + h * .32, e), y: mix(q[1], A.y + TOPP - .04, e) + 2.2 * e * (1 - e), zz: mix(0, A.z + .85, e), mark: false, p: null, hang: null, vx: 0, vy: 1, dir: 1, pose: armar(A.T, vem === 'luna', ss(0, .6, A.T) * (1 - ss(1.6, LYFT, A.T))), snabb: 7, glad: 1, vand: h * .3 }; } return plats(A, f, h, A.T); },
-    kamera(S) { if (A.lage === 'kommer') { const e = ss(0, 3, A.T); return { x: mix(S.x + 1.5, PX - .5, .6 * e), d: mix(6, 12.5, e), upp: mix(1, 4.4, e), k: 2 }; } if (A.lage === 'lyfter') return { x: PX, d: 13.5, upp: mix(4.4, -1, ss(0, LYFT, A.T)), k: 2.4 }; if (A.lage === 'rider') { const e = ss(.6, 4.5, A.T); return { x: A.x + 2.6 * e, d: mix(13.5, 21, e), upp: mix(-1.5, -8.6, e), k: 2 }; } if (A.lage === 'ut') return { x: A.x + 1.6, d: 21, y: A.y + TOPP - 8.6 + .6 * ss(0, 1.5, A.T), upp: 0, k: 6 }; return null; } });
+    kamera(S) { if (A.lage === 'kommer') { const e = ss(0, 3, A.T); return { x: mix(S.x + 1.5, PX - .5, .6 * e), d: mix(6, 12.5, e), upp: mix(1, 4.4, e), k: 2 }; } if (A.lage === 'lyfter') return { x: PX, d: 13.5, upp: mix(4.4, -1, ss(0, LYFT, A.T)), k: 2.4 }; if (A.lage === 'rider') { const e = ss(.2, 3.6, A.R); return { x: A.x + 1.6 * e, d: mix(13.5, 21, e), upp: mix(-1.5, -5.6, e), k: 3 }; } if (A.lage === 'ut') return { x: A.x + 1.6, d: 21, upp: -5.6, k: 6 }; return null; } });
 }
 
 // ---- Klockgrottan: maneten kommer ner genom hålet, ställer ner dem och glider upp igen ----
