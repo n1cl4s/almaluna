@@ -36,7 +36,7 @@ export function klocksang(v, scen, G, vaggar, KS, hylla, NYANS) {
   return Object.assign(A, { BELL, NARA, pagar, nolla(q) { if (A.n && !A.slut) q?.ljud.resa(null); nolla(); },
     steg(dt, S, q) { c = q; const nara = S.x > SX - 50; KM.visible = nara; HM.visible = nara && A.n > 0; VM.visible = nara && A.n > 0 && uS.value.z < 12; port.visible = nara && A.port < .99; if (A.n) uN.value += dt;
       for (let i = 0; i < 3; i++) if (uS.value.getComponent(i) >= 0) uS.value.setComponent(i, uS.value.getComponent(i) + dt); A.ljus = mjuk(A.ljus, A.lage === 'klar' ? 1 : A.lage === 'final' ? .42 : A.lage === 'flyg' ? .12 + .02 * A.rung : A.lage === 'hopp' ? .10 : 0, 1.4, dt); G.dampa((1 - A.ljus) * ss(832, 842, S.x)); if (A.lage === 'klar') A.T += dt;
-      if (A.n && A.lage !== 'hopp') { A.port = mjuk(A.port, 1, 1.6, dt); PV.y = A.port > .5 ? -99 : 60; } if (A.lage === 'klar' && !A.slut && uS.value.z > 12) { A.slut = 1; c.ljud.resa(null); } port.position.y = M(PX) - 13.5 * A.port;
+      /* muren står kvar: klockan slungar dem vidare (farder.js) */ if (A.lage === 'klar' && !A.slut && uS.value.z > 12) { A.slut = 1; c.ljud.resa(null); } port.position.y = M(PX) - 13.5 * A.port;
     },
     styr(S, dt, inp = 0) { if (!pagar()) return false; const f = S.y; A.T += dt; 
       if (A.lage === 'hopp') { const u = min(1, A.T / STUDS); S.x = mix(fx, SX + .55, ss(0, 1.4, A.T)); S.y = CR + max(.02, 6 * 4 * u * (1 - u)); fy = S.y; if (u >= 1) uppat(S); }
