@@ -111,6 +111,8 @@ TEMAN.glass = { ...TEMAN.godis, fog: '#d0ecff', sol: '#fff6e4', fyll: '#8fc8ff',
 // Sockervaddsmolnen: kvällssol, rosa och lila
 TEMAN.sockervadd = { ...TEMAN.godis, fog: '#ffd8ec', sol: '#ffe0b8', fyll: '#b8a0ff', shaft: '#ffd070', godis: 1, solRikt: [-48, 20], sky: S('#ffd0e8', '#3a70e8', '#3a70e8', '#ffd0e8', '#fff4e0', .9), partikel: { accent: '#ffd83a' } };
 // Bakverken: mintgrön morgon och gräddvitt
+// Godisorkestern: solnedgång i violett och aprikos
+TEMAN.orkester = { ...TEMAN.godis, fog: '#d87ab0', sol: '#ffd0a0', fyll: '#a88aff', shaft: '#ffc890', godis: 1, solRikt: [-30, 22], sky: S('#ff9a7a', '#2a1a78', '#2a1a78', '#ff9a7a', '#fff4e0', .9), partikel: { accent: '#ffd83a' } };
 TEMAN.bakverk = { ...TEMAN.godis, fog: '#ffe0c0', sol: '#fff0cc', fyll: '#c8e4ff', shaft: '#fff0c8', godis: 1, solRikt: [35, 35], sky: S('#9ad0ff', '#2a5ad8', '#2a5ad8', '#9ad0ff', '#fff4e0', .9), partikel: { accent: '#ffd83a' } };
 // Fotbollsplanen ligger bredvid skateparken: samma dag och samma gräs
 TEMAN.planen = { ...TEMAN.skatepark };
@@ -172,6 +174,7 @@ const FILM = {
   choklad: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { pa: 0 }, vinjett: { styrka: .06, farg: [.10, .14, .30] }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } }, // inne i fabriken
   glass: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.74, .90, 1], styrka: .10 }, vinjett: { styrka: .06, farg: [.10, .14, .30] }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
   glassmalt: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .84, .52], styrka: .10 }, vinjett: { styrka: .06, farg: [.30, .14, .10] }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
+  orkester: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .74, .52], styrka: .10 }, vinjett: { styrka: .08, farg: [.16, .08, .30] }, bloom: { styrka: .028 }, grade: { gronTillRod: 0 } },
   bakverk: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .88, .66], styrka: .10 }, vinjett: { styrka: .06, farg: [.10, .14, .30] }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
   nojesfaltet: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .78, .5], styrka: .10 }, bloom: { troskel: .6, styrka: .07 }, vinjett: { styrka: .5, farg: [.14, .26, .38] }, grade: { gronTillRod: 0 } },
   nattemporia: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .78, .4], styrka: .10 }, bloom: { troskel: .6, styrka: .07 }, vinjett: { styrka: .55, farg: [.26, .16, .22] }, grade: { gronTillRod: 0 } },
@@ -195,11 +198,11 @@ for (const id in FILM) { const t = TEMAN[id], f = TEMAN[id].film = starkare(FILM
 
 // Mellantonen bakom flickorna (film.js): [färg], hur mycket, och hur stark ljuskanten på kläderna är. Banor som saknas syns de redan bra på
 const BAK = { konsert: [[.20, .075, .27], .46, .5], nattemporia: [[.34, .17, .10], .52, .5], nojesfaltet: [[.05, .16, .27], .42, .45], fallet: [[.10, .26, .40], .50, .6], skuggslottet: [[.08, .11, .19], .40, .5], dimdjungel: [[.10, .30, .24], .26, -.2], morkskogen: [[.06, .25, .25], .38, .35], klockgrotta: [[.05, .14, .36], .20, .4], lysskog: [[.07, .26, .28], .34, .3], mansjois: [[.08, .24, .38], .26, .1], mansjo: [[.08, .20, .36], .30, .3], skuggstad: [[.17, .10, .34], .26, .35],
-  bakverk: [[.10, .18, .42], .16, -.6], sockervadd: [[.12, .20, .52], .16, -.6], svamptrippen: [[.10, .30, .36], .36, -.6], emporia: [[.30, .22, .16], .26, -.6], molnriket: [[.10, .20, .42], .16, -.6], glass: [[.10, .22, .50], .16, -.6], glassmalt: [[.40, .20, .22], .16, -.6] };
+  bakverk: [[.10, .18, .42], .16, -.6], orkester: [[.20, .10, .40], .22, -.6], sockervadd: [[.12, .20, .52], .16, -.6], svamptrippen: [[.10, .30, .36], .36, -.6], emporia: [[.30, .22, .16], .26, -.6], molnriket: [[.10, .20, .42], .16, -.6], glass: [[.10, .22, .50], .16, -.6], glassmalt: [[.40, .20, .22], .16, -.6] };
 for (const id in BAK) { const [farg, styrka, kant] = BAK[id]; TEMAN[id].film = { ...TEMAN[id].film, bak: { farg, styrka } }; TEMAN[id].kant = kant; }
 
 // Banans accentfärg: de få löven och kornen i luften och kantljuset på tjejerna
-const ACCENT = { skolgard: '#f2c26a', emporia: '#f2c26a', skatepark: '#f0b45a', planen: '#ffd23a', cykel: '#ffb870', xzone: '#ff7a5a', godis: '#ffb04a', choklad: '#ffc880', glass: '#ff9a6a', glassmalt: '#ff7a9a', sockervadd: '#ffd27a', bakverk: '#ff9a7a', lysskog: '#ffd27a', mansjo: '#ffd8a0', mansjois: '#fff0c0', klockgrotta: '#ffd27a', ljustrad: '#ffd27a', molnriket: '#ffe0a0', svamptrippen: '#ffbe82', dimdjungel: '#ffe27a', konsert: '#ffb04a', skuggstad: '#ffcc1f', morkskogen: '#ffb53a', nojesfaltet: '#ffc02a', nattemporia: '#ffb83a', fallet: '#ffc23a', skuggslottet: '#ffc02a', godisbutik: '#ffd0a0', hemresan: '#ffd8a8' };
+const ACCENT = { skolgard: '#f2c26a', emporia: '#f2c26a', skatepark: '#f0b45a', planen: '#ffd23a', cykel: '#ffb870', xzone: '#ff7a5a', godis: '#ffb04a', choklad: '#ffc880', glass: '#ff9a6a', glassmalt: '#ff7a9a', sockervadd: '#ffd27a', bakverk: '#ff9a7a', orkester: '#ffc23a', lysskog: '#ffd27a', mansjo: '#ffd8a0', mansjois: '#fff0c0', klockgrotta: '#ffd27a', ljustrad: '#ffd27a', molnriket: '#ffe0a0', svamptrippen: '#ffbe82', dimdjungel: '#ffe27a', konsert: '#ffb04a', skuggstad: '#ffcc1f', morkskogen: '#ffb53a', nojesfaltet: '#ffc02a', nattemporia: '#ffb83a', fallet: '#ffc23a', skuggslottet: '#ffc02a', godisbutik: '#ffd0a0', hemresan: '#ffd8a8' };
 for (const id in ACCENT) if (TEMAN[id]) TEMAN[id].partikel = { ...TEMAN[id].partikel, accent: ACCENT[id] };
 // Drömlandet: luften är tom, och tjejerna har en guldkant mot det blå. I Månsjön är kanten månvit
 for (const id of ['lysskog', 'mansjo', 'mansjois', 'klockgrotta', 'molnriket', 'svamptrippen', 'dimdjungel', 'ljustrad']) { TEMAN[id].partikel = { ...TEMAN[id].partikel, tom: 1 }; TEMAN[id].rim = id === 'mansjo' || id === 'mansjois' ? '#fff0d0' : '#ffd890'; TEMAN[id].kant = .45; if (TEMAN[id].gras) TEMAN[id].gras = [...TEMAN[id].gras.slice(0, 2), 1e-9]; /* inga småblommor i gräset */ }

@@ -26,6 +26,7 @@ export const PLATS = {
   choklad: { b: [['lowpass', 300, .7, .042, .9, .35]], h: [['pys', 4.2, .026], ['kugg', 2.1, .026], ['bubbla', 3.6, .028]] },
   glassmalt: { b: [['lowpass', 520, .6, .040, .10, .5]], h: [['bubbla', 2.2, .030], ['klocka', 11, .010]] },
   glass: { b: [['bandpass', 900, .7, .022, .08, .7]], h: [['vindil', 6, .026], ['klocka', 5, .012]] },
+  orkester: { b: GODA, h: [['klocka', 6, .012], ['bubbla', 9, .014]] },
   bakverk: { b: GODA, h: [['klirr', 4, .018], ['klocka', 6, .011], ['pys', 11, .014]] },
   sockervadd: { b: [['bandpass', 780, .7, .018, .08, .7]], h: [['barn', 6, .024], ['ding', 8, .018], ['vindil', 10, .018]] },
   skuggstaden: { b: [['bandpass', 240, .7, .030, .07, .4]], h: [['droppe', 5, .022], ['katt', 16, .022], ['klirr', 7, .014]] },
