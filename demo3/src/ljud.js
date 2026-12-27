@@ -216,6 +216,8 @@ export const ljud = {
   // världen byter färg: ett glid uppåt för Luna och nedåt för Alma
   fargbyte(luna) { this.sp(t => { const L = stege(t, 64), a = luna ? [0, 2, 4, 6] : [6, 4, 2, 0]; a.forEach((q, i) => ton(f(L[q]), t + i * .045, .5, .07, 'sine', klangTill)); a.forEach((q, i) => marimba(L[q] + 12, t + i * .045, .09)); sus(t, .5, .10, luna ? 500 : 3200, luna ? 3200 : 500, 2.5); }); },
   // vinden tar tag i paraplyet, och åskan
+  /** surfen i godistunneln: brus som sveper upp och ner som en våg i sek sekunder, och en glad löpning på marimban */
+  surf(sek = 6) { this.sp(t => { for (let i = 0; i * .85 < sek; i++) { const n = i % 2; sus(t + i * .85, 1.25, .10 + .012 * i, n ? 2400 : 600, n ? 700 : 2900, .8); } const L = stege(t, 67); for (let i = 0; i * .17 < sek - .4; i++) marimba(L[[0, 2, 4, 2, 5, 4, 2, 4][i % 8] + (i / 8 | 0) % 3], t + .1 + i * .17, .085 + .02 * (i % 4 === 0), .3); }); },
   lyft() { this.sp(t => { sus(t, .9, .16, 350, 2200, 1.1); sus(t + .1, .7, .08, 900, 3800, 2); const L = stege(t, 72); [0, 2, 4].forEach((q, i) => marimba(L[q], t + .05 + i * .07, .10)); }); },
   aska(v = 1) { this.sp(t => { sus(t, .10, .34 * v, 6500, 1800, .6, 'highpass'); sus(t + .02, 1.1, .34 * v, 700, 70, .5, 'lowpass'); ton(74, t, .5, .22 * v, 'sine', ut, 34); for (let i = 0; i < 4; i++) sus(t + .16 + i * .13 + random() * .05, .16, .10 * v, 420, 120, .7, 'lowpass'); }); },
   // bollen: fot, knä, huvud, spark iväg och studs i marken
