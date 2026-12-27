@@ -76,7 +76,7 @@ export function ljustrad(scen) {
   kanon(36.2, 60.2, [63, 59.2], { guld: 1, bage: 9, T: 2.3 }); for (let i = 1; i < 17; i++) { const t = i / 17; v.stjarnor.push([mix(36.2, 63, t), mix(60.2, 59.2, t) + 36 * t * (1 - t)]); } mynt(56, 67.4);
   hylla(60, 73, 58, { ton: 2, gren: false }); v.b(66).lagg(new T.ConeGeometry(5.8, 7, 11).rotateX(PI).scale(1, 1, .5), '#3c3a50', 0, laga(66.5, 54, -1.4));
   for (const [x, z, s, f] of [[61.5, -3, 1.0, 3], [66, -4.6, 1.4, 4], [72, -3.2, 1.1, 3]]) { v.b(x).mellan([x, 57.4, z], [x, 60.6 + s, z], .24, .15, '#4a3a48', 1, 9); krona(x, 61.4 + s, z, 1.15 * s, f); }
-  v.port(69.5, 58, '#ffd23f', '#fff0c8');
+  v.slutmal(69.5, 58);
 
   // ---- trädet självt ----
   function krona(x, y, z, s, f) { const o = v.mesh(v.KR[(r() * 2) | 0], v.lm[f % v.lm.length]); o.position.set(x, y, z); o.scale.setScalar(s); o.rotation.y = r() * 6; o.castShadow = z > -4; o.receiveShadow = false; return o; }

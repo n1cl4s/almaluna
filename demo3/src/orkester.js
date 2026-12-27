@@ -85,13 +85,13 @@ export function godisorkestern(scen) {
   const DPLATS = [[4.4, .8, -3.0], [FINAL + 7.5, .8, -2.6]];
 
   kontakt(scen, [...NOD.filter(n => !n.ly && v.mark(n.x) === 0 && n.y < 5).map(n => [n.x, 0, -.15, 1.5, .95]), [RADD, 0, -.2, 2.2, 1.3], ...DPLATS.map(q => [q[0], 0, q[2], 1.5, .9])]);
-  v.port(432, 0, ROSA, GUL); const U = v.slut(); U.mark = v.mark; U.hot = [];
+  v.slutmal(432, 0); const HIM = { k: 0 }; /* så långt himlaljuset har kommit (farder.js): dagen mörknar runt det */ const U = v.slut(); U.mark = v.mark; U.hot = [];
   let c0 = null, langst = 0, del = -1, klar = 0, hav = 0, sistKana = 0, fyr = 0, hopp = 0; const DM = new T.Color(HIMMEL.orkester.dis), S1 = new T.Color(HIMMEL.orkester.sol), F1 = new T.Color('#a88aff'), logg = U.logg = [];
   const jubla = (g, k = 1) => { for (const q of BJ) if (q.g === g) q.hv = max(q.hv, (3.4 + (q.i % 3) * .5) * k); };
   const spela = (n, q, P) => { const antal = q.ljud.vid(n.x).fras?.(n.inst, 1.5, n.okt) || 0; if (n.puka) q.ljud.puka?.(n.puka); logg.push([n.x, pos, P.kedja, antal]); jubla(DEL.findLastIndex(d => n.x >= d - 2)); q.P.ring(n.x, n.y + .1, n.f, .4, 9); /* tonerna flyger iväg som godisprickar */ for (let i = 0; i < 6; i++) q.P.ny({ x: n.x + (random() - .5) * 1.4, y: n.y + .3, z: .2, vx: (random() - .5) * 3, vy: 3.5 + random() * 2.5, g: 3, dr: 1, s: .20, a: 1, T: 1.0, f: FARG[(n.i + i) % 6] }); };
   U.takt = () => { const u = pos - floor(pos); return [(1 - u) * S - .045, S]; }; // .045: bilderna mellan nedslag och ljud
   return Object.assign(U, { rytm: true, hogt: true, fron: false, golvF: '#f0b860', studsvag, minK: 3.5, maxK: SLUT - 4, slut: 432, maxX: SLUT, NOD, BJ, lugn: () => false, oro: () => 0, sjunger() {}, inne: () => true, nu: () => pos, del: () => del,
-    ljus: () => ({ sol: HIMMEL.orkester.styrka, fyll: .80, env: .55, solF: S1, fyllF: F1, dimma: DM }),
+    HIM, ljus: () => ({ sol: HIMMEL.orkester.styrka * (1 - .62 * HIM.k), fyll: .80 * (1 - .45 * HIM.k), env: .55 * (1 - .5 * HIM.k), solF: S1, fyllF: F1, dimma: DM }),
     vy: x => { const k = ss(KANA[0] - 4, KANA[0] + 4, x) * (1 - ss(KANA[1] - 6, KANA[1], x)), f = ss(384, 398, x); return { d: .5 + .5 * k + 1.0 * f, upp: -.1 + .5 * f }; },
     ater() { langst = klar = fyr = hopp = 0; del = -1; },
     fortsatt(P) { const d = DEL.findLast(q => q < langst - 4); if (!d) return false; const X = d - 5; Object.assign(P, { x: X, y: 0, vx: 0, vy: 0, mark: true, dod: 0, p: null, kedja: 0, topp: 0, trygg: X, sikte: null, sistNod: null }); return true; },
@@ -109,5 +109,5 @@ export function godisorkestern(scen) {
       if (P.rutsch && P.p) { const i = floor((P.x - KANA[0]) / 1.25); if (i !== sistKana) { sistKana = i; q.ljud.vid(P.x).harpton?.(11 - floor((P.x - KANA[0]) / (KANA[1] - KANA[0]) * 9) + (i % 3), .55); } if (random() < dt * 30) q.P.ny({ x: P.x - .3, y: P.y + .1, z: .3, vx: -2, vy: 1.5, g: 5, dr: .8, s: .12, a: 1, T: .5, f: FARG[floor(random() * 6)] }); }
       // sista slaget på tårttrumman: hela orkestern jublar och fyrverkeriet börjar
       if (!klar && STOR.tr && q.spelar) { klar = 1; q.poang(1000); q.skak(.4); q.ljud.klockton(0, .8, 1); q.ljud.heja?.(); }
-      if (klar && (hopp -= dt) < 0) { hopp = 2 * S; fyr++; const X = q.kx - 9 + (fyr * 7.3 % 18), Y = 8 + (fyr * 3.1 % 5), f = FARG[fyr % 6]; for (let i = 0; i < 36; i++) { const a = i / 36 * 6.283, w = (6 + random()) * (i % 2 ? 1 : .55); q.P.ny({ x: X, y: Y, z: -14, vx: cos(a) * w, vy: sin(a) * w, g: 3.2, dr: 1.5, s: .42, a: 1, T: 1.5, f: i % 2 ? f : VIT }); } } } });
+      if (klar && !HIM.k && (hopp -= dt) < 0) { hopp = 2 * S; fyr++; const X = q.kx - 9 + (fyr * 7.3 % 18), Y = 8 + (fyr * 3.1 % 5), f = FARG[fyr % 6]; for (let i = 0; i < 36; i++) { const a = i / 36 * 6.283, w = (6 + random()) * (i % 2 ? 1 : .55); q.P.ny({ x: X, y: Y, z: -14, vx: cos(a) * w, vy: sin(a) * w, g: 3.2, dr: 1.5, s: .42, a: 1, T: 1.5, f: i % 2 ? f : VIT }); } } } });
 }
