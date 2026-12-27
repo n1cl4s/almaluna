@@ -537,6 +537,8 @@ Målet är Oris känsla: riktiga instrument, en ensam melodi, mycket sal och en 
 - Ljuden ligger inte i repot. Klona `sgossner/VSCO-2-CE` till `$PROV/vsco` och `sgossner/VCSL` till `$PROV/vcsl`. Kräver `numpy`, `scipy` och `soundfile`.
 - **I spelet:** `src/inspelad.js` spelar två spår (`g` = matta, bas och slag, `m` = melodin) i bitar om fyra takter ur `musik/<bana>/`. Bara två bitar ligger uppackade åt gången, för telefonens minne. Raden `insp` i `src/musik.js` säger mapp, version (`v`, höj den när ljudet ändras), styrka och taktens ackord, så att mynt och kombor spelar rätt toner. Lugn, jakt och befriad tonar spåren (`LAGEN_I` i `src/ljud.js`).
 - `verktyg/musik/mansjo.py` är Månsjöns låt (76 slag i minuten, F-dur): ytan, under ytan, upp genom ytan, lugnt vatten. Den börjar med samma steg uppåt som skogens låt. Den går i halva banans tempo, så en takt i låten är två i spelet (`bit: 8`). Under ytan blir melodin dov och får mer sal (`vatten` i `src/ljud.js`). Efter jättemaneten fortsätter låten i den lugna delen (`efter`).
+- `verktyg/musik/klockgrotta.py` är Klockgrottans låt (76 slag i minuten, a-moll som banans klockor): ensamma klockor och piano, och en kör när grottan lyser upp. Klockorna och kören räknas fram.
+- Ägaren vill inte behöva lyssna igenom varje låt i förväg: mät, prova och lägg upp.
 - Kommer musiken inte fram (inget nät, eller spelet öppnat som fil) spelas banans gamla musik.
 - Prov: `node test/kor.mjs inspelad lysskog` och `mansjo`.
 
@@ -601,8 +603,11 @@ Studssaker som står på marken (trummor, sköldar, muffins) springer tjejerna o
 - **Kanten** ligger i `figurmaterial.js` (`uAuKant`): svagare på ljusa kläder, halva i ansiktet, mer upptill i håret.
 - **Glorian** är rund och mjuk, med ansiktet fritt. Också den räknas som bakom, annars skär den genom benen.
 - **Ljuset inifrån** (`uAuIn`): hud, hår och kläder lyser i sin egen färg med aurans ton, så att flickorna själva blir ljuskällan. Mindre än hälften i ansiktet, så att ögon och mun syns.
-- **Slingorna** (`SP`): fem tunna ljusband (tre på `latt`) genom platserna där hon var de senaste 0,75 sekunderna (`TB`). De börjar samlade vid kroppen, breder ut sig och böljar. Ägarens förebild är en bild med flödande silkesslingor, inte raka streck och inte ett brett band.
-- **Svansen** (`SVANS` i `src/film.js`, nivåerna `mellan` och `full`): skenet ritas i en fjärdedels storlek och minns de senaste 0,2 sekunderna. Kameran följer flickorna, så minnet flyttas med kamerans rörelse, annars släpar inget. På `latt` står fem allt svagare glorior i stället.
+- **Slingorna** (`SP`): fem tunna ljusband (tre på `latt`) genom platserna där hon var den senaste sekunden (`TB`). De börjar samlade vid kroppen, breder ut sig och böljar. Ägarens förebild är en bild med flödande silkesslingor, inte raka streck och inte ett brett band.
+- **Flytet**: slingornas våg hör till stunden då ljuset lossnade (`fodd`), så den ligger kvar i luften och driver. Räknas den från flickan i stället ser spåret ryckigt ut.
+- **Randen** runt flickorna ska vara tunn. Det är den mörka skogen som ger kontrasten, inte en tjock vit kant.
+- **Mörkret**: `uMork` i `src/skog.js` mörkar bara kulisserna, `uAuM` världen utanför ljuset. Ljuset på flickorna och filmens exponering rörs aldrig, så ansiktena blir inte mörkare.
+- **Svansen** (`SVANS` i `src/film.js`, nivåerna `mellan` och `full`): skenet ritas i en fjärdedels storlek och minns de senaste 0,3 sekunderna. Kameran följer flickorna, så minnet flyttas med kamerans rörelse, annars släpar inget. På `latt` står fem allt svagare glorior i stället.
 - **Marken minns** (`uAuS`): de 8 senaste fotstegen (4 på `latt`) lyser kvar och tonar på 1,5 sekunder. En ring vid landning.
 - **Gula sken** (lyktväxten och gula blommor) är 0,6 gånger så stora på aurabanor, så att flickorna är ljusast.
 - **Världen** lyses upp i sina egna material (`lagg`), och är 15 % mörkare utanför. Ingen riktig lampa.
