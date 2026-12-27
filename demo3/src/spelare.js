@@ -127,7 +127,7 @@ export class Spelare {
   }
   // Ett fall: hon försvinner ut ur bild (NER sekunder) och slungas sedan upp igen dit hon senast stod
   fanga(p) {
-    const ner = min(this.vy, -11), sid = this.vx * .5;
+    const ner = this.b.mjuktNat ? -11 : min(this.vy, -11), sid = this.vx * .5;
     let f = this.stodPa || this.narmastMark(p.y0); if (f.p && f.p.vantar !== undefined) f.p.vantar = 3; /* skyltar som slocknar håller sig tända tills man är tillbaka */ if (this.borta(f)) f = this.stodFast && !this.borta(this.stodFast) ? this.stodFast : this.narmastMark(p.y0); if (!f.p && this.b.mark(f.x) < max(-2.5, p.y0 + .3)) f = this.narmastMark(p.y0); const hojd = q => q.p ? q.p.yAt(clamp(q.x, q.p.x0, q.p.x1)) : this.b.mark(q.x);
     // plattan kan ha försvunnit eller dränkts sedan sist: ta då närmaste i studsvägen som går att nå
     if (f.p && (f.p.x1 - f.p.x0 > 1e3 || abs(f.p.x0) > 1e4 || hojd(f) < p.y0 + .4)) { const n = (this.b.studsvag || []).filter(q => q.p && q.p.studs && q.y > p.y0 + .6 && q.x < this.x + 6).at(-1); f = n ? { p: n.p, x: n.x } : this.narmastMark(p.y0); }
@@ -140,7 +140,7 @@ export class Spelare {
   /** Från ett fall som banan själv märkt: upp ur djupet (x, y) till där hon står nu */
   kastUpp(x, y) { const f = this.enBitIn({ p: this.p, x: this.x }), m = this.b.mark, y1 = this.y; this.fangad = { f, t: 0, T: clamp(.72 + abs(f.x - x) * .03, .75, 1.35), x, y: min(y1 - 5, max(y, y1 - 9)), y0: -2.9, hojd: q => q.p ? q.p.yAt(clamp(q.x, q.p.x0, q.p.x1)) : m(q.x) }; Object.assign(this, { x, y: this.fangad.y, vy: 5, mark: false, p: null }); }
   aterkast(dt) {
-    const F = this.fangad; if (F.ner > 0) { F.ner -= dt; this.vy = max(this.vy - 34 * dt, -24); this.y += this.vy * dt; this.x += F.sid * dt; this.mark = false; this.p = null; if (F.ner <= 0) { F.x = this.x; F.y = this.y; this.h.fangad?.(this, F.plan); } return; } if (this.borta(F.f)) F.f = this.stodFast && !this.borta(this.stodFast) ? this.stodFast : this.narmastMark(F.y0); const f = F.f; F.t += dt; const u = clamp((F.t - .10) / F.T), y1 = F.hojd(f) + .55, x1 = f.p && f.p.typ === 'gunga' ? (f.p.x0 + f.p.x1) / 2 : f.x, topp = max(F.y, y1) + 1.6, h = topp - (F.y + (y1 - F.y) * .5);
+    const F = this.fangad; if (F.ner > 0) { F.ner -= dt; this.vy = this.b.mjuktNat ? min(0, this.vy + 90 * dt) /* molnet bromsar: hon sjunker ner till knäna och syns hela tiden */ : max(this.vy - 34 * dt, -24); this.y += this.vy * dt; this.x += F.sid * dt; this.mark = false; this.p = null; if (F.ner <= 0) { F.x = this.x; F.y = this.y; this.h.fangad?.(this, F.plan); } return; } if (this.borta(F.f)) F.f = this.stodFast && !this.borta(this.stodFast) ? this.stodFast : this.narmastMark(F.y0); const f = F.f; F.t += dt; const u = clamp((F.t - .10) / F.T), y1 = F.hojd(f) + .55, x1 = f.p && f.p.typ === 'gunga' ? (f.p.x0 + f.p.x1) / 2 : f.x, topp = max(F.y, y1) + 1.6, h = topp - (F.y + (y1 - F.y) * .5);
     this.dir = x1 < this.x - .05 ? -1 : this.dir; this.x = F.x + (x1 - F.x) * u; this.y = F.y + (y1 - F.y) * u + 4 * h * u * (1 - u) * .9; this.vx = 0; this.vy = u < .5 ? 5 : -5; this.volt = -u * 6.283; this.mark = false; this.p = null;
     if (u >= 1) { this.fangad = null; this.snall = f; /* snällare tajming tills man kommit vidare */ this.volt = 0; this.vy = -2; this.dir = 1; this.sedanTryck = 9; this.buf = 0; this.trygg = x1; }
   }
