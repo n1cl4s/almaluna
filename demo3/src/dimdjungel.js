@@ -1,7 +1,7 @@
 // Dimdjungeln, drömvärldens djungel: fart, trummor och lianblad i takt, och under dimman något uråldrigt som sover.
 // Delarna: trumstubbarna, bladen som pendlar, nafsblommorna, Urdjuret som vaknar och lyfter dem till trädkronorna, templet vars stenar andas, och gryningen.
 import * as T from 'three'; import { Bygg, laga, slump } from './bygge.js'; import { ram } from './natur.js'; import { kit, mjuk, clamp, mix, ss, UT, VIT, OGA } from './mardkit.js';
-const { sin, cos, PI, abs, max, floor, sqrt, random } = Math, TA = PI * 2, SLUT = 430, LUFT = [[24, 88], [118, 180], [186, 290], [322, 388]], DJ = { x: 204, a: 21, x0: 186, x1: 222.5, upp: 4.4 };
+const { sin, cos, PI, abs, max, floor, sqrt, random } = Math, TA = PI * 2, SLUT = 430, LUFT = [[48.5, 88], [118, 180], [186, 290], [322, 388]], DJ = { x: 204, a: 21, x0: 186, x1: 222.5, upp: 4.4 };
 const BLAD = ['#1c8a5c', '#2aa566', '#157a6a', '#4ab84e'], GULD = '#ffc85a', ROSA = '#ff9a6a', TUR = '#4af0d0', LILA = '#8af0c0', BARK = ['#5a4238', '#4c3a40', '#664a38'];
 const NAFS = [97, 104, 111, 299, 306, 313];
 
