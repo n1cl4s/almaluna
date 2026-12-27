@@ -55,6 +55,12 @@ Extreme Zone slutar vid dörren och går över i godisbutiken, där golvet rasar
 6. Ålens jakt
 7. Lillmånen: lossa tre skuggknutar
 
+**Manetfärden** (`src/manetfard.js`) är banans höjdpunkt, mellan staden och manetlyftet (x 281–288). En jättemanet vaknar i mörkret, lyfter båda genom ytan och ställer ner dem på näckrosbladet. Molnfärden är fart framåt, den här är sakta rakt upp: två stora ögonblick ska aldrig kännas likadana.
+- **Ljuset**: `TAND` (ringens radie och styrka) delas med vattenytan (`TANDKOD`), norrskenet (`uN` i `sjohimmel`) och lyktorna, 54 små maneter i en enda ritning (30 på `latt`). Allt är turkos och mint, för rött och orange är fara här.
+- **Hoppet** under färden ger en puls: en ljusring över vattnet och en ton på harpan.
+- **Musiken** (`ljud.manetsang`): dova stråkar som växer under vattnet, och hela sången när ytan bryts. `ljud.resa(null)` lämnar tillbaka banans musik.
+- Prov: `node test/kor.mjs manetfard mansjo`.
+
 Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll (på dator piltangenterna eller WASD). Hopp är ett snabbt simtag med snurr. Nära ytan blir det ett språng ur vattnet, och en hopkrupen blåsfisk pyser i väg. Kroppen ritas av `dyk` i `src/poser.js`.
 
 ## Systrarna, gömda rum och giftigt vatten
