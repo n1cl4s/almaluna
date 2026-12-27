@@ -1,6 +1,6 @@
 # Skolgården – Rayman-känsla i Alma & Lunas stil
 
-En fristående bana. `index.html` är hela spelet i en fil och fungerar utan nät.
+En fristående bana. `index.html` är spelets kod och `del/` dess stora data (figurer, kläder, syskon, hejarop). Båda byggs av `verktyg/bygg.js` och ändras aldrig för hand. Spelet fungerar utan nät, se "Laddningen".
 
 | Fil | Vad |
 |---|---|
@@ -168,6 +168,18 @@ På kartan flyttas tjejerna till närmaste fria ruta om de hamnar där det inte 
 **Tillfälligt syns DEV-knappen alltid på kartan** (`KNAPP` i `src/dev.js`, sätt den till `DEV` när spelet är klart). Listan startar vilken bana som helst och framstegen sparas som vanligt. Knappen "Öppna alla på kartan" slår på det riktiga utvecklarläget, som inte sparar något:
 
 `#dev` sist i adressen, eller fem snabba tryck på tassräknaren på kartan, slår av och på det (`src/dev.js`). Alla banor är öppna, och knappen DEV på kartan visar en lista där man startar vilken bana som helst eller byter karta. Framsteg, mål, mynt, gömda nattglim och spöken sparas inte så länge det är på.
+
+## Laddningen
+
+Starten hämtar 1,9 MB i stället för 4,2 MB, och hela spelet 3,1 MB. Inget är förenklat: figurerna är samma tal, byte för byte.
+
+- **Packningen** (`verktyg/packa.js`, `src/packning.js`): talen sparas som skillnaden mot grannen, en riktning i taget, med stora och små byten var för sig. Bygget packar upp varje del igen och stannar om en enda byte skiljer. Verktygen som skulpterar skriver `src/*.bin` precis som förut.
+- **Delarna** (`src/del.js`): `tjejer` hämtas samtidigt som sidan. `gaster` (målvakten och mamma), `klader`, `syskon` och `heja` hämtas i bakgrunden på kartan. En bana byggs aldrig innan de fyra första är på plats. Bryts nätet görs nya försök.
+- **Versionerna** står i `window.DELV` i sidan. En del som inte har ändrats hämtas aldrig om, så en uppdatering av koden kostar 1,3 MB.
+- **Utan nät** (`sw.js`): alla delar sparas i telefonen. Nya sparas innan gamla tas bort.
+- **Felkontrollen av effekterna** (`checkShaderErrors`) är bara på i proven.
+
+Prov: `laddning` (första besöket, brutet nät, utan nät, uppdatering, länk rakt till en bana) och `ritkoll` (ritanrop, trianglar och räknetid per bana). Ändras något här måste båda gå igenom.
 
 ## Fart och skimmer
 
