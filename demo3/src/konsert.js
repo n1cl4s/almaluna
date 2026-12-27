@@ -81,7 +81,7 @@ export function konserten(scen) {
   // bakom scenen: draperi och lådor
   { const B = b(0); for (let i = 0; i < 9; i++) B.ror(.42, .46, 9, i % 2 ? '#7a1238' : '#94183f', 0, laga(-7.4 + i * .74, 4.4, -2.4 + .16 * sin(i * 2.1)), 12); for (const [x, y, w, h] of [[2.4, 0, 1.4, 1.0], [3.7, 0, 1.0, 1.3], [2.5, 1.0, 1.0, .7]]) B.lada(w, h, 1.0, '#262a38', 4, laga(x, y + h / 2, -2.4), .05).lada(w + .02, .06, 1.02, '#c8ced8', 4, laga(x, y + h - .1, -2.4), .01); }
 
-  v.slutmal(443, 0); const MOR = { k: 0 }; /* skuggfallet (farder.js): 0 = alla lampor lyser, 1 = alla är släckta */ const U = v.slut(); U.mark = v.mark; for (const n of studsvag) if (n.y === undefined) n.y = n.p.y0;
+  v.slutmal(443, 0); const MOR = { k: 0 }; /* hålfallet (farder.js): 0 = alla lampor lyser, 1 = alla är släckta */ const U = v.slut(); U.mark = v.mark; for (const n of studsvag) if (n.y === undefined) n.y = n.p.y0;
   let pos = 0, E = 0, hej = 0, sistT = 0, fest = 0, extra = 0, langst = 0, c0 = null, eld = 0; const KF = new T.Color(), A1 = new T.Color('#ffe6da'), F1 = new T.Color(), DM = new T.Color('#0a0618'), c3 = new T.Color(); const logg = U.logg = [];
   // tiden till de kommande taktslagen, så att en studs kan landa exakt på ett av dem
   U.takt = () => { const u = pos - floor(pos); return [(1 - u) * S - .045, S]; }; // .045: bilderna mellan nedslag och ljud
