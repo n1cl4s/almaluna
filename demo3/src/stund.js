@@ -42,7 +42,7 @@ export function stund(scen, b, id) {
   const nat = (B, m, till) => { if (!B.p.length) return null; const o = new T.Mesh(B.geo(), m); o.castShadow = m === sm; o.receiveShadow = true; till.add(o); return o; };
   // knappen
   const KN = new T.Group(); { const F = new Bygg(2001), B = new Bygg(2002), s = new T.Shape(); for (let i = 0; i <= 10; i++) { const a = PI / 2 + i * PI / 5, r = i % 2 ? .28 : .62; s[i ? 'lineTo' : 'moveTo'](cos(a) * r, sin(a) * r); } F.ror(1.3, 1.45, .45, '#f4ecff', 4, laga(X, H + .2, 0), 32); B.ror(1.0, 1.08, .5, D.knapp, 4, laga(0, 0, 0), 32).lagg(new T.ExtrudeGeometry(s, { depth: .07, bevelEnabled: false }).rotateX(-PI / 2), '#fff6c0', 0, laga(0, .25, 0)); const f = nat(F, sm, scen); f.matrixAutoUpdate = false; nat(B, sm, KN); KN.position.set(X, H + .66, 0); scen.add(KN); }
-  const kp = { vx: 0, vy: 0, dip: 0, dv: 0, last: 0, x0: X - 1.15, x1: X + 1.15, y0: H + .95, typ: 'studs', studs: 15.5 }; kp.yAt = () => kp.y0 - kp.dip; b.plattor.push(kp);
+  const kp = { vx: 0, vy: 0, dip: 0, dv: 0, last: 0, x0: X - 1.15, x1: X + 1.15, y0: H + .95, typ: 'studs', studs: 15.5, runt: false /* knappen går man rakt på */ }; kp.yAt = () => kp.y0 - kp.dip; b.plattor.push(kp);
   const L = D.bitar().map((q, i) => { const g = new T.Group(), B = new Bygg(2010 + i), N = new Bygg(2040 + i), G = new Bygg(2070 + i); q.bygg(B, N, G); nat(B, q.typ === 'stig' ? sk : sm, g); nat(G, lj, g); let nav = null; if (N.p.length) { nav = new T.Group(); nav.position.y = q.nav; nat(N, sm, nav); g.add(nav); } g.position.set(X + q.x, H + (q.y || 0), q.z); g.visible = false; scen.add(g); return { ...q, g, navO: nav, s: 0, v: 0, y: H + (q.y || 0), fy: 0, fv: 0, pa: 0 }; });
   const SISTA = max(...L.map(q => q.slag)) + 1;
   // pappersflygplanen
