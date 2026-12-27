@@ -232,8 +232,8 @@ På Emporia går man in på Stadium (Alma) och New Yorker (Luna). Knappen kommer
 - Vill man lägga till ett plagg skriver man en rad i `PLAGG`. Behöver det en ny form läggs den i `verktyg/plagg.js`, och sedan kör man `node verktyg/plagg.js` och `node verktyg/bygg.js`.
 - Mönstren målas i `src/figurmaterial.js` (`nyTopp`, `nyByx`, `nySko`). Matchtröjorna har lagens färger men inga märken, sponsorer eller tillverkares ränder.
 - Färgerna är mätta mot bakgrunden på alla banor. Beige, ljusgrått, lila och mellanblå jeans togs bort för att flickorna försvann. Brunt är rödbrunt av samma skäl. Vanligt blå (`blajeans`) och mörkblå (`morkjeans`, `morkbla`) mättes om i december och är med igen: på 26 banor syns de ungefär lika bra som svart, ljusblå och grå. Svagast är mörkblått i Skuggstaden. Vitt är svagast på Molnriket, Svamptrippen och Glassberget.
-- Kepsarna med L, A och L.A. (`marke` i `PLAGG`) har egna broderade bokstäver, inga lagmärken. De finns i båda butikerna. Färgen `svart` betyder svart med vit skärm, `helsvart` är helt svart.
-- Den ribbade mössan är en egen kupol strax utanför håret (`HT` är höjden). Mössan med öron använder den gamla formen.
+- Kepsarna med L, A och L A (`marke` i `PLAGG`) har egna platta, geometriska bokstäver utan punkter, inga lagmärken. De finns i båda butikerna. Färgen `svart` betyder svart med vit skärm, `helsvart` är helt svart.
+- Den ribbade mössan sitter tajt: huvudet och håret kläms ihop 13 % under den (`KLAM` i `src/figurmaterial.js`, samma mått i `hatt`), och kanten viks in mot håret så att det inte blir en glipa. `HT` är höjden. Mössan med öron använder den gamla formen.
 - Nya byxor: `hal` är hålet nertill och `fram` flyttar benets slut framåt. Är benet trängre än skorna sticker de igenom.
 - Prov: `node test/kor.mjs butik emporia`.
 
@@ -545,6 +545,16 @@ Två banor har en andra version. Samma plats, men något har hänt med den, och 
 **Glassberget smälter** (`src/glassmalt.js`). Idén: *kulan smälter under fötterna.* Man springer på kulor som flyter i smält glass. Vägen och solen (`SOL`) gör dem mindre, kranen (`KRAN`) gör dem stora. Över bommarna (`BOM`) hoppar man, och under portarna (`PORT`) kommer man bara när kulan är liten. Till sist en jättekula utför hela berget. På Glassberget växte kulan och jagade dem, här krymper den och bär dem. Material och strutar delas med `glass.js` (`glasverkstad`).
 
 `node test/kor.mjs forvandla` gör båda gåtorna på kartan, `mansjois mansjois` och `glassmalt glassmalt` spelar banorna med en van och en ovan robot.
+
+## Djup i världen
+
+Det man ser långt borta är platsen eller den man möter sedan, med samma former som på riktigt (`src/djup.js`). Det får aldrig skada, aldrig stå framför det man kan landa på, och ligger alltid i dis.
+
+- **Nöjesfältet**: pariserhjulet (`FJ` i `src/nojesfalt.js`) syns från första steget och växer tills det riktiga tar över. Hörnen räknas om från kamerans plats i `fjarrMaterial`, så det skakar aldrig. Spökvagnen åker i kulissens berg- och dalbana. Ändras kurvan i kulissen (`bk`) måste `bk` i `FJ` ändras likadant.
+- **Skuggslottet**: kungen skymtar tre gånger bakom pelarna (`SKYMT`), närmare varje gång. Det är samma kung som i striden, så inget extra ligger i minnet.
+- **Glassberget**: jättekulan rullar förbi bakom bergen två gånger (`BORTA`) innan den jagar dem.
+
+`passager` startar en sådan stund när man kommer till en plats, en gång per försök. Prov: `node test/kor.mjs djup`.
 
 ## En idé per bana
 
