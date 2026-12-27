@@ -62,8 +62,11 @@ export function figur(G, plagg) {
   const face = U(.055, ell([0, O(.185), -.012], [.136, .135, .142]), ell([0, O(mv ? .104 : .112), .028], luna ? [.086, .084, .094] : mv ? [.083, .086, .094] : [.092, .082, .096]), sph([0, O(luna ? .043 : mv ? .031 : .046), .070], luna ? .024 : mv ? .029 : .025));
   const cheeks = U(.045, face, ...[1, -1].map(q => ell([q * .061, O(.098), .076], mv ? [.024, .026, .030] : luna ? [.031, .029, .034] : [.036, .033, .037])));
   const globes = U(.022, cheeks, ...[1, -1].map(q => ell([q * EX, O(EY), .0735], [.043, .037, .0465])));
-  const nose = U(.016, globes, ell([0, O(.1045), .1290], luna ? [.0125, .0100, .0125] : [.0135, .0108, .0135]), ell([0, O(.128), .1190], [.0050, .020, .0070]), ...[1, -1].map(q => sph([q * .0115, O(.1015), .1220], .0062))); // rund och lite uppåt
-  const lips = U(.014, nose, ell([0, O(.066), .1080], [.034, .0110, .0120]));
+  // Alma och Luna har startbildens näsa: smal rygg, liten uppåtnäsa och små näsvingar, längre ner än på de andra. Höjderna är desamma som nas och mun i ANS
+  const tj = G === 'alma' || G === 'luna', NY = luna ? .0920 : .0950, MY = luna ? .0610 : .0640;
+  const nose = tj ? U(.010, globes, U(.012, ell([0, O(NY), .1285], luna ? [.0106, .0086, .0094] : [.0114, .0090, .0098]), cap([0, O(.142), .1130], [0, O(NY + .006), .1255], .0058, .0068)), ...[1, -1].map(q => sph([q * (luna ? .0106 : .0112), O(NY - .0026), .1198], .0052)))
+    : U(.016, globes, ell([0, O(.1045), .1290], luna ? [.0125, .0100, .0125] : [.0135, .0108, .0135]), ell([0, O(.128), .1190], [.0050, .020, .0070]), ...[1, -1].map(q => sph([q * .0115, O(.1015), .1220], .0062))); // rund och lite uppåt
+  const lips = tj ? U(.010, nose, ell([0, O(MY + .0030), .1090], [.028, .0050, .0125]), ell([0, O(MY - .0060), .1085], [.023, .0062, .0120])) : U(.014, nose, ell([0, O(.066), .1080], [.034, .0110, .0120]));
   const sockets = U(.02, lips, ...[1, -1].map(q => Sub(.01, ell([q * .124, O(.128), -.010], [.015, .035, .025]), ell([q * .139, O(.130), -.001], [.009, .021, .014]))));
   const neck = cap([0, D.neck - .05, -.018], [0, O(.06), -.008], mv ? .054 : luna ? .047 : .044, mv ? .052 : .046);
   const head = U(.03, sockets, neck);
