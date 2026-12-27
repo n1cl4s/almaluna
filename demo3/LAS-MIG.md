@@ -532,6 +532,7 @@ Målet är Oris känsla: riktiga instrument, en ensam melodi, mycket sal och en 
 - `verktyg/musik/orkester.py` spelar noter med inspelade instrument ur VSCO 2 CE och VCSL (båda CC0). Sången räknas fram. `verktyg/musik/lysskog.py` är låten: `python3 lysskog.py <mapp> ../../musik/lysskog` skriver fyra hela spår i mappen och bitarna som spelet hämtar.
 - Ljuden ligger inte i repot. Klona `sgossner/VSCO-2-CE` till `$PROV/vsco` och `sgossner/VCSL` till `$PROV/vcsl`. Kräver `numpy`, `scipy` och `soundfile`.
 - **I spelet:** `src/inspelad.js` spelar två spår (`g` = matta, bas och slag, `m` = melodin) i bitar om fyra takter ur `musik/<bana>/`. Bara två bitar ligger uppackade åt gången, för telefonens minne. Raden `insp` i `src/musik.js` säger mapp, version (`v`, höj den när ljudet ändras), styrka och taktens ackord, så att mynt och kombor spelar rätt toner. Lugn, jakt och befriad tonar spåren (`LAGEN_I` i `src/ljud.js`).
+- `verktyg/musik/mansjo.py` är Månsjöns låt (76 slag i minuten, F-dur): ytan, under ytan, upp genom ytan, lugnt vatten. Den börjar med samma steg uppåt som skogens låt. Inte inlagd i spelet än, `lyssna/` är en sida för ägaren och ska inte till `main`.
 - Kommer musiken inte fram (inget nät, eller spelet öppnat som fil) spelas banans gamla musik.
 - Prov: `node test/kor.mjs inspelad lysskog`.
 

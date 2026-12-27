@@ -53,15 +53,4 @@ melodi('okarina', D, 28, .30, eko=.75, pan=-.1); melodi('oboe', A[:7], 32, .26, 
 def fil(p): x, sr = sf.read(f'{PROV}/vsco/{p}', always_2d=True); x = np.repeat(x[:, :1], 2, 1) if x.shape[1] < 2 else x[:, :2]; return resample_poly(x, SR // 100, sr // 100, axis=0) / np.abs(x).max()
 cy = fil('VSCO 1 Percussion/varMetal/Cymbals/susp/susp_hit_woodmall_roll_cresc.wav'); pk = int(np.argmax(np.convolve(np.abs(cy).mean(1), np.ones(2000) / 2000, 'same'))); G['slag'].lagg(cy * .20, 20 * TAKT - pk / SR, eko=.6); G['slag'].lagg(cy * .11, 24 * TAKT - pk / SR, eko=.6)
 for b in range(20, 28): [G['slag'].lagg(p * v, (b * 4 + q) * S, eko=.7) for p in [fil('Percussion/Timpani/Timpani2_Hit_v3_rr1_Sum.wav')[:SR * 3]] for q, v in ((0, .17), (2.5, .07))]
-if __name__ == '__main__':
-    ut = sys.argv[1]; ir = sal(); NIVA = {'matta': .60, 'bas': .95, 'slag': 2.6, 'mel': 1.55}; M = {k: klinga(s, ir, 1.0) * NIVA[k] for k, s in G.items()}; hp = butter(2, 32, 'high', fs=SR, output='sos')
-    for k in M: y = np.vstack([M[k][-SR:], M[k]]); M[k] = sosfilt(hp, y, axis=0)[SR:]
-    allt = sum(M.values()); g = 10 ** (-21 / 20) / np.sqrt((allt ** 2).mean()); g = min(g, .89 / np.abs(allt).max()); print('topp', np.abs(allt).max(), {k: round(20 * np.log10(np.sqrt((v ** 2).mean()) * g + 1e-9), 1) for k, v in M.items()})
-    for k, v in M.items(): sf.write(f'{ut}/{k}.wav', v * g, SR, subtype='PCM_16')
-    sf.write(f'{ut}/allt.wav', allt * g, SR, subtype='PCM_16')
-    # spelet hämtar låten i bitar om fyra takter: g = matta, bas och slag, m = melodin. Lite extra i båda ändar, så att bitarna kan tonas ihop
-    if len(sys.argv) > 2:
-        import subprocess, os; mal = sys.argv[2]; os.makedirs(mal, exist_ok=True); L4 = 4 * TAKT; KANT = .15
-        for namn, y in (('g', M['matta'] + M['bas'] + M['slag']), ('m', M['mel'])):
-            for c in range(N // 4):
-                i = (int(round((c * L4 - KANT) * SR)) + np.arange(int(round((L4 + 2 * KANT) * SR)))) % len(y); sf.write('/tmp/bit.wav', y[i] * g, SR, subtype='PCM_16'); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', '/tmp/bit.wav', '-c:a', 'aac', '-b:a', '88k', '-movflags', '+faststart', '-map_metadata', '-1', f'{mal}/{c}{namn}.m4a'], check=True)
+if __name__ == '__main__': skriv(G, {'matta': .60, 'bas': .95, 'slag': 2.6, 'mel': 1.55}, N, TAKT, sys.argv[1:])

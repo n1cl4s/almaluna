@@ -80,3 +80,19 @@ def sal(sek=3.8, forst=.028, lp=5200):
     ut *= np.clip(T / .05, 0, 1)[:, None] ** .5; ut = np.vstack([np.zeros((int(forst * SR), 2)), ut]); return ut / np.sqrt((ut ** 2).sum(0))
 def klinga(spar, ir, v=1):
     n = spar.n; m = 1 << int(np.ceil(np.log2(n + len(ir)))); y = np.fft.irfft(np.fft.rfft(spar.vat, m, axis=0) * np.fft.rfft(ir, m, axis=0), m, axis=0); w = y[:n].copy(); rest = y[n:n + len(ir)]; w[:len(rest)] += rest; return spar.torr + w * v
+def fil(p):
+    """En hel ljudfil ur VSCO, till exempel en cymbal. Störst utslag är 1."""
+    x, sr = sf.read(f'{PROV}/vsco/{p}', always_2d=True); x = np.repeat(x[:, :1], 2, 1) if x.shape[1] < 2 else x[:, :2]; return resample_poly(x, SR // 100, sr // 100, axis=0) / np.abs(x).max()
+def skriv(G, NIVA, N, TAKT, mappar, ir=None):
+    """Lägger spåren i salen och skriver dem till den första mappen. Finns en andra mapp får den bitarna som spelet hämtar:
+    fyra takter var, g = matta, bas och slag, m = melodin. Lite extra i båda ändar, så att bitarna kan tonas ihop"""
+    import subprocess
+    ir = sal() if ir is None else ir; hp = butter(2, 32, 'high', fs=SR, output='sos'); M = {}
+    for k, s in G.items(): y = klinga(s, ir) * NIVA[k]; M[k] = sosfilt(hp, np.vstack([y[-SR:], y]), axis=0)[SR:]
+    allt = sum(M.values()); g = min(10 ** (-21 / 20) / np.sqrt((allt ** 2).mean()), .89 / np.abs(allt).max()); print({k: round(20 * np.log10(np.sqrt((v ** 2).mean()) * g + 1e-9), 1) for k, v in M.items()})
+    os.makedirs(mappar[0], exist_ok=True)
+    for k, v in (*M.items(), ('allt', allt)): sf.write(f'{mappar[0]}/{k}.wav', v * g, SR, subtype='PCM_16')
+    if len(mappar) < 2: return
+    os.makedirs(mappar[1], exist_ok=True); L4 = 4 * TAKT; KANT = .15
+    for namn, y in (('g', M['matta'] + M['bas'] + M['slag']), ('m', M['mel'])):
+        for c in range(N // 4): i = (int(round((c * L4 - KANT) * SR)) + np.arange(int(round((L4 + 2 * KANT) * SR)))) % len(y); sf.write('/tmp/bit.wav', y[i] * g, SR, subtype='PCM_16'); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', '/tmp/bit.wav', '-c:a', 'aac', '-b:a', '88k', '-movflags', '+faststart', '-map_metadata', '-1', f'{mappar[1]}/{c}{namn}.m4a'], check=True)
