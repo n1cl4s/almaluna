@@ -19,6 +19,8 @@ export function inspelning() {
     /** Är låten på väg? Har den börjat en gång byts den aldrig mot banans gamla musik: kommer en bit sent är det tyst tills den är framme. Har den aldrig kommit efter tolv sekunder, eller är nätet borta, får den gamla ta över */
     vantar(A, t) { if (spelat) return true; if (miss || location.protocol === 'file:') return false; fran ??= t; return t - fran < 12; },
     stopp(A) { if (nu && A && nu.A === A) slut(nu, A.currentTime, .4); nu = null; igang = false; start = 0; klara.clear(); behall = false; },
+    /** En takt hoppades över för att bilden stod stilla */
+    fram() { if (igang) start++; },
     /** Hoppar till en annan takt i låten, till exempel efter en stor händelse med egen musik */
     hoppa(A, i) { this.stopp(A); fran = null; start = i; },
     /** En takt som börjar vid t. Svarar med taktens ackord, eller null om biten inte har kommit än. till: { g, m } är noderna de två spåren går till */

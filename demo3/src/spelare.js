@@ -11,7 +11,7 @@ const FART = 1.2; // så länge behåller man extra fart efter en rutschkana, en
 const MAGNET = 2.0, VILA = .9; // hur fort farten rättas mot nästa studs, och hur länge man får stå på marken innan kombon räknas in
 const ANSATS = 2.8; // meter att springa på innan kanten, efter ett fall
 export const PERFEKT = .16; // så här många sekunder före eller efter nedslaget räknas trycket som perfekt
-const SMAL = .050, SVAR = 5.5;
+const SMAL = .045, SVAR = 5.5;
 // Nästan i tid är "bra": kombon lever vidare men växer inte, och studsen är en vanlig studs. BRA är hur många sekunder utanför det perfekta som räknas, och BRARAD hur många bra i rad kombon tål.
 // Efter det är det en miss, som räknar in kombon. TUMME: på pekskärm kommer trycket fram lite sent, så där får det vara det
 const BRA = .07, BRARAD = 2, TUMME = typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches ? .02 : 0;
