@@ -3,8 +3,8 @@
 import * as T from 'three'; import { FX, K as NIVA } from './kvalitet.js'; import { TON } from './skog.js'; import { SVANS } from './film.js'; import { auraKant } from './figurmaterial.js';
 const { max, min, sin, cos, PI, exp, random, hypot } = Math, mjuk = (a, b, k, dt) => a + (b - a) * (1 - exp(-k * dt)), mix = (a, b, t) => a + (b - a) * t, clamp = v => max(0, min(1, v));
 // per bana: [ljus på världen, dess styrka, färg på flickornas sken, kanten, glorian, ljuset inifrån, spåret efter dem, hur mörk skogen bakom är, hur mycket mörkare världen är utanför ljuset, hur mycket flickorna är skuggfigurer, färgen där ljuset är som starkast, disets färg på flickorna, hur tätt det är]. Provas på en bana i taget: lägg till en rad här så är den på
-export const AURA = { lysskog: ['#ffecc8', 4.2, '#ffdf98', .5, .26, .8, 1, 1, .42, 1, '#fffcf2', '#0b4259', .81] };
-const GULD = new T.Color('#fff0b8'), R0 = 4.5, R1 = 6.5, G0 = 1.6, G1 = 2.1, ANTAL = 90;
+export const AURA = { lysskog: ['#e9f3ff', 4.2, '#d8eaff', .5, .26, .8, 1, 1, .42, 1, '#ffffff', '#0b4259', .81] };
+const GULD = new T.Color('#fffaf0'), R0 = 4.5, R1 = 6.5, G0 = 1.6, G1 = 2.1, ANTAL = 90;
 const un = { uAuP: { value: new T.Vector4(0, -99, 0, R0) }, uAuF: { value: new T.Vector3() }, uAuM: { value: 0 }, uAuS: { value: Array.from({ length: 8 }, () => new T.Vector4(0, -99, 0, 0)) } };
 // Läggs sist i ljusberäkningen. Allt utanför ljuset är lite mörkare, så att det syns. Räknas i kamerans mått, för de finns redan i alla material
 T.ShaderChunk.lights_fragment_end += `
@@ -23,7 +23,7 @@ export function lagg(rot, figurer = []) {
 export function aura({ scen, FL, storlek }) {
   const lager = o => { o.userData.lager = FX; o.layers.set(FX); o.frustumCulled = false; scen.add(o); return o; }, latt = NIVA.niva !== 'full', enkelt = !NIVA.figur;
   // blandningen lägger till ljus men går aldrig över vitt. Alfa säger hur mycket av bakgrunden ljuset täcker: utan det blir guld på blått grått
-  const SKARM = { transparent: true, depthWrite: false, fog: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor }, LJ = 'uniform vec3 uAuV; vec4 lj(vec3 c){ return vec4(c, min(1., .72 * max(c.r, max(c.g, c.b)))); }\n';
+  const SKARM = { transparent: true, depthWrite: false, fog: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor }, LJ = 'uniform vec3 uAuV; vec4 lj(vec3 c){ return vec4(c, min(1., .5 * max(c.r, max(c.g, c.b)))); }\n';
   // skenet: figurens egen form, lite större och bara baksidan, så att det syns utanför konturen och tonar ut mot ytterkanten
   const skal = (ut, styrka, skinn) => new T.ShaderMaterial({ ...SKARM, side: T.BackSide, uniforms: { uAuV: auraKant.uAuV, f: { value: new T.Color() }, a: { value: 0 }, d: { value: ut } }, vertexShader: `#include <common>
     #include <skinning_pars_vertex>
