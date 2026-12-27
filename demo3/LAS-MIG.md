@@ -230,7 +230,10 @@ På Emporia går man in på Stadium (Alma) och New Yorker (Luna). Knappen kommer
 
 - Vill man lägga till ett plagg skriver man en rad i `PLAGG`. Behöver det en ny form läggs den i `verktyg/plagg.js`, och sedan kör man `node verktyg/plagg.js` och `node verktyg/bygg.js`.
 - Mönstren målas i `src/figurmaterial.js` (`nyTopp`, `nyByx`, `nySko`). Matchtröjorna har lagens färger men inga märken, sponsorer eller tillverkares ränder.
-- Färgerna är mätta mot bakgrunden på alla banor. Beige, ljusgrått, lila och mellanblå jeans togs bort för att flickorna försvann. Brunt är rödbrunt av samma skäl.
+- Färgerna är mätta mot bakgrunden på alla banor. Beige, ljusgrått, lila och mellanblå jeans togs bort för att flickorna försvann. Brunt är rödbrunt av samma skäl. Vanligt blå (`blajeans`) och mörkblå (`morkjeans`, `morkbla`) mättes om i december och är med igen: på 26 banor syns de ungefär lika bra som svart, ljusblå och grå. Svagast är mörkblått i Skuggstaden. Vitt är svagast på Molnriket, Svamptrippen och Glassberget.
+- Kepsarna med L, A och L.A. (`marke` i `PLAGG`) har egna broderade bokstäver, inga lagmärken. De finns i båda butikerna. Färgen `svart` betyder svart med vit skärm, `helsvart` är helt svart.
+- Den ribbade mössan är en egen kupol strax utanför håret (`HT` är höjden). Mössan med öron använder den gamla formen.
+- Nya byxor: `hal` är hålet nertill och `fram` flyttar benets slut framåt. Är benet trängre än skorna sticker de igenom.
 - Prov: `node test/kor.mjs butik emporia`.
 
 ## Lunas luva och löpningen
