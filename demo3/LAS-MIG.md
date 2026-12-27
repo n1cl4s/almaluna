@@ -63,7 +63,7 @@ Extreme Zone slutar vid dörren och går över i godisbutiken, där golvet rasar
 - **Hoppet** under färden ger en puls: en ljusring över vattnet och en ton på harpan.
 - **Musiken** (`ljud.manetsang`): dova stråkar som växer under vattnet, och hela sången när ytan bryts. `ljud.resa(null)` lämnar tillbaka banans musik.
 - Prov: `node test/kor.mjs manetfard mansjo`.
-- **Lillmånen** (`lillmane` i `src/mansjoliv.js`): gyllene med rosiga kinder, blundande glada ögon och guldstjärnor runt om. Ytan målas en gång på en duk (`manduk`) och ansiktet i skuggaren (`k` = färg, `g` = glad). När hon stiger har systern en egen plats på månen (`akt` i `src/mansjo.js`), annars faller hon tillbaka till botten. Prov: `node test/kor.mjs manen mansjo`.
+- **Lillmånen** (`lillmane` i `src/mansjoliv.js`): gyllene med rosiga kinder, blundande glada ögon och guldstjärnor runt om. Ytan målas en gång på en duk (`manduk`) och ansiktet i skuggaren (`k` = färg, `g` = glad). Himlen är tom tills hon är räddad, för hon är månen som har fallit i sjön. **Färden** (`F.lage` i `src/mansjo.js`): `stiger` = hon bär båda ur sjön och bort till stranden (systern har en egen plats, `akt`), `himlen` = de har hoppat av, målet är en kort bit bort och hon flyger upp och sätter sig (`manFlyg`, `manPaHimlen`, `MANPLATS`). `MANE.uMane` tänder skenet och ljusgatan. På den frusna sjön (`mansjois`) sitter hon redan på himlen. Prov: `node test/kor.mjs manen mansjo`.
 
 Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll (på dator piltangenterna eller WASD). Hopp är ett snabbt simtag med snurr. Nära ytan blir det ett språng ur vattnet, och en hopkrupen blåsfisk pyser i väg. Kroppen ritas av `dyk` i `src/poser.js`.
 
