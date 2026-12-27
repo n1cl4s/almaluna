@@ -518,6 +518,14 @@ Systern följer ledarens väg med `cur`, som får stå mellan två lägen. Flytt
 
 Syskonen på Cykelturen ropar "heja heja" när de möts och en gång till när tjejerna cyklar iväg (`ljud.hejarop`, `ropa` i `src/syskon.js`). Munnarna följer ropet (`ROP`). Rösterna är gjorda i datorn av en öppen talröst (NST, CC0), inte inspelade barn: `src/heja.bin` byggs av `verktyg/heja.py`. Prov: `node test/kor.mjs hejarop cykel`.
 
+## Inspelad musik (prov, grenen musik-ori)
+
+Målet är Oris känsla: riktiga instrument, en ensam melodi, mycket sal och en topp som växer. Låtarna är egna. Kopiera aldrig hans melodier.
+
+- `verktyg/musik/orkester.py` spelar noter med inspelade instrument ur VSCO 2 CE och VCSL (båda CC0). Sången räknas fram. `verktyg/musik/lysskog.py` är låten: `python3 lysskog.py <mapp>` skriver fyra spår (matta, bas, slag, mel), samma grupper som i `src/ljud.js`.
+- Ljuden ligger inte i repot. Klona `sgossner/VSCO-2-CE` till `$PROV/vsco` och `sgossner/VCSL` till `$PROV/vcsl`. Kräver `numpy`, `scipy` och `soundfile`.
+- `lyssna/` är en sida för att jämföra. Den nya låten är ännu inte inlagd i spelet.
+
 ## Drömbanornas känsla
 
 `src/dromkansla.js` håller ihop allt och körs från `main.js` på lysskog, mansjo, klockgrotta, molnriket, svamptrippen, ljustrad och dimdjungel.
