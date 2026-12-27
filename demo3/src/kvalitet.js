@@ -23,7 +23,7 @@ const onskad = () => { const a = franAdress(); if (a) return a; const v = franEn
 satt(onskad());
 /** Provet har valt nivån i adressen */
 export const tvingad = () => franAdress() !== null;
-/** Nivåerna spelet kan behöva gå ner till, den närmaste först. 'av' är sista utvägen och görs inte klar i förväg. */
+/** Nivåerna spelet kan behöva gå ner till, den närmaste först. 'av' är sista utvägen och görs inte klar i förväg, så dit byts det bara när en bana laddas (se sank). */
 export const lagre = () => STEG.slice(1, max0(STEG.indexOf(K.niva))).reverse();
 /** Byter nivå en stund utan att minnas det, medan den lättare bilden görs klar bakom laddbilden. */
 export const lana = niva => satt(niva);
@@ -35,9 +35,10 @@ export function valj(R) {
   const kan = R.capabilities.isWebGL2 !== false && (R.extensions.has('EXT_color_buffer_float') || R.extensions.has('EXT_color_buffer_half_float'));
   satt(kan ? onskad() : 'av'); return K;
 }
-/** Ett steg ner, när bildtakten inte räcker. Ger true om nivån ändrades. */
+/** Ett steg ner, när bildtakten inte räcker. Ger true om nivån ändrades. Från 'latt' byts inget mitt i en bana, för 'av' är inte gjord i förväg och bilden skulle frysa. Då sparas 'av' till nästa gång en bana laddas under besöket. */
 export function sank() {
   const i = STEG.indexOf(K.niva); if (i <= 0) return false;
+  if (K.niva === 'latt') { try { sessionStorage.setItem(SANKT, 'av'); } catch { /* lagringen är låst */ } return false; }
   if (K.niva === 'mellan') try { localStorage.setItem(ORKAR, Date.now()); } catch { /* lagringen är låst */ }
   satt(STEG[i - 1]); try { sessionStorage.setItem(SANKT, K.niva); } catch { /* lagringen är låst */ } return true;
 }
