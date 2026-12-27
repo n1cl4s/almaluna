@@ -63,7 +63,7 @@ Extreme Zone slutar vid dörren och går över i godisbutiken, där golvet rasar
 - **Hoppet** under färden ger en puls: en ljusring över vattnet och en ton på harpan.
 - **Musiken** (`ljud.manetsang`): dova stråkar som växer under vattnet, och hela sången när ytan bryts. `ljud.resa(null)` lämnar tillbaka banans musik.
 - Prov: `node test/kor.mjs manetfard mansjo`.
-- **Lillmånen** (`lillmane` i `src/mansjoliv.js`): gyllene med rosiga kinder, blundande glada ögon och guldstjärnor runt om. Ytan målas en gång på en duk (`manduk`) och ansiktet i skuggaren (`k` = färg, `g` = glad). När hon stiger har systern en egen plats på månen (`akt` i `src/mansjo.js`), annars faller hon tillbaka till botten. Prov: `node test/kor.mjs manen mansjo`.
+- **Lillmånen** (`lillmane` i `src/mansjoliv.js`): gyllene med rosiga kinder, blundande glada ögon och guldstjärnor runt om. Ytan målas en gång på en duk (`manduk`) och ansiktet i skuggaren (`k` = färg, `g` = glad). Himlen är tom tills hon är räddad, för hon är månen som har fallit i sjön. **Färden** (`F.lage` i `src/mansjo.js`): `stiger` = hon bär båda ur sjön och bort till stranden (systern har en egen plats, `akt`), `himlen` = de har hoppat av, målet är en kort bit bort och hon flyger upp och förvandlas på vägen till den vanliga vita månen (`manFlyg`, `vit` i skuggaren, `VITMANE` är samma kod på båda). När hon är framme tar den målade månen i `sjohimmel` vid, på platsen `MANPLATS`. `MANE.uMane` tänder månen, skenet och ljusgatan. På den frusna sjön (`mansjois`) sitter månen redan där. Prov: `node test/kor.mjs manen mansjo`.
 
 Simningen ligger i `simstyr`. Under vattnet blir pilarna en spak åt alla håll (på dator piltangenterna eller WASD). Hopp är ett snabbt simtag med snurr. Nära ytan blir det ett språng ur vattnet, och en hopkrupen blåsfisk pyser i väg. Kroppen ritas av `dyk` i `src/poser.js`.
 
@@ -173,6 +173,7 @@ På kartan flyttas tjejerna till närmaste fria ruta om de hamnar där det inte 
 - **Lunas kör** (`kor`) och **Almas gong** (`gong`): stå still på ringen med rätt syster. Är hon borta får den andra göra det.
 - **Gruvvagnen** (`vagn`): `RALS`, `HAL` (glapp), `BOM` (hoppa) och `HANG` (hoppa inte) i `grotta.js`.
 - **Lysmaskarna** (`MASK` i `grotta.js`): vaknar när tjejerna är nära, och ljuset vandrar sedan från mask till mask mot ett gömt rum. Fyra stråk, ett per rum.
+- **Klocksången** (`src/klocksang.js`) är banans höjdpunkt, efter Tystnaden (x 832–902). En jätteklocka står i vägen i en mörk sal. När någon landar på den blir det tre slag: varje slag kastar dem högre och får svar av fler klockor, och efter det tredje sjunger hela berget. Klockorna räknar själva ut när ekot når dem (`uS`), så de är en enda ritning, deras sken en och ljudvågorna en. `G.dampa(k)` släcker grottan igen fast bossen är klar. På `latt` hänger 60 klockor i stället för 130. Prov: `node test/kor.mjs klocksang klockgrotta`.
 - **Farofärgen** är giftgrön.
 - **Ståposen** heter `HJALTE` i `src/poser.js`, och vinden i håret (`vi`) sitter i `src/flicka.js`. Efter `VANTA` sekunder (`src/systrar.js`) börjar de med boll och sång.
 
@@ -617,8 +618,13 @@ Studssaker som står på marken (trummor, sköldar, muffins) springer tjejerna o
 - **Kanten** ligger i `figurmaterial.js` (`uAuKant`): svagare på ljusa kläder, halva i ansiktet, mer upptill i håret.
 - **Glorian** är rund och mjuk, med ansiktet fritt. Också den räknas som bakom, annars skär den genom benen.
 - **Ljuset inifrån** (`uAuIn`): hud, hår och kläder lyser i sin egen färg med aurans ton, så att flickorna själva blir ljuskällan. Mindre än hälften i ansiktet, så att ögon och mun syns.
-- **Slingorna** (`SP`): fem tunna ljusband (tre på `latt`) genom platserna där hon var de senaste 0,75 sekunderna (`TB`). De börjar samlade vid kroppen, breder ut sig och böljar. Ägarens förebild är en bild med flödande silkesslingor, inte raka streck och inte ett brett band.
-- **Svansen** (`SVANS` i `src/film.js`, nivåerna `mellan` och `full`): skenet ritas i en fjärdedels storlek och minns de senaste 0,2 sekunderna. Kameran följer flickorna, så minnet flyttas med kamerans rörelse, annars släpar inget. På `latt` står fem allt svagare glorior i stället.
+- **Slingorna** (`SP`): fem tunna ljusband (tre på `latt`) genom platserna där hon var den senaste sekunden (`TB`). De börjar samlade vid kroppen, breder ut sig och böljar. Ägarens förebild är en bild med flödande silkesslingor, inte raka streck och inte ett brett band.
+- **Flytet**: slingornas våg hör till stunden då ljuset lossnade (`fodd`), så den ligger kvar i luften och driver. Räknas den från flickan i stället ser spåret ryckigt ut.
+- **Ljusfigurer** (`uAuSk`): flickorna är nästan vitt ljus, som Ori. Hår och kläder syns som svaga toner, inga linjer ritas inuti, och kanten smälter ihop med skenet. Ögonen (`ogF`) är mörka så att ansiktet går att läsa. 0 ger vanliga färger, och på banor utan aura är det alltid 0.
+- **Färgen** byts i banans rad: ljuset på världen, skenet, och sist den ljusaste färgen (`uAuV`). Figurerna tar sin ton från skenets färg (`uAuC`). Ljuset täcker en del av bakgrunden (`lj` i `src/aura.js`), annars blir guld på blått grått.
+- **Randen** runt flickorna ska vara tunn. Det är den mörka skogen som ger kontrasten, inte en tjock vit kant.
+- **Mörkret**: `uMork` i `src/skog.js` mörkar bara kulisserna, `uAuM` världen utanför ljuset. Ljuset på flickorna och filmens exponering rörs aldrig, så ansiktena blir inte mörkare.
+- **Svansen** (`SVANS` i `src/film.js`, nivåerna `mellan` och `full`): skenet ritas i en fjärdedels storlek och minns de senaste 0,3 sekunderna. Kameran följer flickorna, så minnet flyttas med kamerans rörelse, annars släpar inget. På `latt` står fem allt svagare glorior i stället.
 - **Marken minns** (`uAuS`): de 8 senaste fotstegen (4 på `latt`) lyser kvar och tonar på 1,5 sekunder. En ring vid landning.
 - **Gula sken** (lyktväxten och gula blommor) är 0,6 gånger så stora på aurabanor, så att flickorna är ljusast.
 - **Världen** lyses upp i sina egna material (`lagg`), och är 15 % mörkare utanför. Ingen riktig lampa.
