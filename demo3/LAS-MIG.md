@@ -596,6 +596,8 @@ Studssaker som står på marken (trummor, sköldar, muffins) springer tjejerna o
 - **Skenet** (`skal`) är figurens egen form, lite större, bara baksidan, så att det följer konturen. Det ritas av samma enkla form som skuggan. Djupet räknas som om det stod bakom, annars lyser det över armar och ansikte.
 - **Kanten** ligger i `figurmaterial.js` (`uAuKant`): svagare på ljusa kläder, halva i ansiktet, mer upptill i håret.
 - **Glorian** är rund och mjuk, med ansiktet fritt. Också den räknas som bakom, annars skär den genom benen.
+- **Ljuset inifrån** (`uAuIn`): hud, hår och kläder lyser i sin egen färg med aurans ton, så att flickorna själva blir ljuskällan. Mindre än hälften i ansiktet, så att ögon och mun syns.
+- **Spåret** (`SP`): ett ljusband genom platserna där hon var den senaste halvsekunden (`TB`), och några sena kopior av hennes form (`SENA`). Det syns bara i rörelse och nollställs när hon flyttas. På lättare nivåer en kopia i stället för tre.
 - **Världen** lyses upp i sina egna material (`lagg`), och är 15 % mörkare utanför. Ingen riktig lampa.
 - Allt andas ±6 % med henne, växer med kombon (kedja 20) och dämpas mjukt vid träff. Inget får ändras i ett hugg.
 - På lättare bildnivåer ritas ett skal i stället för två. Prov: `node test/kor.mjs aura` på både `NIVA=latt` och `full`.
