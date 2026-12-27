@@ -1,7 +1,7 @@
 // Skulpterar kläderna man köper på Emporia och sparar src/klader.bin. Kroppen, ansiktet och håret i src/figurer.bin rörs inte.
 //   node verktyg/plagg.js
 import fs from 'fs'; import zlib from 'zlib'; import path from 'path'; import { fileURLToPath } from 'url';
-import { figur, ell, cap, U, Sub, And, pl, add, mix, ss, clamp, B } from './forma.js';
+import { figur, ell, cap, U, Sub, And, pl, add, mix, ss, clamp, grad, B } from './forma.js';
 const R = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), { min, max, abs, sin, cos, exp, atan2, hypot } = Math;
 // ---- byxor: r = radien vid höft, knä och vrist, ut = hur långt ut benen flyttas, mudd = resår nertill, fall = hur långt ner de går ----
 const byxor = ({ r, ut, mudd, fall, veck, sits = 1, fram = 0, hal }) => K => { const { D, luna, hp, knee, ank, footY, legW, parts } = K, q0 = [1, -1], H = q => add(hp(q), [q * ut * .3, 0, 0]), N = q => add(knee(q), [q * ut, 0, 0]), V = q => add(ank(q), [q * ut, mudd ? .055 : .03, 0]), botten = footY + fall, s = sits;
@@ -39,9 +39,27 @@ const skor = ({ sula, lag }) => K => { const { D, luna, ank, parts } = K, delar 
     const lz = [.022, .042, .062, .082].map((z, i) => { const at = (dx, z2) => { let y = .17; for (let j = 0; j < 32; j++) y -= upper([x + dx, y, z2]) * .7; return [x + dx, y + .001, z2]; }, m = i % 2 ? 1 : -1; return U(.002, cap(at(-.018, z - m * .005), at(0, z), .0038), cap(at(0, z), at(.018, z + m * .005), .0038)); });
     delar.push({ k: 'shoe', f: stor(upper), ...bx, h: .0082, w: W }, { k: 'sole', f: stor(sole), ...bx, hi: [x + .090, .055, t * SK + .028], h: lag ? .0056 : .0078, w: W }, { k: 'lace', f: stor(U(.001, ...lz)), lo: [x - .036, .03, .005], hi: [x + .036, .17, .115], h: .0037, w: W, noAO: 1 }); }
   return { delar, runt: [...parts.filter(p => !['shoe', 'sole', 'lace'].includes(p.k)), ...delar.filter(p => p.k !== 'lace')] }; };
+// ---- mockasneakern: låg och smal, med rak tunn sula, polstrad krage, plös och platta snören ----
+const mocka = K => { const { D, luna, ank, parts } = K, delar = []; for (const q of [1, -1]) { const a = ank(q), x = a[0], ay = a[1], E = q > 0 ? 'L' : 'R', L = D.foot * 1.06, b = -.073, t = b + L, ox = q * .005, KR = ay + (luna ? .040 : .036);
+    const halv = u => mix(mix(.0335, .0375, ss(0, .30, u)), .0445, ss(.35, .72, u)), outl = (p, m = 0) => { const z = p[2], u = clamp((z - b) / L), w = halv(u) + m, cx = x + ox * ss(.3, .85, u), zz = clamp(z, b + .034, t - .050); return hypot(p[0] - cx, (z - zz) * (z > zz ? .90 : 1)) - w; };
+    const topp = z => mix(mix(.056, .082, ss(.125, .070, z)), KR + .020, ss(.078, .012, z)), N = 2.5;
+    const kropp = p => { const z = p[2], u = clamp((z - b) / L), H = topp(z), s = clamp(p[1] / H), o = outl(p), w = halv(u); return (p[1] < H ? o + w * (1 - (1 - s ** N) ** (1 / N)) : o + w + (p[1] - H)) * .75; };
+    const skaft = cap([x, .045, -.034], [x, KR + .03, -.014], .0385, luna ? .0420 : .0390), krage = p => KR + min(.022, 7 * (p[2] + .010) ** 2) - .004;
+    const hel = U(.016, kropp, skaft);
+    const upper = Sub(.007, And(.004, And(.007, And(.004, hel, p => outl(p, .0005)), p => (p[1] - krage(p)) * .8), pl([0, -1, 0], [0, .016, 0])), cap([x, ay + .006, -.010], [x, ay + .10, -.012], luna ? .0265 : .0255));
+    // plösen sticker upp framför vristen
+    const seg = (p, A, C) => { const v = [C[1] - A[1], C[2] - A[2]], k = clamp(((p[1] - A[1]) * v[0] + (p[2] - A[2]) * v[1]) / (v[0] ** 2 + v[1] ** 2)); return hypot(p[1] - A[1] - v[0] * k, p[2] - A[2] - v[1] * k); };
+    const plos = p => hypot(max(abs(p[0] - x) - .0145, 0), seg(p, [x, KR - .020, .040], [x, KR + .022, .0275])) - .0065;
+    const allt = U(.003, upper, plos), rand = p => { const y0 = .010 * ss(.80, 1.02, (p[2] - b) / L), y1 = .0265 + .003 * ss(.35, 0, (p[2] - b) / L), my = (y0 + y1) / 2, hh = (y1 - y0) / 2, dy = abs(p[1] - my) - hh, o = outl(p, .0032), r = .0035; return min(max(o + r, dy + r), 0) + hypot(max(o + r, 0), max(dy + r, 0)) - r; };
+    const ned = (dx, z) => { let y = .22; for (let j = 0; j < 60; j++) y -= clamp(allt([x + dx, y, z]), -.02, .02) * .6; return [x + dx, y + .0008, z]; };
+    const band = (A, C) => { const m = grad(allt, A), n = hypot(m[1], m[2]) || 1, s = [0, -m[2] / n, m[1] / n], v = C.map((c, i) => c - A[i]), l = v[0] ** 2 + v[1] ** 2 + v[2] ** 2; return p => { const w = p.map((c, i) => c - A[i]), k = clamp((w[0] * v[0] + w[1] * v[1] + w[2] * v[2]) / l), e = w.map((c, i) => c - v[i] * k), sc = e[1] * s[1] + e[2] * s[2]; return Math.sqrt(max(0, e[0] ** 2 + e[1] ** 2 + e[2] ** 2 - sc * sc) + max(abs(sc) - .0024, 0) ** 2) - .0024; }; };
+    const lz = [.036, .050, .064, .078, .092].map((z, i) => { const B2 = .0185 - i * .0012, e = (ned(-B2, z)[1] + ned(B2, z)[1]) / 2, m = max(ned(0, z)[1], ned(-B2 * .5, z)[1], ned(B2 * .5, z)[1]) + .0012, P = [-1, -.5, 0, .5, 1].map(k => [x + k * B2, m - (m - e + .0006) * abs(k) ** 2.6, z]); /* en jämn båge över plösen */ return U(.001, ...P.slice(1).map((c, j) => band(P[j], c))); });
+    const W = p => { const u = ss(.059, .112, p[2]); return [[B['foot' + E], 1 - u], [B['toe' + E], u]]; }, bx = { lo: [x - .066, -.006, b - .012], hi: [x + .066, KR + .045, t + .012] };
+    delar.push({ k: 'shoe', f: allt, ...bx, h: .0060, fin: 1, w: W }, { k: 'sole', f: rand, ...bx, hi: [x + .066, .038, t + .012], h: .0056, fin: 1, w: W }, { k: 'lace', f: U(.0005, ...lz), lo: [x - .030, .04, .020], hi: [x + .030, .19, .110], h: .0025, w: W, noAO: 1 }); }
+  return { delar, runt: [...parts.filter(p => !['shoe', 'sole', 'lace'].includes(p.k)), ...delar.filter(p => p.k !== 'lace')] }; };
 const ALLT = {
-  alma: { lang: byxor({ r: [.066, .053, .045], ut: .004, mudd: .0375, fall: .030, veck: .8 }), baggy: byxor({ r: [.076, .073, .070], ut: .016, fall: -.012, veck: 1.25, sits: 1.05 }), hog: skor({ sula: .034 }), lag: skor({ sula: 0, lag: 1 }) },
-  luna: { utsvang: byxor({ r: [.0725, .0530, .0840], ut: .007, fall: .004, veck: .5, fram: .014, hal: .054 }), mjuk: byxor({ r: [.0740, .0600, .0570], ut: .004, mudd: .0465, fall: .044, veck: .7, hal: .030 }), baggy: byxor({ r: [.082, .079, .080], ut: .018, fall: -.014, veck: 1.2, sits: 1.05 }), raka: byxor({ r: [.071, .056, .054], ut: .004, fall: .004, veck: .9 }), sweat: over({ vid: 1.05, arm: .003, fall: .004 }), tshirt: over({ vid: 1.10, arm: .012, fall: .038, kort: 1 }), hog: skor({ sula: .034 }) },
+  alma: { lang: byxor({ r: [.066, .053, .045], ut: .004, mudd: .0375, fall: .030, veck: .8 }), baggy: byxor({ r: [.076, .073, .070], ut: .016, fall: -.012, veck: 1.25, sits: 1.05 }), hog: skor({ sula: .034 }), lag: skor({ sula: 0, lag: 1 }), mocka },
+  luna: { utsvang: byxor({ r: [.0725, .0530, .0840], ut: .007, fall: .004, veck: .5, fram: .014, hal: .054 }), mjuk: byxor({ r: [.0740, .0600, .0570], ut: .004, mudd: .0465, fall: .044, veck: .7, hal: .030 }), baggy: byxor({ r: [.082, .079, .080], ut: .018, fall: -.014, veck: 1.2, sits: 1.05 }), raka: byxor({ r: [.071, .056, .054], ut: .004, fall: .004, veck: .9 }), sweat: over({ vid: 1.05, arm: .003, fall: .004 }), tshirt: over({ vid: 1.10, arm: .012, fall: .038, kort: 1 }), hog: skor({ sula: .034 }), mocka },
 };
 const bufs = []; let off = 0; const put = a => { const b = Buffer.from(a.buffer), o = off, pad = (4 - b.length % 4) % 4; bufs.push(b, Buffer.alloc(pad)); off += b.length + pad; return [o, a.length]; }, head = {};
 // varje tal sparas som skillnaden mot det förra, en axel i taget: då packas filen till ungefär hälften

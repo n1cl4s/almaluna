@@ -187,7 +187,7 @@ export function figur(G, plagg) {
   const body = runt.filter(p => !p.noAO), pos = [], nor = [], fx = [], si = [], sw = [], idx = []; let stat = '';
   const all = p => { let d = 9; for (const b of body) { if (p[0] < b.lo[0] - .08 || p[0] > b.hi[0] + .08 || p[1] < b.lo[1] - .08 || p[1] > b.hi[1] + .08) continue; d = min(d, b.f(p)); } return d; };
   for (const pt of parts) {
-    const m = nat(pt.f, pt.lo, pt.hi, (barn ? 1.42 : mv ? 1.22 : mam ? 1.26 : 1) * pt.h * (pt.k === 'lash' || pt.k === 'lace' ? 1 : pt.h < .004 ? 1.1 : pt.k === 'skin' ? 1.22 : pt.k === 'head' ? 1.35 : 1.42)), // grövre nät, släta normaler
+    const m = nat(pt.f, pt.lo, pt.hi, (barn ? 1.42 : mv ? 1.22 : mam ? 1.26 : 1) * pt.h * (pt.fin || pt.k === 'lash' || pt.k === 'lace' ? 1 : pt.h < .004 ? 1.1 : pt.k === 'skin' ? 1.22 : pt.k === 'head' ? 1.35 : 1.42)), // grövre nät, släta normaler
       o = pos.length / 3; stat += pt.k + ':' + m.P.length + ' ';
     for (const p of m.P) {
       const n = grad(pt.f, p); let ao = 1; if (!pt.noAO) { let s = 0; for (const [h, w] of [[.012, .9], [.03, .7], [.06, .45], [.1, .3]]) s += max(0, h - all(add(p, n, h))) / h * w; ao = clamp(1 - s * .62, .12, 1); }

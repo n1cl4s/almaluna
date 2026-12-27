@@ -16,6 +16,7 @@ En fristående bana. `index.html` är spelets kod och `del/` dess stora data (fi
 | `src/arena.js` | Malmö Arena, foajén, shoppen och Hyllie Boulevard |
 | `src/klader.js` | Garderoben: vilka plagg som finns, färger, priser och vad som är köpt (`alma3d-klader`), plus mössor och kepsar |
 | `src/kladform.js` | Sätter ihop plaggens former (`src/klader.bin`) med figurens kropp |
+| `mocka` i `verktyg/plagg.js` | Mockasneakern (rosa, svart, mörkbrun, vit, blå): låg och smal med rak sula. Sömmar och märke (stjärna för Alma, måne för Luna) målas i `src/figurmaterial.js`. Inga ränder eller märken från riktiga skomärken |
 | `src/butiker.js` | Stadium och New Yorker på Emporia: rummen, provningen och köpet |
 | `verktyg/plagg.js` | Skulpterar plaggen och skriver `src/klader.bin`. Rör inte kroppen i `figurer.bin` |
 | `src/emporia.js` | Torget, fasaden, våningarna, Stadium, Normal, hindren och takterrassen |
