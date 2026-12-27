@@ -41,6 +41,8 @@ Kartan: `src/karta.js` ritar marken och styrningen, `src/kartstad.js` husen i de
 
 Drömvärlden: `src/skog.js` är första banan (`#lysskog`) med sju delar: gläntan, lila träsket, inne i jätteträdet, rotrutschen, mossjätten, skuggvågen och Nattmalen. `src/skogsliv.js` har fienderna, taggportarna, ljusknopparna, jätten, vågen, slemmet och malen. `DEL` i `skog.js` ger varje del sin färgton. Allt lila slem är farligt; man kommer tillbaka dit man senast stod stadigt.
 
+**Skogen vaknar** (`src/skogsfard.js`) är skogens höjdpunkt, efter Nattmalen (x 784–892). Hon har slukat ljuset, så när hon är fri blir det mörkt. För varje steg framåt tänds skogen (`A.fr` är hur långt ljuset har nått) och nästa ton i melodin spelas: stannar man, väntar både ljuset och musiken. Vid x 851 slår jätteknoppen ut och eldflugorna flyger. Mörkret är en enda platta framför allt, växterna en ritning, eldflugorna en. På `latt` är det 260 eldflugor i stället för 620 och 70 växter i stället för 120. Prov: `node test/kor.mjs skogsfard lysskog`.
+
 Extreme Zone slutar vid dörren och går över i godisbutiken, där golvet rasar. Andra banor slutar med ett hål (`halSteg` i `src/main.js`) och `kapitel()` byter in drömvärlden utan omladdning, med ny himmel och nytt ljus (`bytTema`). Drömmens musik är `dromTakt` i `src/ljud.js`.
 
 ## Drömvärlden, bana 2: Månsjön
