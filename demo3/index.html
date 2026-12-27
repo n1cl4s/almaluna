@@ -4365,7 +4365,7 @@ totalEmissiveRadiance += gl; if (uKantL.x + uKantL.z > .001) { float kr = 1. - m
           if (vf > .01) { float h = k == 2 ? ${n==="alma"?"abs(sin(3.14159 * (vq.x + .5 * abs(fract(vq.y) - .5)))) * .7 + .3 * abs(sin(3.14159 * vq.y))":"brus(vq * 1.4) * .7 + brus(vq * 3.1) * .3"} : .5 + .5 * sin(6.2832 * (vq.x + vq.y)); h *= .0011 * vf; vec3 a = dFdx(-vViewPosition), b = dFdy(-vViewPosition), r1 = cross(b, normal), r2 = cross(normal, a); float dt = dot(a, r1); normal = normalize(abs(dt) * normal - sign(dt) * (dFdx(h) * r1 + dFdy(h) * r2)); } }
 #endif`).replace("#include <lights_physical_fragment>",`#include <lights_physical_fragment>
 #ifdef FULL
-        { float si = (hudF * .7 + tygF * .5 + (1. - hudF) * (1. - tygF)) * (1. - .92 * mattF); /* bryn och \xF6gonlinjer \xE4r matta: annars blir de gula i motljus */ material.specularColor *= si; material.specularColorBlended *= si; material.specularF90 *= mix(1., si, .6);
+        { float si = (hudF * .7 + tygF * .5 + (1. - hudF) * (1. - tygF)) * (1. - .92 * mattF); /* bryn och \xF6gonlinjer \xE4r matta: annars blir de gula i motljus */ material.specularColor *= si; material.specularColorBlended *= si; material.specularF90 *= mix(1., si, .6) * (1. - .92 * mattF);
           material.sheenColor = tygF * ${n==="alma"?"(k == 2 ? vec3(.30) : k == 3 ? vec3(.20) : vec3(.34))":"(k == 2 ? vec3(.21, .14, .10) : vec3(.20, .135, .10))"}; material.sheenRoughness = k == 2 ? ${n==="alma"?".45":".60"} : .75; }
 #endif`).replace("#include <lights_fragment_end>",`#include <lights_fragment_end>
         vec3 Nv = normalize(normal), Vv = normalize(vViewPosition), Lv = normalize((viewMatrix * vec4(uSol, 0.)).xyz), UPv = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); float nv = max(dot(Nv, Vv), 0.), nl = dot(Nv, Lv);
