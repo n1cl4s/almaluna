@@ -4,7 +4,7 @@ import * as T from 'three'; import { FX } from './kvalitet.js';
 const { sin, cos, tan, PI, max, min, abs, exp } = Math, W = 384, H0 = 192;
 // [silhuettens färg, kantljusets färg, hur långt det är mellan dem, hur täta de är, formerna (två uppe, två nere, null = inget uppe), hur suddiga de är]
 const F = { skolgard: ['#24421a', '#f0cc5e', 9.5, .82],
-  lysskog: ['#04151c', '#1f7f7c', 9.5, .86, 'skog'], mansjo: ['#04101e', '#1c5f86', 9, .84, 'sjo'], klockgrotta: ['#040a18', '#3f9fb4', 9, .9, 'grotta'], molnriket: ['#c8d8f0', '#ffffff', 9, .62, 'moln', 9], svamptrippen: ['#06202a', '#1c6a64', 9.5, .86, 'svamp'], ljustrad: ['#081c14', '#4a7a44', 9.5, .82] };
+  lysskog: ['#04151c', '#1f7f7c', 9.5, .86, 'skog'], mansjo: ['#04101e', '#1c5f86', 9, .84, 'sjo'], mansjois: ['#04101e', '#2a7a9e', 9, .80, 'sjo'], klockgrotta: ['#040a18', '#3f9fb4', 9, .9, 'grotta'], molnriket: ['#c8d8f0', '#ffffff', 9, .62, 'moln', 9], svamptrippen: ['#06202a', '#1c6a64', 9.5, .86, 'svamp'], ljustrad: ['#081c14', '#4a7a44', 9.5, .82] };
 const slump = n => () => (n = n * 16807 % 2147483647) / 2147483647;
 /** Målar en silhuett och suddar den. R = form, G = hur nära kanten det är (för kantljuset). */
 const mala = (rita, sudd) => { const c = document.createElement('canvas'); c.width = W; c.height = H0; const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = x.strokeStyle = '#fff'; x.lineCap = 'round'; rita(x); const d = x.getImageData(0, 0, W, H0), a = new Float32Array(W * H0); for (let i = 0; i < a.length; i++) a[i] = d.data[i * 4 + 3] / 255;

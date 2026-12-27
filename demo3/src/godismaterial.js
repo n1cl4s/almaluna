@@ -2,12 +2,13 @@
 // Moln och kulisser målas en gång på en duk när banan byggs. Det är finare och billigare än att räkna ut dem i varje bild.
 import * as T from 'three'; import { slump, tid, GLSL } from './bygge.js'; import { K as KVAL } from './kvalitet.js';
 const { sin, cos, PI, abs, min, max, floor } = Math;
-/** Lakrits är fara: allt som gör ont är svart med rött. Inget ofarligt får vara svart och rött. GUL är för det man använder. */
-export const LAKRITS = '#2a1a1a', LROD = '#ff3a5a', GUL = '#ffd83a', GODISFARG = ['#e8203a', '#ff6aa8', '#ff8a1a', '#ffd83a', '#8ae83a', '#2ad0c8'];
+/** Mörkt blåbär är fara: allt som gör ont är mörklila med rött. Inget ofarligt får vara mörklila och rött. GUL är för det man använder. Ingen lakrits i spelet. */
+export const BLABAR = '#34106a', LROD = '#ff3a5a', GUL = '#ffd83a', GODISFARG = ['#e8203a', '#ff6aa8', '#ff8a1a', '#ffd83a', '#8ae83a', '#2ad0c8'];
 /** Per bana: himlens topp och horisont, solens färg och styrka, dis */
 export const HIMMEL = {
-  godis: { topp: '#2a5ad8', hor: '#8ac8ff', sol: '#fff0d8', styrka: 2.6, dis: '#a8d8ff', d: .30 }, choklad: { topp: '#2a54d0', hor: '#6a9cf0', sol: '#ffd8a0', styrka: 2.4, dis: '#c89a70', d: .25 }, glass: { topp: '#1f4ad0', hor: '#a8d8ff', sol: '#ffffff', styrka: 3.0, dis: '#d0ecff', d: .30 },
-  sockervadd: { topp: '#3a70e8', hor: '#ffd0e8', sol: '#fff0e0', styrka: 2.6, dis: '#ffd8ec', d: .35 }, bakverk: { topp: '#2a5ad8', hor: '#9ad0ff', sol: '#ffe8c8', styrka: 2.4, dis: '#ffe0c0', d: .25 } };
+  godis: { topp: '#2a5ad8', hor: '#8ac8ff', sol: '#fff0d8', styrka: 2.6, dis: '#a8d8ff', d: .30 }, choklad: { topp: '#2a54d0', hor: '#6a9cf0', sol: '#ffd8a0', styrka: 2.4, dis: '#c89a70', d: .25 }, glassmalt: { topp: '#1f6ae8', hor: '#ffc878', sol: '#fff0b8', styrka: 3.0, dis: '#ffd0a0', d: .26 }, glass: { topp: '#1f4ad0', hor: '#a8d8ff', sol: '#ffffff', styrka: 3.0, dis: '#d0ecff', d: .30 },
+  sockervadd: { topp: '#3a70e8', hor: '#ffd0e8', sol: '#fff0e0', styrka: 2.6, dis: '#ffd8ec', d: .35 }, bakverk: { topp: '#2a5ad8', hor: '#9ad0ff', sol: '#ffe8c8', styrka: 2.4, dis: '#ffe0c0', d: .25 },
+  orkester: { topp: '#2a1a78', hor: '#ff9a7a', sol: '#ffd0a0', styrka: 2.5, dis: '#d87ab0', d: .28 } };
 export const FYLL = '#9ac0ff'; // skuggorna blir svala mot den varma solen
 const UT = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n', VS = 'varying vec3 w; varying vec2 u; void main(){ u = uv; w = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }';
 const C = new T.Color(), rgb = (f, k = 1, vit = 0) => { C.set(f); const q = v => Math.round(255 * min(1, max(0, v))), s = C.getHexString(), n = [0, 2, 4].map(i => parseInt(s.slice(i, i + 2), 16) / 255); return `rgb(${n.map(v => q((v + (1 - v) * vit) * k)).join()})`; };
@@ -49,7 +50,7 @@ export const kontakt = (scen, L) => { if (!L.length) return null; const P = [], 
 const fysisk = (o, extra) => KVAL.niva === 'latt' || KVAL.niva === 'av' || !KVAL.niva ? new T.MeshStandardMaterial(o) : new T.MeshPhysicalMaterial({ ...o, ...extra });
 /** Hårt godis: blankt som glas. Material som redan finns får samma yta med hardYta */
 export const hart = (o = {}) => fysisk({ roughness: .12, metalness: 0, envMapIntensity: 1.2, ...o }, { roughness: .08, clearcoat: 1, clearcoatRoughness: .05 });
-/** Lakrits: svart och lite blankt */
+/** Mörkt godis, lite blankt */
 export const lakrits = (o = {}) => fysisk({ vertexColors: true, roughness: .3, ...o }, { clearcoat: .4 });
 
 // ---- fler former: fabrikshallen, glassbergen och tårtorna ----
