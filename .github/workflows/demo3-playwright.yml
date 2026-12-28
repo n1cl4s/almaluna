@@ -1,5 +1,6 @@
 name: demo3 Playwright browser test
 
+# CI for the isolated demo3 browser checks.
 on:
   push:
     branches:
