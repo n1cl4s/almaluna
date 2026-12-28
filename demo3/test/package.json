@@ -9,7 +9,8 @@
     "test:startup": "node ../test/kor.mjs start",
     "test": "npm run test:controls",
     "test:fall": "mkdir -p /tmp/w && node ../test/kor.mjs fallkant svamptrippen",
-    "test:touch": "node ../test/kor.mjs mobilinteraktion skolgard"
+    "test:touch": "node ../test/kor.mjs mobilinteraktion skolgard",
+    "test:ai": "node ../test/kor.mjs speltestare skolgard"
   },
   "devDependencies": {
     "playwright": "^1.55.0"
