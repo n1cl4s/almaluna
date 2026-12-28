@@ -34,7 +34,7 @@ function drömmätare(v, x, y, mål) {
       if (attack.laddar <= 0) {
         const dx = S.x - g.position.x, dy = S.y + .9 - (g.position.y + .1), d = Math.max(.001, Math.hypot(dx, dy));
         const fart = bos.hp === 1 ? 9.2 : 7.2; attack.vx = dx / d * fart; attack.vy = dy / d * fart;
-        attack.aktiv = true; attack.liv = 2.6; kula.position.set(g.position.x, g.position.y + .15, .55);
+        attack.aktiv = true; attack.liv = 2.6; attack.timer = bos.hp === 1 ? 1.15 : 1.9; kula.position.set(g.position.x, g.position.y + .15, .55);
       }
     } else if (attack.aktiv) {
       kula.position.x += attack.vx * dt; kula.position.y += attack.vy * dt; attack.liv -= dt; ringKula.rotation.z += dt * 5;
@@ -48,8 +48,6 @@ function drömmätare(v, x, y, mål) {
     }
     kula.visible = attack.aktiv;
     if (!attack.laddar && !attack.aktiv) gl.scale.setScalar(1);
-    // När bossen skadas blir nästa attack snabbare.
-    if (attack.timer <= -1) attack.timer = bos.hp === 1 ? 1.15 : 1.9;
   };
   v.rorliga.push((t, dt) => {
     if (bos.obero > 0) bos.obero -= dt; bos.skada = Math.max(0, bos.skada - dt * 3);
