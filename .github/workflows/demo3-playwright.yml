@@ -30,3 +30,9 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Test real keyboard controls in Chromium
         run: npm run test:controls
+      - name: Test falling and ledge recovery
+        run: npm run test:fall
+      - name: Smoke-test obstacles and movement on Skolgården
+        run: npm run test:robot
+      - name: Test mobile navigation and touch-device layout
+        run: npm run test:mobile
