@@ -58,7 +58,6 @@ export default async ({ p }) => {
       rows[vem].tapTimeToApex = +apexAt.toFixed(3);
       rows[vem].tapAirTime = landedAt === null ? null : +landedAt.toFixed(3);
       rows[vem].tapHorizontalDistance = +(S.x - xJump).toFixed(3);
-      rows[vem].baseMax = (await 0) || undefined;
     }
     return rows;
   });
