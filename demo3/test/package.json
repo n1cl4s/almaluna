@@ -4,10 +4,11 @@
   "type": "module",
   "scripts": {
     "test:controls": "node ../test/kor.mjs controls skolgard",
-    "test:robot": "node ../test/kor.mjs robot",
+    "test:robot": "BANA=skolgard node ../test/kor.mjs robot",
     "test:mobile": "node ../test/kor.mjs devmobil karta",
     "test:startup": "node ../test/kor.mjs start",
-    "test": "npm run test:controls"
+    "test": "npm run test:controls",
+    "test:fall": "mkdir -p /tmp/w && node ../test/kor.mjs fallkant svamptrippen"
   },
   "devDependencies": {
     "playwright": "^1.55.0"
