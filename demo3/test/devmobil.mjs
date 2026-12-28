@@ -1,10 +1,11 @@
 // DEV-knappen syns utan #dev på en telefon: öppna listan, starta en låst bana, och framstegen sparas som vanligt.
 export default async ({ p, b }) => {
-  const c = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }), q = await c.newPage(), url = p.url().split('#')[0];
-  await q.goto(url + (url.includes('?') ? '' : '?film=latt') + '#karta', { waitUntil: 'domcontentloaded' });
-  await q.waitForSelector('iframe[title="Alma & Luna"]', { state: 'attached', timeout: 20000 });
-  const game = q.frames().find(f => f !== q.mainFrame());
-  if (!game) throw new Error('Spelets mobil-iframe saknas');
+  const c = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }), q = await c.newPage(), url = p.url().split('#')[0].replace('/index.html', '/ligg.html');
+  await q.goto(url + (url.includes('?') ? '' : '?film=latt') + '#karta', { waitUntil: 'domcontentloaded', timeout: 20000 });
+  await q.waitForFunction(() => !!document.querySelector('iframe[title="Alma & Luna"]'), null, { timeout: 10000 });
+  let game;
+  for (let i=0;i<40;i++) { game=q.frames().find(f => f !== q.mainFrame()); if (game && await game.evaluate(() => !!document.getElementById('khud')).catch(()=>false)) break; await q.waitForTimeout(250); }
+  if (!game) throw new Error('Spelets mobil-iframe saknas: ' + JSON.stringify({url:q.url(),frames:q.frames().map(f=>f.url())}));
   await game.waitForFunction("document.getElementById('khud') && window.SPEL?.kor", null, { timeout: 30000 });
   await game.evaluate(() => { document.getElementById('start')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
   await q.waitForTimeout(1000); await q.screenshot({ path: '/tmp/w/dev0.png' });
