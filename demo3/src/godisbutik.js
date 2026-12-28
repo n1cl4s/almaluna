@@ -1,5 +1,5 @@
-// Godisbutiken på Entrés nedervåning. Hit kommer tjejerna när Extreme Zone har stängt: allt är släckt utom godiset. Mitt i butiken är det ett hål i golvet, och ovanför svävar en jättestor skumbit.
-// De hoppar för att ta den, får tag i den, men den lossnar och de faller genom hålet hela vägen ner till Lösgodisdalen (farder.js). Går man bara rakt fram hoppar de av sig själva.
+// Godisbutiken på Entrés nedervåning. Hit kommer tjejerna när Extreme Zone har stängt. Mitt i butiken är det ett hål i golvet, men de tittar bara på godiset och kliver rakt ner i det.
+// Lunas paraply bär dem hela vägen ner till Lösgodisdalen (farder.js).
 // Samma butik (butiken) finns i Hemresan, där de kommer upp igen och mamma väntar utanför.
 import * as T from 'three'; import { Bygg, laga, tid } from './bygge.js'; import { kit, mjuk, clamp, mix, ss, UT, VIT } from './mardkit.js';
 const { sin, cos, PI, abs, min, max, floor, random } = Math, TA = PI * 2, GF = ['#ff4a8a', '#ffb03a', '#4ad0ff', '#8ae04a', '#b06aff', '#ff5a4a', '#ffe04a'];
@@ -7,11 +7,8 @@ const duk = (w, h, f) => { const k = document.createElement('canvas'); k.width =
 const text = (g, s, x, y, px, f, max) => { g.font = `900 ${px}px ui-rounded,"Arial Black",Arial,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = f; g.fillText(s, x, y, max); };
 let skenT = null; const sken = (scen, x, y, z, w, h, f, a = .5) => { skenT ||= duk(128, 128, g => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, '#fff'); q.addColorStop(.4, '#ffffff66'); q.addColorStop(1, '#ffffff00'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); }); const o = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: skenT, color: f, transparent: true, opacity: a, blending: T.AdditiveBlending, depthWrite: false, fog: false })); o.position.set(x, y, z); o.renderOrder = 2; scen.add(o); return o; };
 
-/** En jättestor skumgodisbit: lång, mjuk och tvåfärgad. Egen form, inget märke. SVAV = så högt hänger den */
-export const SVAV = 4.35, skumbit = nat => { const g = new T.SphereGeometry(1, 72, 40), P = g.attributes.position, F = new Float32Array(P.count * 3), a = new T.Color('#ff5f9e'), b = new T.Color('#ffe9a8'), c = new T.Color(); for (let i = 0; i < P.count; i++) { let x = P.getX(i), y = P.getY(i), z = P.getZ(i); const l = Math.pow(Math.pow(abs(x), 2.6) + Math.pow(abs(y), 2.6) + Math.pow(abs(z), 2.6), -1 / 2.6); x *= l; y *= l; z *= l; c.copy(b).lerp(a, ss(.05, -.05, x + .16 * y + .05 * sin(y * 6))); F.set([c.r, c.g, c.b], i * 3); const pr = .012 * sin(x * 31 + z * 17) * sin(z * 29 - y * 23); P.setXYZ(i, x * (1.42 + pr), (y * .37 + .10 * x * x) * (1 + pr), z * (.80 + pr) * (1 - .10 * x * x)); } g.setAttribute('color', new T.BufferAttribute(F, 3)); g.computeVertexNormals(); const h = new T.Group(); nat(g, new T.MeshPhysicalMaterial({ vertexColors: true, roughness: .78, sheen: 1, sheenRoughness: .5, sheenColor: new T.Color('#ffd0e4'), emissive: '#ff8ab8', emissiveIntensity: .14 }), h); return h; };
-
-/** Butiken kring X, nio meter åt varje håll. hal: golvet har redan rasat (Hemresan). Ger jalusin, jättegodiset och hålet. */
-export function butiken(scen, Q, X, hal = false) {
+/** Butiken kring X, nio meter åt varje håll. Ger jalusin och hålet. */
+export function butiken(scen, Q, X) {
   const { b, nat, sm, LJ, shader } = Q, L = new Bygg(61), B = b(X), G = new Bygg(62), HX = X + 2, R = 1.75;
   // golvet: rosa och gräddvita rutor med blank yta, och ett runt hål där godiset står
   { const s = new T.Shape(); s.moveTo(-9, -2.0); s.lineTo(9, -2.0); s.lineTo(9, 6.4); s.lineTo(-9, 6.4); s.closePath(); const h = new T.Path(); h.absellipse(HX - X, .1, R, R * .74, 0, TA, true); s.holes.push(h); const t = duk(256, 256, g => { for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#ffd3e2' : '#fff6ea'; g.fillRect(i * 128, j * 128, 128, 128); g.fillStyle = '#ffffff55'; g.fillRect(i * 128 + 6, j * 128 + 6, 116, 4); } }); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(1 / 2.2, 1 / 2.2); const o = nat(new T.ShapeGeometry(s, 40).rotateX(-PI / 2), new T.MeshStandardMaterial({ map: t, roughness: .28, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: .20 }), scen, false); o.position.set(X, .02, 0);
@@ -29,11 +26,9 @@ export function butiken(scen, Q, X, hal = false) {
   sken(scen, X, 2.2, -5.0, 26, 9, '#ff9ac0', .22); nat(L.geo(), new T.MeshStandardMaterial({ vertexColors: true, roughness: .35, emissive: '#ffffff', emissiveIntensity: .0 }), scen, false); { const g = L.geo(), o = nat(g, LJ, scen, false); o.scale.setScalar(1); o.material = new T.MeshBasicMaterial({ vertexColors: true, fog: false, transparent: true, opacity: .55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); } nat(G.geo(), LJ, scen, false);
   // hålet: mörkt med virvlande godisfärger långt nere
   const uP = { value: 1 }, H = nat(new T.CircleGeometry(1, 48).rotateX(-PI / 2), shader(`void main(){ vec2 q = u * 2. - 1.; float l = length(q), a = atan(q.y, q.x), s = .5 + .5 * sin(a * 3. + log(l + .08) * 7. + uT * 6.); vec3 c = mix(vec3(.10, .01, .08), mix(vec3(1., .25, .55), vec3(1., .82, .35), s), smoothstep(.05, .95, l) * (.30 + .70 * s) * uP); gl_FragColor = vec4(c, 1.);${UT}}`, { uniforms: { uP }, extra: 'uniform float uP;' }), scen, false); H.position.set(HX, -.42, -.1); H.scale.set(R + .4, 1, R * .74 + .4); { const o = nat(new T.CylinderGeometry(1, 1, .5, 44, 1, true), new T.MeshStandardMaterial({ color: '#b86a86', side: T.BackSide, roughness: .9 }), scen, false); o.scale.set(R, 1, R * .74); o.position.set(HX, -.23, -.1); }
-  // skumbiten som svävar över hålet
-  const J = new T.Group(); if (!hal) { J.add(skumbit(nat)); J.add(sken(scen, 0, 0, -.95, 6.4, 4.4, '#ffb0d0', .6)); J.position.set(HX, SVAV, -.1); scen.add(J); }
   // jalusin åt höger: gallret som är neddraget när det är stängt
   const JAL = new T.Group(); { const C = new Bygg(64); for (let i = 0; i < 15; i++) C.ror(.028, .028, 4.4, '#9aa4b0', 4, laga(0, .15 + i * .28, -.1, PI / 2), 6); for (let i = 0; i < 12; i++) C.ror(.022, .022, 4.2, '#7d8894', 4, laga(0, 2.1, -2.2 + i * .38), 6); C.lada(.16, .16, 4.5, '#ff4a8a', 4, laga(0, .08, -.1), .03); nat(C.geo(), sm, JAL); JAL.position.set(X + 8.8, 0, 0); scen.add(JAL); }
-  return { X, HX, J, uP, JAL, LAMP };
+  return { X, HX, uP, JAL, LAMP };
 }
 
 /** Hallen runt butiken, stängd och släckt: blankt golv, nerdragna jalusier, pelare och gröna skyltar. fri: [a, b] lämnas åt butiken */
@@ -56,13 +51,12 @@ export function godisbutik(scen) {
   { const B = b(9), an = Math.atan2(-H0, RULL[1] - RULL[0]), Lg = Math.hypot(H0, RULL[1] - RULL[0]), mx = (RULL[0] + RULL[1]) / 2, my = H0 / 2; for (let x = RULL[0] + .2; x < RULL[1]; x += .42) { const y = HOJD(x); B.lada(.42, .5, 2.4, '#4c5256', 4, laga(x, y - .27, -.1), .02).lada(.05, .05, 2.36, '#f0c23a', 0, laga(x + .19, y + .005, -.1), .01); } B.lada(Lg, .12, .16, '#17181d', 4, laga(mx, my + .98, -1.45, 0, 0, an), .05).lada(Lg, .7, .05, '#6f8aa0', 6, laga(mx, my + .55, -1.45, 0, 0, an), .01).lada(Lg, .5, 2.8, '#454258', 4, laga(mx - .3, my - .62, -.1, 0, 0, an), .02).lada(RULL[1] - RULL[0] + .6, 5, .3, '#1a1626', 0, laga(mx, -2.6, 1.95), .001).lada(RULL[1] - RULL[0], 11.6, .4, '#524c78', 0, laga(mx, 5.8, -7.6), .001).lada(RULL[1] - RULL[0], .4, 8, '#7a7694', 10, laga(mx, -.21, -3.5), .001).lada(RULL[1] - RULL[0], .5, 9, '#2a2538', 0, laga(mx, 11.6, -3), .001); }
   { const t = duk(700, 220, g => { g.fillStyle = '#141220'; g.fillRect(0, 0, 700, 220); text(g, 'EXTREME ZONE', 350, 74, 78, '#8a88a8', 660); text(g, 'STÄNGT', 350, 160, 60, '#ff5a6a'); }), o = nat(new T.PlaneGeometry(4.6, 1.45), new T.MeshBasicMaterial({ map: t, fog: false }), scen, false); o.position.set(-1.4, H0 + 4.7, -4.6); }
   const VAG = nat(new T.PlaneGeometry(13, 5).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: '#ff9ac0', transparent: true, opacity: .20, blending: T.AdditiveBlending, depthWrite: false, fog: false, alphaMap: duk(256, 8, g => { const q = g.createLinearGradient(0, 0, 256, 0); q.addColorStop(0, '#000'); q.addColorStop(1, '#fff'); g.fillStyle = q; g.fillRect(0, 0, 256, 8); }) }), scen, false); VAG.position.set(F[0] - 6.5, .03, -.4); // butikens ljus på golvet utanför
-  const R = { T: 0, lage: 'vantar' }; v.slutmal(84, 0);
-  const nolla = () => { Object.assign(R, { T: 0, lage: 'vantar' }); S.J.visible = true; S.J.position.set(S.HX, SVAV, -.1); S.J.scale.setScalar(1); S.J.rotation.set(0, 0, 0); };
+  let KX = 0; const R = { T: 0, lage: 'vantar' }; v.slutmal(84, 0);
+  const nolla = () => { Object.assign(R, { T: 0, lage: 'vantar' }); };
   const LF = { solF: new T.Color('#8a90d8'), fyllF: new T.Color('#5a5ab0'), dimma: new T.Color('#1e1a38') }, S1 = new T.Color('#8a90d8'), S2 = new T.Color('#ffd8c0'), F1 = new T.Color('#5a5ab0'), F2 = new T.Color('#ffa8c8');
   const U = Q.klar({ nolla, bana: { film: true, R, minX: -24, minK: -200, maxX: SX + 7.6, S, inifran() {},
-      kamera: P => P.x > F[0] + 2 ? { x: mix(P.x, S.HX, .55), d: .3, upp: 1.2, k: 2.5 } : null, vy: x => ({ d: 1.4 - 1.0 * ss(16, 28, x), upp: .5 }), lugn: () => R.lage === 'vantar',
-      ljus: x => { const g = ss(F[0] - 8, F[0] + 3, x);  return { sol: mix(2.5, 2.1, g), fyll: mix(3.0, 1.35, g), env: mix(1.1, .72, g), solF: LF.solF.copy(S1).lerp(S2, g), fyllF: LF.fyllF.copy(F1).lerp(F2, g), dimma: LF.dimma }; } },
-    steg(dt, t, P, q) { R.T += dt; for (let i = 0; i < 4; i++) S.LAMP[i].material.opacity = .42;
-      if (R.lage === 'vantar') { S.J.position.set(S.HX, SVAV + .13 * sin(t * 1.6), -.1); S.J.rotation.set(.10 * sin(t * 1.1), .35 * sin(t * .7), .07 * sin(t * 1.3)); if (P.x > S.HX - 14 && random() < dt * 9) q.P.ny({ x: S.HX + (random() - .5) * 3.4, y: S.J.position.y + (random() - .5) * 1.2, z: .5, vy: .4, dr: .5, s: .10, a: .9, T: 1.1, f: random() < .5 ? '#ffffff' : '#ffc0dc' }); } } }); /* när de hoppar tar färden över: biten och fallet styrs i farder.js */
+      kamera: P => P.x > F[0] + 2 ? { x: mix(P.x, S.HX, .55), d: .3, upp: 1.2, k: 2.5 } : null, vy: x => ({ d: 1.4 - 1.0 * ss(16, 28, x), upp: .5 }), lugn: () => R.lage === 'vantar', akt: () => R.lage === 'vantar' && KX > F[0] ? { blick: [1.0, .12] } : null, /* de ser bara godiset, inte hålet */
+      ljus: x => { const g = ss(F[0] - 8, F[0] + 3, x);  return { sol: mix(3.4, 2.8, g), fyll: mix(4.2, 2.2, g), env: mix(1.5, 1.0, g), solF: LF.solF.copy(S1).lerp(S2, g), fyllF: LF.fyllF.copy(F1).lerp(F2, g), dimma: LF.dimma }; } },
+    steg(dt, t, P, q) { R.T += dt; KX = P.x; for (let i = 0; i < 4; i++) S.LAMP[i].material.opacity = .42; } }); /* hålet tar färden över (farder.js) */
   void sm; return U;
 }
