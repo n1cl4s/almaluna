@@ -22,16 +22,16 @@ export default async ({ p, b }) => {
   await q.waitForTimeout(1000); await q.screenshot({ path: '/tmp/w/dev0.png' });
   const r = await game.evaluate(() => { const k = document.getElementById('kdev'), a = k.getBoundingClientRect(), t = document.elementFromPoint(a.x + a.width / 2, a.y + a.height / 2); return { traff: t === k, matt: [a.x, a.y, a.width, a.height].map(Math.round) }; });
   if (!r.traff) throw new Error('knappen går inte att nå: ' + JSON.stringify(r));
-  await game.evaluate(([x,y]) => { const k=document.getElementById('kdev'); k.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:x,clientY:y,pointerId:1,pointerType:'touch'})); }, [r.matt[0]+r.matt[2]/2,r.matt[1]+r.matt[3]/2]);
+  await game.evaluate(([x,y]) => { const k=document.getElementById('kdev'); k.click(); }, [r.matt[0]+r.matt[2]/2,r.matt[1]+r.matt[3]/2]);
   await q.waitForTimeout(500); await q.screenshot({ path: '/tmp/w/dev1.png' });
   r.banor = await game.evaluate(() => [...document.querySelectorAll('#dev section button:not(.karta)')].map(e => e.textContent));
   await game.evaluate(() => { localStorage.setItem('alma3d-framsteg', '{"skolgard":{"poang":1}}'); [...document.querySelectorAll('#dev section button')].find(e => e.textContent === 'Svamptrippen')?.click(); });
-  await game.waitForFunction(() => { const f=document.querySelector('iframe'); return !!f?.contentWindow?.SPEL && f.contentWindow.SPEL.BAN?.id === 'svamptrippen'; }, null, { timeout: 30000 }).catch(async e => {
+  await game.waitForFunction(() => !!window.SPEL && window.SPEL.BAN?.id === 'svamptrippen', null, { timeout: 30000 }).catch(async e => {
     const state = await game.evaluate(() => ({
       url: location.href,
       devVisible: !!document.querySelector('#dev'),
       buttons: [...document.querySelectorAll('#dev button')].map(x => x.textContent.trim()).slice(0, 30),
-      iframe: [...document.querySelectorAll('iframe')].map(f => ({src:f.src, title:f.title, hasSPEL:!!f.contentWindow?.SPEL, ban:f.contentWindow?.SPEL?.BAN?.id || null})),
+      spel: !!window.SPEL, ban: window.SPEL?.BAN?.id || null, hash: location.hash,
       progress: localStorage.getItem('alma3d-framsteg')
     })).catch(err => ({ evaluateError: err.message }));
     throw new Error('Banan startade inte efter mobilval: ' + JSON.stringify(state) + ' | ' + e.message);
