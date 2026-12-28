@@ -1,0 +1,32 @@
+name: Mobile touch smoke test
+on:
+  push:
+    branches:
+      - preview/movement-ab-comparison
+  workflow_dispatch:
+jobs:
+  mobile-touch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@v4
+        with:
+          ref: preview/movement-ab-comparison
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm ci
+        working-directory: demo3
+      - name: Build game
+        run: npm run build
+        working-directory: demo3
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+        working-directory: demo3
+      - name: Test real mobile layout and touch controls
+        run: node test/kor.mjs liggande
+        working-directory: demo3
