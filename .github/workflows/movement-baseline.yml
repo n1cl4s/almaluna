@@ -1,0 +1,26 @@
+name: Movement feel baseline
+on:
+  push:
+    branches:
+      - feat/movement-feel-rayman-yooka-ori
+  workflow_dispatch:
+jobs:
+  movement-baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install game dependencies
+        run: npm ci
+        working-directory: demo3
+      - name: Install Playwright
+        run: npm install --no-save playwright
+        working-directory: demo3
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: demo3
+      - name: Measure movement baseline
+        run: node test/kor.mjs rorelseprofil skolgard
+        working-directory: demo3
