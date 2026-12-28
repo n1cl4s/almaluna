@@ -1,4 +1,5 @@
 name: Movement feel baseline
+# Re-run baseline after measurement capture fix
 on:
   push:
     branches:
