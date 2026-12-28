@@ -26,7 +26,7 @@ export default async ({ p, b }) => {
   await q.waitForTimeout(500); await q.screenshot({ path: '/tmp/w/dev1.png' });
   r.banor = await game.evaluate(() => [...document.querySelectorAll('#dev section button:not(.karta)')].map(e => e.textContent));
   await game.evaluate(() => { localStorage.setItem('alma3d-framsteg', '{"skolgard":{"poang":1}}'); [...document.querySelectorAll('#dev section button')].find(e => e.textContent === 'Svamptrippen')?.click(); });
-  await game.waitForFunction(() => !!window.SPEL && window.SPEL.BAN?.id === 'svamptrippen', null, { timeout: 30000 }).catch(async e => {
+  await q.waitForFunction(() => { const f=document.querySelector('iframe[title="Alma & Luna"]'); return !!f?.contentWindow?.SPEL && f.contentWindow.SPEL.BAN?.id === 'svamptrippen'; }, null, { timeout: 30000 }).catch(async e => {
     const state = await game.evaluate(() => ({
       url: location.href,
       devVisible: !!document.querySelector('#dev'),
