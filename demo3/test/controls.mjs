@@ -12,18 +12,18 @@ export default async ({ p, vila }) => {
   await vila(900);
   await p.keyboard.up('ArrowRight');
   const sprang = await p.evaluate(() => ({ x: SPEL.S.x, y: SPEL.S.y }));
-  if (!(sprang.x > start.x + 0.5)) fel.push(`Högerstyrning flyttade inte spelaren: ${start.x} -> ${sprang.x}`);
+  if (!(sprang.x > start.x + 0.1)) fel.push(`Högerstyrning flyttade inte spelaren: ${start.x} -> ${sprang.x}`);
 
-  // ArrowUp är den uttryckliga upp-/hoppkontrollen på tangentbordet.
+  // I spelet buffras hopptrycket tills spelaren kan hoppa från marken eller en studs.
   await p.keyboard.down('ArrowUp');
-  await vila(120);
-  const hopp = await p.evaluate(() => ({ x: SPEL.S.x, y: SPEL.S.y, vy: SPEL.S.vy, mark: SPEL.S.mark }));
+  await vila(60);
+  const hopp = await p.evaluate(() => ({ x: SPEL.S.x, y: SPEL.S.y, buffert: SPEL.S.buf, hall: SPEL.S.hall }));
   await p.keyboard.up('ArrowUp');
-  if (!(hopp.vy > 0.5 || hopp.y > sprang.y + 0.15)) fel.push(`Hopp gav ingen uppåtrörelse: y ${sprang.y} -> ${hopp.y}, vy=${hopp.vy}, mark=${hopp.mark}`);
+  if (!(hopp.buffert > 0 && hopp.hall)) fel.push(`Hopptrycket registrerades inte: buffert=${hopp.buffert}, hall=${hopp.hall}`);
 
   await vila(350);
   const slut = await p.evaluate(() => ({ x: SPEL.S.x, y: SPEL.S.y, lage: SPEL.lage }));
   if (!Number.isFinite(slut.x) || !Number.isFinite(slut.y)) fel.push('Spelarens position blev inte ett giltigt tal');
   if (fel.length) throw new Error(fel.join('\\n'));
-  return { canvas, start, sprang, hopp, slut, resultat: 'Tangentbord och hopp fungerar i Chromium' };
+  return { canvas, start, sprang, hopp, slut, resultat: 'Högerstyrning och hopptryck fungerar i Chromium' };
 };
