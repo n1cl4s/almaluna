@@ -127,6 +127,8 @@ export default async ({ p }) => {
     if (!(r.speedAfterAcceleration > 3 && r.speedAfterAcceleration < 16)) throw new Error(name + ' acceleration measurement invalid: ' + JSON.stringify(r));
     if (!(r.speedAtRelease > 3 && r.speedAtRelease < 16)) throw new Error(name + ' release speed invalid: ' + JSON.stringify(r));
     if (!(r.tapJumpHeight > 1 && r.tapJumpHeight < 12 && r.tapHorizontalDistance > 0)) throw new Error(name + ' jump measurement invalid: ' + JSON.stringify(r));
+    if (!(r.heldJumpHeight > r.tapJumpHeight * 1.15)) throw new Error(name + ' variable jump height not distinct: ' + JSON.stringify(r));
+    if (!(r.jumpCut.verticalSpeedAfter100ms < r.jumpCut.verticalSpeedAtRelease)) throw new Error(name + ' jump release did not reduce upward speed: ' + JSON.stringify(r));
   }
   console.log('BASELINE RÖRELSEPROFIL', JSON.stringify(result, null, 2));
   return result;
