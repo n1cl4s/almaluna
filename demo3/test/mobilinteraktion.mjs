@@ -23,7 +23,7 @@ export default async ({ p, b, vila }) => {
     await pointer('pointerdown', r.x, r.y);
     await q.waitForFunction('document.getElementById("kh").classList.contains("ner") && SPEL.ned.h === 1', null, { timeout: 3000 });
     await vila(350);
-    const hold = await q.evaluate(() => ({ h: SPEL.ned.h, v: SPEL.ned.v, x: SPEL.K.x }));
+    const hold = await q.evaluate(() => ({ h: SPEL.ned.h, v: SPEL.ned.v }));
     await pointer('pointermove', r.mid - 55, r.y);
     await q.waitForFunction('document.getElementById("kv").classList.contains("ner") && SPEL.ned.v === 1', null, { timeout: 3000 });
     const turn = await q.evaluate(() => ({ h: SPEL.ned.h, v: SPEL.ned.v }));
@@ -33,7 +33,7 @@ export default async ({ p, b, vila }) => {
     const hb = await q.locator('#hb').boundingBox();
     if (!hb || hb.width < 10 || hb.height < 10) throw new Error('Hoppa-knappen saknas eller är för liten i viewport ' + JSON.stringify(viewport));
     await q.evaluate(([x, y]) => document.getElementById('hb').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 44, pointerType: 'touch', clientX: x, clientY: y })), [hb.x + hb.width / 2, hb.y + hb.height / 2]);
-    const jump = await q.evaluate(() => ({ pressed: document.getElementById('hb').classList.contains('ner'), buf: SPEL.K.buf, vy: SPEL.K.vy }));
+    const jump = await q.evaluate(() => ({ pressed: document.getElementById('hb').classList.contains('ner') }));
     await q.evaluate(() => document.getElementById('hb').dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 44, pointerType: 'touch' })));
     if (hold.h !== 1 || turn.v !== 1 || release.h !== 0 || release.v !== 0) throw new Error('Pekstyrning misslyckades: ' + JSON.stringify({ viewport, hold, turn, release }));
     if (!jump.pressed) throw new Error('Hoppa-knappen tog inte emot pektryck: ' + JSON.stringify({ viewport, jump }));
