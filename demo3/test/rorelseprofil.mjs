@@ -84,6 +84,23 @@ export default async ({ p }) => {
       rows[vem].tapAirTime = landedAt === null ? null : +landedAt.toFixed(3);
       rows[vem].tapHorizontalDistance = +(S.x - xJump).toFixed(3);
 
+      // Hoppkontroll: hur tydligt kortas hoppet när knappen släpps?
+      reset(vem);
+      const cutY0 = S.y;
+      S.tryck();
+      step(.12, 0);
+      const releaseVy = S.vy;
+      const releaseHeight = S.y - cutY0;
+      S.slapp();
+      step(.10, 0);
+      rows[vem].jumpCut = {
+        releaseTime: .12,
+        heightAtRelease: +releaseHeight.toFixed(3),
+        verticalSpeedAtRelease: +releaseVy.toFixed(3),
+        heightAfter100ms: +(S.y - cutY0).toFixed(3),
+        verticalSpeedAfter100ms: +S.vy.toFixed(3)
+      };
+
       // Långt hopptryck: mäter extra höjd och eventuell glidtid.
       reset(vem);
       const yHold = S.y;
