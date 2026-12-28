@@ -31,19 +31,19 @@ export default async ({ p }) => {
       reset(vem);
       const x0 = S.x;
       let vmax = 0;
-      step(.65, 1, () => { vmax = Math.max(vmax, Math.abs(S.vx)); });
+      step(.25, 1, () => { vmax = Math.max(vmax, Math.abs(S.vx)); });
       const runDistance = S.x - x0;
       const speedAtRelease = Math.abs(S.vx);
       const stopX = S.x;
       let speedAfterCoast = 0;
-      step(1.0, 0, () => { speedAfterCoast = Math.abs(S.vx); });
+      step(.25, 0, () => { speedAfterCoast = Math.abs(S.vx); });
       rows[vem] = {
         runDistance: +runDistance.toFixed(3),
         speedAfterAcceleration: +vmax.toFixed(3),
         speedAtRelease: +speedAtRelease.toFixed(3),
         speedAfterCoast: +speedAfterCoast.toFixed(3),
         coastDistance: +Math.abs(S.x - stopX).toFixed(3),
-        coastWindow: 1
+        coastWindow: .25
       };
       reset(vem);
       const y0 = S.y, xJump = S.x;
