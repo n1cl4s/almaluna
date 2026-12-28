@@ -57,6 +57,9 @@ jobs:
           node test/kor.mjs specialrorelser xzone
           node test/kor.mjs kombokedja xzone
         working-directory: demo3
+      - name: Test real mobile touch controls
+        run: node test/kor.mjs liggande
+        working-directory: demo3
       - name: Upload rebuilt playable preview
         uses: actions/upload-artifact@v4
         with:
