@@ -219,6 +219,7 @@ export const ljud = {
   lyft() { this.sp(t => { sus(t, .9, .16, 350, 2200, 1.1); sus(t + .1, .7, .08, 900, 3800, 2); const L = stege(t, 72); [0, 2, 4].forEach((q, i) => marimba(L[q], t + .05 + i * .07, .10)); }); },
   aska(v = 1) { this.sp(t => { sus(t, .10, .34 * v, 6500, 1800, .6, 'highpass'); sus(t + .02, 1.1, .34 * v, 700, 70, .5, 'lowpass'); ton(74, t, .5, .22 * v, 'sine', ut, 34); for (let i = 0; i < 4; i++) sus(t + .16 + i * .13 + random() * .05, .16, .10 * v, 420, 120, .7, 'lowpass'); }); },
   // bollen: fot, knä, huvud, spark iväg och studs i marken
+  klapp() { this.sp(t => { for (const [f, v] of [[1500, .20], [820, .16]]) ton(f, t, .035, v); }); },
   boll(k) { this.sp(t => { const h = k === 3 ? 260 : k === 2 ? 175 : 205; ton(h, t, .09, k === 9 ? .22 : k === 8 ? .07 : .12, 'sine', ut, h * .55); sus(t, .03, k === 9 ? .16 : .06, 1500, 700, 1); }); },
   // systerkastet: ett "hepp" och ett svisch uppåt
   kast(luna) { this.sp(t => { sus(t, .28, .16, 500, 3400, 1.3); ton(luna ? 360 : 440, t, .10, .11, 'triangle', ut, luna ? 560 : 680); ton(luna ? 560 : 680, t + .10, .16, .10, 'triangle', ut, luna ? 900 : 1080); bongo(t, 190, .22); const L = stege(t, 74); marimba(L[0], t + .06, .12); marimba(L[2], t + .13, .14); }); },
