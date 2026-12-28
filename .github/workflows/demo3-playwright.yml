@@ -1,6 +1,6 @@
 name: demo3 Playwright browser test
 
-# CI for the isolated demo3 browser checks. Mobile touch test selects the nested game frame independently of its directory URL.
+# CI for the isolated demo3 browser checks. Playwright test server now uses localhost to reproduce production mobile redirects.
 on:
   push:
     branches:
