@@ -1,5 +1,5 @@
 name: Movement feel baseline
-# Re-run baseline after measurement capture fix
+# Re-run baseline with deterministic physics stepping
 on:
   push:
     branches:
