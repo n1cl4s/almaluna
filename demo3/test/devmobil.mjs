@@ -6,7 +6,7 @@ export default async ({ p, b }) => {
   let game;
   for (let i=0;i<40;i++) { game=q.frames().find(f => f !== q.mainFrame()); if (game && await game.evaluate(() => !!document.getElementById('khud')).catch(()=>false)) break; await q.waitForTimeout(250); }
   if (!game) throw new Error('Spelets mobil-iframe saknas: ' + JSON.stringify({url:q.url(),frames:q.frames().map(f=>f.url())}));
-  await game.waitForFunction("document.getElementById('khud') && window.SPEL?.kor", null, { timeout: 30000 });
+  await game.waitForFunction("document.getElementById('khud') && document.getElementById('kdev') && document.getElementById('start')", null, { timeout: 30000 });
   await game.evaluate(() => { document.getElementById('start')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
   await q.waitForTimeout(1000); await q.screenshot({ path: '/tmp/w/dev0.png' });
   const r = await game.evaluate(() => { const k = document.getElementById('kdev'), a = k.getBoundingClientRect(), t = document.elementFromPoint(a.x + a.width / 2, a.y + a.height / 2); return { traff: t === k, matt: [a.x, a.y, a.width, a.height].map(Math.round) }; });
