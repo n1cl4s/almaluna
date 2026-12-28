@@ -91,6 +91,18 @@ export const spring = (A, ph, s) => { const o = steget(A, ph, s), k = s * s; o[i
   const lugn = 1 - ss(.35, .85, s); if (lugn < 1) fotbollslop(A, ph, 1 - lugn, o);
   const v = sin((ph + .22) * TAU), l = 1 - .55 * k; if (A) { /* bredare fötter, rullande axlar och armarna ut från kroppen */ o[ix.hy] -= .022 * (.5 + s); o[ix.cr] += .09 * v * (.45 + .55 * l); o[ix.sr] -= .04 * v; o[ix.cw] *= 1.22; o[ix.hdr] += .07 * v; o[ix.hdw] -= .06 * v; for (const q of ['L', 'R']) { const g = q === 'L' ? 1 : -1; o[ix['f' + q + 'x']] += g * .030; o[ix['a' + q + 'x']] += g * (.05 + .10 * lugn) * (.6 + .4 * s); o[ix['e' + q + 'x']] += g * .35 * lugn; o[ix['k' + q]] += g * .14; } }
   else { /* höften följer med i steget, bröstet är öppet, armarna svänger långt och händerna är mjuka */ o[ix.hr] += .060 * l * cos(ph * TAU) + .02 * v; o[ix.hx] += .020 * l * cos(ph * TAU); o[ix.cp] -= .055; o[ix.sp] -= .02; o[ix.hdp] -= .03; for (const q of ['L', 'R']) { const g = q === 'L' ? 1 : -1; o[ix['a' + q + 'x']] += g * (.03 + .07 * lugn); o[ix['a' + q + 'y']] -= .10 * l * lugn; o[ix['cu' + q]] *= 1 - .55 * lugn; o[ix['w' + q]] += .25 * lugn; } } return o; };
+// ---- fart i kroppen, ovanpå löpstegen (flicka.js lägger på dem). Allt ändrar i o ----
+/** så mycket längre kliv i full fart. Farten i steget räknas med samma tal i flicka.js, annars glider fötterna mot marken */
+export const KLIV = A => A ? 1.04 : 1.13;
+/** Alma är låg, studsig och pumpar med armarna som en fotbollsspelare. Luna är lång och mjuk, svävar längre och har armarna fria från kroppen. k = 0 till 1 i full fart, x = spurten */
+export const stil = (A, o, ph, k, x = 0) => { const b = cos((ph - .11) * 2 * TAU), kl = 1 + (KLIV(A) - 1) * k, a = (n, v) => { o[ix[n]] += v * k; };
+  a('hp', (A ? .15 : .125) + .07 * x); a('sp', (A ? .07 : .06) + .03 * x); a('cp', A ? .03 : .01); a('hz', -.02); a('hy', (A ? -.030 : -.012) - (A ? .022 : .030) * b); a('hdr', (A ? .035 : .02) * cos((ph - .27) * TAU));
+  for (const q of ['L', 'R']) { const g = q === 'L' ? 1 : -1, z = ix['a' + q + 'z'], f = clamp(o[z] * 1.4 + .4); o[ix['f' + q + 'z']] *= kl; o[ix['f' + q + 'y']] *= 1 + (A ? .10 : .06) * k;
+    o[z] *= 1 + (A ? .16 : .30) * k; a('a' + q + 'x', g * (A ? .05 : .13 - .05 * f)); a('a' + q + 'y', A ? .10 * f : .04 + .10 * f); a('e' + q + 'x', g * (A ? .15 : .30)); if (!A) { a('cu' + q, -.12); a('w' + q, .12 * sin((ph + (g > 0 ? 0 : .5)) * TAU)); } } return o; };
+/** trycker ifrån: låg, framåtlutad och armarna hugger tag. Används när de sätter av och när de vänder */
+export const avstamp = (o, k) => { const a = (n, v) => { o[ix[n]] += v * k; }; a('hp', .26); a('sp', .08); a('hy', -.075); a('hdp', -.04); for (const q of ['L', 'R']) { a('a' + q + 'y', .10); o[ix['a' + q + 'z']] *= 1 + .35 * k; o[ix['f' + q + 'z']] *= 1 + .10 * k; } return o; };
+/** tar emot farten när de stannar: tyngden bak, mjuka knän och armarna lite ut */
+export const hejda = (o, k) => { const a = (n, v) => { o[ix[n]] += v * k; }; a('hp', -.20); a('sp', -.05); a('hy', -.065); a('hz', -.04); a('hdp', .05); for (const q of ['L', 'R']) { const g = q === 'L' ? 1 : -1; a('a' + q + 'x', g * .20); a('a' + q + 'y', .16); a('f' + q + 'z', .07); } return o; };
 const steget = (A, ph, s) => { const o = {}, st = .34, bob = cos((ph - .13) * 2 * TAU);
   for (const q of ['L', 'R']) { const g = q === 'L' ? 1 : -1, p = ((ph + (g > 0 ? 0 : .5)) % 1 + 1) % 1, fr = mix(.26, A ? .50 : .56, s), ba = mix(.24, .62, s); let z, y, pi, toe = 0;
     if (p < st) { const u = p / st, v = clamp((u - .55) / .45); z = mix(fr, -ba, u); pi = u < .2 ? mix(-.28 * s, 0, u / .2) : .85 * v; y = .10 * v * v * s + .03 * v * .45; toe = -.7 * v; } // i marken: häl, sula, frånskjut
