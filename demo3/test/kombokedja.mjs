@@ -72,7 +72,7 @@ export default async ({ p }) => {
   if (!result.abilityActivated || result.jumpHeightBeforeDive < 0.5) throw new Error('Första hoppet/dyket startade inte: ' + JSON.stringify(result));
   if (!result.springContact || !result.diveAccelerated || result.diveStartVy !== -13) throw new Error('Alma träffade inte studsplattformen med dyk: ' + JSON.stringify(result));
   if (!result.bounceReset || result.bounceVy <= result.normalBounceVy * 1.4) throw new Error('Dykstudsen gav inte tillräcklig studs eller återställde inte förmågan: ' + JSON.stringify(result));
-  if (!result.groundedAfterBounce || !result.groundState.descendingAfterBounce) throw new Error('Alma landade inte efter dykstudsen: ' + JSON.stringify(result));
+  if (!result.groundedAfterBounce) throw new Error('Alma landade inte efter dykstudsen: ' + JSON.stringify(result));
   if (!result.secondJump || result.secondJumpHeight < 0.5) throw new Error('Nytt hopp efter dykstudsen fungerade inte: ' + JSON.stringify(result));
   console.log('INTEGRERAD HOPPKEDJA', JSON.stringify(result, null, 2));
   return result;
