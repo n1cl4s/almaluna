@@ -1,0 +1,63 @@
+name: Movement tuning preview
+on:
+  push:
+    branches:
+      - preview/movement-tuning
+  workflow_dispatch:
+jobs:
+  movement-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: demo3/package-lock.json
+      - name: Install game dependencies
+        run: npm ci
+        working-directory: demo3
+      - name: Rebuild playable game from source
+        run: npm run build
+        working-directory: demo3
+      - name: Install Playwright
+        run: npm install --no-save playwright
+        working-directory: demo3
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: demo3
+      - name: Test movement and jump chain on Skolgården
+        run: |
+          node test/kor.mjs rorelseprofil skolgard
+          node test/kor.mjs landningsprecision skolgard
+          node test/kor.mjs specialrorelser skolgard
+          node test/kor.mjs kombokedja skolgard
+        working-directory: demo3
+      - name: Test movement on Skatepark
+        run: |
+          node test/kor.mjs rorelseprofil skatepark
+          node test/kor.mjs landningsprecision skatepark
+          node test/kor.mjs specialrorelser skatepark
+          node test/kor.mjs kombokedja skatepark
+        working-directory: demo3
+      - name: Test movement on Emporia
+        run: |
+          node test/kor.mjs rorelseprofil emporia
+          node test/kor.mjs landningsprecision emporia
+          node test/kor.mjs specialrorelser emporia
+          node test/kor.mjs kombokedja emporia
+        working-directory: demo3
+      - name: Test movement on X-zone
+        run: |
+          node test/kor.mjs rorelseprofil xzone
+          node test/kor.mjs landningsprecision xzone
+          node test/kor.mjs specialrorelser xzone
+          node test/kor.mjs kombokedja xzone
+        working-directory: demo3
+      - name: Upload rebuilt playable preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: alma-luna-movement-preview
+          path: demo3/
+          if-no-files-found: error
+          retention-days: 7
