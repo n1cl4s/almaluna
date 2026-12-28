@@ -39,18 +39,6 @@ export default async ({ p, b }) => {
     const state = await q.frames().filter(f => f !== q.mainFrame()).map(async f => ({url:f.url(), state:await f.evaluate(() => ({spel:!!window.SPEL, ban:window.SPEL?.BAN?.id || null, hash:location.hash})).catch(err=>({error:err.message}))}));
     throw new Error('Banan startade inte efter mobilval: ' + JSON.stringify(await Promise.all(state)));
   }
-  /* spelramen kan bytas ut vid navigering; fortsätt med den aktiva ramen. */
-  const ignoredWait = null;
-  if (false) {
-    const state = await game.evaluate(() => ({
-      url: location.href,
-      devVisible: !!document.querySelector('#dev'),
-      buttons: [...document.querySelectorAll('#dev button')].map(x => x.textContent.trim()).slice(0, 30),
-      spel: !!window.SPEL, ban: window.SPEL?.BAN?.id || null, hash: location.hash,
-      progress: localStorage.getItem('alma3d-framsteg')
-    })).catch(err => ({ evaluateError: err.message }));
-    throw new Error('Banan startade inte efter mobilval: ' + JSON.stringify(state) + ' | ' + e.message);
-  });
   r.sparat = await game.evaluate(() => localStorage.getItem('alma3d-framsteg'));
   if (!r.sparat) throw new Error('framstegen sparas inte'); await c.close(); return JSON.stringify(r);
 };
