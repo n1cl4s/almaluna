@@ -6,6 +6,7 @@ on:
     branches:
       - chatgpt/playwright-browser-tests
       - chatgpt/rorelse-finjustering-1
+      - chatgpt/hopp-och-kontroller
     paths:
       - "demo3/**"
       - ".github/workflows/demo3-playwright.yml"
