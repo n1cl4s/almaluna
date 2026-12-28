@@ -1,6 +1,6 @@
 name: demo3 Playwright browser test
 
-# CI for the isolated demo3 browser checks. Mobile touch test uses the explicit ligg.html wrapper path.
+# CI for the isolated demo3 browser checks. Mobile touch test logs iframe startup diagnostics when the wrapper fails.
 on:
   push:
     branches:
