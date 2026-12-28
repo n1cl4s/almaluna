@@ -8,7 +8,8 @@
     "test:mobile": "node ../test/kor.mjs devmobil karta",
     "test:startup": "node ../test/kor.mjs start",
     "test": "npm run test:controls",
-    "test:fall": "mkdir -p /tmp/w && node ../test/kor.mjs fallkant svamptrippen"
+    "test:fall": "mkdir -p /tmp/w && node ../test/kor.mjs fallkant svamptrippen",
+    "test:touch": "node ../test/kor.mjs mobilinteraktion skolgard"
   },
   "devDependencies": {
     "playwright": "^1.55.0"
