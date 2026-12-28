@@ -3,6 +3,12 @@ on:
   push:
     branches:
       - experiment/rayman-ori-air-control-night
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'demo3/**'
+      - '.github/workflows/night-shift-rayman-ori.yml'
   workflow_dispatch:
 permissions:
   contents: write
