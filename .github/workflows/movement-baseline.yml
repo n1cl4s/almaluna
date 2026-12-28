@@ -25,3 +25,6 @@ jobs:
       - name: Measure movement baseline and jump hold
         run: node test/kor.mjs rorelseprofil skolgard
         working-directory: demo3
+      - name: Test small-platform landing precision
+        run: node test/kor.mjs landningsprecision skolgard
+        working-directory: demo3
