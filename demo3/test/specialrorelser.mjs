@@ -37,9 +37,19 @@ export default async ({ p }) => {
         out.luna = { ...afterAbility, glideFrames, glideTime: +(glideFrames * dt).toFixed(3), maxDownSpeed: +maxDownSpeed.toFixed(3), verticalDisplacement: +(S.y - y0).toFixed(3) };
       }
     }
+    // Verifiera att Almas dyk ger extra studs på en studsplattform jämfört med vanlig studs.
+    S.vem = 'alma';
+    S.g.v = 1;
+    S.dyk = 0;
+    S.studsa(10);
+    const normalBounce = S.vy;
+    S.dyk = 1;
+    S.studsa(10);
+    out.alma.bounce = { normal: +normalBounce.toFixed(3), powered: +S.vy.toFixed(3), dykReset: S.dyk === 0 };
     return out;
   });
   if (!result.alma.activated || result.alma.dyk !== 1 || !result.alma.diveAcceleratedDownward) throw new Error('Almas dyk fungerade inte: ' + JSON.stringify(result.alma));
+  if (!result.alma.bounce.dykReset || result.alma.bounce.powered <= result.alma.bounce.normal) throw new Error('Almas dyk gav ingen extra studs: ' + JSON.stringify(result.alma.bounce));
   if (!result.luna.activated || result.luna.glideFrames < 3 || result.luna.maxDownSpeed > 2.5) throw new Error('Lunas glid fungerade inte: ' + JSON.stringify(result.luna));
   console.log('SPECIALRÖRELSER', JSON.stringify(result, null, 2));
   return result;
