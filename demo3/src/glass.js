@@ -117,6 +117,7 @@ export function glassberget(scen) {
     ljus: x => { const u = inne2(x ?? 0); return { sol: mix(3.0, 1.7, u), fyll: mix(.55, 1.2, u), env: mix(.55, .80, u), solF: SF.copy(S1).lerp(S2, u), fyllF: F1, dimma: DM.copy(D1).lerp(D2, u) }; },
     vy: x => { const k = ss(100, 106, x) * (1 - ss(130, 138, x)), f = ss(BACKE[0], BACKE[0] + 8, x) * (1 - ss(BACKE[1] - 10, BACKE[1], x)); const g = ss(322, 330, x) * (1 - ss(366, 374, x)); return { d: .1 + 1.3 * k + 1.9 * f + 3.2 * g, upp: .4 - .6 * f + 2.1 * g }; },
     ater() { BORTA.nolla(); hej = aker = isV = langst = 0; nollaTapp(); JATTE.pa = 0; KRON.visible = JATTE.o.visible = FORD.alma.visible = FORD.luna.visible = false; for (const s of VAX) s.p.cy = s.y0; },
+    halt: (x, p) => !p && x > IS[0] && x < IS[1],
     fortsatt(P) { if (langst < 126) return false; const X = langst > G0 + 2 ? G0 - 3 : 127; nollaTapp(); JATTE.pa = 0; KRON.visible = JATTE.o.visible = false; Object.assign(P, { x: X, y: berg(X), vx: 0, vy: 0, mark: true, dod: 0, p: null, kedja: 0, topp: 0, trygg: X, sikte: null, styr: null, skate: null }); return true; },
     tillbaka(P) { const X = clamp(P.trygg, 1, SLUT - 6); P.styr = P.skate = null; Object.assign(P, { x: X, y: max(0, v.mark(X)), vx: 0, vy: 0, p: null, mark: true, dod: 0, kedja: 0, topp: 0, sikte: null, sistNod: null }); },
     steg(dt, t, P, q) { c = q; if (q.spelar) langst = max(langst, P.x); for (const o of FOLJ) o.position.x = q.kx; 
