@@ -35,6 +35,7 @@ jobs:
           node test/kor.mjs landningsprecision skolgard
           node test/kor.mjs specialrorelser skolgard
           node test/kor.mjs kombokedja skolgard
+          node test/kor.mjs hoppforlatande skolgard
         working-directory: demo3
       - name: Test movement on Skatepark
         run: |
