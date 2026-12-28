@@ -38,6 +38,8 @@ jobs:
         run: npm run test:robot
       - name: Let autonomous AI player explore Skolgården
         run: npm run test:ai
+      - name: Test Drömmätaren boss fight and defeat sequence
+        run: npm run test:boss
       - name: Test mobile navigation and touch-device layout
         run: npm run test:mobile
       - name: Test real touch controls in landscape only
