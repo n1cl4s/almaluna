@@ -23,7 +23,7 @@ export default async ({ p, vila }) => {
   });
   if (!plan.targets.length) throw new Error('AI-testaren hittade inga giltiga mål på Skolgården.');
 
-  const results = await p.evaluate(({ targets }) => {
+  const results = await p.evaluate(({ targets, planStart }) => {
     const G = SPEL, K = G.K, report = [];
     const finite = () => Number.isFinite(K.x) && Number.isFinite(K.z);
     G.hand = true; // stäng av realtidsloopen; AI:n styr simulerade steg deterministiskt
