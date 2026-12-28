@@ -114,6 +114,20 @@ const steget = (A, ph, s) => { const o = {}, st = .34, bob = cos((ph - .13) * 2 
   const tw = sin((ph + .22) * TAU);
   return set(pose(), { ...o, hy: -.055 * s - .02 - .045 * s * (A ? 1 : .85) * bob, hp: .20 * s, hw: -.22 * s * tw, hr: .05 * s * cos(ph * TAU), sp: (A ? .18 : .14) * s, sw: .10 * s * tw, cp: .06 * s, cw: .40 * s * tw, cr: -.05 * s * cos(ph * TAU), hdp: -.02 - .03 * s * cos((ph - .2) * 2 * TAU), hdr: (A ? .05 : .03) * s * sin(ph * TAU) }); };
 
+// ---- tricken i långa kombos. Var och en har sina fyra, från lätt till svårt: [pose, volter framåt, snurrar runt sig själv] ----
+const T_ = o => pose(o), TRICK = { A: [
+  [T_({ hy: .02, hp: -.34, sp: -.12, cp: .10, hdp: .16, fLy: .92, fLz: .66, fLp: .5, fRy: .16, fRz: .10, fRp: .8, kL: .2, kR: -.5, ...arm('L', .82, .10, -.24, .4, -.6, -.6, 1), ...arm('R', .86, .16, .10, .4, -.6, -.6, 1) }), 0, 0], // cykelspark
+  [T_({ hy: -.08, hp: .62, sp: .42, cp: .26, hdp: .24, fLy: .80, fLz: .30, fLp: .3, fRy: .80, fRz: .30, fRp: .3, kL: .35, kR: -.35, ...arm('L', .16, -.62, .56, .9, -.2, -.2, 1), ...arm('R', .16, -.62, .56, .9, -.2, -.2, 1) }), 1, 0], // volt framåt
+  [T_({ hy: .02, hp: .04, cp: -.10, hdp: -.10, fLx: .44, fLy: .20, fLz: .06, fLp: .5, fRx: -.44, fRy: .20, fRz: .06, fRp: .5, kL: .6, kR: -.6, ...arm('L', .82, .52, .08, .2, -.9, -.2, .05), ...arm('R', .82, .52, .08, .2, -.9, -.2, .05) }), 0, 1], // stjärnan
+  [T_({ hy: -.06, hp: .50, sp: .36, cp: .22, hdp: .22, fLy: .78, fLz: .26, fLp: .3, fRy: .72, fRz: .34, fRp: .3, kL: .35, kR: -.35, ...arm('L', -.10, -.10, .52, 1, -.4, -.1, .9), ...arm('R', -.10, -.18, .56, 1, -.4, -.1, .9) }), 1, 1]], // volt med skruv
+ L: [
+  [T_({ hy: .03, hp: .04, sp: -.12, cp: -.18, hdp: -.22, fLy: .60, fLz: .84, fLp: .9, fRy: .58, fRz: -.84, fRp: 1.5, ...arm('L', .30, .92, .10, .8, -.2, -.4, .05), ...arm('R', .92, .20, -.16, .3, -.9, -.3, .05) }), 0, 0], // spagat
+  [T_({ hy: .04, sp: -.05, cp: -.08, hdp: -.10, fLx: -.04, fLy: .04, fLp: 1.35, fRx: -.10, fRy: .52, fRz: .10, fRp: 1.3, kL: .1, kR: -1.2, ...arm('L', .22, .93, .20, 1, 0, -.2, .15), ...arm('R', .22, .93, .20, 1, 0, -.2, .15) }), 0, 1], // piruett
+  [T_({ hy: .03, hp: -.16, sp: -.16, cp: -.20, hdp: -.30, fLx: -.03, fLy: .12, fLz: -.24, fLp: 1.4, fRx: .03, fRy: .12, fRz: -.24, fRp: 1.4, ...arm('L', .90, .30, -.14, .3, -.9, -.3, .05), ...arm('R', .90, .30, -.14, .3, -.9, -.3, .05) }), -1, 0], // svanen: volt bakåt
+  [T_({ hy: .04, sp: -.04, cp: -.06, hdp: -.06, fLx: -.05, fLy: .03, fLp: 1.4, fRx: .05, fRy: .03, fRp: 1.4, ...arm('L', -.16, .02, .50, 1, -.3, 0, .6), ...arm('R', -.16, -.08, .54, 1, -.3, 0, .6) }), 0, 2]] }; // dubbel piruett
+/** vilket trick en kombo på n studsar ger. De blir svårare ju längre det går, och varierar */
+export const valTrick = (n, A, vy) => { const i = n < 3 ? -1 : n < 5 ? 0 : n < 7 ? 1 : n < 9 ? 2 : [3, 1, 2][n % 3]; return i > 0 && TRICK[A ? 'A' : 'L'][i][1] && vy < 9 ? A ? 2 : 1 : i; }; /* i låga hopp hinner man inte slå en volt, då blir det en snurr */
+export const trick = (A, i) => TRICK[A ? 'A' : 'L'][i];
 // Hoppen: Alma sparkar ifrån, drar upp knäna och är ihopkrupen och kaxig. Luna sträcker ut sig som en dansare, med långa linjer från fingrar till tår
 const UPP = { true: pose({ hy: .03, hp: .16, sp: .02, cp: -.10, hdp: -.18, cw: -.22, fLy: .02, fLz: -.46, fLp: 1.15, fRy: .62, fRz: .28, fRp: .55, kL: .1, kR: -.30, aLx: .30, aLy: .84, aLz: .34, eLx: 1, eLy: -.2, eLz: -.4, cuL: 1.2, aRx: -.62, aRy: -.22, aRz: -.56, eRx: -1, eRy: .2, eRz: -.6, cuR: 1.1 }),
   false: pose({ hy: .04, hp: .02, sp: -.10, cp: -.16, hdp: -.16, fLy: .30, fLz: .42, fLp: .85, fRy: .02, fRz: -.62, fRp: 1.35, kL: .06, kR: -.06, aLx: .40, aLy: .80, aLz: .22, eLx: .8, eLy: -.3, eLz: -.4, cuL: .08, aRx: -.80, aRy: .22, aRz: -.22, eRx: -.6, eRy: -.7, eRz: -.5, cuR: .08, wL: -.2, wR: -.2 }) };
