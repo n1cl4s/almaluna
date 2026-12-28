@@ -1,0 +1,11 @@
+{
+  "name": "alma-luna-demo3-boss-test",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:boss": "node ../test/kor.mjs boss drom"
+  },
+  "devDependencies": {
+    "playwright": "^1.55.0"
+  }
+}
