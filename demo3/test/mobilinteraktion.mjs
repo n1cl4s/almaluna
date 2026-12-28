@@ -7,7 +7,7 @@ export default async ({ p, b, vila }) => {
     const q = await c.newPage();
     await q.goto(url + '?film=latt#skolgard', { waitUntil: 'domcontentloaded', timeout: 90000 });
     // demo3:s aktuella spel-API exponerar spelaren som SPEL.K (inte SPEL.S).
-    await q.waitForFunction('window.SPEL && SPEL.K && SPEL.ned && SPEL.borja && document.getElementById("v")', null, { timeout: 120000 });
+    await q.waitForFunction('window.SPEL && SPEL.kor && document.getElementById("v")', null, { timeout: 120000 });
     await q.evaluate(() => SPEL.borja());
     await q.waitForFunction('SPEL.lage === "spel"', null, { timeout: 15000 });
     const r = await q.evaluate(() => {
