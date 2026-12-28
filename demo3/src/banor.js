@@ -20,8 +20,37 @@ function drömmätare(v, x, y, mål) {
   g.position.set(x, y, .1); v.scen.add(g);
   const r0 = mål.ring.material, in0 = mål.g.children[1]; r0.emissiveIntensity = .04; r0.color.set('#6a6470'); in0.visible = false;
   const bos = { x0: x, g, hp: 3, klar: false, vaken: 0, obero: 0, skada: 0 };
-  bos.traff = () => { if (bos.klar || bos.obero > 0) return; bos.hp--; bos.obero = .8; bos.skada = 1; if (bos.hp <= 0) { bos.klar = true; r0.emissiveIntensity = .45; r0.color.set('#ffd23f'); in0.visible = true; v.glöd(x, y, 1.6, 4.2, '#ffe27a'); } };
-  bos.ater = () => { g.visible = true; g.scale.setScalar(1); gl.scale.setScalar(1); g.position.set(x, v.mark(x) + 2.8, .1); r0.emissiveIntensity = .04; r0.color.set('#6a6470'); in0.visible = false; };
+  // En tydlig bossattack: ögat laddar först upp en skuggkula. Spelaren hinner läsa attacken och hoppa undan.
+  const kula = new T.Group(), km = new T.MeshBasicMaterial({ color: '#b66aff' }), ringM = new T.MeshBasicMaterial({ color: '#f0b5ff', transparent: true, opacity: .8 });
+  const kroppKula = new T.Mesh(new T.SphereGeometry(.30, 18, 14), km); kula.add(kroppKula);
+  const ringKula = new T.Mesh(new T.TorusGeometry(.43, .035, 8, 24), ringM); kula.add(ringKula); v.scen.add(kula); kula.visible = false;
+  const attack = { timer: 1.35, laddar: 0, aktiv: false, vx: 0, vy: 0, liv: 0 };
+  bos.traff = () => { if (bos.klar || bos.obero > 0) return; bos.hp--; bos.obero = .8; bos.skada = 1; if (bos.hp <= 0) { bos.klar = true; attack.aktiv = false; attack.laddar = 0; kula.visible = false; r0.emissiveIntensity = .45; r0.color.set('#ffd23f'); in0.visible = true; v.glöd(x, y, 1.6, 4.2, '#ffe27a'); } };
+  bos.ater = () => { g.visible = true; g.scale.setScalar(1); gl.scale.setScalar(1); g.position.set(x, v.mark(x) + 2.8, .1); r0.emissiveIntensity = .04; r0.color.set('#6a6470'); in0.visible = false; attack.timer = 1.35; attack.laddar = 0; attack.aktiv = false; kula.visible = false; };
+  bos.steg = (dt, t, S, h) => {
+    if (bos.klar || !bos.vaken || S.dod > 0) return;
+    if (attack.laddar > 0) {
+      attack.laddar -= dt; gl.scale.setScalar(1.15 + .35 * Math.sin(t * 24));
+      if (attack.laddar <= 0) {
+        const dx = S.x - g.position.x, dy = S.y + .9 - (g.position.y + .1), d = Math.max(.001, Math.hypot(dx, dy));
+        const fart = bos.hp === 1 ? 9.2 : 7.2; attack.vx = dx / d * fart; attack.vy = dy / d * fart;
+        attack.aktiv = true; attack.liv = 2.6; kula.position.set(g.position.x, g.position.y + .15, .55);
+      }
+    } else if (attack.aktiv) {
+      kula.position.x += attack.vx * dt; kula.position.y += attack.vy * dt; attack.liv -= dt; ringKula.rotation.z += dt * 5;
+      if (Math.abs(kula.position.x - S.x) < .68 && Math.abs(kula.position.y - (S.y + .85)) < .88) {
+        h.skada(Math.sign(kula.position.x - S.x) || 1); attack.aktiv = false; kula.visible = false;
+        h.P.ring(kula.position.x, kula.position.y, '#d6a0ff', .7, 7); h.P.gnistor(kula.position.x, kula.position.y, 10, '#c58cff', 3.8);
+      } else if (attack.liv <= 0 || Math.abs(kula.position.x - g.position.x) > 22) { attack.aktiv = false; kula.visible = false; }
+    } else {
+      attack.timer -= dt;
+      if (attack.timer <= 0) { attack.laddar = bos.hp === 1 ? .48 : .72; gl.scale.setScalar(1.5); }
+    }
+    kula.visible = attack.aktiv;
+    if (!attack.laddar && !attack.aktiv) gl.scale.setScalar(1);
+    // När bossen skadas blir nästa attack snabbare.
+    if (attack.timer <= -1) attack.timer = bos.hp === 1 ? 1.15 : 1.9;
+  };
   v.rorliga.push((t, dt) => {
     if (bos.obero > 0) bos.obero -= dt; bos.skada = Math.max(0, bos.skada - dt * 3);
     if (bos.klar) { const s = Math.max(.001, g.scale.x - dt * 2.2); g.scale.setScalar(s); gl.scale.setScalar(s); g.position.y += dt * 2.4; if (s < .02) g.visible = false; return; }
