@@ -1,6 +1,6 @@
 name: demo3 Playwright browser test
 
-# CI for the isolated demo3 browser checks. Mobile touch test permits the local wrapper history update during file-based emulation.
+# CI for the isolated demo3 browser checks. Mobile touch test selects the nested game frame independently of its directory URL.
 on:
   push:
     branches:
