@@ -1,0 +1,72 @@
+name: Movement A-B comparison
+on:
+  push:
+    branches:
+      - preview/movement-ab-comparison
+  workflow_dispatch:
+jobs:
+  compare-movement:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main baseline
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: baseline
+      - name: Checkout movement candidate
+        uses: actions/checkout@v4
+        with:
+          ref: preview/movement-ab-comparison
+          path: candidate
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install baseline dependencies
+        run: npm ci
+        working-directory: baseline/demo3
+      - name: Build main baseline
+        run: npm run build
+        working-directory: baseline/demo3
+      - name: Install candidate dependencies
+        run: npm ci
+        working-directory: candidate/demo3
+      - name: Build movement candidate
+        run: npm run build
+        working-directory: candidate/demo3
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+        working-directory: candidate/demo3
+      - name: Compare Skolgården
+        run: node test/ab-rorelse.mjs skolgard
+        working-directory: candidate/demo3
+        env:
+          BASELINE_GAME_DIR: ${{ github.workspace }}/baseline/demo3
+          CANDIDATE_GAME_DIR: ${{ github.workspace }}/candidate/demo3
+      - name: Compare Skatepark
+        run: node test/ab-rorelse.mjs skatepark
+        working-directory: candidate/demo3
+        env:
+          BASELINE_GAME_DIR: ${{ github.workspace }}/baseline/demo3
+          CANDIDATE_GAME_DIR: ${{ github.workspace }}/candidate/demo3
+      - name: Compare Emporia
+        run: node test/ab-rorelse.mjs emporia
+        working-directory: candidate/demo3
+        env:
+          BASELINE_GAME_DIR: ${{ github.workspace }}/baseline/demo3
+          CANDIDATE_GAME_DIR: ${{ github.workspace }}/candidate/demo3
+      - name: Compare X-zone
+        run: node test/ab-rorelse.mjs xzone
+        working-directory: candidate/demo3
+        env:
+          BASELINE_GAME_DIR: ${{ github.workspace }}/baseline/demo3
+          CANDIDATE_GAME_DIR: ${{ github.workspace }}/candidate/demo3
+      - name: Upload A-B measurement results
+        uses: actions/upload-artifact@v4
+        with:
+          name: alma-luna-movement-ab-results
+          path: candidate/demo3/test-results/
+          if-no-files-found: error
+          retention-days: 7
