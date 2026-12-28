@@ -34,6 +34,8 @@ jobs:
         run: npm run test:fall
       - name: Smoke-test obstacles and movement on Skolgården
         run: npm run test:robot
+      - name: Let autonomous AI player explore Skolgården
+        run: npm run test:ai
       - name: Test mobile navigation and touch-device layout
         run: npm run test:mobile
       - name: Test real touch controls in portrait and landscape
