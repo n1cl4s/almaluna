@@ -1,0 +1,31 @@
+name: demo3 Drömmätaren boss Playwright test
+
+on:
+  push:
+    branches:
+      - chatgpt/bossattack-projectile-20261228
+    paths:
+      - "demo3/**"
+      - ".github/workflows/demo3-boss-playwright.yml"
+  workflow_dispatch:
+
+jobs:
+  boss-browser-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: demo3/test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright test dependency
+        run: npm install
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Test Drömmätaren attack and defeat sequence
+        run: npm run test:boss
