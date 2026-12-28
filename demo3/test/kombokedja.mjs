@@ -28,8 +28,8 @@ export default async ({ p }) => {
     const abilityActivated = S.egen();
     const diveStartVy = S.vy;
     // Kör dykfysiken och låt plattformens kollisionscallback lämna över kontakten till landa().
-    for (let i = 0; i < 3; i++) S.steg1(dt, 0);
-    const diveAccelerated = S.vy < diveStartVy;
+    for (let i = 0; i < 8; i++) S.steg1(dt, 0);
+    const diveAccelerated = S.vy < diveStartVy, dykBeforeContact = S.dyk;
     const normalBounceVy = spring.studs * .86 * S.g.v;
     S.x = 3;
     S.y = spring.yAt(S.x);
@@ -58,7 +58,7 @@ export default async ({ p }) => {
     b.plattor = original;
     return {
       abilityActivated, jumpHeightBeforeDive: +jumpHeightBeforeDive.toFixed(3),
-      diveStartVy: +diveStartVy.toFixed(3), diveAccelerated, springContact: contact,
+      diveStartVy: +diveStartVy.toFixed(3), diveAccelerated, dykBeforeContact, springContact: contact,
       normalBounceVy: +normalBounceVy.toFixed(3), bounceVy: +bounceVy.toFixed(3), bounceReset, groundedAfterBounce,
       groundState, secondJump, secondJumpHeight: +(secondJumpPeak - ground).toFixed(3), trace
     };
