@@ -7,8 +7,6 @@ export default async ({ p, b, vila }) => {
     const c = await b.newContext({ viewport, hasTouch: true, isMobile: true });
     const q = await c.newPage();
     q.setDefaultTimeout(10000);
-    // Chromium file:// kan neka history.replaceState till en annan filsökväg; i testet räcker det att behålla wrapperns URL.
-    await q.addInitScript(() => { history.replaceState = () => {}; });
     await q.goto(url + '?film=latt#skolgard', { waitUntil: 'domcontentloaded', timeout: 20000 });
     // På mobil skickar index.html vidare till ligg.html. Hämta SPEL från spelets iframe, inte från omslagssidan.
     await q.waitForSelector('iframe[title="Alma & Luna"]', { state: 'attached', timeout: 10000 }).catch(async e => { const d = await q.evaluate(() => ({ url: location.href, body: document.body.innerHTML.slice(0, 2500), frames: [...document.querySelectorAll('iframe')].map(x => ({ title: x.title, src: x.src, width: x.getBoundingClientRect().width, height: x.getBoundingClientRect().height })) })); throw new Error('Mobilram saknas: ' + JSON.stringify(d) + ' | ' + e.message); });
