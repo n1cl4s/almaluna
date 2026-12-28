@@ -6,7 +6,18 @@ export default async ({ p, b }) => {
   let game;
   for (let i=0;i<40;i++) { game=q.frames().find(f => f !== q.mainFrame()); if (game && await game.evaluate(() => !!document.getElementById('khud')).catch(()=>false)) break; await q.waitForTimeout(250); }
   if (!game) throw new Error('Spelets mobil-iframe saknas: ' + JSON.stringify({url:q.url(),frames:q.frames().map(f=>f.url())}));
-  await game.waitForFunction("document.getElementById('khud') && document.getElementById('kdev') && document.getElementById('start')", null, { timeout: 30000 });
+  const readiness = await game.waitForFunction(() => {
+    const ids = ['khud','kdev','start'];
+    return ids.every(id => !!document.getElementById(id));
+  }, null, { timeout: 30000 }).then(() => null).catch(async e => {
+    const state = await game.evaluate(() => ({
+      url: location.href, readyState: document.readyState, title: document.title,
+      ids: Object.fromEntries(['khud','kdev','start','dev'].map(id => [id, !!document.getElementById(id)])),
+      body: document.body?.innerText?.slice(0, 500),
+      scripts: [...document.scripts].map(s => ({src:s.src, type:s.type, loaded:s.dataset.klar || null})).slice(-12)
+    })).catch(err => ({ evaluateError: err.message }));
+    throw new Error('Mobilramen laddade men spelets gränssnitt blev inte klart: ' + JSON.stringify(state) + ' | ' + e.message);
+  });
   await game.evaluate(() => { document.getElementById('start')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
   await q.waitForTimeout(1000); await q.screenshot({ path: '/tmp/w/dev0.png' });
   const r = await game.evaluate(() => { const k = document.getElementById('kdev'), a = k.getBoundingClientRect(), t = document.elementFromPoint(a.x + a.width / 2, a.y + a.height / 2); return { traff: t === k, matt: [a.x, a.y, a.width, a.height].map(Math.round) }; });
