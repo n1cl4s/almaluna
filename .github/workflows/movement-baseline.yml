@@ -22,6 +22,6 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
         working-directory: demo3
-      - name: Measure movement baseline
+      - name: Measure movement baseline and jump hold
         run: node test/kor.mjs rorelseprofil skolgard
         working-directory: demo3
