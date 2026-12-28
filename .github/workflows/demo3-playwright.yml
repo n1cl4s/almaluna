@@ -1,6 +1,6 @@
 name: demo3 Playwright browser test
 
-# CI for the isolated demo3 browser checks.
+# CI for the isolated demo3 browser checks. Mobile touch test targets the rotated game iframe.
 on:
   push:
     branches:
