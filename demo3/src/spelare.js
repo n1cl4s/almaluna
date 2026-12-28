@@ -6,7 +6,7 @@ export const KAN = {
   luna: { max: 7.0, acc: 44, hopp: 12.75, luft: 32, namn: 'Luna', glid: 1 }, // hoppar högst, svävar när man håller in hopp
 };
 const SPRINT = .24; // så mycket snabbare blir hon
-const G = 29.5, KANTTID = .14, NIVA = .26;
+const G = 29.5, KANTTID = .16, NIVA = .26;
 const FART = 1.2; // så länge behåller man extra fart efter en rutschkana, en studs eller en gunga
 const MAGNET = 2.0, VILA = .9; // hur fort farten rättas mot nästa studs, och hur länge man får stå på marken innan kombon räknas in
 const ANSATS = 2.8; // meter att springa på innan kanten, efter ett fall
