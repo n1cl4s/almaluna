@@ -36,3 +36,5 @@ jobs:
         run: npm run test:robot
       - name: Test mobile navigation and touch-device layout
         run: npm run test:mobile
+      - name: Test real touch controls in portrait and landscape
+        run: npm run test:touch
