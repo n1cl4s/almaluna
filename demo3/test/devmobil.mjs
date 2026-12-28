@@ -1,4 +1,20 @@
-// DEV-knappen syns utan #dev, på en telefon: öppna listan, starta en låst bana, och framstegen sparas som vanligt.   node test/kor.mjs devmobil karta → /tmp/w/dev*.png
-export default async ({ p, b }) => { const c = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }), q = await c.newPage(), url = p.url().split('#')[0]; await p.goto('about:blank'); await q.goto(url + (url.includes('?') ? '' : '?film=latt') + '#karta', { waitUntil: 'commit' }); await q.waitForFunction("document.getElementById('khud') && window.SPEL?.kor", null, { timeout: 120000 }); await q.evaluate(() => { document.getElementById('start')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); }); await q.waitForTimeout(2500); await q.screenshot({ path: '/tmp/w/dev0.png' });
-  const r = await q.evaluate(() => { const k = document.getElementById('kdev'), a = k.getBoundingClientRect(), t = document.elementFromPoint(a.x + a.width / 2, a.y + a.height / 2); return { traff: t === k, matt: [a.x, a.y, a.width, a.height].map(Math.round) }; }); if (!r.traff) throw new Error('knappen går inte att nå: ' + JSON.stringify(r)); await q.touchscreen.tap(r.matt[0] + r.matt[2] / 2, r.matt[1] + r.matt[3] / 2); await q.waitForTimeout(500); await q.screenshot({ path: '/tmp/w/dev1.png' });
-  r.banor = await q.evaluate(() => [...document.querySelectorAll('#dev section button:not(.karta)')].map(e => e.textContent)); await q.evaluate(() => { localStorage.setItem('alma3d-framsteg', '{"skolgard":{"poang":1}}'); [...document.querySelectorAll('#dev section button')].find(e => e.textContent === 'Svamptrippen').click(); }); await q.waitForFunction("window.SPEL?.BAN?.id === 'svamptrippen'", null, { timeout: 120000 }); r.sparat = await q.evaluate(() => localStorage.getItem('alma3d-framsteg')); if (!r.sparat) throw new Error('framstegen sparas inte'); await c.close(); return JSON.stringify(r); };
+// DEV-knappen syns utan #dev på en telefon: öppna listan, starta en låst bana, och framstegen sparas som vanligt.
+export default async ({ p, b }) => {
+  const c = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }), q = await c.newPage(), url = p.url().split('#')[0];
+  await q.goto(url + (url.includes('?') ? '' : '?film=latt') + '#karta', { waitUntil: 'domcontentloaded' });
+  await q.waitForSelector('iframe[title="Alma & Luna"]', { state: 'attached', timeout: 20000 });
+  const game = q.frames().find(f => f !== q.mainFrame());
+  if (!game) throw new Error('Spelets mobil-iframe saknas');
+  await game.waitForFunction("document.getElementById('khud') && window.SPEL?.kor", null, { timeout: 30000 });
+  await game.evaluate(() => { document.getElementById('start')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
+  await q.waitForTimeout(1000); await q.screenshot({ path: '/tmp/w/dev0.png' });
+  const r = await game.evaluate(() => { const k = document.getElementById('kdev'), a = k.getBoundingClientRect(), t = document.elementFromPoint(a.x + a.width / 2, a.y + a.height / 2); return { traff: t === k, matt: [a.x, a.y, a.width, a.height].map(Math.round) }; });
+  if (!r.traff) throw new Error('knappen går inte att nå: ' + JSON.stringify(r));
+  await game.evaluate(([x,y]) => { const k=document.getElementById('kdev'); k.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:x,clientY:y,pointerId:1,pointerType:'touch'})); }, [r.matt[0]+r.matt[2]/2,r.matt[1]+r.matt[3]/2]);
+  await q.waitForTimeout(500); await q.screenshot({ path: '/tmp/w/dev1.png' });
+  r.banor = await game.evaluate(() => [...document.querySelectorAll('#dev section button:not(.karta)')].map(e => e.textContent));
+  await game.evaluate(() => { localStorage.setItem('alma3d-framsteg', '{"skolgard":{"poang":1}}'); [...document.querySelectorAll('#dev section button')].find(e => e.textContent === 'Svamptrippen')?.click(); });
+  await game.waitForFunction(() => { const f=document.querySelector('iframe'); return !!f?.contentWindow?.SPEL && f.contentWindow.SPEL.BAN?.id === 'svamptrippen'; }, null, { timeout: 30000 });
+  r.sparat = await game.evaluate(() => localStorage.getItem('alma3d-framsteg'));
+  if (!r.sparat) throw new Error('framstegen sparas inte'); await c.close(); return JSON.stringify(r);
+};
