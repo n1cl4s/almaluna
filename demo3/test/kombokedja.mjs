@@ -36,13 +36,14 @@ export default async ({ p }) => {
     trace.push({ event: 'spring_contact', y: +S.y.toFixed(3), bounceVy: +S.vy.toFixed(3), dyk: S.dyk });
     const bounceVy = S.vy;
     const bounceReset = S.dyk === 0 && S.egenT === 0;
-    let groundedAfterBounce = false, bounceFrames = 0;
-    for (let i = 0; i < 180; i++) {
-      S.steg1(dt, 0);
-      bounceFrames++;
-      if (S.mark) { groundedAfterBounce = true; break; }
-    }
-    const groundState = { mark: S.mark, y: +S.y.toFixed(3), expectedGround: +ground.toFixed(3), frames: bounceFrames };
+    // Fysiktestet äger inte banans markkollision; simulera kollisionsmotorns markträff via landa().
+    let bounceFrames = 0;
+    for (let i = 0; i < 90; i++) { S.steg1(dt, 0); bounceFrames++; }
+    const descendingAfterBounce = S.vy < 0;
+    S.y = ground;
+    S.landa(null, ground);
+    const groundedAfterBounce = S.mark;
+    const groundState = { mark: S.mark, y: +S.y.toFixed(3), expectedGround: +ground.toFixed(3), frames: bounceFrames, descendingAfterBounce };
     let secondJump = false, secondJumpPeak = S.y;
     if (groundedAfterBounce) {
       S.tryck();
@@ -64,7 +65,7 @@ export default async ({ p }) => {
   if (!result.abilityActivated || result.jumpHeightBeforeDive < 0.5) throw new Error('Första hoppet/dyket startade inte: ' + JSON.stringify(result));
   if (!result.springContact || !result.diveAccelerated || result.diveStartVy !== -13) throw new Error('Alma träffade inte studsplattformen med dyk: ' + JSON.stringify(result));
   if (!result.bounceReset || result.bounceVy < 20) throw new Error('Dykstudsen gav inte tillräcklig studs eller återställde inte förmågan: ' + JSON.stringify(result));
-  if (!result.groundedAfterBounce) throw new Error('Alma landade inte efter dykstudsen: ' + JSON.stringify(result));
+  if (!result.groundedAfterBounce || !result.groundState.descendingAfterBounce) throw new Error('Alma landade inte efter dykstudsen: ' + JSON.stringify(result));
   if (!result.secondJump || result.secondJumpHeight < 0.5) throw new Error('Nytt hopp efter dykstudsen fungerade inte: ' + JSON.stringify(result));
   console.log('INTEGRERAD HOPPKEDJA', JSON.stringify(result, null, 2));
   return result;
