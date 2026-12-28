@@ -13,7 +13,7 @@ const ANSATS = 2.8; // meter att springa på innan kanten, efter ett fall
 export const PERFEKT = .16; // så här många sekunder före eller efter nedslaget räknas trycket som perfekt
 const SMAL = .045, SVAR = 5.5;
 // Små justeringar för tydligare kontroll: lite mer luftstyrning och snabbare inbromsning när riktningen släpps.
-const MARKBROMS = [18, 26, 32], LUFTBROMS = 10;
+const MARKBROMS = [18, 26, 32], LUFTBROMS = 10; // högre värde = kortare glidsträcka när styrningen släpps
 // Nästan i tid är "bra": kombon lever vidare men växer inte, och studsen är en vanlig studs. BRA är hur många sekunder utanför det perfekta som räknas, och BRARAD hur många bra i rad kombon tål.
 // Efter det är det en miss, som räknar in kombon. TUMME: på pekskärm kommer trycket fram lite sent, så där får det vara det
 const BRA = .07, BRARAD = 2, TUMME = typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches ? .02 : 0;
