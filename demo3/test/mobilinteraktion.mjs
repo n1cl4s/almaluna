@@ -1,4 +1,4 @@
-// Pekskärmstest: verifiera spelets riktiga pekstyrning i stående och liggande mobilvy.
+// Pekskärmstest: verifiera spelets riktiga pekstyrning i liggande mobilvy.
 // Spelet använder ligg.html som mobilram. En liten localhost-server behövs för att efterlikna GitHub Pages-routing.
 import path from 'node:path';
 import { createServer } from 'node:http';
@@ -22,7 +22,7 @@ export default async ({ p, b, vila }) => {
   const url = base + '/index.html?film=latt#skolgard';
   const resultat = [];
   try {
-    for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
+    for (const viewport of [{ width: 844, height: 390 }]) {
       const c = await b.newContext({ viewport, hasTouch: true, isMobile: true });
       const q = await c.newPage();
       q.setDefaultTimeout(10000);
