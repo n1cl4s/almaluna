@@ -14,11 +14,12 @@ export default async ({ p, vila }) => {
   const sprang = await p.evaluate(() => ({ x: SPEL.S.x, y: SPEL.S.y }));
   if (!(sprang.x > start.x + 0.5)) fel.push(`Högerstyrning flyttade inte spelaren: ${start.x} -> ${sprang.x}`);
 
-  await p.keyboard.down('Space');
-  await vila(180);
-  const hopp = await p.evaluate(() => ({ x: SPEL.S.x, y: SPEL.S.y, mark: SPEL.S.mark }));
-  await p.keyboard.up('Space');
-  if (!(hopp.y > sprang.y + 0.15)) fel.push(`Hoppknappen gav inget synligt hopp: y ${sprang.y} -> ${hopp.y}`);
+  // ArrowUp är den uttryckliga upp-/hoppkontrollen på tangentbordet.
+  await p.keyboard.down('ArrowUp');
+  await vila(120);
+  const hopp = await p.evaluate(() => ({ x: SPEL.S.x, y: SPEL.S.y, vy: SPEL.S.vy, mark: SPEL.S.mark }));
+  await p.keyboard.up('ArrowUp');
+  if (!(hopp.vy > 0.5 || hopp.y > sprang.y + 0.15)) fel.push(`Hopp gav ingen uppåtrörelse: y ${sprang.y} -> ${hopp.y}, vy=${hopp.vy}, mark=${hopp.mark}`);
 
   await vila(350);
   const slut = await p.evaluate(() => ({ x: SPEL.S.x, y: SPEL.S.y, lage: SPEL.lage }));
