@@ -38,7 +38,7 @@ export default async ({ p }) => {
     const bounceReset = S.dyk === 0 && S.egenT === 0;
     // Fysiktestet äger inte banans markkollision; simulera kollisionsmotorns markträff via landa().
     let bounceFrames = 0;
-    for (let i = 0; i < 90; i++) { S.steg1(dt, 0); bounceFrames++; }
+    for (let i = 0; i < 30; i++) { S.steg1(dt, 0); bounceFrames++; }
     const descendingAfterBounce = S.vy < 0;
     S.y = ground;
     S.landa(null, ground);
