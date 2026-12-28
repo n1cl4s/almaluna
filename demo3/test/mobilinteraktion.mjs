@@ -9,7 +9,7 @@ export default async ({ p, b, vila }) => {
     q.setDefaultTimeout(10000);
     await q.goto(url + '?film=latt#skolgard', { waitUntil: 'domcontentloaded', timeout: 20000 });
     // På mobil skickar index.html vidare till ligg.html. Hämta SPEL från spelets iframe, inte från omslagssidan.
-    await q.waitForSelector('iframe[title="Alma & Luna"]', { timeout: 10000 });
+    await q.waitForSelector('iframe[title="Alma & Luna"]', { state: 'attached', timeout: 10000 }).catch(async e => { const d = await q.evaluate(() => ({ url: location.href, body: document.body.innerHTML.slice(0, 2500), frames: [...document.querySelectorAll('iframe')].map(x => ({ title: x.title, src: x.src, width: x.getBoundingClientRect().width, height: x.getBoundingClientRect().height })) })); throw new Error('Mobilram saknas: ' + JSON.stringify(d) + ' | ' + e.message); });
     let game;
     for (let i = 0; i < 40; i++) {
       game = q.frames().find(f => f.url().includes('index.html') && !f.url().includes('ligg.html'));
