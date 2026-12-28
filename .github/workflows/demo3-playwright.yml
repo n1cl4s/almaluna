@@ -1,6 +1,6 @@
 name: demo3 Playwright browser test
 
-# CI for the isolated demo3 browser checks. Playwright test server now uses localhost to reproduce production mobile redirects.
+# CI for the isolated demo3 browser checks. Mobile navigation test now inspects the game inside the rotation iframe.
 on:
   push:
     branches:
