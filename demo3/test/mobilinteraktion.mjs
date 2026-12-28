@@ -1,7 +1,7 @@
 // Pekskärmstest: verifiera spelets riktiga pekstyrning i stående och liggande mobilvy.
 // Mobilversionen öppnar ligg.html som roterar spelet i en iframe; alla spelkontroller måste därför riktas mot spelramen.
 export default async ({ p, b, vila }) => {
-  const url = p.url().split('#')[0];
+  const url = p.url().split('#')[0].replace(/index\\.html$/, 'ligg.html');
   const resultat = [];
   for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
     const c = await b.newContext({ viewport, hasTouch: true, isMobile: true });
