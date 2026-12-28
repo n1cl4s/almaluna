@@ -45,6 +45,28 @@ export default async ({ p }) => {
         coastDistance: +Math.abs(S.x - stopX).toFixed(3),
         coastWindow: .25
       };
+
+      // Hur snabbt går det att vända på marken?
+      reset(vem);
+      step(.25, 1);
+      let groundTurn = null, turnElapsed = 0;
+      step(.8, -1, () => {
+        turnElapsed += dt;
+        if (groundTurn === null && S.vx <= 0) groundTurn = turnElapsed;
+      });
+      rows[vem].groundTurnTime = groundTurn === null ? null : +groundTurn.toFixed(3);
+
+      // Hur snabbt går det att styra om i luften?
+      reset(vem);
+      S.tryck();
+      step(.12, 1);
+      S.slapp();
+      let airTurn = null, airElapsed = 0;
+      step(.9, -1, () => {
+        airElapsed += dt;
+        if (airTurn === null && !S.mark && S.vx <= 0) airTurn = airElapsed;
+      });
+      rows[vem].airTurnTime = airTurn === null ? null : +airTurn.toFixed(3);
       reset(vem);
       const y0 = S.y, xJump = S.x;
       S.tryck();
