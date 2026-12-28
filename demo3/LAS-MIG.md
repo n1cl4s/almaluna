@@ -123,6 +123,10 @@ Materialet (`src/figurmaterial.js`) har två nivåer. Telefonen får mjukt ljus 
 ## Rörelsekänsla och prov
 
 - **Fart i kroppen** (`stil`, `avstamp`, `hejda` och `KLIV` i `src/poser.js`, läggs på i löpningen i `src/flicka.js`): i full fart lutar de sig framåt. Alma är låg och studsig, Luna har längre kliv och armarna fria. De trycker ifrån när de sätter av och efter en vändning, och tar emot med kroppen när de stannar. Landar de i farten fortsätter de rakt in i nästa steg. `KLIV` används både i steget och i fasens fart, annars glider fötterna. Det är bara utseende: styrningen i `spelare.js` rörs aldrig härifrån.
+- **Hoppen** (`luft` i `src/poser.js`): Alma kryper ihop, Luna gör ett spagatsprång i farten och ett rakt hopp på stället.
+- **Kombotrick** (`TRICK`, `valTrick` i `src/poser.js`): från tredje perfekta studsen, fyra var, svårare ju längre kombon är. De är klara efter 70 % av luftfärden så att man ser landningen, och i låga hopp blir volten en snurr. Systern upprepar sitt eget trick. Tricken ändrar aldrig hoppet.
+- **Underlaget** (`ytan` i `src/main.js`, `terrang` i `src/poser.js`): `is` (banans `halt(x, p)`), `mjuk`, `djup` (vatten) och `smal`, och backar genom `lut`.
+- **Systrarna tillsammans och händerna** (`src/systrar.js`): high five efter en kombo på minst sex eller en flagga (`five`), hjälpande hand efter ett fall (`hjalp`), en knuff ungefär vart tredje stopp, `skjuter` mot väggar, och handen genom växterna på mossa och gräs.
 - **Glada i farten**: ett litet leende efter en stund i full fart (`gladF`), och efter tre sekunders löpning utan fara tittar de på varandra (`lop` i `src/miner.js`).
 - **Banor som är vakna**: har man klarat en drömbana eller mardrömsbana (`VAKNA` i `src/main.js`) är den ljusare och klarare nästa gång, och blommorna lyser från början. Den lysande skogen och Staden upp och ner behåller sitt mörker. Prov: `node test/kor.mjs vaken mansjo`.
 - Fart: efter en rutschkana, studs eller gunga behålls extra fart i `FART` sekunder (`src/spelare.js`), och ett hopp i hög fart går lite högre.
