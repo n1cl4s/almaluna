@@ -28,3 +28,6 @@ jobs:
       - name: Test small-platform landing precision
         run: node test/kor.mjs landningsprecision skolgard
         working-directory: demo3
+      - name: Test character special moves
+        run: node test/kor.mjs specialrorelser skolgard
+        working-directory: demo3
