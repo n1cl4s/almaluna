@@ -61,6 +61,24 @@ export default async ({ p }) => {
       rows[vem].tapTimeToApex = +apexAt.toFixed(3);
       rows[vem].tapAirTime = landedAt === null ? null : +landedAt.toFixed(3);
       rows[vem].tapHorizontalDistance = +(S.x - xJump).toFixed(3);
+
+      // Långt hopptryck: mäter extra höjd och eventuell glidtid.
+      reset(vem);
+      const yHold = S.y;
+      S.tryck();
+      let holdApex = yHold, holdApexAt = 0, holdElapsed = 0, holdAirborne = false, holdLandedAt = null, glideFrames = 0;
+      step(2.0, 1, () => {
+        holdElapsed += dt;
+        if (!S.mark) holdAirborne = true;
+        if (S.glid) glideFrames++;
+        if (S.y > holdApex) { holdApex = S.y; holdApexAt = holdElapsed; }
+        if (holdAirborne && S.mark && holdLandedAt === null) holdLandedAt = holdElapsed;
+        if (holdElapsed >= .8) S.slapp();
+      });
+      rows[vem].heldJumpHeight = +(holdApex - yHold).toFixed(3);
+      rows[vem].heldTimeToApex = +holdApexAt.toFixed(3);
+      rows[vem].heldAirTime = holdLandedAt === null ? null : +holdLandedAt.toFixed(3);
+      rows[vem].glideTime = +(glideFrames * dt).toFixed(3);
     }
     return rows;
   });
