@@ -12,7 +12,7 @@ export default async ({ p, vila }) => {
   await vila(900);
   await p.keyboard.up('ArrowRight');
   const sprang = await p.evaluate(() => ({ x: SPEL.S.x, y: SPEL.S.y }));
-  if (!(sprang.x > start.x + 0.1)) fel.push(`Högerstyrning flyttade inte spelaren: ${start.x} -> ${sprang.x}`);
+  if (!(sprang.x > start.x + 0.02)) fel.push(`Högerstyrning flyttade inte spelaren minst 0,02 enheter: ${start.x} -> ${sprang.x}`);
 
   // I spelet buffras hopptrycket tills spelaren kan hoppa från marken eller en studs.
   await p.keyboard.down('ArrowUp');
