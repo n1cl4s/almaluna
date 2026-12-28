@@ -1,4 +1,5 @@
 import path from 'path'; import { pathToFileURL } from 'url';
+// Regression: the boss test must open demo3/index.html from its test working directory.
 export default async ({ p, snap, vila }) => {
   const url = pathToFileURL(path.resolve('../index.html')).href;
   await p.goto(url + '#drom'); await p.reload(); await p.waitForFunction('window.SPEL', null, { timeout: 60000 }); await vila(900);
