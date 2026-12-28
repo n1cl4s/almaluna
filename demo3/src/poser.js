@@ -122,7 +122,7 @@ const steget = (A, ph, s) => { const o = {}, st = .34, bob = cos((ph - .13) * 2 
 
 // ---- tricken i långa kombos. Var och en har sina fyra, från lätt till svårt: [pose, volter framåt, snurrar runt sig själv] ----
 const T_ = o => pose(o), TRICK = { A: [
-  [T_({ hy: .02, hp: -.34, sp: -.12, cp: .10, hdp: .16, fLy: .92, fLz: .66, fLp: .5, fRy: .16, fRz: .10, fRp: .8, kL: .2, kR: -.5, ...arm('L', .82, .10, -.24, .4, -.6, -.6, 1), ...arm('R', .86, .16, .10, .4, -.6, -.6, 1) }), 0, 0], // cykelspark
+  [T_({ hy: -.05, hp: .30, sp: .24, cp: .12, cw: -.30, cr: -.24, sr: -.14, hdr: .22, hdp: -.16, hr: .06, fLx: .04, fLy: .66, fLz: .26, fLp: .15, fRx: -.10, fRy: .90, fRz: -.06, fRp: .55, kL: .50, kR: -.75, ...arm('L', .52, .84, .10, .6, -.4, -.4, .1), ...arm('R', .16, -.94, .14, .9, .1, -.4, 1.1) }), 0, 0], // grepp: handen om skon, som på skateboard
   [T_({ hy: -.08, hp: .62, sp: .42, cp: .26, hdp: .24, fLy: .80, fLz: .30, fLp: .3, fRy: .80, fRz: .30, fRp: .3, kL: .35, kR: -.35, ...arm('L', .16, -.62, .56, .9, -.2, -.2, 1), ...arm('R', .16, -.62, .56, .9, -.2, -.2, 1) }), 1, 0], // volt framåt
   [T_({ hy: .02, hp: .04, cp: -.10, hdp: -.10, fLx: .44, fLy: .20, fLz: .06, fLp: .5, fRx: -.44, fRy: .20, fRz: .06, fRp: .5, kL: .6, kR: -.6, ...arm('L', .82, .52, .08, .2, -.9, -.2, .05), ...arm('R', .82, .52, .08, .2, -.9, -.2, .05) }), 0, 1], // stjärnan
   [T_({ hy: -.06, hp: .50, sp: .36, cp: .22, hdp: .22, fLy: .78, fLz: .26, fLp: .3, fRy: .72, fRz: .34, fRp: .3, kL: .35, kR: -.35, ...arm('L', -.10, -.10, .52, 1, -.4, -.1, .9), ...arm('R', -.10, -.18, .56, 1, -.4, -.1, .9) }), 1, 1]], // volt med skruv
