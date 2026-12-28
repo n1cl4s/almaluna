@@ -21,20 +21,26 @@ export default async ({ p }) => {
       markhopp: 0, kedja: 0, topp: 0, slit: { alma: 0, luna: 0 }, lopT: 0
     });
     const trace = [];
+    S.studsV = 0;
     S.tryck();
-    for (let i = 0; i < 10; i++) S.steg1(dt, 0);
+    for (let i = 0; i < 18; i++) S.steg1(dt, 0);
     S.slapp();
     const jumpHeightBeforeDive = S.y - ground;
     const abilityActivated = S.egen();
     const diveStartVy = S.vy;
-    // Kör dykfysiken och låt plattformens kollisionscallback lämna över kontakten till landa().
-    for (let i = 0; i < 8; i++) S.steg1(dt, 0);
-    const diveAccelerated = S.vy < diveStartVy, dykBeforeContact = S.dyk;
+    // Låt den riktiga plattformskollisionen i steg1() trigga landa() och studsa().
+    let diveAccelerated = false, dykBeforeContact = S.dyk, contact = false;
     const normalBounceVy = spring.studs * .86 * S.g.v;
-    S.x = 3;
-    S.y = spring.yAt(S.x);
-    const contact = S.landa(spring, spring.yAt(S.x));
-    trace.push({ event: 'spring_contact', y: +S.y.toFixed(3), bounceVy: +S.vy.toFixed(3), dyk: S.dyk });
+    for (let i = 0; i < 90; i++) {
+      S.steg1(dt, 0);
+      if (S.dyk && S.vy < diveStartVy) diveAccelerated = true;
+      if (S.sedanStuds === 0 && S.studsV > 0) {
+        contact = true;
+        trace.push({ event: 'spring_contact', frame: i, y: +S.y.toFixed(3), bounceVy: +S.vy.toFixed(3), dyk: S.dyk });
+        break;
+      }
+    }
+    dykBeforeContact = S.dyk;
     const bounceVy = S.vy;
     const bounceReset = S.dyk === 0 && S.egenT === 0;
     // Fysiktestet äger inte banans markkollision; simulera kollisionsmotorns markträff via landa().
