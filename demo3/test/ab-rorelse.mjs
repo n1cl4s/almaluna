@@ -17,12 +17,24 @@ const run = root => {
     cwd: GAME, encoding: 'utf8', env: { ...process.env, GAME_ROOT: root }
   });
   const output = (r.stdout || '') + (r.stderr || '');
-  if (r.status !== 0) throw new Error(`Testet misslyckades för ${root}:\n${output.slice(-5000)}`);
+  if (r.status !== 0) throw new Error(`Testet misslyckades för ${root}:\\n${output.slice(-5000)}`);
   const marker = 'BASELINE RÖRELSEPROFIL ';
   const at = output.lastIndexOf(marker);
-  if (at < 0) throw new Error('Hittade ingen rörelseprofil i testresultatet:\n' + output.slice(-3000));
-  const tail = output.slice(at + marker.length);
-  const end = tail.indexOf('\nrorelseprofil inga fel');
+  if (at < 0) throw new Error('Hittade ingen rörelseprofil i testresultatet:\\n' + output.slice(-3000));
+  const tail = output.slice(at + marker.length).trimStart();
+  let depth = 0, quoted = false, escaped = false, end = -1;
+  for (let i = 0; i < tail.length; i++) {
+    const ch = tail[i];
+    if (quoted) {
+      if (escaped) escaped = false;
+      else if (ch === '\\\\') escaped = true;
+      else if (ch === '"') quoted = false;
+      continue;
+    }
+    if (ch === '"') quoted = true;
+    else if (ch === '{') depth++;
+    else if (ch === '}' && --depth === 0) { end = i + 1; break; }
+  }
   if (end < 0) throw new Error('Kunde inte avgränsa JSON-resultatet');
   return JSON.parse(tail.slice(0, end));
 };
