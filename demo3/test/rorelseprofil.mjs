@@ -67,13 +67,15 @@ export default async ({ p }) => {
       const yHold = S.y;
       S.tryck();
       let holdApex = yHold, holdApexAt = 0, holdElapsed = 0, holdAirborne = false, holdLandedAt = null, glideFrames = 0;
-      step(2.0, 1, () => {
+      step(2.4, 0, () => {
         holdElapsed += dt;
         if (!S.mark) holdAirborne = true;
         if (S.glid) glideFrames++;
         if (S.y > holdApex) { holdApex = S.y; holdApexAt = holdElapsed; }
-        if (holdAirborne && S.mark && holdLandedAt === null) holdLandedAt = holdElapsed;
-        if (holdElapsed >= .8) S.slapp();
+        if (holdAirborne && S.mark && holdLandedAt === null) {
+          holdLandedAt = holdElapsed;
+          S.slapp();
+        }
       });
       rows[vem].heldJumpHeight = +(holdApex - yHold).toFixed(3);
       rows[vem].heldTimeToApex = +holdApexAt.toFixed(3);
