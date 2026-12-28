@@ -26,7 +26,22 @@ export default async ({ p, b }) => {
   await q.waitForTimeout(500); await q.screenshot({ path: '/tmp/w/dev1.png' });
   r.banor = await game.evaluate(() => [...document.querySelectorAll('#dev section button:not(.karta)')].map(e => e.textContent));
   await game.evaluate(() => { localStorage.setItem('alma3d-framsteg', '{"skolgard":{"poang":1}}'); [...document.querySelectorAll('#dev section button')].find(e => e.textContent === 'Svamptrippen')?.click(); });
-  await q.waitForFunction(() => { const f=document.querySelector('iframe[title="Alma & Luna"]'); return !!f?.contentWindow?.SPEL && f.contentWindow.SPEL.BAN?.id === 'svamptrippen'; }, null, { timeout: 30000 }).catch(async e => {
+  let activeGame = null, banStarted = false;
+  for (let i=0; i<120; i++) {
+    activeGame = q.frames().find(f => f !== q.mainFrame() && f.url().includes('ram'));
+    if (activeGame) {
+      banStarted = await activeGame.evaluate(() => !!window.SPEL && window.SPEL.BAN?.id === 'svamptrippen').catch(() => false);
+      if (banStarted) { game = activeGame; break; }
+    }
+    await q.waitForTimeout(250);
+  }
+  if (!banStarted) {
+    const state = await q.frames().filter(f => f !== q.mainFrame()).map(async f => ({url:f.url(), state:await f.evaluate(() => ({spel:!!window.SPEL, ban:window.SPEL?.BAN?.id || null, hash:location.hash})).catch(err=>({error:err.message}))}));
+    throw new Error('Banan startade inte efter mobilval: ' + JSON.stringify(await Promise.all(state)));
+  }
+  /* spelramen kan bytas ut vid navigering; fortsätt med den aktiva ramen. */
+  const ignoredWait = null;
+  if (false) {
     const state = await game.evaluate(() => ({
       url: location.href,
       devVisible: !!document.querySelector('#dev'),
