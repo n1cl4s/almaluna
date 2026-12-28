@@ -1,6 +1,6 @@
 name: demo3 Playwright browser test
 
-# CI for the isolated demo3 browser checks. Mobile touch test matches the game iframe URL without a regex.
+# CI for the isolated demo3 browser checks. Mobile touch test opens the rotation wrapper explicitly for local file URLs.
 on:
   push:
     branches:
