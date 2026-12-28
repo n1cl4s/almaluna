@@ -38,3 +38,5 @@ jobs:
         run: npm run test:mobile
       - name: Test real touch controls in portrait and landscape
         run: npm run test:touch
+
+# Retry mobile readiness check after correcting the selector.
