@@ -12,7 +12,7 @@ export default async ({ p, b, vila }) => {
     await q.waitForSelector('iframe[title="Alma & Luna"]', { timeout: 10000 });
     let game;
     for (let i = 0; i < 40; i++) {
-      game = q.frames().find(f => /(?:^|\\/)index\\.html(?:[?#]|$)/.test(f.url()));
+      game = q.frames().find(f => f.url().includes('index.html') && !f.url().includes('ligg.html'));
       if (game) {
         const ready = await game.evaluate(() => !!window.SPEL && typeof SPEL.borja === 'function' && !!document.getElementById('v')).catch(() => false);
         if (ready) break;
