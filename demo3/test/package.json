@@ -1,0 +1,15 @@
+{
+  "name": "alma-luna-demo3-browser-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:controls": "node ../test/kor.mjs controls skolgard",
+    "test:robot": "node ../test/kor.mjs robot",
+    "test:mobile": "node ../test/kor.mjs devmobil karta",
+    "test:startup": "node ../test/kor.mjs start",
+    "test": "npm run test:controls"
+  },
+  "devDependencies": {
+    "playwright": "^1.55.0"
+  }
+}
