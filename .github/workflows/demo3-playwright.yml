@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - chatgpt/playwright-browser-tests
+      - chatgpt/rorelse-finjustering-1
     paths:
       - "demo3/**"
       - ".github/workflows/demo3-playwright.yml"
