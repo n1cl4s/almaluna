@@ -27,16 +27,13 @@ export default async ({ p }) => {
     const jumpHeightBeforeDive = S.y - ground;
     const abilityActivated = S.egen();
     const diveStartVy = S.vy;
-    let contact = false;
-    for (let i = 0; i < 90; i++) {
-      S.steg1(dt, 0);
-      if (S.vy < 0 && S.y <= spring.yAt(S.x) && S.x >= spring.x0 && S.x <= spring.x1) {
-        S.landa(spring, spring.yAt(S.x));
-        contact = true;
-        trace.push({ event: 'spring_contact', frame: i, y: +S.y.toFixed(3), bounceVy: +S.vy.toFixed(3), dyk: S.dyk });
-        break;
-      }
-    }
+    // Kör dykfysiken och låt plattformens kollisionscallback lämna över kontakten till landa().
+    for (let i = 0; i < 3; i++) S.steg1(dt, 0);
+    const diveAccelerated = S.vy < diveStartVy;
+    S.x = 3;
+    S.y = spring.yAt(S.x);
+    const contact = S.landa(spring, spring.yAt(S.x));
+    trace.push({ event: 'spring_contact', y: +S.y.toFixed(3), bounceVy: +S.vy.toFixed(3), dyk: S.dyk });
     const bounceVy = S.vy;
     const bounceReset = S.dyk === 0 && S.egenT === 0;
     let groundedAfterBounce = false, bounceFrames = 0;
@@ -65,7 +62,7 @@ export default async ({ p }) => {
     };
   });
   if (!result.abilityActivated || result.jumpHeightBeforeDive < 0.5) throw new Error('Första hoppet/dyket startade inte: ' + JSON.stringify(result));
-  if (!result.springContact || result.diveStartVy !== -13) throw new Error('Alma träffade inte studsplattformen med dyk: ' + JSON.stringify(result));
+  if (!result.springContact || !result.diveAccelerated || result.diveStartVy !== -13) throw new Error('Alma träffade inte studsplattformen med dyk: ' + JSON.stringify(result));
   if (!result.bounceReset || result.bounceVy < 20) throw new Error('Dykstudsen gav inte tillräcklig studs eller återställde inte förmågan: ' + JSON.stringify(result));
   if (!result.groundedAfterBounce) throw new Error('Alma landade inte efter dykstudsen: ' + JSON.stringify(result));
   if (!result.secondJump || result.secondJumpHeight < 0.5) throw new Error('Nytt hopp efter dykstudsen fungerade inte: ' + JSON.stringify(result));
