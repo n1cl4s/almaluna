@@ -1,0 +1,77 @@
+name: Night shift — Rayman/Ori movement experiment
+on:
+  push:
+    branches:
+      - experiment/rayman-ori-air-control-night
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: rayman-ori-night-shift
+  cancel-in-progress: false
+jobs:
+  build-and-compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@v4
+        with:
+          path: candidate
+          ref: experiment/rayman-ori-air-control-night
+      - name: Checkout main baseline
+        uses: actions/checkout@v4
+        with:
+          path: baseline
+          ref: main
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install candidate dependencies
+        working-directory: candidate/demo3
+        run: npm ci
+      - name: Install baseline dependencies
+        working-directory: baseline/demo3
+        run: npm ci
+      - name: Build main baseline
+        working-directory: baseline/demo3
+        run: npm run build
+      - name: Build candidate
+        working-directory: candidate/demo3
+        run: npm run build
+      - name: Verify built index.html matches movement source
+        working-directory: candidate/demo3
+        run: node test/verifiera-bygge.mjs
+      - name: Commit rebuilt game files to experiment branch
+        working-directory: candidate
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f demo3/index.html demo3/del
+          if ! git diff --cached --quiet; then
+            git commit -m "Build updated game bundle for movement experiment"
+            git push origin HEAD:experiment/rayman-ori-air-control-night
+          else
+            echo "Built game files are already current."
+          fi
+      - name: Install Playwright browser
+        working-directory: candidate/demo3
+        run: npx playwright install --with-deps chromium
+      - name: Compare robot on Skatepark, Emporia and X-zone
+        working-directory: candidate/demo3
+        env:
+          PLAYWRIGHT: playwright
+        run: |
+          mkdir -p test-results
+          GAME_ROOT="$GITHUB_WORKSPACE/baseline/demo3" BANA=skatepark,emporia,xzone node test/kor.mjs robot 2>&1 | tee test-results/main-robot.txt
+          GAME_ROOT="$GITHUB_WORKSPACE/candidate/demo3" BANA=skatepark,emporia,xzone node test/kor.mjs robot 2>&1 | tee test-results/candidate-robot.txt
+      - name: Upload concise test results only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rayman-ori-night-shift-results
+          path: candidate/demo3/test-results/*.txt
+          if-no-files-found: warn
+          retention-days: 7
