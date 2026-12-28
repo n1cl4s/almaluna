@@ -11,11 +11,85 @@ html,body{margin:0;height:100%;overflow:hidden;background:#17223f;touch-action:n
 iframe{position:fixed;left:0;top:0;border:0;transform-origin:0 0}
 #kant{position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 </style>
+<style>
+#install[hidden],#install-help[hidden]{display:none!important}
+#install{position:fixed;z-index:20;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;width:min(460px,calc(100% - 28px));box-sizing:border-box;margin:auto;padding:12px 14px;border:1px solid #ffffff40;border-radius:20px;background:#101b39f2;color:#fff;font:600 14px/1.35 system-ui,-apple-system,sans-serif;box-shadow:0 10px 35px #0006;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#install .copy{flex:1;min-width:0}#install strong{display:block;font-size:15px;margin-bottom:2px}
+#install-action{flex:none;border:0;border-radius:14px;padding:11px 15px;background:#ffcf45;color:#18213a;font-weight:800;font-size:14px}
+#install-close{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:#ffffff20;color:#fff;font-size:20px;line-height:1}
+#install-help{position:fixed;z-index:21;inset:0;display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));box-sizing:border-box;background:#07112bd9;color:#fff;font:16px/1.5 system-ui,-apple-system,sans-serif}
+#install-help .panel{width:min(390px,100%);box-sizing:border-box;padding:24px;border:1px solid #ffffff35;border-radius:24px;background:#142344;box-shadow:0 18px 55px #0008}
+#install-help h2{margin:0 0 10px;font-size:23px}#install-help p{margin:8px 0;color:#e3eaf7}
+#install-help ol{padding-left:22px;margin:14px 0}#install-help li{padding:4px 0}
+#install-help button{width:100%;margin-top:12px;padding:13px;border:0;border-radius:14px;background:#ffcf45;color:#18213a;font-weight:800;font-size:16px}
+@media(min-width:900px){#install,#install-help{display:none!important}}
+</style>
 </head>
-<body><div id="kant"></div>
+<body><div id="kant"></div><aside id="install" hidden aria-live="polite">
+  <div class="copy"><strong>Ha Alma & Luna nära till hands</strong><span id="install-note">Lägg spelet på hemskärmen och starta det som en app.</span></div>
+  <button id="install-action" type="button">Installera</button>
+  <button id="install-close" type="button" aria-label="Stäng">×</button>
+</aside>
+<section id="install-help" hidden role="dialog" aria-modal="true" aria-labelledby="install-title">
+  <div class="panel">
+    <h2 id="install-title">Installera Alma & Luna</h2>
+    <p id="install-steps"></p>
+    <button id="install-done" type="button">Jag förstår</button>
+  </div>
+</section>
+
 <script>
 // Alltid liggande på telefon och platta. iPhone låter inte en webbsida låsa skärmen, så spelet ligger i en ram som vrids när telefonen hålls stående.
 // Webbläsaren räknar om trycken, och spelet ser alltid en liggande skärm. index.html skickar hit telefoner. Datorer kommer aldrig hit.
+
+// Installationshjälp: Android får webbläsarens riktiga installationsruta.
+// På iPhone/iPad visar vi Apples manuella steg (iOS tillåter ingen automatisk PWA-prompt).
+(() => {
+  const bar = document.getElementById('install'), action = document.getElementById('install-action');
+  const note = document.getElementById('install-note'), help = document.getElementById('install-help');
+  const steps = document.getElementById('install-steps');
+  if (!bar || !action || !help) return;
+  const ua = navigator.userAgent || '';
+  const ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(ua);
+  const mobil = ios || android;
+  const installerad = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
+  if (!mobil || installerad()) return;
+  let promptEvent = null;
+  const doldNyligen = () => { try { const t = Number(localStorage.getItem('alma-install-stangd') || 0); return Date.now() - t < 7 * 86400000; } catch { return false; } };
+  const visa = () => { if (!installerad() && !doldNyligen()) bar.hidden = false; };
+  const instruktion = () => {
+    if (ios) {
+      steps.innerHTML = '1. Tryck på <b>Dela</b> i Safari (fyrkanten med pilen uppåt).<br>2. Välj <b>Lägg till på hemskärmen</b>.<br>3. Tryck på <b>Lägg till</b>.';
+    } else {
+      steps.innerHTML = 'Öppna webbläsarens meny och välj <b>Installera app</b> eller <b>Lägg till på startskärmen</b>. Namnet och valet kan skilja sig mellan webbläsare.';
+    }
+    help.hidden = false;
+  };
+  addEventListener('beforeinstallprompt', e => {
+    if (!android) return;
+    e.preventDefault(); promptEvent = e;
+    action.textContent = 'Installera';
+    note.textContent = 'Installera spelet på hemskärmen.';
+    visa();
+  });
+  addEventListener('appinstalled', () => { promptEvent = null; bar.hidden = true; try { localStorage.removeItem('alma-install-stangd'); } catch {} });
+  action.addEventListener('click', async () => {
+    if (promptEvent) {
+      const p = promptEvent; promptEvent = null;
+      try { await p.prompt(); const choice = await p.userChoice; if (choice?.outcome === 'accepted') bar.hidden = true; }
+      catch { instruktion(); }
+    } else instruktion();
+  });
+  document.getElementById('install-close').addEventListener('click', () => {
+    bar.hidden = true; try { localStorage.setItem('alma-install-stangd', String(Date.now())); } catch {}
+  });
+  document.getElementById('install-done').addEventListener('click', () => { help.hidden = true; });
+  if (ios) { action.textContent = 'Visa hur'; note.textContent = 'Lägg spelet på hemskärmen för att öppna det som en app.'; }
+  else { action.textContent = 'Visa hur'; note.textContent = 'Installera spelet på hemskärmen.'; }
+  setTimeout(visa, 1400);
+})();
+
 const r = document.createElement('iframe'), m = document.getElementById('kant'), bas = location.pathname.replace(/ligg\.html$/, '');
 r.allow = 'autoplay; fullscreen; gamepad; screen-wake-lock'; r.title = 'Alma & Luna';
 // kamerahålet och hemstrecket: hålls telefonen stående är spelets vänsterkant telefonens överkant
