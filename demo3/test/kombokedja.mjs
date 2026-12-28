@@ -30,6 +30,7 @@ export default async ({ p }) => {
     // Kör dykfysiken och låt plattformens kollisionscallback lämna över kontakten till landa().
     for (let i = 0; i < 3; i++) S.steg1(dt, 0);
     const diveAccelerated = S.vy < diveStartVy;
+    const normalBounceVy = spring.studs * .86 * S.g.v;
     S.x = 3;
     S.y = spring.yAt(S.x);
     const contact = S.landa(spring, spring.yAt(S.x));
@@ -57,14 +58,14 @@ export default async ({ p }) => {
     b.plattor = original;
     return {
       abilityActivated, jumpHeightBeforeDive: +jumpHeightBeforeDive.toFixed(3),
-      diveStartVy: +diveStartVy.toFixed(3), springContact: contact,
-      bounceVy: +bounceVy.toFixed(3), bounceReset, groundedAfterBounce,
+      diveStartVy: +diveStartVy.toFixed(3), diveAccelerated, springContact: contact,
+      normalBounceVy: +normalBounceVy.toFixed(3), bounceVy: +bounceVy.toFixed(3), bounceReset, groundedAfterBounce,
       groundState, secondJump, secondJumpHeight: +(secondJumpPeak - ground).toFixed(3), trace
     };
   });
   if (!result.abilityActivated || result.jumpHeightBeforeDive < 0.5) throw new Error('Första hoppet/dyket startade inte: ' + JSON.stringify(result));
   if (!result.springContact || !result.diveAccelerated || result.diveStartVy !== -13) throw new Error('Alma träffade inte studsplattformen med dyk: ' + JSON.stringify(result));
-  if (!result.bounceReset || result.bounceVy < 20) throw new Error('Dykstudsen gav inte tillräcklig studs eller återställde inte förmågan: ' + JSON.stringify(result));
+  if (!result.bounceReset || result.bounceVy <= result.normalBounceVy * 1.4) throw new Error('Dykstudsen gav inte tillräcklig studs eller återställde inte förmågan: ' + JSON.stringify(result));
   if (!result.groundedAfterBounce || !result.groundState.descendingAfterBounce) throw new Error('Alma landade inte efter dykstudsen: ' + JSON.stringify(result));
   if (!result.secondJump || result.secondJumpHeight < 0.5) throw new Error('Nytt hopp efter dykstudsen fungerade inte: ' + JSON.stringify(result));
   console.log('INTEGRERAD HOPPKEDJA', JSON.stringify(result, null, 2));
