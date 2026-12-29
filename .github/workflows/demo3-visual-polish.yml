@@ -9,6 +9,8 @@ on:
       - 'demo3/index.html'
       - '.github/workflows/demo3-visual-polish.yml'
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   visual-audit:
     runs-on: ubuntu-latest
