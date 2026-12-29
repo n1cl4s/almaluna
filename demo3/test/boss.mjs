@@ -43,6 +43,21 @@ export default async ({ p, vila }) => {
   console.log('tung_skuggkula', JSON.stringify(heavy));
   if (!heavy.charged || !heavy.warning.heavy || heavy.warning.color !== 'ffe27a' || heavy.warning.width < 1.6 || heavy.warning.charge < .9 || !heavy.fired || !heavy.heavy || heavy.speed > 5.5 || heavy.speed < 5.3 || heavy.scale < 1.4 || heavy.color !== 'ffd65a') throw new Error('Bossens tunga skuggkula saknade tydlig varning eller rätt hastighet/storlek');
 
+  const finalPhase = await p.evaluate(() => {
+    const G = SPEL, B = G.bana.boss;
+    G.igen(); B.obero = 0; B.traff(); B.obero = 0; B.traff();
+    G.kor(1 / 60);
+    const auraOn = B.fasRing?.visible === true;
+    let frames = 0;
+    while (!(B.attack.laddar > 0) && frames < 120) { G.kor(1 / 60); frames++; }
+    if (!(B.attack.laddar > 0)) return { entered: false, hp: B.hp, auraOn, frames };
+    const charge = B.attack.laddar;
+    while (!B.attack.aktiv && frames < 180) { G.kor(1 / 60); frames++; }
+    return { entered: B.hp === 1 && auraOn, hp: B.hp, auraOn, charge, fired: B.attack.aktiv, speed: +Math.hypot(B.attack.vx, B.attack.vy).toFixed(2), cooldown: B.attack.timer, frames };
+  });
+  console.log('bossens_sista_fas', JSON.stringify(finalPhase));
+  if (!finalPhase.entered || finalPhase.charge > .41 || finalPhase.charge < .34 || !finalPhase.fired || finalPhase.speed < 9.8 || finalPhase.speed > 10.2 || finalPhase.cooldown > .83) throw new Error('Bossens sista fas saknade aura eller snabbare attacktempo');
+
   const stagger = await p.evaluate(() => {
     const G = SPEL, B = G.bana.boss;
     G.igen(); G.flytta(132); G.kor(.05);
