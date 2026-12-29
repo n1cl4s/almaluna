@@ -5,9 +5,28 @@ export default async ({ p, vila }) => {
   await p.goto(url + '#drom'); await p.reload(); await p.waitForFunction('window.SPEL', null, { timeout: 60000 }); await vila(900);
   await p.evaluate(() => { const G = SPEL, S = G.S; if (!G.bana?.boss || typeof G.kor !== 'function' || typeof G.flytta !== 'function') throw new Error('Fel SPEL-API i byggd index.html: ' + JSON.stringify({ flytta: typeof G.flytta, kor: typeof G.kor, boss: !!G.bana?.boss, keys: Object.keys(G).slice(-20) })); G.hand = true; G.borja(); G.flytta(132); G.ned.h = 1; G.kor(.9); G.ned.h = 0; G.kor(.25); G.bild(); });
   await vila(300); 
-  const attack = await p.evaluate(() => { const G = SPEL, B = G.bana.boss; for (let i = 0; i < 45; i++) G.kor(.1); return { vaken: B.vaken, skott: B.attack?.skjutna ?? 0, laddar: B.attack?.laddar ?? 0 }; });
+  const attack = await p.evaluate(() => {
+    const G = SPEL, B = G.bana.boss; let telegraf = false, siktlinjeBortaVidSkott = false;
+    for (let i = 0; i < 45; i++) { G.kor(.1); telegraf ||= !!B.sikte?.visible; if (B.attack?.aktiv) siktlinjeBortaVidSkott = !B.sikte?.visible; }
+    return { vaken: B.vaken, skott: B.attack?.skjutna ?? 0, laddar: B.attack?.laddar ?? 0, telegraf, siktlinjeBortaVidSkott };
+  });
   console.log('bossattack', JSON.stringify(attack));
   if (!attack.vaken || attack.skott < 1) throw new Error('Drömmätaren avfyrade ingen skuggkula under testet');
+  if (!attack.telegraf || !attack.siktlinjeBortaVidSkott) throw new Error('Bossens siktlinje visades inte under laddning eller låg kvar efter skottet');
+  const dodge = await p.evaluate(() => {
+    const G = SPEL, S = G.S, B = G.bana.boss;
+    G.igen(); G.flytta(132); G.kor(.05);
+    let frames = 0;
+    while (!B.attack.aktiv && frames < 240) { G.kor(1 / 60); frames++; }
+    if (!B.attack.aktiv) return { fired: false, frames, hp: B.hp };
+    const hp = B.hp;
+    G.flytta(118); S.vx = 0; S.vy = 0; S.mark = true; S.p = null; S.dod = 0;
+    G.kor(.8);
+    return { fired: true, frames, hpBefore: hp, hpAfter: B.hp, x: +S.x.toFixed(2), vx: +S.vx.toFixed(2), vy: +S.vy.toFixed(2) };
+  });
+  console.log('projektilundviken', JSON.stringify(dodge));
+  if (!dodge.fired || dodge.hpAfter !== dodge.hpBefore || Math.abs(dodge.vx) > .5 || Math.abs(dodge.vy) > .5) throw new Error('Spelaren kunde inte undvika en avfyrad skuggkula');
+
   const hit = await p.evaluate(() => {
     const G = SPEL, S = G.S, B = G.bana.boss;
     G.igen(); G.flytta(132); G.kor(.05);
