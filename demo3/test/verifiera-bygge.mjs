@@ -5,8 +5,8 @@ for (const [label, ok] of [
   ['Alma air control 44', /luft:\s*44/.test(source)],
   ['Luna air control 40', /luft:\s*40/.test(source)],
   ['air reversal multiplier 1.55', /LUFTVAND\s*=\s*1\.55/.test(source)],
-  ['built bundle includes Alma value', /luft:47/.test(built)],
-  ['built bundle includes Luna value', /luft:43/.test(built)],
+  ['built bundle includes Alma value', /luft:\s*44/.test(built)],
+  ['built bundle includes Luna value', /luft:\s*40/.test(built)],
 ]) {
   console.log((ok ? 'PASS ' : 'FAIL ') + label);
   if (!ok) process.exitCode = 1;
