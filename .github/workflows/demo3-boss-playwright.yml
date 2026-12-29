@@ -3,7 +3,7 @@ name: demo3 Drömmätaren boss Playwright test
 on:
   push:
     branches:
-      - chatgpt/boss-stagger-20261229
+      - chatgpt/boss-impact-feedback-20261229
     paths:
       - "demo3/**"
       - ".github/workflows/demo3-boss-playwright.yml"
