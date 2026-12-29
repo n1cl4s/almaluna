@@ -27,6 +27,20 @@ export default async ({ p, vila }) => {
   console.log('projektilundviken', JSON.stringify(dodge));
   if (!dodge.fired || dodge.hpAfter !== dodge.hpBefore || Math.abs(dodge.vx) > .5 || Math.abs(dodge.vy) > .5) throw new Error('Spelaren kunde inte undvika en avfyrad skuggkula');
 
+  const stagger = await p.evaluate(() => {
+    const G = SPEL, B = G.bana.boss;
+    G.igen(); G.flytta(132); G.kor(.05);
+    let frames = 0;
+    while (!B.attack.aktiv && frames < 240) { G.kor(1 / 60); frames++; }
+    if (!B.attack.aktiv) return { fired: false, frames };
+    B.traff();
+    const immediately = { hp: B.hp, invuln: B.obero, active: B.attack.aktiv, projectile: B.projektil.visible, aim: B.sikte.visible };
+    G.kor(.45);
+    return { fired: true, frames, immediately, activeAfterWait: B.attack.aktiv, projectileAfterWait: B.projektil.visible, invulnAfterWait: B.obero };
+  });
+  console.log('bossstagger', JSON.stringify(stagger));
+  if (!stagger.fired || stagger.immediately.hp !== 2 || stagger.immediately.invuln <= 0 || stagger.immediately.active || stagger.immediately.projectile || stagger.immediately.aim || stagger.activeAfterWait || stagger.projectileAfterWait || stagger.invulnAfterWait <= 0) throw new Error('Bossens attack avbröts inte under återhämtningsluckan efter en träff');
+
   const hit = await p.evaluate(() => {
     const G = SPEL, S = G.S, B = G.bana.boss;
     G.igen(); G.flytta(132); G.kor(.05);
