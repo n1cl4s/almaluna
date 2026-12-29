@@ -6,6 +6,7 @@ on:
       - demo3-rorelse-polish-20261229
       - demo3-levande-skog-20261229
       - demo3-rorelse-skog-korrigering-20261229
+      - demo3-ori-rorelse-20261229
     paths:
       - 'demo3/src/**'
       - 'demo3/test/**'
@@ -15,7 +16,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: demo3-movement-preview
+  group: demo3-ori-preview
   cancel-in-progress: true
 jobs:
   build:
@@ -27,7 +28,7 @@ jobs:
       - name: Checkout the demo3 preview branch only
         uses: actions/checkout@v4
         with:
-          ref: demo3-rorelse-skog-korrigering-20261229
+          ref: demo3-ori-rorelse-20261229
           token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-node@v4
         with:
@@ -54,5 +55,5 @@ jobs:
             echo "demo3 build output is already current"
           else
             git commit -m "Build demo3 movement preview"
-            git push origin HEAD:demo3-rorelse-skog-korrigering-20261229
+            git push origin HEAD:demo3-ori-rorelse-20261229
           fi
