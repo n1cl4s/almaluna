@@ -98,7 +98,11 @@ export const KLIV = A => A ? 1.04 : 1.13;
 export const stil = (A, o, ph, k, x = 0) => { const b = cos((ph - .11) * 2 * TAU), kl = 1 + (KLIV(A) - 1) * k, a = (n, v) => { o[ix[n]] += v * k; };
   a('hp', (A ? .15 : .125) + .07 * x); a('sp', (A ? .07 : .06) + .03 * x); a('cp', A ? .03 : .01); a('hz', -.02); a('hy', (A ? -.030 : -.012) - (A ? .022 : .030) * b); a('hdr', (A ? .035 : .02) * cos((ph - .27) * TAU));
   for (const q of ['L', 'R']) { const g = q === 'L' ? 1 : -1, z = ix['a' + q + 'z'], f = clamp(o[z] * 1.4 + .4); o[ix['f' + q + 'z']] *= kl; o[ix['f' + q + 'y']] *= 1 + (A ? .10 : .06) * k;
-    o[z] *= 1 + (A ? .16 : .30) * k; a('a' + q + 'x', g * (A ? .05 : .13 - .05 * f)); a('a' + q + 'y', A ? .10 * f : .04 + .10 * f); a('e' + q + 'x', g * (A ? .15 : .30)); if (!A) { a('cu' + q, -.12); a('w' + q, .12 * sin((ph + (g > 0 ? 0 : .5)) * TAU)); } } return o; };
+    o[z] *= 1 + (A ? .16 : .30) * k; a('a' + q + 'x', g * (A ? .05 : .13 - .05 * f)); a('a' + q + 'y', A ? .10 * f : .04 + .10 * f); a('e' + q + 'x', g * (A ? .15 : .30)); if (!A) { a('cu' + q, -.12); a('w' + q, .12 * sin((ph + (g > 0 ? 0 : .5)) * TAU)); } }
+  // Sprinten får en tydligare acceleration genom hela kroppen: bröstet går fram, armarna driver steget och huvudet följer mjukt efter.
+  a('hp', .055 * x); a('sp', .045 * x); a('cp', -.035 * x); a('hdp', -.035 * x);
+  for (const q of ['L', 'R']) { const g = q === 'L' ? 1 : -1, fas = ph + (g > 0 ? 0 : .5); a('a' + q + 'z', g * .075 * x * sin(fas * TAU)); a('e' + q + 'x', g * .10 * x); a('cu' + q, -.08 * x); }
+  return o; };
 /** trycker ifrån: låg, framåtlutad och armarna hugger tag. Används när de sätter av och när de vänder */
 export const avstamp = (o, k) => { const a = (n, v) => { o[ix[n]] += v * k; }; a('hp', .26); a('sp', .08); a('hy', -.075); a('hdp', -.04); for (const q of ['L', 'R']) { a('a' + q + 'y', .10); o[ix['a' + q + 'z']] *= 1 + .35 * k; o[ix['f' + q + 'z']] *= 1 + .10 * k; } return o; };
 /** skjuter på något som är i vägen: båda händerna mot det, ena foten långt bak */
