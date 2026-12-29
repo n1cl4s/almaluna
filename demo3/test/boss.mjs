@@ -1,10 +1,21 @@
-import path from 'path'; import { pathToFileURL } from 'url';
+import path from 'path'; import { pathToFileURL } from 'url'; import { mkdir } from 'fs/promises';
 // Regression: the boss test must open demo3/index.html from its test working directory.
 export default async ({ p, vila }) => {
+  await mkdir('artifacts', { recursive: true });
   const url = pathToFileURL(path.resolve('../index.html')).href;
   await p.goto(url + '#drom'); await p.reload(); await p.waitForFunction('window.SPEL', null, { timeout: 60000 }); await vila(900);
   await p.evaluate(() => { const G = SPEL, S = G.S; if (!G.bana?.boss || typeof G.kor !== 'function' || typeof G.flytta !== 'function') throw new Error('Fel SPEL-API i byggd index.html: ' + JSON.stringify({ flytta: typeof G.flytta, kor: typeof G.kor, boss: !!G.bana?.boss, keys: Object.keys(G).slice(-20) })); G.hand = true; G.borja(); G.flytta(132); G.ned.h = 1; G.kor(.9); G.ned.h = 0; G.kor(.25); G.bild(); });
-  await vila(300); 
+  await vila(300);
+  await p.screenshot({ path: 'artifacts/boss-vaken.png' });
+  const charging = await p.evaluate(() => {
+    const G = SPEL, B = G.bana.boss;
+    G.igen(); G.flytta(132); G.kor(.05);
+    for (let i = 0; i < 240; i++) { G.kor(1 / 60); if (B.sikte.visible) return { visible: true, opacity: B.sikte.material.opacity, width: B.sikte.scale.x }; }
+    return { visible: false };
+  });
+  console.log('bosstelegraf', JSON.stringify(charging));
+  if (!charging.visible || charging.opacity < .2) throw new Error('Bossens attackvarning är inte tydlig nog');
+  await p.screenshot({ path: 'artifacts/boss-siktlinje.png' });
   const attack = await p.evaluate(() => {
     const G = SPEL, B = G.bana.boss; let telegraf = false, siktlinjeBortaVidSkott = false;
     for (let i = 0; i < 45; i++) { G.kor(.1); telegraf ||= !!B.sikte?.visible; if (B.attack?.aktiv) siktlinjeBortaVidSkott = !B.sikte?.visible; }
@@ -34,12 +45,12 @@ export default async ({ p, vila }) => {
     while (!B.attack.aktiv && frames < 240) { G.kor(1 / 60); frames++; }
     if (!B.attack.aktiv) return { fired: false, frames };
     B.traff();
-    const immediately = { hp: B.hp, invuln: B.obero, active: B.attack.aktiv, projectile: B.projektil.visible, aim: B.sikte.visible };
+    const immediately = { hp: B.hp, invuln: B.obero, active: B.attack.aktiv, projectile: B.projektil.visible, aim: B.sikte.visible, ring: B.träffRing?.visible, ringOpacity: B.träffRing?.material.opacity };
     G.kor(.45);
     return { fired: true, frames, immediately, activeAfterWait: B.attack.aktiv, projectileAfterWait: B.projektil.visible, invulnAfterWait: B.obero, timerAfterWait: B.attack.timer };
   });
   console.log('bossstagger', JSON.stringify(stagger));
-  if (!stagger.fired || stagger.immediately.hp !== 2 || stagger.immediately.invuln <= 0 || stagger.immediately.active || stagger.immediately.projectile || stagger.immediately.aim || stagger.activeAfterWait || stagger.projectileAfterWait || stagger.invulnAfterWait <= 0 || stagger.timerAfterWait < .85) throw new Error('Bossens attack avbröts inte under återhämtningsluckan efter en träff');
+  if (!stagger.fired || stagger.immediately.hp !== 2 || stagger.immediately.invuln <= 0 || stagger.immediately.active || stagger.immediately.projectile || stagger.immediately.aim || !stagger.immediately.ring || stagger.immediately.ringOpacity < .8 || stagger.activeAfterWait || stagger.projectileAfterWait || stagger.invulnAfterWait <= 0 || stagger.timerAfterWait < .85) throw new Error('Bossens attack avbröts inte under återhämtningsluckan efter en träff');
 
   const hit = await p.evaluate(() => {
     const G = SPEL, S = G.S, B = G.bana.boss;
