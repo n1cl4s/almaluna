@@ -19,7 +19,7 @@ function drömmätare(v, x, y, mål) {
   const gl = v.glöd(0, 0, 0, 2.4, '#ff8ae0'); gl.position.set(0, .25, 1.6); g.add(gl);
   // Sista fasen får en egen pulserande aura så spelaren direkt ser att bossen blivit farligare.
   const fasMat = new T.MeshBasicMaterial({ color: '#ff604d', transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false });
-  const fasRing = new T.Mesh(new T.TorusGeometry(2.05, .075, 8, 40), fasMat); fasRing.visible = false; v.scen.add(fasRing); bosAura = fasRing;
+  const fasRing = new T.Mesh(new T.TorusGeometry(2.05, .075, 8, 40), fasMat); fasRing.visible = false; v.scen.add(fasRing);
   g.position.set(x, y, .1); v.scen.add(g);
   const r0 = mål.ring.material, in0 = mål.g.children[1]; r0.emissiveIntensity = .04; r0.color.set('#6a6470'); in0.visible = false;
   const bos = { x0: x, g, hp: 3, klar: false, vaken: 0, obero: 0, skada: 0, fasRing };
