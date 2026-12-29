@@ -1,4 +1,5 @@
 // Verkligheten bakom: köpcentrum, skog och minnen har glidit in i varandra.\n// Build-preview pipeline publishes the generated demo3 entry point.
+import * as T from 'three';
 import { kit, UT } from './mardkit.js';
 import { Bygg, laga } from './bygge.js';
 
