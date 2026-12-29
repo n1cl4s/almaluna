@@ -35,11 +35,15 @@ export default async ({ p, vila }) => {
     if (!B.attack.aktiv) return { fired: false, frames };
     B.traff();
     const immediately = { hp: B.hp, invuln: B.obero, active: B.attack.aktiv, projectile: B.projektil.visible, aim: B.sikte.visible };
-    G.kor(.45);
-    return { fired: true, frames, immediately, activeAfterWait: B.attack.aktiv, projectileAfterWait: B.projektil.visible, invulnAfterWait: B.obero, timerAfterWait: B.attack.timer };
+    const impactStart = { visible: B.impactRing.visible, scale: B.impactRing.scale.x, opacity: B.impactRing.material.opacity };
+    G.kor(.12);
+    const impactMid = { visible: B.impactRing.visible, scale: B.impactRing.scale.x, opacity: B.impactRing.material.opacity };
+    G.kor(.33);
+    const impactEnd = { visible: B.impactRing.visible, scale: B.impactRing.scale.x, opacity: B.impactRing.material.opacity };
+    return { fired: true, frames, immediately, impactStart, impactMid, impactEnd, activeAfterWait: B.attack.aktiv, projectileAfterWait: B.projektil.visible, invulnAfterWait: B.obero, timerAfterWait: B.attack.timer };
   });
   console.log('bossstagger', JSON.stringify(stagger));
-  if (!stagger.fired || stagger.immediately.hp !== 2 || stagger.immediately.invuln <= 0 || stagger.immediately.active || stagger.immediately.projectile || stagger.immediately.aim || stagger.activeAfterWait || stagger.projectileAfterWait || stagger.invulnAfterWait <= 0 || stagger.timerAfterWait < .85) throw new Error('Bossens attack avbröts inte under återhämtningsluckan efter en träff');
+  if (!stagger.fired || stagger.immediately.hp !== 2 || stagger.immediately.invuln <= 0 || stagger.immediately.active || stagger.immediately.projectile || stagger.immediately.aim || !stagger.impactStart.visible || stagger.impactStart.scale >= stagger.impactMid.scale || !stagger.impactMid.visible || stagger.impactMid.opacity >= stagger.impactStart.opacity || stagger.impactEnd.visible || stagger.activeAfterWait || stagger.projectileAfterWait || stagger.invulnAfterWait <= 0 || stagger.timerAfterWait < .85) throw new Error('Bossens träffpuls eller återhämtningslucka fungerade inte');
 
   const hit = await p.evaluate(() => {
     const G = SPEL, S = G.S, B = G.bana.boss;
