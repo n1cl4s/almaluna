@@ -8,7 +8,7 @@ export default async ({ p, vila }) => {
   const volley = await p.evaluate(() => {
     const B = SPEL.bana.boss, S = SPEL.S, h = { skada() {}, P: { ring() {}, gnistor() {} } };
     B.hp = 2; B.obero = 0; B.attack.skjutna = 3; B.attack.timer = 0; B.attack.aktiv = false; B.attack.laddar = 0;
-    B.steg(.01, 1, S, h); B.steg(1.1, 1.01, S, h);
+    B.steg(.01, 1, S, h); B.steg(1.1, 1.01, S, h); SPEL.bild();
     const result = { salva: B.attack.salva, antal: B.attack.skott.length, synliga: B.projektiler.filter(q => q.visible).length, vx: B.attack.skott.map(q => +q.vx.toFixed(2)), vy: B.attack.skott.map(q => +q.vy.toFixed(2)) };
     return result;
   });
@@ -19,7 +19,6 @@ export default async ({ p, vila }) => {
   await p.evaluate(() => {
     const B = SPEL.bana.boss;
     B.attack.aktiv = false; B.attack.laddar = 0; B.attack.salva = false; B.attack.skott.length = 0; B.projektiler.forEach(q => { q.visible = false; q.scale.setScalar(1); }); B.attack.timer = 1.35; B.attack.skjutna = 0; B.hp = 3;
-    return result;
   });
   const attack = await p.evaluate(() => {
     const G = SPEL, B = G.bana.boss; let telegraf = false, siktlinjeBortaVidSkott = false;
