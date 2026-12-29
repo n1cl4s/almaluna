@@ -12,7 +12,7 @@ float brus(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return m
 float fbm(vec2 p){ return brus(p) * .55 + brus(p * 2.1 + 7.) * .28 + brus(p * 4.3 + 3.) * .17; }`;
 // Lila betyder fara. basf drar lila och magenta i en bakgrund till banans grundfärg med samma ljushet; allt annat är orört
 export const BASF = ([r, g, b]) => `vec3 basf(vec3 c){ float m = max(max(c.r, c.b), .0001), p = smoothstep(.00, .20, (min(c.r, c.b * 1.15) - c.g) / m) * smoothstep(.16, .42, c.b / m); return mix(c, vec3(${[r, g, b].map(v => v.toFixed(3)).join()}) * dot(c, vec3(.36, .44, .20)), p); }`;
-const MUSTIG = `vec3 mustig(vec3 c){ float l = dot(c, vec3(.2126,.7152,.0722)); c = mix(vec3(l), c, 1.26); return c * (.86 + .19 * c); }`;
+const MUSTIG = `vec3 mustig(vec3 c){ float l = dot(c, vec3(.2126,.7152,.0722)); c = mix(vec3(l), c, 1.32); return c * (.84 + .21 * c); }`;
 const c3 = h => { const c = new T.Color(h); return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; };
 // Mjuk kantbelysning och varmt genomsken, samma för hela världen
 const KANT = `#include <lights_fragment_end>
@@ -40,7 +40,7 @@ export const sakMaterial = ({ kaustik = 0 } = {}) => { const m = new T.MeshStand
       else if (k == 9) { float v = sin(u.x * 30.), q = clamp(1. - fwidth(u.x) * 12., 0., 1.); c *= .95 + .13 * v * q; c *= .95 + .09 * fbm(u * vec2(.8, .3) + sd * 9.); ru = .55; }
       else { c *= .94 + .12 * fbm(u * 2.4 + sd * 9.); }
       diffuseColor.rgb = mustig(c);`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(ru + (brus(u * vec2(18., 11.) + sd * 23.) - .5) * .14, .12, .98);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += ljus;' + KAUSTIK(kaustik)).replace('#include <lights_fragment_end>', KANT); if (kaustik) { Object.assign(s.uniforms, tid); s.fragmentShader = 'uniform float uT;\n' + LJUSNAT + s.fragmentShader; }
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(ru + (brus(u * vec2(18., 11.) + sd * 23.) - .5) * .20, .12, .98);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += ljus;' + KAUSTIK(kaustik)).replace('#include <lights_fragment_end>', KANT); if (kaustik) { Object.assign(s.uniforms, tid); s.fragmentShader = 'uniform float uT;\n' + LJUSNAT + s.fragmentShader; }
   }; return medKant(m, kaustik ? 'k' + kaustik : ''); };
 
 const M4 = new T.Matrix4(), EU = new T.Euler(), QU = new T.Quaternion(), C = new T.Color();
