@@ -62,14 +62,17 @@ jobs:
           else
             echo "Built game files are already current."
           fi
-      - name: Install Playwright browser
+      - name: Install Playwright and browser
         working-directory: candidate/demo3
-        run: npx playwright install --with-deps chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
       - name: Compare robot on Skatepark, Emporia and X-zone
         working-directory: candidate/demo3
         env:
           PLAYWRIGHT: playwright
         run: |
+          set -o pipefail
           mkdir -p test-results
           GAME_ROOT="$GITHUB_WORKSPACE/baseline/demo3" BANA=skatepark,emporia,xzone node test/kor.mjs robot 2>&1 | tee test-results/main-robot.txt
           GAME_ROOT="$GITHUB_WORKSPACE/candidate/demo3" BANA=skatepark,emporia,xzone node test/kor.mjs robot 2>&1 | tee test-results/candidate-robot.txt
