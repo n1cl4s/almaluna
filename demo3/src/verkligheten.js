@@ -1,4 +1,4 @@
-// Verkligheten bakom: köpcentrum, skog och minnen har glidit in i varandra.
+// Verkligheten bakom: köpcentrum, skog och minnen har glidit in i varandra.\n// Build-preview pipeline publishes the generated demo3 entry point.
 import { kit, UT } from './mardkit.js';
 
 const SLUT = 126, LUFT = [[24, 31], [54, 62], [88, 96]];
