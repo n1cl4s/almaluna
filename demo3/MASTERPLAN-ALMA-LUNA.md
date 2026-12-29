@@ -185,3 +185,92 @@ Ingen ändring av main, produktion, merge eller deploy utan uttryckligt godkänn
 8. Spelets befintliga teknik och progression ska vidareutvecklas, inte ersättas.
 
 **Målet:** Ett sammanhållet äventyr som är roligt i varje hopp, överraskande i varje värld och känslomässigt minnesvärt när systrarna till slut kommer hem.
+
+
+## 15. Spelarens känslomässiga resa
+
+Spelet ska väcka flera känslor i en medveten rytm. Det ska inte vara maxad intensitet hela tiden. Kontraster gör de stora ögonblicken starkare.
+
+### Känslokurvan genom äventyret
+1. **Trygg nyfikenhet:** Skolgården känns bekant och varm. Små märkligheter väcker frågor.
+2. **Förundran och lek:** Godislandet bjuder på färg, humor, överraskningar och rörelseglädje.
+3. **Förväntan:** Rotgången låter och ser ut som att något större väntar. Tempot får sjunka så spelaren hinner känna övergången.
+4. **Magisk upptäckt:** Ljusvärlden öppnar upp större vyer, stilla stunder och känslan av att världen lever.
+5. **Sårbarhet och oro:** Mardrömmarna förvränger sådant spelaren redan känner igen. Hotet blir personligt utan att bli onödigt skräckbetonat.
+6. **Mod och samarbete:** Systrarna behöver lita på varandra och använda det de lärt sig.
+7. **Lättnad och värme:** Hemresan ger spelaren tid att andas och förstå vad resan betytt.
+
+### Tempo i varje nivå
+Använd en återkommande rytm, men variera ordningen:
+- **Locka:** visa något intressant längre fram.
+- **Lära:** introducera en mekanik i en säker situation.
+- **Öva:** låt spelaren prova utan överdriven bestraffning.
+- **Överraska:** kombinera mekaniken med en ny miljöreaktion eller ett set piece.
+- **Andas:** ge en utsikt, ett roligt karaktärsögonblick eller en lugn passage.
+- **Belöna:** ge en genväg, hemlighet, stark rörelsekedja eller berättelsebit.
+
+Undvik långa partier med samma intensitet. Efter en intensiv sekvens ska spelaren få ett lugnare ögonblick; efter en lugn sekvens ska något väcka nyfikenheten igen.
+
+### Små ögonblick som gör världen levande
+- Alma och Luna reagerar på oväntade saker, hjälper varandra och visar personlighet även när spelaren står still.
+- Små varelser och miljödetaljer reagerar på spelarens närvaro.
+- Ett misslyckat hopp kan mötas av en kort, charmig återhämtningsanimation snarare än ett långt avbrott.
+- Checkpoints, hemligheter och återseenden får små unika ljud- och animationssignaturer.
+- Låt humor komma ur karaktär och situation, inte bara slumpmässiga skämt.
+- Använd tystnad och stillhet med avsikt. Allt behöver inte kommenteras eller ackompanjeras.
+
+### Förväntan, belöning och flow
+- Visa ibland en glimt av en framtida plats, boss eller hemlighet innan spelaren når dit.
+- Låt spelaren förstå målet, men inte alltid exakt hur vägen dit ser ut.
+- Belöna skicklighet med bättre flyt, musikaliska accenter och visuella bekräftelser – inte bara fler samlarobjekt.
+- Håll omstart och återförsök snabba så att spelaren vågar experimentera.
+- Ge tydliga checkpoints före längre eller svårare utmaningar.
+- Undvik manipulerande belöningsloopar, slumpmässiga nästan-vinster eller artificiell stress. Flow ska komma av tydliga mål, rätt utmaningsnivå och responsiv kontroll.
+
+## 16. Karaktärerna och relationen
+
+### Systrarna ska kännas som individer
+Skriv en enkel karaktärsbibel för var och en: vad hon tycker är roligt, vad hon är rädd för, hur hon reagerar när något går fel, hur hon visar omtanke och vad hon beundrar hos den andra. Dialog ska vara kort, naturlig och åldersmässigt trovärdig.
+
+### Visa relationen genom handling
+- Den ena väntar in den andra.
+- De kan skratta åt ett misslyckande eller hjälpa varandra upp.
+- En förmåga kan introduceras genom att den ena visar den för den andra.
+- Vid svåra passager kan de ge varandra mod utan att ta kontrollen från spelaren.
+- Deras individuella musikmotiv ska först kännas separata och gradvis hitta gemensamma toner.
+
+Undvik att göra dem till stereotyper eller att låta den ena alltid vara den modiga och den andra alltid den rädda. Båda ska få överraska.
+
+## 17. Berättande utan att stoppa spelet
+- Prioritera miljöberättande, animation, musik och korta repliker framför långa textväggar.
+- Filmsekvenser ska vara korta och sällsynta; låt spelaren återta kontrollen snabbt.
+- Viktiga händelser ska kunna förstås utan att spelaren måste läsa mycket.
+- Bossintroduktioner ska etablera karaktär och hot på några få tydliga bilder.
+- Låt föremål, miljöer och återkommande musikmotiv skapa samband mellan världarna.
+- Låt spelaren själv upptäcka vissa betydelser i stället för att förklara allt.
+
+## 18. Dramaturgiska signaturögonblick
+
+Dessa är kreativa mål som ska prövas mot befintliga nivåer och teknik, inte krav på att lägga till stora nya banor.
+
+- **Skolgården:** en liten förändring i det gamla trädet antyder att något magiskt finns där.
+- **Godislandet:** en rytmisk sekvens där miljö, rörelse och musik synkroniseras och spelaren känner sig skicklig.
+- **Rotgången:** färger och ljud från godisvärlden tonar bort; två systermotiv hörs för första gången tydligt tillsammans.
+- **Ljusvärlden:** en stor stilla vy där spelaren får se hur omfattande och vacker drömvärlden är.
+- **Nattmalen:** en boss som först verkar vara en del av skogens skönhet, innan dess sårbarhet och fara avslöjas.
+- **Mardrömmarna:** en välbekant plats återkommer, men något är fel. Spelaren känner igen den innan förändringen blir tydlig.
+- **Drömslukarens final:** tidigare mekaniker och musikmotiv återkommer i nya kombinationer; systrarnas samarbete blir avgörande.
+- **Hemresan:** ljudbilden blir enkel och varm. Systrarna vaknar vid trädet och den lilla lysande knoppen lämnar en sista känsla av förundran.
+
+## 19. Hur vi mäter om upplevelsen fungerar
+
+Testa med spelare som inte känner till utvecklingsplanen. Fråga efter upplevelsen, inte om de tycker att spelet är bra.
+- Förstod spelaren vart den skulle och vad som var möjligt?
+- Kunde spelaren förutse och undvika bossattacker efter att ha lärt sig dem?
+- Vilket ögonblick minns spelaren efteråt – och varför?
+- Var blev spelaren uttråkad, förvirrad eller frustrerad?
+- Kändes systerbyten och samarbete meningsfulla?
+- Ville spelaren utforska en hemlig väg av egen nyfikenhet?
+- Var musiken hjälpsam och känslomässigt passande utan att bli tröttande?
+
+Använd observationer och återkommande mönster, inte enstaka åsikter, för att prioritera förbättringar.
