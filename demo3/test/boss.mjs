@@ -36,10 +36,10 @@ export default async ({ p, vila }) => {
     B.traff();
     const immediately = { hp: B.hp, invuln: B.obero, active: B.attack.aktiv, projectile: B.projektil.visible, aim: B.sikte.visible };
     G.kor(.45);
-    return { fired: true, frames, immediately, activeAfterWait: B.attack.aktiv, projectileAfterWait: B.projektil.visible, invulnAfterWait: B.obero };
+    return { fired: true, frames, immediately, activeAfterWait: B.attack.aktiv, projectileAfterWait: B.projektil.visible, invulnAfterWait: B.obero, timerAfterWait: B.attack.timer };
   });
   console.log('bossstagger', JSON.stringify(stagger));
-  if (!stagger.fired || stagger.immediately.hp !== 2 || stagger.immediately.invuln <= 0 || stagger.immediately.active || stagger.immediately.projectile || stagger.immediately.aim || stagger.activeAfterWait || stagger.projectileAfterWait || stagger.invulnAfterWait <= 0) throw new Error('Bossens attack avbröts inte under återhämtningsluckan efter en träff');
+  if (!stagger.fired || stagger.immediately.hp !== 2 || stagger.immediately.invuln <= 0 || stagger.immediately.active || stagger.immediately.projectile || stagger.immediately.aim || stagger.activeAfterWait || stagger.projectileAfterWait || stagger.invulnAfterWait <= 0 || stagger.timerAfterWait < .85) throw new Error('Bossens attack avbröts inte under återhämtningsluckan efter en träff');
 
   const hit = await p.evaluate(() => {
     const G = SPEL, S = G.S, B = G.bana.boss;
