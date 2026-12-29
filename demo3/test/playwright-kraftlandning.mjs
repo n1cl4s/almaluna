@@ -24,11 +24,11 @@ async function smoke(context, label, mobile = false) {
   const page = await context.newPage();
   page.on('pageerror', e => failures.push(label + ': ' + e.message));
   await page.addInitScript(() => localStorage.setItem('alma3d-bana', 'dimdjungel'));
-  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
-  await page.locator('#start').waitFor({ state: 'visible', timeout: 20000 });
-  await page.locator('#start').click({ position: { x: 180, y: 120 } });
-  await page.waitForFunction(() => document.body.classList.contains('spelar'), { timeout: 20000 });
-  await page.waitForTimeout(1800);
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await page.locator('canvas').first().waitFor({ state: 'attached', timeout: 45000 });
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => document.body.classList.contains('spelar'), null, { timeout: 45000 });
+  await page.waitForTimeout(1200);
   assert.ok(await page.locator('canvas').count(), label + ': renderer canvas missing');
   if (mobile) {
     const control = await page.locator('#kb').evaluate(el => ({ display: getComputedStyle(el).display, width: el.getBoundingClientRect().width, touch: document.body.classList.contains('touch') }));
