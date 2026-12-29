@@ -80,6 +80,7 @@ function drömmätare(v, x, y, mål) {
         const fart = attack.special ? 8.6 : attack.tung ? 5.4 : attack.salva ? 6.4 : bos.hp === 1 ? 10 : 7.2;
         const vinkel = Math.atan2(dy, dx), vinklar = attack.salva ? [-.27, 0, .27] : [0];
         attack.skott = vinklar.map(a => ({ x: g.position.x, y: attack.special ? v.mark(g.position.x) + .42 : g.position.y + .15, vx: attack.special ? Math.sign(dx || -1) * fart : Math.cos(vinkel + a) * fart, vy: attack.special ? 0 : Math.sin(vinkel + a) * fart, liv: 3.4, aktiv: true }));
+        attack.vx = attack.skott[0].vx; attack.vy = attack.skott[0].vy;
         attack.aktiv = true; attack.liv = 3.4; attack.skjutna++; attack.timer = bos.hp === 1 ? .82 : 1.9;
         km.color.set(attack.special ? '#ff4b62' : attack.salva ? '#4ce8c8' : attack.tung ? '#ffd65a' : '#b66aff'); ringM.color.set(attack.special ? '#ffc0ca' : attack.salva ? '#c1fff2' : attack.tung ? '#fff0a8' : '#f0b5ff');
         kulor.forEach((q, i) => { const s = attack.skott[i]; q.visible = !!s; if (s) { q.position.set(s.x, s.y, .55); q.scale.setScalar(attack.salva ? 1.08 : attack.special ? 1.8 : attack.tung ? 1.45 : 1); } });
