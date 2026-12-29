@@ -38,6 +38,8 @@ jobs:
         run: npm run build
       - name: Verify the built demo3 preview
         run: node test/verifiera-bygge.mjs
+      - name: Verify power-landing integration
+        run: node test/verifiera-kraftlandning.mjs
       - name: Commit generated demo3 preview files
         working-directory: .
         run: |
