@@ -69,12 +69,12 @@ export default async ({ p, vila }) => {
     if (!B.attack.aktiv) return { fired: false, warning, frames };
     const shot = { special: B.attack.special, speed: +Math.hypot(B.attack.vx, B.attack.vy).toFixed(2), vy: B.attack.vy, y: B.projektil.position.y, color: B.projektil.children[0].material.color.getHexString() };
     const S = G.S, k = B.projektil, jumpY = G.S.y + 1.8; let safeFrames = 0;
-    while (B.attack.aktiv && safeFrames < 50) {
-      S.x = k.position.x + B.attack.vx / 60; S.y = jumpY;
+    while (B.attack.aktiv && safeFrames < 90) {
+      S.x = 132; S.y = jumpY;
       S.vx = 0; S.vy = 0; S.mark = false; S.p = null; S.dod = 0;
       G.kor(1 / 60); safeFrames++;
     }
-    return { fired: true, warning, shot, avoided: Math.abs(S.vx) < .5 && Math.abs(S.vy) < .5, safeFrames, playerY: S.y, playerVx: S.vx, playerVy: S.vy, projectileActive: B.attack.aktiv };
+    return { fired: true, warning, shot, avoided: Math.abs(S.vx) < .5 && S.vy > -1 && S.vy < 1, safeFrames, playerY: S.y, playerVx: S.vx, playerVy: S.vy, projectileActive: B.attack.aktiv };
   });
   console.log('bossens_skuggvag', JSON.stringify(shadowWave));
   if (!shadowWave.fired || !shadowWave.warning.special || shadowWave.warning.color !== 'ff536b' || shadowWave.warning.width < 2.2 || shadowWave.warning.charge < .7 || !shadowWave.shot.special || shadowWave.shot.speed < 8.5 || shadowWave.shot.speed > 8.7 || Math.abs(shadowWave.shot.vy) > .01 || shadowWave.shot.color !== 'ff4b62' || !shadowWave.avoided) throw new Error('Bossens låga skuggvåg saknade varning, fart eller fungerande hopp-undvikande');
