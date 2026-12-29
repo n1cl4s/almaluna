@@ -29,41 +29,44 @@ function drömmätare(v, x, y, mål) {
   const ringKula = new T.Mesh(new T.TorusGeometry(.43, .035, 8, 24), ringM); kula.add(ringKula); v.scen.add(kula); kula.visible = false;
   const attack = { timer: 1.35, laddar: 0, aktiv: false, vx: 0, vy: 0, liv: 0, skjutna: 0 }; bos.attack = attack; bos.projektil = kula;
   // En synlig siktlinje visar vart skuggkulan riktas under laddningen – spelaren kan hinna byta position.
-  const sikteMat = new T.MeshBasicMaterial({ color: '#f0b5ff', transparent: true, opacity: .24, depthWrite: false, depthTest: false });
-  const sikteLinje = new T.Mesh(new T.CylinderGeometry(.06, .15, 1, 10), sikteMat);
+  const sikteMat = new T.MeshBasicMaterial({ color: '#fff06a', transparent: true, opacity: .9, depthWrite: false, depthTest: false, toneMapped: false });
+  const sikteLinje = new T.Mesh(new T.CylinderGeometry(.10, .19, 1, 12), sikteMat);
+  sikteLinje.renderOrder = 900;
+  const siktePunkt = new T.Mesh(new T.TorusGeometry(.38, .055, 8, 28), new T.MeshBasicMaterial({ color: '#fff06a', transparent: true, opacity: .95, depthWrite: false, depthTest: false, toneMapped: false }));
+  siktePunkt.renderOrder = 901; siktePunkt.visible = false; v.scen.add(siktePunkt); bos.siktePunkt = siktePunkt;
   const upp = new T.Vector3(0, 1, 0), riktning = new T.Vector3();
   sikteLinje.visible = false; v.scen.add(sikteLinje); bos.sikte = sikteLinje;
   bos.traff = () => {
     if (bos.klar || bos.obero > 0) return;
     bos.hp--; bos.obero = .8; bos.skada = 1; bos.träffKick = 1; träffRing.visible = true; träffRing.scale.setScalar(.72); träffRing.material.opacity = .95;
     // En lyckad studs avbryter en pågående attack och ger spelaren en kort, säker återhämtningslucka.
-    attack.aktiv = false; attack.laddar = 0; attack.timer = .85; kula.visible = false; sikteLinje.visible = false;
-    if (bos.hp <= 0) { bos.klar = true; attack.aktiv = false; attack.laddar = 0; kula.visible = false; sikteLinje.visible = false; r0.emissiveIntensity = .45; r0.color.set('#ffd23f'); in0.visible = true; v.glöd(x, y, 1.6, 4.2, '#ffe27a'); } };
-  bos.ater = () => { g.visible = true; g.scale.setScalar(1); gl.scale.setScalar(1); bos.träffKick = 0; träffRing.visible = false; träffRing.material.opacity = 0; g.position.set(x, v.mark(x) + 2.8, .1); r0.emissiveIntensity = .04; r0.color.set('#6a6470'); in0.visible = false; attack.timer = 1.35; attack.laddar = 0; attack.aktiv = false; attack.skjutna = 0; kula.visible = false; sikteLinje.visible = false; };
+    attack.aktiv = false; attack.laddar = 0; attack.timer = .85; kula.visible = false; sikteLinje.visible = false; siktePunkt.visible = false;
+    if (bos.hp <= 0) { bos.klar = true; attack.aktiv = false; attack.laddar = 0; kula.visible = false; sikteLinje.visible = false; siktePunkt.visible = false; r0.emissiveIntensity = .45; r0.color.set('#ffd23f'); in0.visible = true; v.glöd(x, y, 1.6, 4.2, '#ffe27a'); } };
+  bos.ater = () => { g.visible = true; g.scale.setScalar(1); gl.scale.setScalar(1); bos.träffKick = 0; träffRing.visible = false; träffRing.material.opacity = 0; g.position.set(x, v.mark(x) + 2.8, .1); r0.emissiveIntensity = .04; r0.color.set('#6a6470'); in0.visible = false; attack.timer = 1.35; attack.laddar = 0; attack.aktiv = false; attack.skjutna = 0; kula.visible = false; sikteLinje.visible = false; siktePunkt.visible = false; };
   bos.steg = (dt, t, S, h) => {
     if (bos.klar || !bos.vaken || S.dod > 0) return;
-    if (bos.obero > 0) { sikteLinje.visible = false; kula.visible = false; return; }
+    if (bos.obero > 0) { sikteLinje.visible = false; siktePunkt.visible = false; kula.visible = false; return; }
     if (attack.laddar > 0) {
       attack.laddar -= dt; gl.scale.setScalar(1.15 + .35 * Math.sin(t * 24));
       const dx = S.x - g.position.x, dy = S.y + .9 - (g.position.y + .1), d = Math.max(.001, Math.hypot(dx, dy));
-      sikteLinje.position.set((S.x + g.position.x) / 2, (S.y + .9 + g.position.y + .1) / 2, .62);
+      sikteLinje.position.set((S.x + g.position.x) / 2, (S.y + .9 + g.position.y + .1) / 2, 2.25);
       sikteLinje.scale.set(1, d, 1); riktning.set(dx / d, dy / d, 0);
       sikteLinje.quaternion.setFromUnitVectors(upp, riktning);
-      sikteMat.opacity = .22 + .18 * (.5 + .5 * Math.sin(t * 18)); sikteLinje.visible = true;
+      sikteMat.opacity = .78 + .17 * (.5 + .5 * Math.sin(t * 18)); sikteLinje.visible = true; siktePunkt.position.set(S.x, S.y + .9, 2.25); siktePunkt.rotation.z = t * 2.5; siktePunkt.visible = true;
       if (attack.laddar <= 0) {
-        sikteLinje.visible = false;
+        sikteLinje.visible = false; siktePunkt.visible = false;
         const dx = S.x - g.position.x, dy = S.y + .9 - (g.position.y + .1), d = Math.max(.001, Math.hypot(dx, dy));
         const fart = bos.hp === 1 ? 9.2 : 7.2; attack.vx = dx / d * fart; attack.vy = dy / d * fart;
         attack.aktiv = true; attack.liv = 2.6; attack.skjutna++; attack.timer = bos.hp === 1 ? 1.15 : 1.9; kula.position.set(g.position.x, g.position.y + .15, .55);
       }
     } else if (attack.aktiv) {
-      sikteLinje.visible = false; kula.position.x += attack.vx * dt; kula.position.y += attack.vy * dt; attack.liv -= dt; ringKula.rotation.z += dt * 5;
+      sikteLinje.visible = false; siktePunkt.visible = false; kula.position.x += attack.vx * dt; kula.position.y += attack.vy * dt; attack.liv -= dt; ringKula.rotation.z += dt * 5;
       if (Math.abs(kula.position.x - S.x) < .68 && Math.abs(kula.position.y - (S.y + .85)) < .88) {
         h.skada(Math.sign(kula.position.x - S.x) || 1); attack.aktiv = false; kula.visible = false;
         h.P.ring(kula.position.x, kula.position.y, '#d6a0ff', .7, 7); h.P.gnistor(kula.position.x, kula.position.y, 10, '#c58cff', 3.8);
       } else if (attack.liv <= 0 || Math.abs(kula.position.x - g.position.x) > 22) { attack.aktiv = false; kula.visible = false; }
     } else {
-      sikteLinje.visible = false; attack.timer -= dt;
+      sikteLinje.visible = false; siktePunkt.visible = false; attack.timer -= dt;
       if (attack.timer <= 0) { attack.laddar = bos.hp === 1 ? .48 : .72; gl.scale.setScalar(1.5); }
     }
     kula.visible = attack.aktiv;
