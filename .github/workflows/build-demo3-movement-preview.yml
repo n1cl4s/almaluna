@@ -45,7 +45,7 @@ jobs:
           npm install --no-save --package-lock=false playwright@1.58.0
           npx playwright install --with-deps chromium
       - name: Run desktop and iPhone browser smoke tests
-        run: node test/playwright-kraftlandning.mjs
+        run: xvfb-run -a node test/playwright-kraftlandning.mjs
       - name: Commit generated demo3 preview files
         working-directory: .
         run: |
