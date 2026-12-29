@@ -1,6 +1,4 @@
 // Verkligheten bakom: köpcentrum, skog och minnen har glidit in i varandra.
-import * as T from 'three';
-import { Bygg, laga } from './bygge.js';
 import { kit, UT } from './mardkit.js';
 
 const SLUT = 126, LUFT = [[24, 31], [54, 62], [88, 96]];
@@ -11,7 +9,7 @@ export function verkligheten(scen) {
   });
   const { v, b, nod, stjarnor, lampa, klar } = Q;
   Q.himmel(`void main(){ vec3 c=mix(vec3(.018,.035,.075),vec3(.12,.18,.27),u.y); c=mix(c,vec3(.30,.16,.34),smoothstep(.25,.9,u.y)*.45); gl_FragColor=vec4(c,1.); ${UT}}`);
-  Q.lager(-28,`void main(){ vec2 p=w.xy; float id=floor(p.x/12.); float x=abs(fract(p.x/12.)-.5); float win=step(.31,x)*step(1.5,mod(floor(p.y/3.),3.)); vec3 c=mix(vec3(.025,.045,.08),vec3(.12,.17,.24),.5+.5*sin(id*2.)); c+=vec3(.08,.5,.56)*win*.16; gl_FragColor=vec4(c,1.); ${UT}`);
+  Q.lager(-28,`void main(){ vec2 p=w.xy; float id=floor(p.x/12.); float x=abs(fract(p.x/12.)-.5); float win=step(.31,x)*step(1.5,mod(floor(p.y/3.),3.)); vec3 c=mix(vec3(.025,.045,.08),vec3(.12,.17,.24),.5+.5*sin(id*2.)); c+=vec3(.08,.5,.56)*win*.16; gl_FragColor=vec4(c,1.); ${UT}}`);
   // Korridoren: gamla butiksskyltar och skogsstammar delar samma silhuett.
   const B = new Bygg(129);
   for (let i=0;i<9;i++) {
