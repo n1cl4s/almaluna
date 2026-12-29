@@ -16,7 +16,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: demo3-ori-preview
+  group: demo3-run-feel-preview
   cancel-in-progress: true
 jobs:
   build:
@@ -28,7 +28,7 @@ jobs:
       - name: Checkout the demo3 preview branch only
         uses: actions/checkout@v4
         with:
-          ref: demo3-ori-rorelse-20261229
+          ref: demo3-run-feel-20261229
           token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-node@v4
         with:
@@ -55,5 +55,5 @@ jobs:
             echo "demo3 build output is already current"
           else
             git commit -m "Build demo3 movement preview"
-            git push origin HEAD:demo3-ori-rorelse-20261229
+            git push origin HEAD:demo3-run-feel-20261229
           fi
