@@ -44,8 +44,8 @@ export default async ({ p, vila }) => {
   if (!heavy.charged || !heavy.warning.heavy || heavy.warning.color !== 'ffe27a' || heavy.warning.width < 1.6 || heavy.warning.charge < .9 || !heavy.fired || !heavy.heavy || heavy.speed > 5.5 || heavy.speed < 5.3 || heavy.scale < 1.4 || heavy.color !== 'ffd65a') throw new Error('Bossens tunga skuggkula saknade tydlig varning eller rätt hastighet/storlek');
 
   const finalPhase = await p.evaluate(() => {
-    const G = SPEL, B = G.bana.boss;
-    G.igen(); B.obero = 0; B.traff(); B.obero = 0; B.traff();
+    const G = SPEL; G.igen(); G.flytta(132); G.kor(.05); const B = G.bana.boss;
+    B.obero = 0; B.traff(); B.obero = 0; B.traff();
     G.kor(1 / 60);
     const auraOn = B.fasRing?.visible === true;
     let frames = 0;
