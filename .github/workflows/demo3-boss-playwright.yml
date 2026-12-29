@@ -54,3 +54,11 @@ jobs:
       - name: Test Drömmätaren attack and defeat sequence
         working-directory: demo3/test
         run: npm run test:boss
+      - name: Upload boss gameplay screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boss-shadow-volley-screenshot
+          path: demo3/test/artifacts/boss-shadow-volley.png
+          if-no-files-found: warn
+          retention-days: 7
