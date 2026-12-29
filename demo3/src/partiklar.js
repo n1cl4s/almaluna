@@ -19,8 +19,24 @@ export class Partiklar {
   // ringen ligger bakom flickorna, så att den aldrig lyser över dem
   ring(x, y, f = '#fff4b8', s = .5, vs = 4) { this.ny({ x, y, z: -.75, s, vs, k: 3, a: .75, T: .26, f }); }
   plask(x, y) { for (let i = 0; i < 34; i++) { const a = PI * (.15 + R() * .7), u = 3 + R() * 6; this.ny({ x: x + (R() - .5) * .6, y, z: .2 + R() * 1.2, vx: cos(a) * u * .7, vy: sin(a) * u, g: 17, s: .07 + R() * .13, k: 4, T: .8 + R() * .3, f: ['#8fe0ea', '#c8f4f7', '#5fc2d4'][i % 3] }); } this.ring(x, y + .1, '#d8fbff', .8, 7); }
-  // löv och pollen som alltid svävar runt kameran
-  omgivning(x, y, tm = {}) { /* få och i banans accentfärg: de ska märkas, inte synas */ const ac = tm.accent || '#f2c26a', lf = [ac], snö = tm.snö; for (let i = 0; i < (tm.tom ? 0 : tm.ren ? 7 /* bara löven */ : 17); i++) { const lov = i < 7; Object.assign(this.ny({ k: snö ? 0 : lov ? 2 : 0, f: lov ? lf[0] : ac, s: lov ? .13 + R() * .10 : snö ? .04 + R() * .04 : .035 + R() * .04, a: lov ? .57 : .42, T: 1 }), { evig: 1, lov, x: x + (R() - .5) * 26, y: y + R() * 10 - 2, z: -6 + R() * 9, p: R() * 9, vr: (R() - .5) * 4 }); } }
+  // Levande atmosfär: varje värld använder sin egen palett i stället för generiskt guldstoft.
+  // Löv, pollen och små ljusglimtar delar samma instansnät för låg GPU- och draw-call-kostnad.
+  omgivning(x, y, tm = {}) {
+    const palett = Array.isArray(tm.f) && tm.f.length ? tm.f : [tm.accent || '#f2c26a'];
+    const vitt = tm.pol || '#fff8df', snö = !!tm.snö;
+    const antal = tm.tom ? 0 : snö ? 42 : tm.ren ? 9 : 30;
+    for (let i = 0; i < antal; i++) {
+      const lov = !snö && i < 7, glimt = !snö && i >= 7 && i < 13;
+      const f = glimt ? vitt : palett[Math.floor(R() * palett.length)];
+      const k = snö ? 0 : lov ? 2 : glimt ? 1 : 0;
+      const s = snö ? .035 + R() * .035 : lov ? .12 + R() * .10 : glimt ? .055 + R() * .045 : .035 + R() * .055;
+      const a = snö ? .48 : lov ? .58 : glimt ? .68 : .46;
+      Object.assign(this.ny({ k, f, s, a, T: 1 }), {
+        evig: 1, lov, x: x + (R() - .5) * 26, y: y + R() * 10 - 2,
+        z: -6 + R() * 9, p: R() * 9, vr: (R() - .5) * 4
+      });
+    }
+  }
   uppdatera(dt, t, cx, cy) {
     const { a, c, s } = this; for (let i = 0; i < N; i++) { const p = this.l[i], j = i * 4; let al = 0; if (!p.evig && !(p.T && p.t < p.T)) { if (p.tom) continue; p.tom = true; } else p.tom = false; /* släckta partiklar nollas en gång och hoppas sedan över */
       if (p.evig) { const w = sin(t * .9 + p.p) * .5; p.x += (p.lov ? -1.5 - w : -.25 + w * .3) * dt; p.y += (p.lov ? -.62 + .75 * sin(t * 1.9 + p.p * 3) : .12 * sin(t + p.p)) * dt; p.rot += p.vr * dt * (.6 + .4 * sin(t * 2 + p.p)); if (p.x < cx - 13) p.x += 26; if (p.x > cx + 13) p.x -= 26; if (p.y < cy - 5) p.y += 11; if (p.y > cy + 6) p.y -= 11; al = this.inne ? 0 : p.a; s[i * 3 + 2] = .35 + .65 * Math.abs(sin(t * 2.6 + p.p)); }
