@@ -2,7 +2,7 @@ import path from 'path'; import { pathToFileURL } from 'url';
 // Regression: the boss test must open demo3/index.html from its test working directory.
 export default async ({ p, snap, vila }) => {
   const url = pathToFileURL(path.resolve('../index.html')).href;
-  await p.goto(url + '#drom');
+  await p.goto(url + '?test=boss#drom');
   // dev.js exposes a temporary window.SPEL before main.js finishes loading the actual game.
   // Wait for the real gameplay API and the Dream Eater boss before touching the player.
   await p.waitForFunction(() => typeof window.SPEL?.flytta === 'function' && window.SPEL?.bana?.boss && window.SPEL?.S, null, { timeout: 60000 });
