@@ -64,7 +64,7 @@ export default async ({ p, vila }) => {
     B.attack.skjutna = 3; B.attack.timer = 0; B.attack.laddar = 0; B.attack.aktiv = false;
     let frames = 0;
     while (!(B.attack.laddar > 0) && frames < 120) { G.kor(1 / 60); frames++; }
-    const warning = { special: B.attack.special, color: B.sikte.material.color.getHexString(), width: B.sikte.scale.x, charge: B.attack.laddar, lineY: B.sikte.position.y };
+    G.kor(1 / 60); const warning = { special: B.attack.special, color: B.sikte.material.color.getHexString(), width: B.sikte.scale.x, charge: B.attack.laddar, lineY: B.sikte.position.y };
     while (!B.attack.aktiv && frames < 180) { G.kor(1 / 60); frames++; }
     if (!B.attack.aktiv) return { fired: false, warning, frames };
     const shot = { special: B.attack.special, speed: +Math.hypot(B.attack.vx, B.attack.vy).toFixed(2), vy: B.attack.vy, y: B.projektil.position.y, color: B.projektil.children[0].material.color.getHexString() };
@@ -74,7 +74,7 @@ export default async ({ p, vila }) => {
       S.vx = 0; S.vy = 0; S.mark = false; S.p = null; S.dod = 0;
       G.kor(1 / 60); safeFrames++;
     }
-    return { fired: true, warning, shot, avoided: !B.attack.aktiv || Math.abs(S.vx) < .5 && Math.abs(S.vy) < .5, safeFrames, playerY: S.y };
+    return { fired: true, warning, shot, avoided: Math.abs(S.vx) < .5 && Math.abs(S.vy) < .5, safeFrames, playerY: S.y, playerVx: S.vx, playerVy: S.vy, projectileActive: B.attack.aktiv };
   });
   console.log('bossens_skuggvag', JSON.stringify(shadowWave));
   if (!shadowWave.fired || !shadowWave.warning.special || shadowWave.warning.color !== 'ff536b' || shadowWave.warning.width < 2.2 || shadowWave.warning.charge < .7 || !shadowWave.shot.special || shadowWave.shot.speed < 8.5 || shadowWave.shot.speed > 8.7 || Math.abs(shadowWave.shot.vy) > .01 || shadowWave.shot.color !== 'ff4b62' || !shadowWave.avoided) throw new Error('Bossens låga skuggvåg saknade varning, fart eller fungerande hopp-undvikande');
