@@ -38,6 +38,15 @@ jobs:
           node demo3/test/kor.mjs visual-polish
           mkdir -p demo3/test/artifacts/visual-polish/after
           cp demo3/test/artifacts/visual-polish/*.png demo3/test/artifacts/visual-polish/after/
+      - name: Publish built demo3 files on this development branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add demo3/index.html demo3/del/*.js
+          if ! git diff --cached --quiet; then
+            git commit -m "Build playable demo3 preview [skip ci]"
+            git push origin HEAD:${GITHUB_REF_NAME}
+          fi
       - name: Upload before and after screenshots
         if: always()
         uses: actions/upload-artifact@v4
