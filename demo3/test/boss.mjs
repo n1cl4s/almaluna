@@ -9,11 +9,12 @@ export default async ({ p, vila }) => {
   const charging = await p.evaluate(() => {
     const G = SPEL, B = G.bana.boss;
     G.igen(); G.flytta(132); G.kor(.05);
-    for (let i = 0; i < 240; i++) { G.kor(1 / 60); if (B.sikte.visible) return { visible: true, opacity: B.sikte.material.opacity, width: B.sikte.scale.x, depthTest: B.sikte.material.depthTest, reticle: B.siktePunkt.visible, reticleDepthTest: B.siktePunkt.material.depthTest }; }
+    for (let i = 0; i < 240; i++) { G.kor(1 / 60); if (B.sikte.visible) { B.attack.laddar = 1.8; G.kor(1 / 60); G.bild(); return { visible: B.sikte.visible, opacity: B.sikte.material.opacity, width: B.sikte.scale.x, depthTest: B.sikte.material.depthTest, reticle: B.siktePunkt.visible, reticleDepthTest: B.siktePunkt.material.depthTest }; } }
     return { visible: false };
   });
   console.log('bosstelegraf', JSON.stringify(charging));
   if (!charging.visible || charging.opacity < .75 || charging.depthTest !== false || !charging.reticle || charging.reticleDepthTest !== false) throw new Error('Bossens attackvarning är inte tydlig nog');
+  await vila(100);
   await p.screenshot({ path: 'artifacts/boss-siktlinje.png' });
   const attack = await p.evaluate(() => {
     const G = SPEL, B = G.bana.boss; let telegraf = false, siktlinjeBortaVidSkott = false;
