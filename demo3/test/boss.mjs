@@ -36,7 +36,7 @@ export default async ({ p, vila }) => {
       if (B.attack.skjutna > lastShots) { lastShots = B.attack.skjutna; G.flytta(lastShots % 2 ? 118 : 132); S.vx = 0; S.vy = 0; S.mark = true; S.dod = 0; }
     }
     if (!(B.attack.skjutna >= 2 && B.attack.laddar > 0)) return { charged: false, frames, shots: B.attack.skjutna };
-    const warning = { heavy: B.attack.tung, color: B.sikte.material.color.getHexString(), width: B.sikte.scale.x, charge: B.attack.laddar };
+    G.kor(1 / 60); const warning = { heavy: B.attack.tung, color: B.sikte.material.color.getHexString(), width: B.sikte.scale.x, charge: B.attack.laddar };
     while (!B.attack.aktiv && frames < 1020) { G.kor(1 / 60); frames++; }
     return { charged: true, frames, warning, fired: B.attack.aktiv, heavy: B.attack.tung, speed: +Math.hypot(B.attack.vx, B.attack.vy).toFixed(2), scale: B.projektil.scale.x, color: B.projektil.children[0].material.color.getHexString() };
   });
