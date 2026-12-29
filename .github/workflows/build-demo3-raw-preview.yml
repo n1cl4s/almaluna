@@ -1,0 +1,45 @@
+name: Build demo3 rawgithack preview
+on:
+  push:
+    branches:
+      - chatgpt/demo3-visuellt-molnriket-20261229
+    paths:
+      - 'demo3/src/**'
+      - 'demo3/package.json'
+      - 'demo3/package-lock.json'
+      - 'demo3/verktyg/**'
+permissions:
+  contents: write
+concurrency:
+  group: demo3-raw-preview
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: demo3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: chatgpt/demo3-visuellt-molnriket-20261229
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: demo3/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: Commit generated playable preview
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add demo3/index.html demo3/del
+          if git diff --cached --quiet; then
+            echo "No generated runtime changes"
+          else
+            git commit -m "Build demo3 raw preview"
+            git push
+          fi
