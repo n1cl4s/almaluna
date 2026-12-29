@@ -2,11 +2,12 @@
 import { ljud } from './ljud.js'; import { sikte, tidKvar, tyngd, kraft, STD } from './studsvag.js';
 const { abs, max, min, sign, atan, hypot, sin, PI, atan2, exp, sqrt } = Math, clamp = (v, a = 0, b = 1) => max(a, min(b, v));
 export const KAN = {
-  alma: { max: 7.7, acc: 53, hopp: 12.45, luft: 35, namn: 'Alma' },          // snabbast, kryper genom tunneln
-  luna: { max: 7.0, acc: 44, hopp: 12.75, luft: 30, namn: 'Luna', glid: 1 }, // hoppar högst, svävar när man håller in hopp
+  alma: { max: 7.7, acc: 53, hopp: 12.45, luft: 42, namn: 'Alma' },          // snabbast, kryper genom tunneln
+  luna: { max: 7.0, acc: 44, hopp: 12.75, luft: 38, namn: 'Luna', glid: 1 }, // hoppar högst, svävar när man håller in hopp
 };
 const SPRINT = .24; // så mycket snabbare blir hon
 const G = 29.5, KANTTID = .14, NIVA = .26;
+const MARKBROMS = [24, 38, 46], LUFTBROMS = 12, LUFTVAND = 1.6;
 const FART = 1.2; // så länge behåller man extra fart efter en rutschkana, en studs eller en gunga
 const MAGNET = 2.0, VILA = .9; // hur fort farten rättas mot nästa studs, och hur länge man får stå på marken innan kombon räknas in
 const ANSATS = 2.8; // meter att springa på innan kanten, efter ett fall
@@ -166,9 +167,9 @@ export class Spelare {
     if (djupt && b.skum && this.mark) this.skumsteg(dt, inp, vatten);
     else if (this.rutsch) { this.vx += (-lut * 21 + 3) * dt; this.vx = clamp(this.vx, 4.5, this.p.topp ? this.p.topp(this.x) : 12.5); this.dir = 1; }
     else {
-      const g0 = !this.mark && inp > 0 && this.sikte?.perfekt ? this.sikte : null, behov = g0 && g0.kvar > .08 && this.x < g0.mx ? (g0.mx - g0.kort - this.x) / g0.kvar : 99, mx = g0 ? behov < 90 ? clamp(behov * 1.03, 5.6, max(K.max, g0.fart)) /* farten anpassas mjukt över hela hoppet, så att en perfekt studs landar där den siktar i stället för allt längre fram */ : max(K.max, g0.fart) : (this.kryp ? 3.3 : K.max * (1 + SPRINT * (this.sprint || 0))) * (djupt ? .82 : simma ? .58 : vatten ? .74 : 1) * (this.mark ? 1 - .14 * lut * sign(this.vx) : 1), a = this.mark ? K.acc : K.luft;
+      const g0 = !this.mark && inp > 0 && this.sikte?.perfekt ? this.sikte : null, behov = g0 && g0.kvar > .08 && this.x < g0.mx ? (g0.mx - g0.kort - this.x) / g0.kvar : 99, mx = g0 ? behov < 90 ? clamp(behov * 1.03, 5.6, max(K.max, g0.fart)) /* farten anpassas mjukt över hela hoppet, så att en perfekt studs landar där den siktar i stället för allt längre fram */ : max(K.max, g0.fart) : (this.kryp ? 3.3 : K.max * (1 + SPRINT * (this.sprint || 0))) * (djupt ? .82 : simma ? .58 : vatten ? .74 : 1) * (this.mark ? 1 - .14 * lut * sign(this.vx) : 1), a = this.mark ? K.acc : K.luft * (inp && abs(this.vx) > 1.2 && sign(inp) !== sign(this.vx) ? LUFTVAND : 1);
       if (inp) { if (sign(inp) !== sign(this.vx) && abs(this.vx) > 2.6 && this.mark && !this.kryp) { if (this.broms <= 0) this.h.broms(this); this.broms = .12; this.vx += inp * a * 1.65 * dt; } else if (abs(this.vx) > mx && sign(this.vx) === sign(inp)) this.vx -= sign(this.vx) * min(abs(this.vx) - mx, (this.kryp ? 40 : this.fartT > 0 ? 3.5 : 7) * dt); else this.vx = clamp(this.vx + inp * a * dt, -max(mx, abs(this.vx)), max(mx, abs(this.vx))); if (!this.broms) this.dir = sign(inp); }
-      else { const br = (this.mark ? (abs(this.vx) > K.max ? 16 : abs(this.vx) > 3 ? 24 : 30) : 9) * dt; this.vx = abs(this.vx) <= br ? 0 : this.vx - sign(this.vx) * br; }
+      else { const br = (this.mark ? (abs(this.vx) > K.max ? MARKBROMS[0] : abs(this.vx) > 3 ? MARKBROMS[1] : MARKBROMS[2]) : LUFTBROMS) * dt; this.vx = abs(this.vx) <= br ? 0 : this.vx - sign(this.vx) * br; }
     }
     if (!this.mark && inp > 0 && this.sikte?.perfekt && this.sikte.kvar > .05 && this.x < this.sikte.mx - this.sikte.kort) this.vx += (clamp((this.sikte.mx - this.sikte.kort - this.x) / this.sikte.kvar, 3, this.sikte.u > 0 ? 9.2 : 12) - this.vx) * min(1, MAGNET * (1 - this.sikte.u * .7) * dt);
     // på banor med krav: den som själv hoppat får lite hjälp att landa på nästa studs, så att ett vanligt hopp inte flyger förbi. Den som bara håller åt höger får ingen
