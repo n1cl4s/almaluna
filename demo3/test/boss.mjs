@@ -46,11 +46,17 @@ export default async ({ p, vila }) => {
     if (!B.attack.aktiv) return { fired: false, frames };
     B.traff();
     const immediately = { hp: B.hp, invuln: B.obero, active: B.attack.aktiv, projectile: B.projektil.visible, aim: B.sikte.visible, ring: B.träffRing?.visible, ringOpacity: B.träffRing?.material.opacity };
-    G.kor(.45);
-    return { fired: true, frames, immediately, activeAfterWait: B.attack.aktiv, projectileAfterWait: B.projektil.visible, invulnAfterWait: B.obero, timerAfterWait: B.attack.timer };
+    G.bild();
+    return { fired: true, frames, immediately };
   });
-  console.log('bossstagger', JSON.stringify(stagger));
-  if (!stagger.fired || stagger.immediately.hp !== 2 || stagger.immediately.invuln <= 0 || stagger.immediately.active || stagger.immediately.projectile || stagger.immediately.aim || !stagger.immediately.ring || stagger.immediately.ringOpacity < .8 || stagger.activeAfterWait || stagger.projectileAfterWait || stagger.invulnAfterWait <= 0 || stagger.timerAfterWait < .85) throw new Error('Bossens attack avbröts inte under återhämtningsluckan efter en träff');
+  await p.screenshot({ path: 'artifacts/boss-traff.png' });
+  const recovery = await p.evaluate(() => {
+    const G = SPEL, B = G.bana.boss;
+    G.kor(.45);
+    return { active: B.attack.aktiv, projectile: B.projektil.visible, invuln: B.obero, timer: B.attack.timer, ringVisible: B.träffRing.visible, ringOpacity: B.träffRing.material.opacity };
+  });
+  console.log('bossstagger', JSON.stringify({ ...stagger, recovery }));
+  if (!stagger.fired || stagger.immediately.ring !== true || stagger.immediately.ringOpacity < .8 || stagger.immediately.hp !== 2 || stagger.immediately.invuln <= 0 || stagger.immediately.active || stagger.immediately.projectile || stagger.immediately.aim || recovery.active || recovery.projectile || recovery.invuln <= 0 || recovery.timer < .85 || recovery.ringVisible || recovery.ringOpacity > .02) throw new Error('Bossens attack avbröts inte eller träffresponsen återställdes inte korrekt');
 
   const hit = await p.evaluate(() => {
     const G = SPEL, S = G.S, B = G.bana.boss;
