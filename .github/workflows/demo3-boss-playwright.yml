@@ -6,6 +6,7 @@ on:
     branches:
       - chatgpt/boss-heavy-shadow-orb-20261229
       - chatgpt/boss-final-phase-20261229
+      - chatgpt/boss-shadow-wave-20261229
     paths:
       - "demo3/**"
       - ".github/workflows/demo3-boss-playwright.yml"
