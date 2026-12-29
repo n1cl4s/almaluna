@@ -17,9 +17,12 @@ function drömmätare(v, x, y, mål) {
   for (const q of [-1, 1]) B.klot(.11, '#fbf6ff', 0, laga(q * .22, -.45, 1.34), 1); for (const q of [-.34, -.12, .12, .34]) B.lagg(new T.ConeGeometry(.08, .2, 5), '#fbf6ff', 0, laga(q, -.6, 1.36, PI, 0, 0));
   const g = new T.Group(), m = new T.Mesh(B.geo(), v.sm); m.castShadow = true; m.receiveShadow = true; g.add(m);
   const gl = v.glöd(0, 0, 0, 2.4, '#ff8ae0'); gl.position.set(0, .25, 1.6); g.add(gl);
+  // Sista fasen får en egen pulserande aura så spelaren direkt ser att bossen blivit farligare.
+  const fasMat = new T.MeshBasicMaterial({ color: '#ff604d', transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false });
+  const fasRing = new T.Mesh(new T.TorusGeometry(2.05, .075, 8, 40), fasMat); fasRing.visible = false; v.scen.add(fasRing);
   g.position.set(x, y, .1); v.scen.add(g);
   const r0 = mål.ring.material, in0 = mål.g.children[1]; r0.emissiveIntensity = .04; r0.color.set('#6a6470'); in0.visible = false;
-  const bos = { x0: x, g, hp: 3, klar: false, vaken: 0, obero: 0, skada: 0 };
+  const bos = { x0: x, g, hp: 3, klar: false, vaken: 0, obero: 0, skada: 0, fasRing };
   // En tydlig bossattack: ögat laddar först upp en skuggkula. Spelaren hinner läsa attacken och hoppa undan.
   const kula = new T.Group(), km = new T.MeshBasicMaterial({ color: '#b66aff' }), ringM = new T.MeshBasicMaterial({ color: '#f0b5ff', transparent: true, opacity: .8 });
   const kroppKula = new T.Mesh(new T.SphereGeometry(.30, 18, 14), km); kula.add(kroppKula);
@@ -39,8 +42,8 @@ function drömmätare(v, x, y, mål) {
     bos.hp--; bos.obero = .8; bos.skada = 1; impactTid = .28; impactRing.position.set(g.position.x, g.position.y - .2, .72); impactRing.scale.setScalar(.35); impactMat.opacity = .95; impactRing.visible = true;
     // En lyckad studs avbryter en pågående attack och ger spelaren en kort, säker återhämtningslucka.
     attack.aktiv = false; attack.laddar = 0; attack.timer = .85; kula.visible = false; sikteLinje.visible = false;
-    if (bos.hp <= 0) { bos.klar = true; attack.aktiv = false; attack.laddar = 0; kula.visible = false; sikteLinje.visible = false; r0.emissiveIntensity = .45; r0.color.set('#ffd23f'); in0.visible = true; v.glöd(x, y, 1.6, 4.2, '#ffe27a'); } };
-  bos.ater = () => { impactTid = 0; impactRing.visible = false; impactMat.opacity = 0; g.visible = true; g.scale.setScalar(1); gl.scale.setScalar(1); g.position.set(x, v.mark(x) + 2.8, .1); r0.emissiveIntensity = .04; r0.color.set('#6a6470'); in0.visible = false; attack.timer = 1.35; attack.laddar = 0; attack.aktiv = false; attack.skjutna = 0; attack.tung = false; kula.scale.setScalar(1); km.color.set('#b66aff'); ringM.color.set('#f0b5ff'); sikteMat.color.set('#f0b5ff'); sikteLinje.visible = false; kula.visible = false; };
+    if (bos.hp <= 0) { bos.klar = true; fasRing.visible = false; fasMat.opacity = 0; attack.aktiv = false; attack.laddar = 0; kula.visible = false; sikteLinje.visible = false; r0.emissiveIntensity = .45; r0.color.set('#ffd23f'); in0.visible = true; v.glöd(x, y, 1.6, 4.2, '#ffe27a'); } };
+  bos.ater = () => { impactTid = 0; impactRing.visible = false; impactMat.opacity = 0; fasRing.visible = false; fasMat.opacity = 0; g.visible = true; g.scale.setScalar(1); gl.scale.setScalar(1); g.position.set(x, v.mark(x) + 2.8, .1); r0.emissiveIntensity = .04; r0.color.set('#6a6470'); in0.visible = false; attack.timer = 1.35; attack.laddar = 0; attack.aktiv = false; attack.skjutna = 0; attack.tung = false; kula.scale.setScalar(1); km.color.set('#b66aff'); ringM.color.set('#f0b5ff'); sikteMat.color.set('#f0b5ff'); sikteLinje.visible = false; kula.visible = false; };
   bos.steg = (dt, t, S, h) => {
     if (bos.klar || !bos.vaken || S.dod > 0) return;
     if (bos.obero > 0) { sikteLinje.visible = false; kula.visible = false; return; }
@@ -54,8 +57,8 @@ function drömmätare(v, x, y, mål) {
       if (attack.laddar <= 0) {
         sikteLinje.visible = false;
         const dx = S.x - g.position.x, dy = S.y + .9 - (g.position.y + .1), d = Math.max(.001, Math.hypot(dx, dy));
-        const fart = attack.tung ? 5.4 : bos.hp === 1 ? 9.2 : 7.2; attack.vx = dx / d * fart; attack.vy = dy / d * fart;
-        attack.aktiv = true; attack.liv = 3.4; attack.skjutna++; attack.timer = bos.hp === 1 ? 1.15 : 1.9; kula.scale.setScalar(attack.tung ? 1.45 : 1); km.color.set(attack.tung ? '#ffd65a' : '#b66aff'); ringM.color.set(attack.tung ? '#fff0a8' : '#f0b5ff'); kula.position.set(g.position.x, g.position.y + .15, .55);
+        const fart = attack.tung ? 5.4 : bos.hp === 1 ? 10 : 7.2; attack.vx = dx / d * fart; attack.vy = dy / d * fart;
+        attack.aktiv = true; attack.liv = 3.4; attack.skjutna++; attack.timer = bos.hp === 1 ? .82 : 1.9; kula.scale.setScalar(attack.tung ? 1.45 : 1); km.color.set(attack.tung ? '#ffd65a' : '#b66aff'); ringM.color.set(attack.tung ? '#fff0a8' : '#f0b5ff'); kula.position.set(g.position.x, g.position.y + .15, .55);
       }
     } else if (attack.aktiv) {
       sikteLinje.visible = false; kula.position.x += attack.vx * dt; kula.position.y += attack.vy * dt; attack.liv -= dt; ringKula.rotation.z += dt * 5;
@@ -65,7 +68,7 @@ function drömmätare(v, x, y, mål) {
       } else if (attack.liv <= 0 || Math.abs(kula.position.x - g.position.x) > 22) { attack.aktiv = false; kula.visible = false; }
     } else {
       sikteLinje.visible = false; attack.timer -= dt;
-      if (attack.timer <= 0) { attack.tung = (attack.skjutna + 1) % 3 === 0; attack.laddar = attack.tung ? .95 : bos.hp === 1 ? .48 : .72; km.color.set(attack.tung ? '#ffd65a' : '#b66aff'); ringM.color.set(attack.tung ? '#fff0a8' : '#f0b5ff'); sikteMat.color.set(attack.tung ? '#ffe27a' : '#f0b5ff'); gl.scale.setScalar(attack.tung ? 1.75 : 1.5); }
+      if (attack.timer <= 0) { attack.tung = (attack.skjutna + 1) % 3 === 0; attack.laddar = attack.tung ? .95 : bos.hp === 1 ? .38 : .72; km.color.set(attack.tung ? '#ffd65a' : '#b66aff'); ringM.color.set(attack.tung ? '#fff0a8' : '#f0b5ff'); sikteMat.color.set(attack.tung ? '#ffe27a' : '#f0b5ff'); gl.scale.setScalar(attack.tung ? 1.75 : 1.5); }
     }
     kula.visible = attack.aktiv;
     if (!attack.laddar && !attack.aktiv) gl.scale.setScalar(1);
@@ -74,8 +77,9 @@ function drömmätare(v, x, y, mål) {
     if (impactTid > 0) { impactTid = Math.max(0, impactTid - dt); const p = 1 - impactTid / .28; impactRing.scale.setScalar(.35 + p * 1.35); impactMat.opacity = .95 * (1 - p); if (impactTid <= 0) impactRing.visible = false; }
     if (bos.obero > 0) bos.obero -= dt; bos.skada = Math.max(0, bos.skada - dt * 3);
     if (bos.klar) { const s = Math.max(.001, g.scale.x - dt * 2.2); g.scale.setScalar(s); gl.scale.setScalar(s); g.position.y += dt * 2.4; if (s < .02) g.visible = false; return; }
-    const mx = Math.min(Math.max((v.KX ?? x) - .6, x - 3.2), x + 3.2), gx = g.position.x + Math.min(Math.max(mx - g.position.x, -1.15 * dt), 1.15 * dt), gy = v.mark(gx) + 2.8 + Math.sin(t * 1.7) * .9;
-    g.position.set(gx, gy, .1); g.rotation.z = Math.sin(t * 1.2) * .12; g.scale.setScalar(1 + bos.skada * .22 + .03 * Math.sin(t * 5));
+    const fas = bos.hp === 1, mx = Math.min(Math.max((v.KX ?? x) - .6, x - 3.2), x + 3.2), fart = fas ? 1.85 : 1.15, gx = g.position.x + Math.min(Math.max(mx - g.position.x, -fart * dt), fart * dt), gy = v.mark(gx) + 2.8 + Math.sin(t * (fas ? 2.7 : 1.7)) * (fas ? 1.15 : .9);
+    g.position.set(gx, gy, .1); g.rotation.z = Math.sin(t * (fas ? 2.1 : 1.2)) * (fas ? .2 : .12); g.scale.setScalar(1 + bos.skada * .22 + (fas ? .055 : .03) * Math.sin(t * (fas ? 10 : 5)));
+    fasRing.visible = fas; if (fas) { fasRing.position.set(g.position.x, g.position.y, .16); fasRing.rotation.z = t * .8; fasRing.scale.setScalar(1 + .07 * Math.sin(t * 9)); fasMat.opacity = .34 + .2 * (.5 + .5 * Math.sin(t * 11)); }
   });
   return bos;
 }
