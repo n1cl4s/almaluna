@@ -23,6 +23,33 @@ export function molnriket(scen) {
       vec3 g = mix(vec3(1., .55, .20), vec3(.96, .30, .30), smoothstep(.30, .50, y)); g = mix(g, vec3(.16, .20, .56), smoothstep(.46, .86, y)); vec2 s2 = (u - vec2(.60, .40)) * vec2(2.1, 1.); float r2 = length(s2), an = atan(s2.y, s2.x), str = .5 + .5 * sin(an * 14. + uT * .12) * sin(an * 9. - uT * .08); g += vec3(1., .60, .24) * exp(-r2 * 4.) * .9 + vec3(1., .80, .5) * str * exp(-r2 * 2.6) * .28; g = mix(g, vec3(1., .94, .74), smoothstep(.090, .084, r2)); g += vec3(.8, .9, 1.) * sj * .5 * smoothstep(.62, .85, y); c = mix(c, g, gry);
       c = mix(c, mix(vec3(.015, .018, .06), vec3(.06, .07, .17), smoothstep(.75, .3, y)), st * .90); gl_FragColor = vec4(c, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` }), himmel = new T.Mesh(new T.PlaneGeometry(130, 62), hm); himmel.renderOrder = 1.9; himmel.frustumCulled = false; scen.add(himmel);
   const lag = (t, { y, h, z, ljus, skugga, a = 1, ord, fas = 0, driv = 0, f }) => { const w = X1 - X0, m = new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, uniforms: { ...tid, st: hm.uniforms.st, dag: hm.uniforms.dag, gry: hm.uniforms.gry, uS: hm.uniforms.uS, t: { value: t }, A: { value: new T.Color(skugga) }, B: { value: new T.Color(ljus) }, pL: { value: new T.Vector4(+(w / (h * 2)).toFixed(3), +fas.toFixed(3), +driv.toFixed(5), +a.toFixed(2)) } /* så att alla lager delar program */ }, vertexShader: 'varying vec2 u; varying float sx; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); sx = gl_Position.x / gl_Position.w; }', fragmentShader: `varying vec2 u; varying float sx; uniform sampler2D t; uniform vec3 A, B; uniform vec4 pL; uniform float uT, st, dag, gry, uS; void main(){ vec4 q = texture2D(t, vec2(u.x * pL.x + pL.y + uT * pL.z, u.y)); if (q.a < .02) discard; float l = q.r; /* färgen är inte förmultiplicerad: delar man med alfa får varje boll en vit ring */ float so = 1. - smoothstep(-1.3, 1.5, sx); vec3 G = mix(vec3(.60, .25, .15), vec3(1.15, .47, .10), so); vec3 c = mix(A * vec3(.42, .52, .66), B * vec3(.50, .66, .95), smoothstep(.44, .72, l)); c = mix(c, G, smoothstep(.56, .84, l) * (.45 + .55 * so)); c += vec3(1., .58, .16) * smoothstep(.80, 1., l) * so * .45; float nv = .5 + .5 * sin(u.x * 60. + uT * .3) * sin(u.x * 23. - uT * .17); c += mix(vec3(.01, .20, .14), vec3(.01, .14, .16), nv) * smoothstep(.45, 1., l) * dag * .20; /* molnen vaknar i rosa, guld och turkos där de far fram. uS = framkanten på skärmen */ if (uS > -2.) { float hu = .5 + .5 * sin(u.x * 41. + sin(u.x * 17.) * 2. + u.y * 2.), fr = uS - sx + (l - .6) * .5 + .16 * sin(u.y * 11. + u.x * 90.), vk = smoothstep(-.10, .42, fr); vec3 Lj = mix(mix(vec3(1., .50, .62), vec3(1., .74, .36), smoothstep(.22, .50, hu)), vec3(.38, .84, .80), smoothstep(.62, .86, hu)), Sk = mix(mix(vec3(.52, .17, .42), vec3(.72, .28, .30), smoothstep(.22, .50, hu)), vec3(.14, .36, .56), smoothstep(.62, .86, hu)); c = mix(c, mix(Sk, Lj, smoothstep(.25, .95, l)), vk * .90); c += vec3(1., .80, .50) * exp(-pow(fr * 5. - .6, 2.)) * step(uS, 2.5) * .22 * smoothstep(.3, .9, l); } c = mix(c, mix(vec3(.022, .024, .075), vec3(.10, .11, .24), smoothstep(.25, .9, l)), st * .9); gl_FragColor = vec4(c, q.a * pL.w);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` }), o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set((X0 + X1) / 2, y + h / 2, z); o.renderOrder = ord; o.frustumCulled = false; scen.add(o); LAG.push([o, o.position.y, f]); };
+  // Vindsglitter: små ljuspartiklar långt bakom spelplanen som driver långsamt genom molnhavet. (demo3-visuell testgren)
+  // Egen slumptalssekvens så den visuella effekten inte ändrar banans befintliga placeringar.
+  const vgN = 190, vgPos = new Float32Array(vgN * 3), vgFas = new Float32Array(vgN), vgStorlek = new Float32Array(vgN), vgFarg = new Float32Array(vgN * 3);
+  let vgSeed = 731; const vgRand = () => (vgSeed = vgSeed * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < vgN; i++) {
+    vgPos[i * 3] = X0 + vgRand() * (X1 - X0);
+    vgPos[i * 3 + 1] = 7 + vgRand() * 25;
+    vgPos[i * 3 + 2] = -5.8 - vgRand() * 1.8;
+    vgFas[i] = vgRand() * 6.283;
+    vgStorlek[i] = 1.2 + vgRand() * 2.0;
+    const guld = vgRand() > .72;
+    vgFarg[i * 3] = guld ? 1 : .48;
+    vgFarg[i * 3 + 1] = guld ? .72 : .86;
+    vgFarg[i * 3 + 2] = guld ? .38 : 1;
+  }
+  const vgGeo = new T.BufferGeometry();
+  vgGeo.setAttribute('position', new T.BufferAttribute(vgPos, 3));
+  vgGeo.setAttribute('aFas', new T.BufferAttribute(vgFas, 1));
+  vgGeo.setAttribute('aStorlek', new T.BufferAttribute(vgStorlek, 1));
+  vgGeo.setAttribute('aFarg', new T.BufferAttribute(vgFarg, 3));
+  const vgMat = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false,
+    uniforms: { uT: { value: 0 } },
+    vertexShader: 'attribute float aFas, aStorlek; attribute vec3 aFarg; uniform float uT; varying float vBlink; varying vec3 vFarg; void main(){ vec3 p = position; p.y += sin(uT * .34 + aFas) * .16; p.x += sin(uT * .19 + aFas * 1.7) * .12; vBlink = .35 + .65 * (.5 + .5 * sin(uT * 1.35 + aFas)); vFarg = aFarg; vec4 mv = modelViewMatrix * vec4(p, 1.); gl_PointSize = aStorlek * (1.0 + vBlink * .55); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'varying float vBlink; varying vec3 vFarg; void main(){ float d = length(gl_PointCoord - .5); float a = (1. - smoothstep(.16, .5, d)) * vBlink * .48; gl_FragColor = vec4(vFarg * (1.15 + vBlink * .55), a); }'
+  });
+  const vindsglitter = new T.Points(vgGeo, vgMat); vindsglitter.frustumCulled = false; vindsglitter.renderOrder = 1.85; scen.add(vindsglitter);
+  v.rorliga.push(t => { vgMat.uniforms.uT.value = t; });
   const M1 = molntavla(3, 7, 1), M2 = molntavla(11, 9, .8), HAV = molntavla(21, 12, 1, 1);
   lag(M2, { y: -8, h: 46, z: -56, ljus: '#6a88b4', skugga: '#33507c', a: .8, ord: 2.0, driv: .0010, f: .97 }); lag(HAV, { y: -17, h: 30, z: -46, ljus: '#6c8ab8', skugga: '#2f4b78', ord: 2.05, driv: .0014, fas: .3, f: .90 }); lag(M1, { y: -7, h: 34, z: -32, ljus: '#7090c0', skugga: '#2a4672', a: .92, ord: 2.1, driv: .002, fas: .4, f: .86 }); lag(HAV, { y: -12.6, h: 22, z: -24, ljus: '#6c8cbc', skugga: '#25406c', ord: 2.15, driv: .003, fas: .7, f: .74 }); lag(M2, { y: -6, h: 22, z: -15, ljus: '#6a88b8', skugga: '#223c68', a: .55, ord: 2.2, driv: .004, fas: .2, f: .60 }); lag(HAV, { y: -7.6, h: 13, z: -9, ljus: '#7290c0', skugga: '#1f3860', ord: 2.25, driv: .005, fas: .1, f: .55 });
 
