@@ -1,7 +1,7 @@
 name: Demo3 whole-game visual polish
 on:
   push:
-    branches: [feat/whole-game-visual-polish-20261229]
+    branches: [feat/whole-game-visual-polish-20261229, feat/stronger-cinematic-contrast-20261229]
     paths:
       - 'demo3/src/**'
       - 'demo3/test/visual-polish.mjs'
