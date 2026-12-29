@@ -1,13 +1,17 @@
 import path from 'path'; import { pathToFileURL } from 'url';
-// Regression: öppna demo3/index.html från testets arbetskatalog och vänta på rätt SPEL-API.
+// Ladda Drömmarnas dal direkt via spelets riktiga sparade nivåval – inte kartans startskärm.
 export default async ({ p, snap, vila }) => {
   const url = pathToFileURL(path.resolve('../index.html')).href;
-  await p.goto(url + '#drom'); await p.reload();
-  await p.waitForFunction('window.SPEL && typeof window.SPEL.borja === "function"', null, { timeout: 60000 });
-  // Kartlägets SPEL-objekt ersätts när banan startar. Hämta därför inte en gammal referens.
-  await p.evaluate(() => { SPEL.hand = true; SPEL.borja(); });
+  await p.addInitScript(() => {
+    try {
+      localStorage.setItem('alma3d-bana', 'drom');
+      localStorage.setItem('alma3d-varld', 'drom');
+      sessionStorage.setItem('alma3d-direkt', '1');
+    } catch {}
+  });
+  await p.goto(url);
   await p.waitForFunction('window.SPEL && typeof window.SPEL.flytta === "function" && window.SPEL.bana?.boss', null, { timeout: 60000 });
-  await p.evaluate(() => { const G = SPEL; G.flytta(132); G.ned.h = 1; G.kor(.9); G.ned.h = 0; G.kor(.25); G.bild(); });
+  await p.evaluate(() => { const G = SPEL; G.hand = true; G.flytta(132); G.ned.h = 1; G.kor(.9); G.ned.h = 0; G.kor(.25); G.bild(); });
   await vila(300); await snap('b_boss1');
   const attack = await p.evaluate(() => { const G = SPEL, B = G.bana.boss; for (let i = 0; i < 45; i++) G.kor(.1); return { vaken: B.vaken, skott: B.attack?.skjutna ?? 0, laddar: B.attack?.laddar ?? 0 }; });
   console.log('bossattack', JSON.stringify(attack));
