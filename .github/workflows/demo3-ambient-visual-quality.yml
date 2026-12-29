@@ -34,6 +34,17 @@ jobs:
       - name: Test ambient visual system
         working-directory: demo3
         run: node test/partiklar-visuell.mjs
+      - name: Install Playwright browser
+        working-directory: demo3
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Browser smoke test on mobile viewport
+        working-directory: demo3
+        run: node test/mobil-visuell.mjs
+      - name: Browser movement smoke test
+        working-directory: demo3
+        run: BANA=skolgard,lysskog,molnriket node test/kor.mjs robot
       - name: Commit generated playable bundle
         run: |
           git config user.name "github-actions[bot]"
