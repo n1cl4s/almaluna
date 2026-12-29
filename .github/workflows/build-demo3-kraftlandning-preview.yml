@@ -1,0 +1,51 @@
+name: Build demo3 power-landing preview
+on:
+  push:
+    branches:
+      - demo3-kraftlandning-20261229
+    paths:
+      - 'demo3/src/**'
+      - 'demo3/test/**'
+      - 'demo3/package.json'
+      - 'demo3/package-lock.json'
+      - '.github/workflows/build-demo3-kraftlandning-preview.yml'
+permissions:
+  contents: write
+concurrency:
+  group: demo3-kraftlandning-preview
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: demo3
+    steps:
+      - name: Checkout the demo3 power-landing branch only
+        uses: actions/checkout@v4
+        with:
+          ref: demo3-kraftlandning-20261229
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: demo3/package-lock.json
+      - name: Install demo3 dependencies
+        run: npm ci
+      - name: Build demo3
+        run: npm run build
+      - name: Verify the demo3 build
+        run: node test/verifiera-bygge.mjs
+      - name: Commit generated demo3 preview files
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add demo3/index.html demo3/del
+          if git diff --cached --quiet; then
+            echo "demo3 build output is already current"
+          else
+            git commit -m "Build demo3 power-landing preview"
+            git push origin HEAD:demo3-kraftlandning-20261229
+          fi
