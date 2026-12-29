@@ -141,7 +141,7 @@ export const STANDARD = {
   lov: { pa: 1, mork: [.58, .62, .82], ljus: [1.17, 1.10, .98] }, // lövskuggor: bara ute under träd
   stral: { pa: 1, farg: [1, .70, .34], styrka: .42 },
   solHimmel: [-.45, .30, -.85], // var solen eller månen syns, sett från kameran. Strålarna kommer därifrån
-  grade: { skugga: [.92, .96, 1.06], ljus: [1.04, 1.02, .98], exp: 1.16, kurva: .22, gronTillRod: .10 },
+  grade: { skugga: [.84, .89, 1.00], ljus: [1.10, 1.06, 1.00], exp: 1.22, kurva: .46, gronTillRod: .10 },
   bloom: { troskel: .75, styrka: .055 },
   vinjett: { styrka: .34, farg: [0, 0, 0] },
   bak: { farg: [.2, .2, .2], styrka: 0 }, // mellantonen bakom flickorna, så att de syns mot bakgrunden. Sätts per bana i BAK
@@ -199,7 +199,7 @@ const FILM = {
   ljustrad: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.55, .85, 1], styrka: .10 }, bloom: { troskel: .75, styrka: .05 }, grade: { gronTillRod: 0 } }, djungel: { grade: { gronTillRod: 0 } },
 };
 // Starkare ljus: djupare och färgstarkare skuggor, varmare högdagrar, tydligare solstrålar och mer glöd, lika mycket på varje bana
-const starkare = f => { const G = { ...STANDARD.grade, ...f.grade }, B = { ...STANDARD.bloom, ...f.bloom }, V = { ...STANDARD.stral, ...f.stral }, W = { ...STANDARD.vinjett, ...f.vinjett }; return { ...f, grade: { ...G, skugga: G.skugga.map((v, i) => v * [.96, .98, 1.02][i]), ljus: G.ljus.map((v, i) => v * [1.03, 1.02, 1.0][i]), kurva: G.kurva + .04 }, bloom: { ...B, styrka: Math.max(.040, B.styrka * 1.45), troskel: B.troskel * .94 }, stral: { ...V, styrka: V.styrka * 1.5 }, vinjett: { ...W, styrka: W.styrka + .05 } }; };
+const starkare = f => { const G = { ...STANDARD.grade, ...f.grade }, B = { ...STANDARD.bloom, ...f.bloom }, V = { ...STANDARD.stral, ...f.stral }, W = { ...STANDARD.vinjett, ...f.vinjett }; return { ...f, grade: { ...G, skugga: G.skugga.map((v, i) => v * [.98, .99, 1.0][i]), ljus: G.ljus.map((v, i) => v * [1.02, 1.01, 1.0][i]), kurva: G.kurva + .02 }, bloom: { ...B, styrka: Math.max(.040, B.styrka * 1.45), troskel: B.troskel * .94 }, stral: { ...V, styrka: V.styrka * 1.5 }, vinjett: { ...W, styrka: W.styrka + .05 } }; };
 for (const id in FILM) { const t = TEMAN[id], f = TEMAN[id].film = starkare(FILM[id]); t.solI *= 1.16; t.fyllI *= .84; if (f.over?.solI) f.over = { ...f.over, solI: f.over.solI * 1.12 }; }
 
 // Mellantonen bakom flickorna (film.js): [färg], hur mycket, och hur stark ljuskanten på kläderna är. Banor som saknas syns de redan bra på
