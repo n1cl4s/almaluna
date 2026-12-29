@@ -27,5 +27,14 @@ jobs:
         run: npm install
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Build standalone game bundle
+        run: npm --prefix .. run build
       - name: Test Drömmätaren attack and defeat sequence
         run: npm run test:boss
+      - name: Upload boss screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: drommataren-playwright-screenshots
+          path: demo3/test/artifacts/*.png
+          if-no-files-found: ignore
