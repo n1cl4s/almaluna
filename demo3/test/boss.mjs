@@ -32,12 +32,16 @@ export default async ({ p, vila }) => {
     G.flytta(132);
     G.bild();
   });
-  await vila(250);
+  await vila(700);
   await snap('01-drommarnas-dal');
 
+  // Kör bild för bild tills projektilen faktiskt har avfyrats och är aktiv.
   const attack = await p.evaluate(() => {
     const G = SPEL, B = G.bana.boss;
-    for (let i = 0; i < 240; i++) G.kor(1 / 60);
+    for (let i = 0; i < 300; i++) {
+      G.kor(1 / 60);
+      if (B.attack?.skjutna > 0 && B.attack?.aktiv) break;
+    }
     G.bild();
     return {
       vaken: B.vaken,
@@ -45,29 +49,57 @@ export default async ({ p, vila }) => {
       laddar: B.attack?.laddar ?? 0,
       aktiv: B.attack?.aktiv ?? false,
       hp: B.hp,
-      spelareX: +G.S.x.toFixed(2)
+      spelareX: +G.S.x.toFixed(2),
+      projektilSyns: B.projektil?.visible ?? false
     };
   });
   console.log('bossattack', JSON.stringify(attack));
   await vila(200);
   await snap('02-skuggprojektil');
-  if (!attack.vaken || attack.skott < 1) throw new Error('Drömmätaren avfyrade ingen skuggkula');
+  if (!attack.vaken || attack.skott < 1 || !attack.aktiv || !attack.projektilSyns) {
+    throw new Error('Drömmätaren avfyrade ingen synlig skuggkula');
+  }
 
-  const defeat = await p.evaluate(() => {
+  // Flytta bort spelaren från den redan avfyrade kulan och låt den passera.
+  const dodge = await p.evaluate(() => {
     const G = SPEL, B = G.bana.boss;
-    const hpFore = B.hp;
-    B.obero = 0; B.traff();
-    B.obero = 0; B.traff();
-    B.obero = 0; B.traff();
+    G.flytta(118);
+    G.kor(1.8);
+    G.bild();
+    return {
+      projektilAktiv: B.attack.aktiv,
+      spelareX: +G.S.x.toFixed(2),
+      dod: G.S.dod,
+      hpBoss: B.hp
+    };
+  });
+  console.log('undvikande', JSON.stringify(dodge));
+  await vila(200);
+  await snap('03-undviken-skuggprojektil');
+  if (dodge.dod > 0 || dodge.hpBoss !== 3) throw new Error('Spelaren överlevde inte undanmanövern');
+
+  // Träffa bossen tre gånger via samma position-/kollisionsvillkor som spelet använder.
+  const defeat = await p.evaluate(() => {
+    const G = SPEL, S = G.S, B = G.bana.boss, hits = [];
+    for (let i = 0; i < 3 && !B.klar; i++) {
+      B.obero = 0;
+      const gx = B.g.position.x, gy = B.g.position.y;
+      G.flytta(gx, gy + 1.0);
+      S.vx = 0; S.vy = -6; S.mark = false; S.p = null; S.dod = 0;
+      G.kor(1 / 60);
+      hits.push({ hp: B.hp, klar: B.klar, spelareY: +S.y.toFixed(2), bossY: +B.g.position.y.toFixed(2) });
+    }
     G.kor(.25);
     G.bild();
-    return { hpFore, hpEfter: B.hp, klar: B.klar, syns: B.g.visible };
+    return { hits, hp: B.hp, klar: B.klar, syns: B.g.visible };
   });
   console.log('bossbesegrad', JSON.stringify(defeat));
   await vila(250);
-  await snap('03-boss-besegrad');
-  if (!defeat.klar || defeat.hpEfter > 0) throw new Error('Drömmätaren kunde inte besegras');
+  await snap('04-boss-besegrad');
+  if (!defeat.klar || defeat.hp > 0 || defeat.hits.length !== 3) {
+    throw new Error('Drömmätaren besegrades inte genom tre riktiga hoppträffar');
+  }
 
   console.log('Skärmbilder sparade i demo3/test/artifacts/');
-  return { bana: 'Drömmarnas dal', attack, defeat };
+  return { bana: 'Drömmarnas dal', attack, dodge, defeat };
 };
