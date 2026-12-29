@@ -30,13 +30,17 @@ function drömmätare(v, x, y, mål) {
   const sikteLinje = new T.Mesh(new T.CylinderGeometry(.035, .10, 1, 8), sikteMat);
   const upp = new T.Vector3(0, 1, 0), riktning = new T.Vector3();
   sikteLinje.visible = false; v.scen.add(sikteLinje); bos.sikte = sikteLinje;
+  // En gyllene stötvåg gör varje lyckad studs tydlig även på en liten mobilskärm.
+  const impactMat = new T.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: 0, depthWrite: false });
+  const impactRing = new T.Mesh(new T.TorusGeometry(1, .075, 8, 32), impactMat);
+  impactRing.visible = false; v.scen.add(impactRing); let impactTid = 0; bos.impactRing = impactRing;
   bos.traff = () => {
     if (bos.klar || bos.obero > 0) return;
-    bos.hp--; bos.obero = .8; bos.skada = 1;
+    bos.hp--; bos.obero = .8; bos.skada = 1; impactTid = .28; impactRing.position.set(g.position.x, g.position.y - .2, .72); impactRing.scale.setScalar(.35); impactMat.opacity = .95; impactRing.visible = true;
     // En lyckad studs avbryter en pågående attack och ger spelaren en kort, säker återhämtningslucka.
     attack.aktiv = false; attack.laddar = 0; attack.timer = .85; kula.visible = false; sikteLinje.visible = false;
     if (bos.hp <= 0) { bos.klar = true; attack.aktiv = false; attack.laddar = 0; kula.visible = false; sikteLinje.visible = false; r0.emissiveIntensity = .45; r0.color.set('#ffd23f'); in0.visible = true; v.glöd(x, y, 1.6, 4.2, '#ffe27a'); } };
-  bos.ater = () => { g.visible = true; g.scale.setScalar(1); gl.scale.setScalar(1); g.position.set(x, v.mark(x) + 2.8, .1); r0.emissiveIntensity = .04; r0.color.set('#6a6470'); in0.visible = false; attack.timer = 1.35; attack.laddar = 0; attack.aktiv = false; attack.skjutna = 0; kula.visible = false; sikteLinje.visible = false; };
+  bos.ater = () => { impactTid = 0; impactRing.visible = false; impactMat.opacity = 0; g.visible = true; g.scale.setScalar(1); gl.scale.setScalar(1); g.position.set(x, v.mark(x) + 2.8, .1); r0.emissiveIntensity = .04; r0.color.set('#6a6470'); in0.visible = false; attack.timer = 1.35; attack.laddar = 0; attack.aktiv = false; attack.skjutna = 0; kula.visible = false; sikteLinje.visible = false; };
   bos.steg = (dt, t, S, h) => {
     if (bos.klar || !bos.vaken || S.dod > 0) return;
     if (bos.obero > 0) { sikteLinje.visible = false; kula.visible = false; return; }
@@ -67,6 +71,7 @@ function drömmätare(v, x, y, mål) {
     if (!attack.laddar && !attack.aktiv) gl.scale.setScalar(1);
   };
   v.rorliga.push((t, dt) => {
+    if (impactTid > 0) { impactTid = Math.max(0, impactTid - dt); const p = 1 - impactTid / .28; impactRing.scale.setScalar(.35 + p * 1.35); impactMat.opacity = .95 * (1 - p); if (impactTid <= 0) impactRing.visible = false; }
     if (bos.obero > 0) bos.obero -= dt; bos.skada = Math.max(0, bos.skada - dt * 3);
     if (bos.klar) { const s = Math.max(.001, g.scale.x - dt * 2.2); g.scale.setScalar(s); gl.scale.setScalar(s); g.position.y += dt * 2.4; if (s < .02) g.visible = false; return; }
     const mx = Math.min(Math.max((v.KX ?? x) - .6, x - 3.2), x + 3.2), gx = g.position.x + Math.min(Math.max(mx - g.position.x, -1.15 * dt), 1.15 * dt), gy = v.mark(gx) + 2.8 + Math.sin(t * 1.7) * .9;
