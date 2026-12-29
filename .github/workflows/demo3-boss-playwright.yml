@@ -27,6 +27,8 @@ jobs:
         run: npm install
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Install game build dependencies
+        run: npm --prefix .. install
       - name: Build standalone game bundle
         run: npm --prefix .. run build
       - name: Test Drömmätaren attack and defeat sequence
