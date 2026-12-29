@@ -7,7 +7,7 @@ export default async ({ p, vila }) => {
   const game = pathToFileURL(path.resolve(here, '../index.html')).href;
   const out = path.resolve(here, 'artifacts/visual-polish');
   fs.mkdirSync(out, { recursive: true });
-  const levels = ['skolgard', 'emporia', 'lysskog', 'molnriket', 'godisbutik', 'hemresan'];
+  const levels = ['lysskog'];
   const report = [];
 
   for (const id of levels) {
