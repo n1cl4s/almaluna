@@ -1,0 +1,34 @@
+name: Demo3 whole-game visual polish
+on:
+  push:
+    branches: [feat/whole-game-visual-polish-20261229]
+    paths:
+      - 'demo3/src/**'
+      - 'demo3/test/visual-polish.mjs'
+      - 'demo3/verktyg/**'
+      - 'demo3/index.html'
+      - '.github/workflows/demo3-visual-polish.yml'
+  workflow_dispatch:
+jobs:
+  visual-audit:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.55.0-noble
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install game build dependencies
+        run: npm install
+      - name: Build standalone game bundle
+        run: npm run build
+      - name: Install Playwright test dependency
+        run: npm --prefix demo3/test install --no-save playwright@1.55.0
+      - name: Capture representative levels
+        working-directory: demo3
+        run: node test/kor.mjs visual-polish
+      - name: Upload visual comparison captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alma-luna-whole-game-visual-polish
+          path: demo3/test/artifacts/visual-polish/*.png
+          if-no-files-found: ignore
