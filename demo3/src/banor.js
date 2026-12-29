@@ -21,21 +21,21 @@ function drömmätare(v, x, y, mål) {
   const r0 = mål.ring.material, in0 = mål.g.children[1]; r0.emissiveIntensity = .04; r0.color.set('#6a6470'); in0.visible = false;
   const bos = { x0: x, g, hp: 3, klar: false, vaken: 0, obero: 0, skada: 0, träffKick: 0 };
   // En tydlig, expanderande träffring gör varje lyckad studs lätt att läsa även på liten skärm.
-  const träffRing = new T.Mesh(new T.TorusGeometry(.92, .075, 8, 36), new T.MeshBasicMaterial({ color: '#fff1ff', transparent: true, opacity: 0, depthWrite: false }));
-  träffRing.position.set(0, .22, 1.92); träffRing.visible = false; g.add(träffRing); bos.träffRing = träffRing;
+  const träffRing = new T.Mesh(new T.TorusGeometry(1.15, .09, 8, 40), new T.MeshBasicMaterial({ color: '#fff1ff', transparent: true, opacity: 0, depthWrite: false, depthTest: false }));
+  träffRing.position.set(0, .22, 2.08); träffRing.visible = false; g.add(träffRing); bos.träffRing = träffRing;
   // En tydlig bossattack: ögat laddar först upp en skuggkula. Spelaren hinner läsa attacken och hoppa undan.
   const kula = new T.Group(), km = new T.MeshBasicMaterial({ color: '#b66aff' }), ringM = new T.MeshBasicMaterial({ color: '#f0b5ff', transparent: true, opacity: .8 });
   const kroppKula = new T.Mesh(new T.SphereGeometry(.30, 18, 14), km); kula.add(kroppKula);
   const ringKula = new T.Mesh(new T.TorusGeometry(.43, .035, 8, 24), ringM); kula.add(ringKula); v.scen.add(kula); kula.visible = false;
   const attack = { timer: 1.35, laddar: 0, aktiv: false, vx: 0, vy: 0, liv: 0, skjutna: 0 }; bos.attack = attack; bos.projektil = kula;
   // En synlig siktlinje visar vart skuggkulan riktas under laddningen – spelaren kan hinna byta position.
-  const sikteMat = new T.MeshBasicMaterial({ color: '#f0b5ff', transparent: true, opacity: .24, depthWrite: false });
+  const sikteMat = new T.MeshBasicMaterial({ color: '#f0b5ff', transparent: true, opacity: .24, depthWrite: false, depthTest: false });
   const sikteLinje = new T.Mesh(new T.CylinderGeometry(.06, .15, 1, 10), sikteMat);
   const upp = new T.Vector3(0, 1, 0), riktning = new T.Vector3();
   sikteLinje.visible = false; v.scen.add(sikteLinje); bos.sikte = sikteLinje;
   bos.traff = () => {
     if (bos.klar || bos.obero > 0) return;
-    bos.hp--; bos.obero = .8; bos.skada = 1; bos.träffKick = 1; träffRing.visible = true; träffRing.scale.setScalar(.42); träffRing.material.opacity = .95;
+    bos.hp--; bos.obero = .8; bos.skada = 1; bos.träffKick = 1; träffRing.visible = true; träffRing.scale.setScalar(.72); träffRing.material.opacity = .95;
     // En lyckad studs avbryter en pågående attack och ger spelaren en kort, säker återhämtningslucka.
     attack.aktiv = false; attack.laddar = 0; attack.timer = .85; kula.visible = false; sikteLinje.visible = false;
     if (bos.hp <= 0) { bos.klar = true; attack.aktiv = false; attack.laddar = 0; kula.visible = false; sikteLinje.visible = false; r0.emissiveIntensity = .45; r0.color.set('#ffd23f'); in0.visible = true; v.glöd(x, y, 1.6, 4.2, '#ffe27a'); } };
@@ -71,7 +71,7 @@ function drömmätare(v, x, y, mål) {
   };
   v.rorliga.push((t, dt) => {
     if (bos.obero > 0) bos.obero -= dt; bos.skada = Math.max(0, bos.skada - dt * 3);
-    bos.träffKick = Math.max(0, bos.träffKick - dt * 2.8); träffRing.scale.setScalar(.42 + (1 - bos.träffKick) * 1.35); träffRing.material.opacity = .95 * bos.träffKick; träffRing.visible = bos.träffKick > .015;
+    bos.träffKick = Math.max(0, bos.träffKick - dt * 2.8); träffRing.scale.setScalar(.72 + (1 - bos.träffKick) * 1.35); träffRing.material.opacity = .95 * bos.träffKick; träffRing.visible = bos.träffKick > .015;
     if (bos.klar) { const s = Math.max(.001, g.scale.x - dt * 2.2); g.scale.setScalar(s); gl.scale.setScalar(s); g.position.y += dt * 2.4; if (s < .02) g.visible = false; return; }
     const mx = Math.min(Math.max((v.KX ?? x) - .6, x - 3.2), x + 3.2), gx = g.position.x + Math.min(Math.max(mx - g.position.x, -1.15 * dt), 1.15 * dt), gy = v.mark(gx) + 2.8 + Math.sin(t * 1.7) * .9;
     g.position.set(gx, gy, .1); g.rotation.z = Math.sin(t * 1.2) * .12 - bos.träffKick * .18; g.scale.setScalar(1 + bos.skada * .22 + .03 * Math.sin(t * 5));
