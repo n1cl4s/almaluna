@@ -27,6 +27,22 @@ export default async ({ p, vila }) => {
   console.log('projektilundviken', JSON.stringify(dodge));
   if (!dodge.fired || dodge.hpAfter !== dodge.hpBefore || Math.abs(dodge.vx) > .5 || Math.abs(dodge.vy) > .5) throw new Error('Spelaren kunde inte undvika en avfyrad skuggkula');
 
+  const heavy = await p.evaluate(() => {
+    const G = SPEL, S = G.S, B = G.bana.boss;
+    G.igen(); G.flytta(132); G.kor(.05);
+    let frames = 0, lastShots = 0;
+    while (!(B.attack.skjutna >= 2 && B.attack.laddar > 0) && frames < 900) {
+      G.kor(1 / 60); frames++;
+      if (B.attack.skjutna > lastShots) { lastShots = B.attack.skjutna; G.flytta(lastShots % 2 ? 118 : 132); S.vx = 0; S.vy = 0; S.mark = true; S.dod = 0; }
+    }
+    if (!(B.attack.skjutna >= 2 && B.attack.laddar > 0)) return { charged: false, frames, shots: B.attack.skjutna };
+    const warning = { heavy: B.attack.tung, color: B.sikte.material.color.getHexString(), width: B.sikte.scale.x, charge: B.attack.laddar };
+    while (!B.attack.aktiv && frames < 1020) { G.kor(1 / 60); frames++; }
+    return { charged: true, frames, warning, fired: B.attack.aktiv, heavy: B.attack.tung, speed: +Math.hypot(B.attack.vx, B.attack.vy).toFixed(2), scale: B.projektil.scale.x, color: B.projektil.children[0].material.color.getHexString() };
+  });
+  console.log('tung_skuggkula', JSON.stringify(heavy));
+  if (!heavy.charged || !heavy.warning.heavy || heavy.warning.color !== 'ffe27a' || heavy.warning.width < 1.6 || heavy.warning.charge < .9 || !heavy.fired || !heavy.heavy || heavy.speed > 5.5 || heavy.speed < 5.3 || heavy.scale < 1.4 || heavy.color !== 'ffd65a') throw new Error('Bossens tunga skuggkula saknade tydlig varning eller rätt hastighet/storlek');
+
   const stagger = await p.evaluate(() => {
     const G = SPEL, B = G.bana.boss;
     G.igen(); G.flytta(132); G.kor(.05);
