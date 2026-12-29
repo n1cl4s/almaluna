@@ -24,7 +24,7 @@ export function dimdjungel(scen) {
   SKOG(-46, .085, 'vec3(.10, .33, .34)', 'vec3(.20, .46, .40)', 'vec3(.42, .56, .44)', 3, 0); SKOG(-30, .125, 'vec3(.035, .19, .23)', 'vec3(.08, .30, .28)', 'vec3(.20, .42, .38)', 17, 1); SKOG(-18, .19, 'vec3(.010, .075, .12)', 'vec3(.03, .15, .16)', 'vec3(.09, .27, .27)', 41, 2);
 
   let fr = -16; for (const [a, c] of LUFT) { Q.fast(fr, a); fr = c; } Q.fast(fr, SLUT + 26);
-  /* mörka blad längs underkanten: förgrunden är mörk och spelytan ljus */ { const D = []; let a0 = -30; for (const [a, c] of LUFT) { D.push([a0, a - .8]); a0 = c + .8; } D.push([a0, SLUT + 26]); ram(scen, { delar: D, f: x => v.mark(x), mork: '#04140f', kant: '#2f6a48', z: 2.9, ner: .75 }); }
+  /* mörka blad längs underkanten: sänk förgrundsremsan under spelplanet så att den inte skymmer banan */ { const D = []; let a0 = -30; for (const [a, c] of LUFT) { D.push([a0, a - .8]); a0 = c + .8; } D.push([a0, SLUT + 26]); ram(scen, { delar: D, f: x => v.mark(x), mork: '#04140f', kant: '#2f6a48', z: 2.9, ner: .75 }); }
   // dimhavet: tät dimma som böljar och lyser svagt inifrån. Den bär en tillbaka upp
   Q.natten(`void main(){ vec2 q = w.xz * .22; float n = fbm(q + vec2(uT * .05, 0.)), m = fbm(q * 2.1 + n * 1.5 - vec2(uT * .04, uT * .02)); vec3 c = mix(vec3(.04, .20, .25), vec3(.30, .60, .54), smoothstep(.25, .8, n * .5 + m * .6)); c += vec3(1., .74, .36) * smoothstep(.62, .85, fbm(q * .6 + 4.)) * .25; gl_FragColor = vec4(c * .85, 1.);${UT}}`);
 
