@@ -2,12 +2,12 @@
 import { ljud } from './ljud.js'; import { sikte, tidKvar, tyngd, kraft, STD } from './studsvag.js';
 const { abs, max, min, sign, atan, hypot, sin, PI, atan2, exp, sqrt } = Math, clamp = (v, a = 0, b = 1) => max(a, min(b, v));
 export const KAN = {
-  alma: { max: 7.7, acc: 53, hopp: 12.45, luft: 42, namn: 'Alma' },          // snabbast, kryper genom tunneln
-  luna: { max: 7.0, acc: 44, hopp: 12.75, luft: 38, namn: 'Luna', glid: 1 }, // hoppar högst, svävar när man håller in hopp
+  alma: { max: 7.7, acc: 58, hopp: 12.45, luft: 47, namn: 'Alma' },          // snabbast, kryper genom tunneln
+  luna: { max: 7.0, acc: 49, hopp: 12.75, luft: 43, namn: 'Luna', glid: 1 }, // hoppar högst, svävar när man håller in hopp
 };
 const SPRINT = .24; // så mycket snabbare blir hon
 const G = 29.5, KANTTID = .14, NIVA = .26;
-const MARKBROMS = [24, 38, 46], LUFTBROMS = 12, LUFTVAND = 1.6;
+const MARKBROMS = [27, 42, 50], LUFTBROMS = 14, LUFTVAND = 1.75; // snabbare grepp vid riktningsbyte och när styrningen släpps
 const FART = 1.2; // så länge behåller man extra fart efter en rutschkana, en studs eller en gunga
 const MAGNET = 2.0, VILA = .9; // hur fort farten rättas mot nästa studs, och hur länge man får stå på marken innan kombon räknas in
 const ANSATS = 2.8; // meter att springa på innan kanten, efter ett fall
