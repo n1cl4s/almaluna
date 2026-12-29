@@ -1,0 +1,45 @@
+name: Demo3 ambient visual quality
+on:
+  push:
+    branches:
+      - feat/ambient-visual-quality-20261229
+    paths:
+      - 'demo3/src/partiklar.js'
+      - 'demo3/test/partiklar-visuell.mjs'
+      - 'demo3/verktyg/**'
+      - 'demo3/package.json'
+      - 'demo3/package-lock.json'
+      - '.github/workflows/demo3-ambient-visual-quality.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: demo3/package-lock.json
+      - name: Install dependencies
+        working-directory: demo3
+        run: npm ci
+      - name: Build playable demo
+        working-directory: demo3
+        run: npm run build
+      - name: Test ambient visual system
+        working-directory: demo3
+        run: node test/partiklar-visuell.mjs
+      - name: Commit generated playable bundle
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet -- demo3/index.html; then
+            git add demo3/index.html
+            git commit -m "Build demo3 visual quality preview"
+            git push origin HEAD:${{ github.ref_name }}
+          fi
