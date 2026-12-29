@@ -129,7 +129,7 @@ export class Flicka {
     else if (s.hang) { m = hanga(this.A, s.arm || 0, s.hang === 'ring', this.t); yaw = 1.05; snabb = 20; }
     else if (s.rutsch) { m = s.grensle ? grensla(this.leg, this.t, this.A ? 0 : 2) : s.aker ? aka(this.leg, this.t, this.A ? 0 : 2) : sitta(this.leg); yaw = s.grensle ? 1.36 : s.aker ? 1.02 : 1.15; snabb = 12; }
     else if (s.glid) { m = glida(this.t); yaw = .95; }
-    else if (!s.mark) { m = luft(A, s.vy, n, this.tidLuft); yaw = 1; snabb = this.tidHopp < .16 ? 26 : 11; }
+    else if (!s.mark) { m = luft(A, s.vy, n, this.tidLuft, s.vx); yaw = 1; snabb = this.tidHopp < .16 ? 26 : 11; }
     else if (s.broms) { m = BROMSA; yaw = 1.15; snabb = 24; this.ph = .1; }
     else if (this.skridskor && n > .06) { const g = ss(.1, .9, n); this.ph += dt * mix(.75, 1.25, g); m = skrida(A, this.ph, g); if (n < .24) { const v = vila(A, this.t), u = ss(.06, .24, n); for (let i = 0; i < N; i++) m[i] = mix(v[i], m[i], u); } yaw = mix(.85, 1.12, g); snabb = 15; } // skridskor: banan sätter skridskor på flickan när hon står på is
     else if (n > .04) { const g = ss(.1, .95, n); if (this.tidLand <= dt * 1.5 && n > .45) this.ph = Math.round(this.ph * 2) / 2; /* landar i farten: foten som sätts i är redan nästa steg */ const full = ss(.55, 1, n), okar = s.vx - this.fvx, a = dt > 0 ? okar / dt : 0; this.ph += dt * (fart + (s.yta === 'is' && a > 1.5 ? 3.2 : 0) /* på is snurrar fötterna innan de får fäste */) / mix(mix(1.5, A ? 2.75 : 3.15, g), this.leg * 4.22 * (1 + (KLIV(A) - 1) * full), ss(.35, .85, g)); /* 4,22 = fotens väg i marken genom STOD i poser.js */ m = stil(A, spring(A, this.ph, g), this.ph, full, clamp((fart / s.max - 1) / .22));
