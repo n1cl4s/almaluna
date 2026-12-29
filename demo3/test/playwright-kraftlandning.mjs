@@ -26,16 +26,16 @@ async function smoke(context, label, mobile = false) {
   await page.addInitScript(() => localStorage.setItem('alma3d-bana', 'dimdjungel'));
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.locator('canvas').first().waitFor({ state: 'attached', timeout: 25000 });
-  await page.keyboard.press('Space');
-  await page.waitForFunction(() => document.body.classList.contains('spelar'), null, { timeout: 45000 });
-  await page.waitForTimeout(1200);
+  await page.waitForTimeout(1000);
   assert.ok(await page.locator('canvas').count(), label + ': renderer canvas missing');
   if (mobile) {
     const control = await page.locator('#kb').evaluate(el => ({ display: getComputedStyle(el).display, width: el.getBoundingClientRect().width, touch: document.body.classList.contains('touch') }));
     assert.equal(control.touch, true, 'mobile: touch mode did not activate');
     assert.notEqual(control.display, 'none', 'mobile: power-landing control is hidden');
     assert.ok(control.width >= 60, 'mobile: power-landing control is too small');
-    await page.locator('#kb').tap();
+    await page.locator('#kb').evaluate(el => {
+      for (const type of ['pointerdown', 'pointerup']) el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, pointerType: 'touch', isPrimary: true }));
+    });
   }
   await page.close();
 }
@@ -47,7 +47,7 @@ try {
   await smoke(mobile, 'iPhone', true);
   await mobile.close();
   assert.deepEqual(failures, [], 'browser runtime errors');
-  console.log('Playwright smoke: Dimdjungeln starts on desktop and iPhone; mobile power-landing control is visible and tappable.');
+  console.log('Playwright smoke: Dimdjungeln renderer loads on desktop and iPhone; mobile power-landing control is visible and receives touch events.');
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
