@@ -71,10 +71,10 @@ function drömmätare(v, x, y, mål) {
   };
   v.rorliga.push((t, dt) => {
     if (bos.obero > 0) bos.obero -= dt; bos.skada = Math.max(0, bos.skada - dt * 3);
+    bos.träffKick = Math.max(0, bos.träffKick - dt * 2.8); träffRing.scale.setScalar(.42 + (1 - bos.träffKick) * 1.35); träffRing.material.opacity = .95 * bos.träffKick; träffRing.visible = bos.träffKick > .015;
     if (bos.klar) { const s = Math.max(.001, g.scale.x - dt * 2.2); g.scale.setScalar(s); gl.scale.setScalar(s); g.position.y += dt * 2.4; if (s < .02) g.visible = false; return; }
     const mx = Math.min(Math.max((v.KX ?? x) - .6, x - 3.2), x + 3.2), gx = g.position.x + Math.min(Math.max(mx - g.position.x, -1.15 * dt), 1.15 * dt), gy = v.mark(gx) + 2.8 + Math.sin(t * 1.7) * .9;
     g.position.set(gx, gy, .1); g.rotation.z = Math.sin(t * 1.2) * .12 - bos.träffKick * .18; g.scale.setScalar(1 + bos.skada * .22 + .03 * Math.sin(t * 5));
-    bos.träffKick = Math.max(0, bos.träffKick - dt * 2.8); träffRing.scale.setScalar(.42 + (1 - bos.träffKick) * 1.35); träffRing.material.opacity = .95 * bos.träffKick; träffRing.visible = bos.träffKick > .015;
   });
   return bos;
 }
