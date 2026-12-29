@@ -66,7 +66,7 @@ function drömmätare(v, x, y, mål) {
   bos.ater = () => { impactTid = 0; impactRing.visible = false; impactMat.opacity = 0; deathRing.visible = false; deathRingMat.opacity = 0; deathBits.forEach(({ mesh }) => { mesh.visible = false; mesh.material.opacity = 1; }); bos.segerTid = 0; bos.segerKlar = false; deathMat.opacity = 1; fasRing.visible = false; fasMat.opacity = 0; g.visible = true; g.rotation.z = 0; g.scale.setScalar(1); gl.scale.setScalar(1); g.position.set(x, v.mark(x) + 2.8, .1); r0.emissiveIntensity = .04; r0.color.set('#6a6470'); in0.visible = false; attack.timer = 1.35; attack.laddar = 0; attack.aktiv = false; attack.skjutna = 0; attack.tung = false; attack.special = false; attack.salva = false; attack.skott.length = 0; kulor.forEach(q => { q.scale.setScalar(1); q.visible = false; }); km.color.set('#b66aff'); ringM.color.set('#f0b5ff'); sikteMat.color.set('#f0b5ff'); sikteLinje.visible = false; };
   bos.steg = (dt, t, S, h) => {
     if (bos.klar || !bos.vaken || S.dod > 0) return;
-    if (bos.obero > 0) { sikteLinje.visible = false; kula.visible = false; return; }
+    if (bos.obero > 0) { sikteLinje.visible = false; doljKulor(); return; }
     if (attack.laddar > 0) {
       attack.laddar -= dt; gl.scale.setScalar(1.15 + .35 * Math.sin(t * 24));
       const dx = S.x - g.position.x, dy = S.y + .9 - (g.position.y + .1), d = Math.max(.001, Math.hypot(dx, dy));
