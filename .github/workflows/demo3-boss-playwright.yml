@@ -12,6 +12,7 @@ on:
 jobs:
   boss-browser-test:
     runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.55.0-noble
     timeout-minutes: 10
     defaults:
       run:
@@ -25,8 +26,6 @@ jobs:
           node-version: 22
       - name: Install Playwright test dependency
         run: npm install
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
       - name: Install game build dependencies
         run: npm --prefix .. install
       - name: Build standalone game bundle
