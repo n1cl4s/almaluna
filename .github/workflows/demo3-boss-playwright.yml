@@ -1,4 +1,5 @@
 name: demo3 Drömmätaren boss Playwright test
+# Regression workflow for the demo3 boss attack patterns.
 
 on:
   push:
