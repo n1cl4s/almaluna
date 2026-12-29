@@ -22,7 +22,6 @@ export function verkligheten(scen) {
   }
   for(let i=0;i<13;i++){const x=10+i*9; B.ror(.12,.1,8,i%2?'#284c4c':'#34445c',1,laga(x,4,-13),8);}
   const mesh=new T.Mesh(B.geo(),v.sm); mesh.castShadow=true; scen.add(mesh);
-  const golv={f:'#91aeb2',f2:'#344b62',mt:3};
   Q.fast(-4,24,0); Q.fast(31,54,0); Q.fast(62,88,0); Q.fast(96,SLUT+8,0);
   // Tre minnesrum. Varje rum har en tydlig hoppsekvens och ett tryggt checkpointgolv.
   for(const [x,y,c] of [[13,2.4,'#7ad8c8'],[19,4.2,'#ffd08a'],[37,2.8,'#ff9a82'],[44,5.0,'#8ad8ff'],[69,2.6,'#a8e8a8'],[76,4.5,'#c8a0ff'],[103,2.8,'#ffd08a'],[111,4.8,'#8ae8df']]){
@@ -31,6 +30,7 @@ export function verkligheten(scen) {
   for(const x of [8,17,35,43,68,77,102,112]) lampa(x,7,-4,.18,'#8ae8df',x*.07);
   stjarnor('MINNE',[0,2,4,6,7]);
   const mål=v.port(SLUT-3,0,'#ffd23a','#8ae8df');
-  const U = klar();\n  Q.lampor();\n  return U;
+  const U = klar();
+  Q.lampor();
   return U;
 }
