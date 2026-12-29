@@ -40,7 +40,7 @@ export const sakMaterial = ({ kaustik = 0 } = {}) => { const m = new T.MeshStand
       else if (k == 9) { float v = sin(u.x * 30.), q = clamp(1. - fwidth(u.x) * 12., 0., 1.); c *= .95 + .13 * v * q; c *= .95 + .09 * fbm(u * vec2(.8, .3) + sd * 9.); ru = .55; }
       else { c *= .94 + .12 * fbm(u * 2.4 + sd * 9.); }
       diffuseColor.rgb = mustig(c);`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(ru + (brus(u * vec2(18., 11.) + sd * 23.) - .5) * .08, .12, .98);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += ljus;' + KAUSTIK(kaustik)).replace('#include <lights_fragment_end>', KANT); if (kaustik) { Object.assign(s.uniforms, tid); s.fragmentShader = 'uniform float uT;\n' + LJUSNAT + s.fragmentShader; }
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(ru + (brus(u * vec2(18., 11.) + sd * 23.) - .5) * .14, .12, .98);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += ljus;' + KAUSTIK(kaustik)).replace('#include <lights_fragment_end>', KANT); if (kaustik) { Object.assign(s.uniforms, tid); s.fragmentShader = 'uniform float uT;\n' + LJUSNAT + s.fragmentShader; }
   }; return medKant(m, kaustik ? 'k' + kaustik : ''); };
 
 const M4 = new T.Matrix4(), EU = new T.Euler(), QU = new T.Quaternion(), C = new T.Color();
