@@ -87,3 +87,68 @@ En ny, avgränsad gren som innehåller:
 5. Tester för att kontrollera att vanlig banstart, omstart, mobil och befintlig världskarta fortfarande fungerar.
 
 Avgränsning: endast demo3. Ingen ändring av main, produktion eller andra mappar.
+
+
+## Viktigt tillägg – Godislandet och Mardrömmarna
+
+En kontroll av den faktiska banlistan i `demo3/src/banor.js` visar att Godislandet redan är en stor sammanhängande del av spelet och ligger före Den lysande skogen i den nuvarande progressionen. Mardrömskapitlet finns också redan: Staden upp och ner, Mörkskogen, Nöjesfältet, Fallet och Skuggslottet, följt av den filmiska banan Där är ni ju!. Dessa ska inte tas bort eller behandlas som sidospår.
+
+### Rekommenderad kampanjdramaturgi – bygg vidare på befintlig ordning
+
+1. **Verkligheten – Malmö:** Skolgården → Skateparken → Fotbollsplanen → Emporia → Cykelturen → Extreme Zone.
+2. **Godislandet – den lockande drömmen:** Godisbutiken → Lösgodisdalen → Chokladfabriken → Glassberget → Sockervaddsmolnen → Bakverken → Godisorkestern.
+3. **Ljusvärlden – själarna vaknar:** Den lysande skogen → Månsjön → Klockgrottan → Molnriket → Svamptrippen → Dimdjungeln → Ljusträdets krona → Konserten.
+4. **Mardrömmarna – drömmen vänds:** Staden upp och ner → Mörkskogen → Nöjesfältet → Fallet → Skuggslottet.
+5. **Hemkomsten:** Där är ni ju!.
+
+Den här ordningen bygger direkt på nuvarande `vidare`-kedjor i banlistan, så den är en berättelsemässig tolkning av den existerande spelstrukturen – inte ett beslut att flytta banor eller ändra upplåsning.
+
+### Godislandet – varför finns det?
+
+Godislandet ska först kännas som en fantastisk belöning efter Malmö: färgstarkt, lekfullt, musikaliskt och fullt av överraskningar. Men det ska också bära en liten ledtråd om att världen inte är helt verklig.
+
+- Godisbutiken är tröskeln: ett vardagligt skyltfönster blir omöjligt stort och leder in i en sagovärld.
+- Lösgodisdalen och Chokladfabriken är lekfulla upptäckarbanor.
+- Glassberget och Sockervaddsmolnen skruvar upp skalan och rörelsen.
+- Bakverken och Godisorkestern blir den stora färgstarka finalen.
+- I bakgrunden kan små fel börja synas: en melodi som går baklänges en sekund, en skugga som inte följer sin ägare, eller en stjärna som slocknar. Inget skräckbetonat ännu.
+
+Berättelsefunktion: Godislandet är en drömlik lockelse och en mjuk övergång från vardagen till det övernaturliga. Det ska inte antydas att godis eller glädje är ont. Det är själva drömvärlden som någon håller på att påverka.
+
+### Övergången från Godislandet till Ljusvärlden
+
+Efter Godisorkesterns final stannar musiken plötsligt. En ton fortsätter ensam och blir till ett pulserande ljus. Scenen går från färgstark konfetti till små svävande ljusfrön. En stig av ljus leder in i Den lysande skogen.
+
+Här sker den första tydliga själsförvandlingen: Alma och Luna ser sina vanliga kroppar som vilande ljusminnen, medan de själva vaknar i sina lysande former. För att undvika motsägelse med att de tidigare rört sig i Godislandet ska spelet visa att Godislandet är en drömvärld de upplever före eller under själva själafärden – inte att de plötsligt lämnar kropparna två gånger. Den enklaste lösningen är att låta portalen vid trädet i Skolgården föra dem genom en kedja av drömvärldar: Godislandet är den första, lekfulla zonen, och Den lysande skogen är platsen där de förstår vad de egentligen är.
+
+### Mardrömmarna – samma värld, men drömmen har blivit korrumperad
+
+Mardrömskapitlet ska kännas som en medveten kontrast till Godislandet och Ljusvärlden, inte som en helt orelaterad nivåsamling.
+
+- **Staden upp och ner:** verklighetens regler vänds. Hus, vägar och gravitation känns fel. Här märker systrarna att någon kan förvränga minnen av deras hem.
+- **Mörkskogen:** ljus från Ljusvärlden finns kvar, men är svagt och måste skyddas. Skuggvarelserna kan vara rädda och förvirrade, inte bara onda.
+- **Nöjesfältet:** något som borde vara roligt blir kusligt genom tomma karuseller, avlägsen musik och rörelser som upprepas. Behåll äventyrskänslan; undvik ren skräck.
+- **Fallet:** en stor surrealistisk sekvens där banans riktning och gravitation skiftar. Låt spelaren känna att de tappar fotfästet i drömmen.
+- **Skuggslottet:** konfrontationen med kraften som har förvrängt drömmarna. Det bör knyta ihop tidigare visuella ledtrådar och bossmotiv.
+
+### Mardrömmarnas orsak – förslag
+
+En kraft som kallas **Drömslukaren** har börjat äta upp minnen och ljus från drömvärldarna. Den skapar inte ondska ur tomma intet; den vrider det som redan finns. Därför kan en godisorkestermelodi bli kuslig, en trygg skolgård bli en uppochnedvänd stad och en vänlig skuggvarelse bli skräckslagen.
+
+Detta ger spelaren en tydlig känslomässig resa:
+- Godislandet: förundran och glädje.
+- Ljusvärlden: upptäckt, samhörighet och hopp.
+- Mardrömmarna: osäkerhet, mod och att möta det man inte förstår.
+- Hemkomsten: lättnad och en känsla av att ha vuxit.
+
+### Hemkomsten – Där är ni ju!
+
+Efter Skuggslottet ska bossens nederlag inte bara sluta i en segerpose. Ljuset från de återställda världarna samlas och visar vägen tillbaka till trädet i Skolgården. Systrarna vaknar i sina kroppar. Det är fortfarande vårdag. Den lilla lysande knoppen på trädet visar att äventyret var verkligt och att en förbindelse finns kvar.
+
+## Produktionsordning
+
+- Behåll alla nuvarande ban-ID:n och `vidare`-länkar tills kartor, upplåsning och sparlogik har granskats tillsammans.
+- Berättelsemässigt knyt ihop Godisorkestern → Den lysande skogen med en tydlig övergång.
+- Knyt ihop Konserten → Staden upp och ner med ett första tydligt tecken på att drömmarna korrumperas.
+- Först därefter byggs den fulla portalen/introsekvensen och slutliga hemkomsten.
+- Godislandet och Mardrömmarna ska ha egna visuella identiteter och musikaliska teman; använd inte samma blågröna ljusfilter över alla drömvärldar.
