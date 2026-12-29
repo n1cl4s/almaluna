@@ -13,22 +13,35 @@ jobs:
   visual-audit:
     runs-on: ubuntu-latest
     container: mcr.microsoft.com/playwright:v1.55.0-noble
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - name: Install game build dependencies
-        run: npm install
-      - name: Build standalone game bundle
-        run: npm run build
-      - name: Install Playwright test dependency
-        run: npm --prefix demo3/test install --no-save playwright@1.55.0
-      - name: Capture representative levels
-        working-directory: demo3
-        run: node test/kor.mjs visual-polish
-      - name: Upload visual comparison captures
+      - name: Install build and browser test dependencies
+        run: |
+          npm --prefix demo3 install
+          npm --prefix demo3 install --no-save playwright@1.55.0
+      - name: Capture baseline from main
+        run: |
+          mkdir -p /tmp/baseline
+          git archive origin/main demo3 | tar -x -C /tmp/baseline
+          cp demo3/test/visual-polish.mjs /tmp/baseline/demo3/test/visual-polish.mjs
+          npm --prefix /tmp/baseline/demo3 install
+          npm --prefix /tmp/baseline/demo3 run build
+          PLAYWRIGHT="$GITHUB_WORKSPACE/demo3/node_modules/playwright" node /tmp/baseline/demo3/test/kor.mjs visual-polish
+          mkdir -p demo3/test/artifacts/visual-polish/before
+          cp /tmp/baseline/demo3/test/artifacts/visual-polish/*.png demo3/test/artifacts/visual-polish/before/
+      - name: Build and capture candidate
+        run: |
+          npm --prefix demo3 run build
+          node demo3/test/kor.mjs visual-polish
+          mkdir -p demo3/test/artifacts/visual-polish/after
+          cp demo3/test/artifacts/visual-polish/*.png demo3/test/artifacts/visual-polish/after/
+      - name: Upload before and after screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: alma-luna-whole-game-visual-polish
-          path: demo3/test/artifacts/visual-polish/*.png
-          if-no-files-found: ignore
+          name: alma-luna-visual-before-after
+          path: |
+            demo3/test/artifacts/visual-polish/before/*.png
+            demo3/test/artifacts/visual-polish/after/*.png
+          if-no-files-found: warn
