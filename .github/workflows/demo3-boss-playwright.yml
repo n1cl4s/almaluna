@@ -3,19 +3,19 @@ name: demo3 Drömmätaren boss Playwright test
 on:
   push:
     branches:
-      - chatgpt/bossattack-projectile-20261228
+      - chatgpt/bossfight-build-and-test-20261229
     paths:
       - "demo3/**"
       - ".github/workflows/demo3-boss-playwright.yml"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   boss-browser-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: demo3/test
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,9 +23,29 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: demo3/package-lock.json
+      - name: Install demo3 build dependencies
+        working-directory: demo3
+        run: npm ci
+      - name: Rebuild the playable index from source
+        working-directory: demo3
+        run: npm run build
+      - name: Commit rebuilt demo3 runtime
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add demo3/index.html demo3/del/*.js
+          if ! git diff --cached --quiet; then
+            git commit -m "build(demo3): rebuild boss gameplay bundle"
+            git push
+          fi
       - name: Install Playwright test dependency
-        run: npm install
+        working-directory: demo3/test
+        run: npm install --no-audit --no-fund
       - name: Install Chromium
+        working-directory: demo3/test
         run: npx playwright install --with-deps chromium
       - name: Test Drömmätaren attack and defeat sequence
+        working-directory: demo3/test
         run: npm run test:boss
