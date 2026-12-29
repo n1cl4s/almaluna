@@ -43,9 +43,16 @@ export default async ({ p, vila }) => {
   console.log('projektiltraff', JSON.stringify(hit));
   if (!hit.fired || hit.vy < 5.5 || Math.abs(hit.vx) < 4) throw new Error('Skuggkulan träffade inte och skadade spelaren');
   const r = await p.evaluate(() => { const G = SPEL, S = G.S, B = G.bana.boss; const log = []; log.push(['före', B.hp, +B.g.position.x.toFixed(1), +B.g.position.y.toFixed(2), S.dod > 0]); S.x = B.g.position.x; S.y = B.g.position.y + 1.1; S.vx = 0; S.vy = -6; S.mark = false; S.p = null; G.kor(.2); log.push(['slag1', B.hp, B.g.scale.x.toFixed(2), +S.y.toFixed(2), S.dod > 0]); G.kor(.9); G.bild(); return log; });
-  console.log(JSON.stringify(r)); await vila(250); 
+  console.log(JSON.stringify(r)); await vila(250);
+  const hudEfterTraff = await p.evaluate(() => ({ synlig: document.getElementById('boss-hud').classList.contains('visa'), hp: document.getElementById('boss-hud').getAttribute('aria-valuenow'), pippar: [...document.querySelectorAll('#boss-liv i')].filter(e => !e.classList.contains('tom')).length }));
+  console.log('bosshud_efter_traff', JSON.stringify(hudEfterTraff));
+  if (!hudEfterTraff.synlig || hudEfterTraff.hp !== '2' || hudEfterTraff.pippar !== 2) throw new Error('Bossens livmätare visade inte två återstående träffar');
   const r2 = await p.evaluate(() => { const G = SPEL, S = G.S, B = G.bana.boss; for (let k = 0; k < 4 && !B.klar; k++) { G.kor(.9); B.obero = 0; S.x = B.g.position.x; S.y = B.g.position.y + 1.1; S.vx = 0; S.vy = -6; S.mark = false; S.p = null; S.dod = 0; G.kor(.2); } G.kor(.9); return { hp: B.hp, klar: B.klar, syns: B.g.visible, poang: document.getElementById('kombo').textContent }; });
-  console.log(JSON.stringify(r2)); await vila(250); 
+  console.log(JSON.stringify(r2));
+  const hudEfterBoss = await p.evaluate(() => ({ synlig: document.getElementById('boss-hud').classList.contains('visa'), hp: document.getElementById('boss-hud').getAttribute('aria-valuenow'), namn: document.getElementById('boss-namn').textContent, tomma: [...document.querySelectorAll('#boss-liv i')].filter(e => e.classList.contains('tom')).length }));
+  console.log('bosshud_besegrad', JSON.stringify(hudEfterBoss));
+  if (!r2.klar || !hudEfterBoss.synlig || hudEfterBoss.hp !== '0' || hudEfterBoss.namn !== 'BOSSEN BESEGRAD' || hudEfterBoss.tomma !== 3) throw new Error('Bossens livmätare visade inte besegrad status');
+  await vila(250);
   await p.evaluate(() => { const G = SPEL, S = G.S; G.flytta(G.bana.mål.x - 1.6, G.bana.mål.y - .55); G.ned.h = 1; G.kor(.6); G.ned.h = 0; G.kor(2.2); G.bild(); });
   await vila(500); 
   console.log(await p.evaluate(() => document.getElementById('medalj').innerText + ' | ' + document.getElementById('slut').className));
