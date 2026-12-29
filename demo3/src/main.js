@@ -6,7 +6,7 @@ const touch = matchMedia('(pointer:coarse)').matches; document.body.classList.to
 const bossHud = $('boss-hud'), bossHudNamn = $('boss-namn'), bossHudPips = [...$('boss-liv').children];
 let bossHudState = '';
 const uppdateraBossHud = BO => {
-  const synlig = !!BO && !!BO.vaken, hp = synlig ? clamp(BO.hp, 0, 3) : 0, klar = synlig && !!BO.klar;
+  const synlig = !!BO && !!BO.vaken, hp = synlig ? clamp(BO.hp, 0, 3) : 0, klar = synlig && !!BO.segerKlar;
   const state = `${synlig}:${hp}:${klar}`; if (state === bossHudState) return; bossHudState = state;
   bossHud.classList.toggle('visa', synlig); bossHud.classList.toggle('klar', klar);
   bossHud.setAttribute('aria-valuenow', String(hp)); bossHud.setAttribute('aria-valuetext', `${hp} av 3 liv`);
