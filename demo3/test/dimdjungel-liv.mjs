@@ -7,8 +7,10 @@ const checks = [
   ['firefly swarm uses instanced meshes', /const ELD = \(\(\) => \{ const n = 28, core = new T\.InstancedMesh/.test(source)],
   ['fireflies drift and pulse', /sin\(t \* \.55 \* q\.s \+ q\.f\)/.test(source) && /sin\(t \* 3\.1 \+ q\.f\)/.test(source)],
   ['fireflies react to nearby player', /nara = clamp\(1 - hypot\(x - P\.x/.test(source)],
+  ['foreground foliage is lowered below the play surface', /ner:\s*\.75/.test(source)],
   ['swarm updates during Dimdjungeln gameplay', /ELD\(dt, t, KX, P\)/.test(source)],
   ['built bundle includes wind shader', built.includes('uT * .42')],
+  ['built bundle includes lowered foreground', built.includes('ner: .75') || built.includes('ner:.75')],
   ['built bundle includes firefly update', built.includes('ELD')],
 ];
 for (const [name, ok] of checks) {
