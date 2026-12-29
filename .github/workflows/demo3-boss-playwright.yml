@@ -49,3 +49,10 @@ jobs:
       - name: Test Drömmätaren attack and defeat sequence
         working-directory: demo3/test
         run: npm run test:boss
+      - name: Upload bossfight visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo3-boss-visual-check
+          path: demo3/test/artifacts/*.png
+          if-no-files-found: warn
