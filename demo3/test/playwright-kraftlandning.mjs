@@ -23,6 +23,7 @@ const failures = [];
 async function smoke(context, label, mobile = false) {
   const page = await context.newPage();
   page.on('pageerror', e => failures.push(label + ': ' + e.message));
+  page.on('console', m => { if (m.type() === 'error') failures.push(label + ' console: ' + m.text()); });
   await page.addInitScript(() => localStorage.setItem('alma3d-bana', 'dimdjungel'));
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.locator('canvas').first().waitFor({ state: 'attached', timeout: 25000 });
