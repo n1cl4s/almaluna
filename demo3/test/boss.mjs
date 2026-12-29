@@ -68,9 +68,9 @@ export default async ({ p, vila }) => {
     while (!B.attack.aktiv && frames < 180) { G.kor(1 / 60); frames++; }
     if (!B.attack.aktiv) return { fired: false, warning, frames };
     const shot = { special: B.attack.special, speed: +Math.hypot(B.attack.vx, B.attack.vy).toFixed(2), vy: B.attack.vy, y: B.projektil.position.y, color: B.projektil.children[0].material.color.getHexString() };
-    const S = G.S, k = B.projektil; let safeFrames = 0;
+    const S = G.S, k = B.projektil, jumpY = G.S.y + 1.8; let safeFrames = 0;
     while (B.attack.aktiv && safeFrames < 50) {
-      S.x = k.position.x + B.attack.vx / 60; S.y = G.bana.mark(S.x) + 1.8;
+      S.x = k.position.x + B.attack.vx / 60; S.y = jumpY;
       S.vx = 0; S.vy = 0; S.mark = false; S.p = null; S.dod = 0;
       G.kor(1 / 60); safeFrames++;
     }
