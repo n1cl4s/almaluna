@@ -4,7 +4,18 @@ export default async ({ p, vila }) => {
   const url = pathToFileURL(path.resolve('../index.html')).href;
   await p.goto(url + '#drom'); await p.reload(); await p.waitForFunction('window.SPEL', null, { timeout: 60000 }); await vila(900);
   await p.evaluate(() => { const G = SPEL, S = G.S; if (!G.bana?.boss || typeof G.kor !== 'function' || typeof G.flytta !== 'function') throw new Error('Fel SPEL-API i byggd index.html: ' + JSON.stringify({ flytta: typeof G.flytta, kor: typeof G.kor, boss: !!G.bana?.boss, keys: Object.keys(G).slice(-20) })); G.hand = true; G.borja(); G.flytta(132); G.ned.h = 1; G.kor(.9); G.ned.h = 0; G.kor(.25); G.bild(); });
-  await vila(300); 
+  await vila(300);
+  const volley = await p.evaluate(() => {
+    const B = SPEL.bana.boss, S = SPEL.S, h = { skada() {}, P: { ring() {}, gnistor() {} } };
+    B.hp = 2; B.obero = 0; B.attack.skjutna = 3; B.attack.timer = 0; B.attack.aktiv = false; B.attack.laddar = 0;
+    B.steg(.01, 1, S, h); B.steg(1.1, 1.01, S, h);
+    const result = { salva: B.attack.salva, antal: B.attack.skott.length, synliga: B.projektiler.filter(q => q.visible).length, vx: B.attack.skott.map(q => +q.vx.toFixed(2)), vy: B.attack.skott.map(q => +q.vy.toFixed(2)) };
+    B.attack.aktiv = false; B.attack.laddar = 0; B.attack.salva = false; B.attack.skott.length = 0; B.projektiler.forEach(q => { q.visible = false; q.scale.setScalar(1); }); B.attack.timer = 1.35; B.attack.skjutna = 0; B.hp = 3;
+    return result;
+  });
+  console.log('skuggsalva', JSON.stringify(volley));
+  if (!volley.salva || volley.antal !== 3 || volley.synliga !== 3 || new Set(volley.vy).size < 2) throw new Error('Skuggsalvan skapade inte tre tydligt vinklade projektiler');
+
   const attack = await p.evaluate(() => {
     const G = SPEL, B = G.bana.boss; let telegraf = false, siktlinjeBortaVidSkott = false;
     for (let i = 0; i < 45; i++) { G.kor(.1); telegraf ||= !!B.sikte?.visible; if (B.attack?.aktiv) siktlinjeBortaVidSkott = !B.sikte?.visible; }
