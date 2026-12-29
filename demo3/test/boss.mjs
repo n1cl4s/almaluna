@@ -6,15 +6,22 @@ export default async ({ p, vila }) => {
   await p.goto(url + '#drom'); await p.reload(); await p.waitForFunction('window.SPEL', null, { timeout: 60000 }); await vila(900);
   await p.evaluate(() => { const G = SPEL, S = G.S; if (!G.bana?.boss || typeof G.kor !== 'function' || typeof G.flytta !== 'function') throw new Error('Fel SPEL-API i byggd index.html: ' + JSON.stringify({ flytta: typeof G.flytta, kor: typeof G.kor, boss: !!G.bana?.boss, keys: Object.keys(G).slice(-20) })); G.hand = true; G.borja(); G.flytta(132); G.ned.h = 1; G.kor(.9); G.ned.h = 0; G.kor(.25); G.bild(); });
   await vila(300);
+  const awake = await p.evaluate(() => {
+    const G = SPEL, B = G.bana.boss;
+    G.igen(); G.flytta(132);
+    for (let i = 0; i < 120; i++) { G.kor(1 / 60); if (B.vaken) { B.attack.timer = 99; return true; } }
+    return false;
+  });
+  if (!awake) throw new Error('Bossen vaknade inte i testläget');
   await p.screenshot({ path: 'artifacts/boss-vaken.png' });
   const charging = await p.evaluate(() => {
     const G = SPEL, B = G.bana.boss;
     G.igen(); G.flytta(132); G.kor(.05);
-    for (let i = 0; i < 240; i++) { G.kor(1 / 60); if (B.sikte.visible) return { visible: true, opacity: B.sikte.material.opacity, width: B.sikte.scale.x }; }
+    for (let i = 0; i < 240; i++) { G.kor(1 / 60); if (B.sikte.visible) return { visible: true, opacity: B.sikte.material.opacity, width: B.sikte.scale.x, depthTest: B.sikte.material.depthTest }; }
     return { visible: false };
   });
   console.log('bosstelegraf', JSON.stringify(charging));
-  if (!charging.visible || charging.opacity < .2) throw new Error('Bossens attackvarning är inte tydlig nog');
+  if (!charging.visible || charging.opacity < .2 || charging.depthTest !== false) throw new Error('Bossens attackvarning är inte tydlig nog');
   await p.screenshot({ path: 'artifacts/boss-siktlinje.png' });
   const attack = await p.evaluate(() => {
     const G = SPEL, B = G.bana.boss; let telegraf = false, siktlinjeBortaVidSkott = false;
@@ -45,7 +52,7 @@ export default async ({ p, vila }) => {
     while (!B.attack.aktiv && frames < 240) { G.kor(1 / 60); frames++; }
     if (!B.attack.aktiv) return { fired: false, frames };
     B.traff();
-    const immediately = { hp: B.hp, invuln: B.obero, active: B.attack.aktiv, projectile: B.projektil.visible, aim: B.sikte.visible, ring: B.träffRing?.visible, ringOpacity: B.träffRing?.material.opacity };
+    const immediately = { hp: B.hp, invuln: B.obero, active: B.attack.aktiv, projectile: B.projektil.visible, aim: B.sikte.visible, ring: B.träffRing?.visible, ringOpacity: B.träffRing?.material.opacity, ringRadius: B.träffRing?.geometry.parameters.radius, ringDepthTest: B.träffRing?.material.depthTest };
     G.bild();
     return { fired: true, frames, immediately };
   });
@@ -56,7 +63,7 @@ export default async ({ p, vila }) => {
     return { active: B.attack.aktiv, projectile: B.projektil.visible, invuln: B.obero, timer: B.attack.timer, ringVisible: B.träffRing.visible, ringOpacity: B.träffRing.material.opacity };
   });
   console.log('bossstagger', JSON.stringify({ ...stagger, recovery }));
-  if (!stagger.fired || stagger.immediately.ring !== true || stagger.immediately.ringOpacity < .8 || stagger.immediately.hp !== 2 || stagger.immediately.invuln <= 0 || stagger.immediately.active || stagger.immediately.projectile || stagger.immediately.aim || recovery.active || recovery.projectile || recovery.invuln <= 0 || recovery.timer < .85 || recovery.ringVisible || recovery.ringOpacity > .02) throw new Error('Bossens attack avbröts inte eller träffresponsen återställdes inte korrekt');
+  if (!stagger.fired || stagger.immediately.ring !== true || stagger.immediately.ringOpacity < .8 || stagger.immediately.ringDepthTest !== false || stagger.immediately.hp !== 2 || stagger.immediately.invuln <= 0 || stagger.immediately.active || stagger.immediately.projectile || stagger.immediately.aim || recovery.active || recovery.projectile || recovery.invuln <= 0 || recovery.timer < .85 || recovery.ringVisible || recovery.ringOpacity > .02) throw new Error('Bossens attack avbröts inte eller träffresponsen återställdes inte korrekt');
 
   const hit = await p.evaluate(() => {
     const G = SPEL, S = G.S, B = G.bana.boss;
