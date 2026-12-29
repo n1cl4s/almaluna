@@ -42,7 +42,7 @@ function drömmätare(v, x, y, mål) {
     bos.hp--; bos.obero = .8; bos.skada = 1; impactTid = .28; impactRing.position.set(g.position.x, g.position.y - .2, .72); impactRing.scale.setScalar(.35); impactMat.opacity = .95; impactRing.visible = true;
     // En lyckad studs avbryter en pågående attack och ger spelaren en kort, säker återhämtningslucka.
     attack.aktiv = false; attack.laddar = 0; attack.timer = .85; kula.visible = false; sikteLinje.visible = false;
-    if (bos.hp <= 0) { bos.klar = true; attack.aktiv = false; attack.laddar = 0; kula.visible = false; sikteLinje.visible = false; r0.emissiveIntensity = .45; r0.color.set('#ffd23f'); in0.visible = true; v.glöd(x, y, 1.6, 4.2, '#ffe27a'); } };
+    if (bos.hp <= 0) { bos.klar = true; fasRing.visible = false; fasMat.opacity = 0; attack.aktiv = false; attack.laddar = 0; kula.visible = false; sikteLinje.visible = false; r0.emissiveIntensity = .45; r0.color.set('#ffd23f'); in0.visible = true; v.glöd(x, y, 1.6, 4.2, '#ffe27a'); } };
   bos.ater = () => { impactTid = 0; impactRing.visible = false; impactMat.opacity = 0; fasRing.visible = false; fasMat.opacity = 0; g.visible = true; g.scale.setScalar(1); gl.scale.setScalar(1); g.position.set(x, v.mark(x) + 2.8, .1); r0.emissiveIntensity = .04; r0.color.set('#6a6470'); in0.visible = false; attack.timer = 1.35; attack.laddar = 0; attack.aktiv = false; attack.skjutna = 0; attack.tung = false; kula.scale.setScalar(1); km.color.set('#b66aff'); ringM.color.set('#f0b5ff'); sikteMat.color.set('#f0b5ff'); sikteLinje.visible = false; kula.visible = false; };
   bos.steg = (dt, t, S, h) => {
     if (bos.klar || !bos.vaken || S.dod > 0) return;
