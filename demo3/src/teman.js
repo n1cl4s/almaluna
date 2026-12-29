@@ -137,7 +137,7 @@ TEMAN.hemresan = { ...TEMAN.godis, godis: 0, solRikt: null, sky: TEMAN.konsert.s
 export const STANDARD = {
   dis: { fjarr: [.42, .60, .78], sol: [1.25, .86, .46], styrka: .72, start: 5, tathet: .0135 }, // diset långt bort, och närmast solen
   foljDimma: 0, // 1 = diset tar banans dimma och solljus i varje bild i stället för färgerna ovan
-  ao: { farg: [.10, .12, .22], styrka: 1.12 },
+  ao: { farg: [.10, .12, .22], styrka: 1.20 },
   lov: { pa: 1, mork: [.58, .62, .82], ljus: [1.17, 1.10, .98] }, // lövskuggor: bara ute under träd
   stral: { pa: 1, farg: [1, .70, .34], styrka: .42 },
   solHimmel: [-.45, .30, -.85], // var solen eller månen syns, sett från kameran. Strålarna kommer därifrån
