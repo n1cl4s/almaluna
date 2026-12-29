@@ -18,14 +18,14 @@ const server = createServer(async (req, res) => {
   } catch { res.writeHead(404).end('Not found'); }
 });
 await new Promise(resolveListen => server.listen(4173, '127.0.0.1', resolveListen));
-const browser = await chromium.launch({ headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--disable-dev-shm-usage'] });
+const browser = await chromium.launch({ headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage'] });
 const failures = [];
 async function smoke(context, label, mobile = false) {
   const page = await context.newPage();
   page.on('pageerror', e => failures.push(label + ': ' + e.message));
   await page.addInitScript(() => localStorage.setItem('alma3d-bana', 'dimdjungel'));
-  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded', timeout: 60000 });
-  await page.locator('canvas').first().waitFor({ state: 'attached', timeout: 45000 });
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await page.locator('canvas').first().waitFor({ state: 'attached', timeout: 25000 });
   await page.keyboard.press('Space');
   await page.waitForFunction(() => document.body.classList.contains('spelar'), null, { timeout: 45000 });
   await page.waitForTimeout(1200);
