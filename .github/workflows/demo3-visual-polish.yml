@@ -22,8 +22,10 @@ jobs:
           npm --prefix demo3 install --no-save playwright@1.55.0
       - name: Capture baseline from main
         run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git fetch --no-tags origin main:refs/remotes/origin/main
           mkdir -p /tmp/baseline
-          git archive origin/main demo3 | tar -x -C /tmp/baseline
+          git archive refs/remotes/origin/main demo3 | tar -x -C /tmp/baseline
           cp demo3/test/visual-polish.mjs /tmp/baseline/demo3/test/visual-polish.mjs
           npm --prefix /tmp/baseline/demo3 install
           npm --prefix /tmp/baseline/demo3 run build
