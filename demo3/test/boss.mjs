@@ -1,10 +1,21 @@
-import path from 'path'; import { pathToFileURL } from 'url';
+import path from 'path'; import { pathToFileURL } from 'url'; import { mkdir } from 'fs/promises';
 // Regression: the boss test must open demo3/index.html from its test working directory.
 export default async ({ p, vila }) => {
+  await mkdir('artifacts', { recursive: true });
   const url = pathToFileURL(path.resolve('../index.html')).href;
   await p.goto(url + '#drom'); await p.reload(); await p.waitForFunction('window.SPEL', null, { timeout: 60000 }); await vila(900);
   await p.evaluate(() => { const G = SPEL, S = G.S; if (!G.bana?.boss || typeof G.kor !== 'function' || typeof G.flytta !== 'function') throw new Error('Fel SPEL-API i byggd index.html: ' + JSON.stringify({ flytta: typeof G.flytta, kor: typeof G.kor, boss: !!G.bana?.boss, keys: Object.keys(G).slice(-20) })); G.hand = true; G.borja(); G.flytta(132); G.ned.h = 1; G.kor(.9); G.ned.h = 0; G.kor(.25); G.bild(); });
-  await vila(300); 
+  await vila(300);
+  const charging = await p.evaluate(() => {
+    const G = SPEL, B = G.bana.boss;
+    G.igen(); G.flytta(132); G.kor(.05);
+    for (let i = 0; i < 240; i++) { G.kor(1 / 60); if (B.sikte.visible) { B.attack.laddar = 1.8; G.kor(1 / 60); G.bild(); return { visible: B.sikte.visible, opacity: B.sikte.material.opacity, width: B.sikte.scale.x, depthTest: B.sikte.material.depthTest, reticle: B.siktePunkt.visible, reticleDepthTest: B.siktePunkt.material.depthTest }; } }
+    return { visible: false };
+  });
+  console.log('bosstelegraf', JSON.stringify(charging));
+  if (!charging.visible || charging.opacity < .75 || charging.depthTest !== false || !charging.reticle || charging.reticleDepthTest !== false) throw new Error('Bossens attackvarning är inte tydlig nog');
+  await vila(100);
+  await p.screenshot({ path: 'artifacts/boss-siktlinje.png' });
   const attack = await p.evaluate(() => {
     const G = SPEL, B = G.bana.boss; let telegraf = false, siktlinjeBortaVidSkott = false;
     for (let i = 0; i < 45; i++) { G.kor(.1); telegraf ||= !!B.sikte?.visible; if (B.attack?.aktiv) siktlinjeBortaVidSkott = !B.sikte?.visible; }
@@ -34,12 +45,18 @@ export default async ({ p, vila }) => {
     while (!B.attack.aktiv && frames < 240) { G.kor(1 / 60); frames++; }
     if (!B.attack.aktiv) return { fired: false, frames };
     B.traff();
-    const immediately = { hp: B.hp, invuln: B.obero, active: B.attack.aktiv, projectile: B.projektil.visible, aim: B.sikte.visible };
-    G.kor(.45);
-    return { fired: true, frames, immediately, activeAfterWait: B.attack.aktiv, projectileAfterWait: B.projektil.visible, invulnAfterWait: B.obero, timerAfterWait: B.attack.timer };
+    const immediately = { hp: B.hp, invuln: B.obero, active: B.attack.aktiv, projectile: B.projektil.visible, aim: B.sikte.visible, reticle: B.siktePunkt.visible, ring: B.träffRing?.visible, ringOpacity: B.träffRing?.material.opacity, ringRadius: B.träffRing?.geometry.parameters.radius, ringDepthTest: B.träffRing?.material.depthTest };
+    G.bild();
+    return { fired: true, frames, immediately };
   });
-  console.log('bossstagger', JSON.stringify(stagger));
-  if (!stagger.fired || stagger.immediately.hp !== 2 || stagger.immediately.invuln <= 0 || stagger.immediately.active || stagger.immediately.projectile || stagger.immediately.aim || stagger.activeAfterWait || stagger.projectileAfterWait || stagger.invulnAfterWait <= 0 || stagger.timerAfterWait < .85) throw new Error('Bossens attack avbröts inte under återhämtningsluckan efter en träff');
+  await p.screenshot({ path: 'artifacts/boss-traff.png' });
+  const recovery = await p.evaluate(() => {
+    const G = SPEL, B = G.bana.boss;
+    G.kor(.45);
+    return { active: B.attack.aktiv, projectile: B.projektil.visible, invuln: B.obero, timer: B.attack.timer, ringVisible: B.träffRing.visible, ringOpacity: B.träffRing.material.opacity };
+  });
+  console.log('bossstagger', JSON.stringify({ ...stagger, recovery }));
+  if (!stagger.fired || stagger.immediately.ring !== true || stagger.immediately.ringOpacity < .8 || stagger.immediately.ringDepthTest !== false || stagger.immediately.hp !== 2 || stagger.immediately.invuln <= 0 || stagger.immediately.active || stagger.immediately.projectile || stagger.immediately.aim || recovery.active || recovery.projectile || recovery.invuln <= 0 || recovery.timer < .85 || recovery.ringVisible || recovery.ringOpacity > .02) throw new Error('Bossens attack avbröts inte eller träffresponsen återställdes inte korrekt');
 
   const hit = await p.evaluate(() => {
     const G = SPEL, S = G.S, B = G.bana.boss;
