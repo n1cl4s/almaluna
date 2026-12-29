@@ -27,7 +27,7 @@ function drömmätare(v, x, y, mål) {
   const kula = new T.Group(), km = new T.MeshBasicMaterial({ color: '#b66aff' }), ringM = new T.MeshBasicMaterial({ color: '#f0b5ff', transparent: true, opacity: .8 });
   const kroppKula = new T.Mesh(new T.SphereGeometry(.30, 18, 14), km); kula.add(kroppKula);
   const ringKula = new T.Mesh(new T.TorusGeometry(.43, .035, 8, 24), ringM); kula.add(ringKula); v.scen.add(kula); kula.visible = false;
-  const attack = { timer: 1.35, laddar: 0, aktiv: false, vx: 0, vy: 0, liv: 0, skjutna: 0, tung: false }; bos.attack = attack; bos.projektil = kula;
+  const attack = { timer: 1.35, laddar: 0, aktiv: false, vx: 0, vy: 0, liv: 0, skjutna: 0, tung: false, special: false }; bos.attack = attack; bos.projektil = kula;
   // En synlig siktlinje visar vart skuggkulan riktas under laddningen – spelaren kan hinna byta position.
   const sikteMat = new T.MeshBasicMaterial({ color: '#f0b5ff', transparent: true, opacity: .24, depthWrite: false });
   const sikteLinje = new T.Mesh(new T.CylinderGeometry(.035, .10, 1, 8), sikteMat);
@@ -43,32 +43,32 @@ function drömmätare(v, x, y, mål) {
     // En lyckad studs avbryter en pågående attack och ger spelaren en kort, säker återhämtningslucka.
     attack.aktiv = false; attack.laddar = 0; attack.timer = .85; kula.visible = false; sikteLinje.visible = false;
     if (bos.hp <= 0) { bos.klar = true; fasRing.visible = false; fasMat.opacity = 0; attack.aktiv = false; attack.laddar = 0; kula.visible = false; sikteLinje.visible = false; r0.emissiveIntensity = .45; r0.color.set('#ffd23f'); in0.visible = true; v.glöd(x, y, 1.6, 4.2, '#ffe27a'); } };
-  bos.ater = () => { impactTid = 0; impactRing.visible = false; impactMat.opacity = 0; fasRing.visible = false; fasMat.opacity = 0; g.visible = true; g.scale.setScalar(1); gl.scale.setScalar(1); g.position.set(x, v.mark(x) + 2.8, .1); r0.emissiveIntensity = .04; r0.color.set('#6a6470'); in0.visible = false; attack.timer = 1.35; attack.laddar = 0; attack.aktiv = false; attack.skjutna = 0; attack.tung = false; kula.scale.setScalar(1); km.color.set('#b66aff'); ringM.color.set('#f0b5ff'); sikteMat.color.set('#f0b5ff'); sikteLinje.visible = false; kula.visible = false; };
+  bos.ater = () => { impactTid = 0; impactRing.visible = false; impactMat.opacity = 0; fasRing.visible = false; fasMat.opacity = 0; g.visible = true; g.scale.setScalar(1); gl.scale.setScalar(1); g.position.set(x, v.mark(x) + 2.8, .1); r0.emissiveIntensity = .04; r0.color.set('#6a6470'); in0.visible = false; attack.timer = 1.35; attack.laddar = 0; attack.aktiv = false; attack.skjutna = 0; attack.tung = false; attack.special = false; kula.scale.setScalar(1); km.color.set('#b66aff'); ringM.color.set('#f0b5ff'); sikteMat.color.set('#f0b5ff'); sikteLinje.visible = false; kula.visible = false; };
   bos.steg = (dt, t, S, h) => {
     if (bos.klar || !bos.vaken || S.dod > 0) return;
     if (bos.obero > 0) { sikteLinje.visible = false; kula.visible = false; return; }
     if (attack.laddar > 0) {
       attack.laddar -= dt; gl.scale.setScalar(1.15 + .35 * Math.sin(t * 24));
       const dx = S.x - g.position.x, dy = S.y + .9 - (g.position.y + .1), d = Math.max(.001, Math.hypot(dx, dy));
-      sikteLinje.position.set((S.x + g.position.x) / 2, (S.y + .9 + g.position.y + .1) / 2, .62);
-      sikteLinje.scale.set(attack.tung ? 1.7 : 1, d, 1); riktning.set(dx / d, dy / d, 0);
+      sikteLinje.position.set((S.x + g.position.x) / 2, attack.special ? v.mark(g.position.x) + .42 : (S.y + .9 + g.position.y + .1) / 2, .62);
+      sikteLinje.scale.set(attack.special ? 2.25 : attack.tung ? 1.7 : 1, d, 1); riktning.set(attack.special ? Math.sign(dx || -1) : dx / d, attack.special ? 0 : dy / d, 0);
       sikteLinje.quaternion.setFromUnitVectors(upp, riktning);
-      sikteMat.color.set(attack.tung ? '#ffe27a' : '#f0b5ff'); sikteMat.opacity = .17 + .13 * (.5 + .5 * Math.sin(t * 18)); sikteLinje.visible = true;
+      sikteMat.color.set(attack.special ? '#ff536b' : attack.tung ? '#ffe27a' : '#f0b5ff'); sikteMat.opacity = .17 + .13 * (.5 + .5 * Math.sin(t * 18)); sikteLinje.visible = true;
       if (attack.laddar <= 0) {
         sikteLinje.visible = false;
         const dx = S.x - g.position.x, dy = S.y + .9 - (g.position.y + .1), d = Math.max(.001, Math.hypot(dx, dy));
-        const fart = attack.tung ? 5.4 : bos.hp === 1 ? 10 : 7.2; attack.vx = dx / d * fart; attack.vy = dy / d * fart;
-        attack.aktiv = true; attack.liv = 3.4; attack.skjutna++; attack.timer = bos.hp === 1 ? .82 : 1.9; kula.scale.setScalar(attack.tung ? 1.45 : 1); km.color.set(attack.tung ? '#ffd65a' : '#b66aff'); ringM.color.set(attack.tung ? '#fff0a8' : '#f0b5ff'); kula.position.set(g.position.x, g.position.y + .15, .55);
+        const fart = attack.special ? 8.6 : attack.tung ? 5.4 : bos.hp === 1 ? 10 : 7.2; attack.vx = attack.special ? Math.sign(dx || -1) * fart : dx / d * fart; attack.vy = attack.special ? 0 : dy / d * fart;
+        attack.aktiv = true; attack.liv = 3.4; attack.skjutna++; attack.timer = bos.hp === 1 ? .82 : 1.9; kula.scale.setScalar(attack.special ? 1.8 : attack.tung ? 1.45 : 1); km.color.set(attack.special ? '#ff4b62' : attack.tung ? '#ffd65a' : '#b66aff'); ringM.color.set(attack.special ? '#ffc0ca' : attack.tung ? '#fff0a8' : '#f0b5ff'); kula.position.set(g.position.x, attack.special ? v.mark(g.position.x) + .42 : g.position.y + .15, .55);
       }
     } else if (attack.aktiv) {
       sikteLinje.visible = false; kula.position.x += attack.vx * dt; kula.position.y += attack.vy * dt; attack.liv -= dt; ringKula.rotation.z += dt * 5;
-      if (Math.abs(kula.position.x - S.x) < (attack.tung ? 1.02 : .68) && Math.abs(kula.position.y - (S.y + .85)) < (attack.tung ? 1.15 : .88)) {
+      if (Math.abs(kula.position.x - S.x) < (attack.special ? .92 : attack.tung ? 1.02 : .68) && Math.abs(kula.position.y - (S.y + .85)) < (attack.special ? .62 : attack.tung ? 1.15 : .88)) {
         h.skada(Math.sign(kula.position.x - S.x) || 1); attack.aktiv = false; kula.visible = false;
-        h.P.ring(kula.position.x, kula.position.y, '#d6a0ff', .7, 7); h.P.gnistor(kula.position.x, kula.position.y, 10, '#c58cff', 3.8);
+        h.P.ring(kula.position.x, kula.position.y, attack.special ? '#ff536b' : '#d6a0ff', attack.special ? 1.05 : .7, attack.special ? 10 : 7); h.P.gnistor(kula.position.x, kula.position.y, 10, attack.special ? '#ff7182' : '#c58cff', 3.8);
       } else if (attack.liv <= 0 || Math.abs(kula.position.x - g.position.x) > 22) { attack.aktiv = false; kula.visible = false; }
     } else {
       sikteLinje.visible = false; attack.timer -= dt;
-      if (attack.timer <= 0) { attack.tung = (attack.skjutna + 1) % 3 === 0; attack.laddar = attack.tung ? .95 : bos.hp === 1 ? .38 : .72; km.color.set(attack.tung ? '#ffd65a' : '#b66aff'); ringM.color.set(attack.tung ? '#fff0a8' : '#f0b5ff'); sikteMat.color.set(attack.tung ? '#ffe27a' : '#f0b5ff'); gl.scale.setScalar(attack.tung ? 1.75 : 1.5); }
+      if (attack.timer <= 0) { attack.special = bos.hp === 1 && (attack.skjutna + 1) % 4 === 0; attack.tung = !attack.special && (attack.skjutna + 1) % 3 === 0; attack.laddar = attack.special ? .72 : attack.tung ? .95 : bos.hp === 1 ? .38 : .72; km.color.set(attack.special ? '#ff4b62' : attack.tung ? '#ffd65a' : '#b66aff'); ringM.color.set(attack.special ? '#ffc0ca' : attack.tung ? '#fff0a8' : '#f0b5ff'); sikteMat.color.set(attack.special ? '#ff536b' : attack.tung ? '#ffe27a' : '#f0b5ff'); gl.scale.setScalar(attack.special ? 1.9 : attack.tung ? 1.75 : 1.5); }
     }
     kula.visible = attack.aktiv;
     if (!attack.laddar && !attack.aktiv) gl.scale.setScalar(1);
