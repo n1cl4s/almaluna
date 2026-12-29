@@ -9,6 +9,7 @@ on:
       - chatgpt/boss-shadow-wave-20261229
       - chatgpt/boss-defeat-cinematic-20261229
       - chatgpt/boss-shadow-volley-20261229
+      - chatgpt/boss-volley-screenshot-20261229
     paths:
       - "demo3/**"
       - ".github/workflows/demo3-boss-playwright.yml"
