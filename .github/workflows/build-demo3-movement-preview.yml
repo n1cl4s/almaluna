@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - demo3-rorelse-preview-20261229
+      - demo3-kraftlandning-20261229
     paths:
       - 'demo3/src/**'
       - 'demo3/test/**'
@@ -12,7 +13,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: demo3-movement-preview
+  group: demo3-preview-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
@@ -21,10 +22,10 @@ jobs:
       run:
         working-directory: demo3
     steps:
-      - name: Checkout the demo3 preview branch only
+      - name: Checkout the current demo3 preview branch only
         uses: actions/checkout@v4
         with:
-          ref: demo3-rorelse-preview-20261229
+          ref: ${{ github.ref_name }}
           token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-node@v4
         with:
@@ -35,7 +36,7 @@ jobs:
         run: npm ci
       - name: Build demo3
         run: npm run build
-      - name: Verify the built movement values
+      - name: Verify the built demo3 preview
         run: node test/verifiera-bygge.mjs
       - name: Commit generated demo3 preview files
         working-directory: .
@@ -46,6 +47,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "demo3 build output is already current"
           else
-            git commit -m "Build demo3 movement preview"
-            git push origin HEAD:demo3-rorelse-preview-20261229
+            git commit -m "Build demo3 preview"
+            git push origin HEAD:${GITHUB_REF_NAME}
           fi
