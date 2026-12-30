@@ -3,7 +3,8 @@
 // Banan har egen fysik i väggrummet och portaler mellan rummen; allt annat är vanligt springande, hoppande och systerbyte.
 import * as T from 'three'; import { Bygg, laga, slump } from './bygge.js'; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { MUSIK } from './musik.js';
 const { sin, cos, PI, abs, min, max, floor, exp, hypot, random } = Math, clamp = (v, a = 0, b = 1) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-const NATT = '#081724', BLÅ = '#183a48', KAKEL = '#e7dfcf', KAKEL2 = '#c6c3b6', GRÖN = '#2d8060', LÖV = '#4bb479', GULD = '#ffd36a', CYAN = '#6eeeff', PINK = '#ff78c4', VIOLET = '#9a79ff', TRÄ = '#5c4235', TAK = '#12252f';
+// Unity-riktningen: kall blågrå värld, blek cyan och varm guld för det som är verkligt/vägen framåt. Inget blinkande.
+const NATT = '#101a2a', BLÅ = '#1a283b', KAKEL = '#d7dfe2', KAKEL2 = '#b7c3c9', GRÖN = '#32727a', LÖV = '#569e9a', GULD = '#ffcf8a', CYAN = '#bfe8ff', PINK = '#ffcf8a', VIOLET = '#bfe8ff', TRÄ = '#52464a', TAK = '#111a2a';
 const CORR_END = 64, GRAV0 = 100, WALLX = 120, TOPY = 15, TOP0 = 118, TOP1 = 168;
 const C1 = [180, 214], C2 = [228, 267], C3 = [281, 312], D0 = 320, GAP0 = 352, GAP1 = 372, DEND = 407, SLUTX = 405, MAX = 414;
 
@@ -65,6 +66,8 @@ export function verkligheten(scen) {
   // Tre svävande skolbänkar och en upp-och-nervänd skylt i tomrummet: hisnande stort och omöjligt.
   for (const [x, y, r, c] of [[127, 4.3, .36, '#d7a14a'], [136, 7.1, -.52, '#67c8bf'], [147, 10.4, .18, '#ff87bb'], [157, 5.2, -.24, '#d7a14a']]) { const B3 = new Bygg(710 + x); B3.lada(2.3, .14, .9, c, 4, laga(0, 0, 0), .06).lada(.12, .8, .12, '#6a5240', 4, laga(-.85, -.48, .25), .02).lada(.12, .8, .12, '#6a5240', 4, laga(.85, -.48, .25), .02).lada(.7, .08, .7, '#f7e7bb', 0, laga(.2, .13, 0), .02); const g = v.mesh(B3.geo(), v.sm); g.position.set(x, y, -2.7); g.rotation.z = r; }
   glow(145, 6.8, -6, 16, '#4bd8cf');
+  // Enorma, gåtfulla konstruktioner långt bort i diset (Unity: z −150 till −300, mycket större än allt annat).
+  for (const [x, y, w, h, d, c] of [[-16, 20, 18, 46, 22, '#102033'], [30, 25, 28, 56, 28, '#0e1c2d'], [76, 30, 22, 68, 24, '#14283b'], [126, 24, 19, 58, 18, '#0e1c2d'], [170, 28, 30, 64, 22, '#132539'], [222, 22, 24, 54, 22, '#102033'], [275, 30, 18, 70, 20, '#14283b'], [330, 26, 26, 62, 24, '#0e1c2d'], [386, 20, 20, 50, 20, '#132539'], [444, 28, 28, 68, 26, '#102033']]) { box(x, y, -18 - (w % 7), w, h, d, c, 4); box(x + w * .18, y + h * .5, -17 - (w % 7), w * .22, h * .28, d * .2, '#203247', 4); box(x - w * .22, y - h * .16, -16.7 - (w % 7), w * .18, h * .16, d * .2, '#26394d', 4); glow(x, y + h * .3, -15, w * 1.3, '#27465d'); }
 
   // ============================================================
   // III. DEN OMÖJLIGA VÄRLDEN – tre platser som har blandats ihop.
@@ -140,7 +143,7 @@ export function verkligheten(scen) {
   // ============================================================
   // Spelets liv: portaler, egen väggfysik, pulserande ljus och dramatiska ögonblick.
   // ============================================================
-  let mode = 'korridor', loop = 0, q = null, S0 = null, t0 = 0, introduced = false, dualT = 0, solved = false, solvedAt = 0, wallHint = false, homeHint = false, bridgeY = -9, klockT = Math.random() * 4;
+  let mode = 'korridor', loop = 0, q = null, S0 = null, t0 = 0, introduced = false, dualT = 0, solved = false, solvedAt = 0, wallHint = false, homeHint = false, bridgeY = -9, klockT = Math.random() * 4, roll = 0;
   const showLoop = n => { for (let i = 0; i < 3; i++) loopG[i].visible = i === n - 1; for (let i = 0; i < 3; i++) if (loopG[i].userData.mesh) loopG[i].userData.mesh.castShadow = false; };
   const resetPads = () => { for (const p of [padA, padB]) { p.on = false; p.ladd = 0; p.ghost.visible = false; p.beam.material.opacity = 0; } dualT = 0; solved = false; solvedAt = 0; bridgeY = -9; bridgeG.position.y = -9; broP.y0 = -9; broP.y = -9; };
   const place = (S, x, y, vx = 0) => { S.styr = null; S.vagn = null; Object.assign(S, { x, y, vx, vy: 0, dir: 1, mark: true, p: null, dod: 0, kedja: 0, topp: 0, sikte: null, trygg: x, luftT: 9, kant: 0, glid: false, kryp: false, rutsch: false, hang: null, kontakt: null }); try { q.flytta(x, y); } catch {} S.vx = vx; };
@@ -170,7 +173,9 @@ export function verkligheten(scen) {
 
   const U = v.slut();
   Object.assign(U, {
-    rytm: false, hogt: true, fron: false, golvF: '#6fb6b2', studsvag: [], minK: 1, maxK: SLUTX - 1, slut: SLUTX + 6, maxX: MAX, lugn: () => false, sjunger() {}, inne: () => true, oro: s => mode === 'dual' && !solved ? .15 : 0,
+    rytm: false, hogt: true, fron: false, golvF: '#425a6d', studsvag: [], minK: 1, maxK: SLUTX - 1, slut: SLUTX + 6, maxX: MAX, lugn: () => false, sjunger() {}, inne: () => true, oro: s => mode === 'dual' && !solved ? .15 : 0,
+    // Kameran rullar mjukt i tyngdlösheten så att väggen blir golv på skärmen. I lugnt läge står vyn stilla.
+    ovan(cam) { if (abs(roll) > .0005) cam.rotateZ(roll); },
     kamera: s => mode === 'wall' ? { x: s.x + .75, y: s.y + 1.1, d: 2.8, upp: 0, k: 5 } : mode === 'korridor' ? { d: .7, upp: .15 } : null,
     nolla() { mode = 'korridor'; loop = 0; introduced = false; dualT = 0; solved = false; solvedAt = 0; wallHint = homeHint = false; showLoop(0); resetPads(); if (S0) { S0.wallAir = false; S0.styr = null; S0.vagn = null; } },
     ater() { this.nolla(); if (S0) { S0.wallAir = false; S0.styr = null; S0.vagn = null; } },
@@ -190,7 +195,7 @@ export function verkligheten(scen) {
       q = c; S0 = P; t0 = t;
       // ---- I: korridoren som börjar om ----
       if (mode === 'korridor') {
-        if (c.spelar && loop < 2 && P.x > 57.8) { loop++; showLoop(loop); c.flytta(8.6, 0); P.vx = 7.4; P.trygg = 8.6; c.skak(.18); c.P.ring(8.6, 1.1, loop === 1 ? CYAN : PINK, .8, 10); c.P.gnistor(8.6, 1, 18, loop === 1 ? CYAN : PINK, 5); try { c.ljud.ringer?.(.2); c.ljud.hage?.(loop + 2); } catch {}  }
+        if (c.spelar && loop < 2 && P.x > 43.8) { loop++; showLoop(loop); c.flytta(8.6, 0); P.vx = 7.4; P.trygg = 8.6; c.skak(.18); c.P.ring(8.6, 1.1, loop === 1 ? CYAN : GULD, .8, 10); c.P.gnistor(8.6, 1, 18, loop === 1 ? CYAN : GULD, 5); try { c.ljud.ringer?.(.2); c.ljud.hage?.(loop + 2); } catch {}  }
         else if (c.spelar && loop >= 2 && P.x > 63.1) enterGrav(P, 102.5);
       }
       // ---- II: in i väggen och upp på taket ----
@@ -222,6 +227,7 @@ export function verkligheten(scen) {
         if (c.spelar && P.x > 390 && !homeHint) { homeHint = true;  }
       }
       // ---- all animation som inte är fysik ----
+      { const mal = mode === 'wall' ? -PI / 2 : 0; roll += (mal - roll) * (1 - exp(-5.5 * dt)); }
       for (let i = 0; i < 3; i++) loopG[i].visible = mode === 'korridor' && i === loop - 1;
       for (let i = 0; i < portalGlow.length; i++) { const m = portalGlow[i]; m.rotation.z += dt * (i ? -.6 : .5); m.material.opacity = .55 + .25 * sin(t * 2 + i); }
       c1doorGlow.rotation.z += dt * .8; c2doorGlow.rotation.z -= dt * .7; c3doorGlow.rotation.z += dt * .9;

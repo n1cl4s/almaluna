@@ -1,5 +1,24 @@
 # Verkligheten bakom
 
+## Status mot Unity-specen (30 december)
+
+Nicklas beslut: **Lo är inte med i banan**, **Staden upp och ner och Nattemporia ligger kvar före Mörkskogen**, och **Skuggslottet ska tas bort helt senare**. Tills dess ligger det kvar som valfri direktlänk `#skuggslottet`, utanför kartkedjan.
+
+Den här branchen påbörjar uppgraderingen mot Unity-specen. Klart i den här omgången:
+- Kameran rullar mjukt (`ovan` + `roll`) i väggdelen så att väggen visas som golv, och rullar tillbaka efter taket. Fysiken är fortfarande den egna `legStep`-väggfysiken, inte fyra fullständiga tyngdzoner.
+- Korridoren är en 35,2 m lång sträcka som upprepas tre gånger innan dörren öppnas, med förändrade lager för varje varv.
+- Paletten är ändrad mot kall blågrå, blek cyan och varm guld; den nya musiken är långsammare (84 bpm) med klocka, flöjt och cello.
+- Enkla enorma konstruktioner står långt bak i diset.
+- Lo finns inte med, enligt beslutet. Inga nya repliker eller berättarkort finns.
+
+**Inte klart än** (återstår innan Unity-specen är uppfylld):
+- Fyra riktiga tyngdzoner (ner, vänster, höger, tak) med fysik i lokala riktningar och turordning; nuvarande lösning är en vägg.
+- Tre steg i Två verkligheter: rörliga plattor, syster som står kvar på sin platta, samtidig löpning med tidsfönster och tvåspelarstöd. Nuvarande lösning är två plattor med eko och en bro.
+- Fartberoende gång, flyttbara dörrar, fel dörrar med gömmor och de två gömda nattglömmorna.
+- Utgång som film utan resultatruta, systrar som håller hand och Malmö i soluppgång genom hålet.
+- Fyra nattglim, ord, fyra hjärtan, två glaslådor, `KRAV`-prov och Unitys slutmål.
+- Färdiga `verklighet`-prov (`node test/kor.mjs verklighet verkligheten`), prestandamätning och visuell granskning.
+
 Slutbanan efter **Fallet** och före **Hemresan**. Skuggslottet och Skuggkungen finns kvar i källkoden som en valfri extrabana via direktlänk, men är inte längre med i kartans kedja eller slutet på huvudberättelsen. Ny slutkedja är Fallet → Verkligheten bakom → Hemresan.
 
 Direktlänk till banan när branchen är publicerad:

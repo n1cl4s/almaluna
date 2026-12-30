@@ -157,7 +157,7 @@ export const MUSIK = {
 };
 
 
-// Verkligheten bakom: ett långsamt, vackert och lite fel tempel av glas och skog. Klocka och flöjt frågar, stråkar svarar.
-MUSIK.verkligheten = tema({ bpm: 98, rot: 45, lead: ['klocka', 'flojt'], pad: 'strak', plockar: [0, 7, 10, 15], bas: 'x-----x---x---5-', k: 'x-------x-------', s: '------x-------x-', h: '--o---o---o---o-', p: 'x---x---x---x---', arp: 0, rum: .58,
+// Verkligheten bakom: drömmusiken plockad isär. Långsam klocka och flöjt över cello och en låg, kvarvarande puls; glasen svarar långt bort.
+MUSIK.verkligheten = tema({ bpm: 84, rot: 45, lead: ['klocka', 'flojt'], pad: 'cello', plockar: [0, 7, 10, 15], bas: 'x-----x---x---5-', k: 'x-------x-------', s: '------x-------x-', h: '--o---o---o---o-', p: 'x---x---x---x---', arp: 0, rum: .58,
   a: ['0m 0m 8 8 5m 5m 7 7', '0:52:5 5:55:3 8:57:8|0:55:4 4:52:4 8:50:8|0:48:5 5:52:3 8:55:8|0:57:4 4:55:4 8:52:8|0:50:5 5:53:3 8:57:8|0:58:4 4:55:4 8:50:8|0:48:5 5:52:3 8:50:8|0:45:10'],
   b: ['8 8 10 10 8 8 7 7', '0:57:5 5:60:3 8:62:8|0:60:4 4:57:4 8:55:8|0:53:5 5:57:3 8:60:8|0:62:4 4:60:4 8:57:8|0:60:5 5:57:3 8:55:8|0:53:4 4:57:4 8:60:8|0:57:5 5:55:3 8:52:8|0:50:10'] });

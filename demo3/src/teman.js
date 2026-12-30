@@ -230,7 +230,7 @@ export const solen = tema => ({ ljus: tema.solRikt ? rikt(tema.solRikt) : MALMO.
 
 // Verkligheten bakom: köpcentrets svala kakel möter skogens djupa grönska under en onaturligt varm timme.
 // Basen är Fallet; färgerna är valda för att skilja Alma (isblått) och Luna (rosalila) från bakgrunden.
-TEMAN.verkligheten = { ...TEMAN.fallet, fog: '#102331', fogN: 30, fogF: 190, sol: '#ffe0bd', solI: 3.0, fyll: '#74b7dc', fyllI: .90, exp: 1.03, env: .76,
-  sky: S('#112b36', '#226873', '#1e2968', '#ffcfad', '#ffe1b7', .48, .55, .22), shaft: '#c8ffe8', huvud: [1., .96, .86], mys: .10, bark: '#4a3c38',
-  partikel: { f: ['#78f3df', '#ffd36a', '#ff86c3', '#ffffff'], pol: '#d8fbff', accent: '#7df5df' },
+TEMAN.verkligheten = { ...TEMAN.fallet, fog: '#101a2a', fogN: 28, fogF: 180, sol: '#d8efff', solI: 2.65, fyll: '#7e9bbf', fyllI: .78, exp: 1.01, env: .72,
+  sky: S('#101a2a', '#263a55', '#111d38', '#ffcf8a', '#d8efff', .36, .7, .12), shaft: '#bfe8ff', huvud: [.93, .98, 1.03], mys: .12, bark: '#4a3c3c',
+  partikel: { f: ['#bfe8ff', '#ffcf8a', '#ffffff'], pol: '#e8f7ff', accent: '#ffcf8a', ren: 1 },
   film: { ...TEMAN.fallet.film, stral: { farg: [.5, .95, 1], styrka: .11 }, bloom: { troskel: .60, styrka: .075 }, vinjett: { styrka: .40, farg: [.03, .10, .16] }, grade: { ...TEMAN.fallet.film?.grade, gronTillRod: 0 } } };
