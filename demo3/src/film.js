@@ -103,7 +103,7 @@ export function film(R, scen, cam, SOL, ljus, tjejer, niva) {
       vec3 c = vec3(0.), mn = min(min(t[3], t[4]), min(t[7], t[8])), mx = max(max(t[3], t[4]), max(t[7], t[8])); float w = 0.;
       for (int i = 0; i < 12; i++) { vec2 v = k[i] - f; v = vec2(dot(v, d), dot(v, vec2(-d.y, d.x))) * l2; float q = min(dot(v, v), clp), b = .4 * q - 1., a = lob * q - 1.; b = 1.5625 * b * b - .5625; a *= a; c += t[i] * b * a; w += b * a; } c /= w;
       vec3 med = (t[0] + t[1] + t[2] + t[5] + t[6] + t[9] + t[10] + t[11]) * .125; float nara = 1. - smoothstep(2.6, 5., abs(rz(uv) - fok)); c += (c - med) * mix(.06, .24, nara); vec3 sp = (mx - mn) * .03; c = clamp(c, max(mn - sp, vec3(0.)), min(mx + sp, vec3(.985))); return c / (1. - max(c.r, max(c.g, c.b))); }
-    // Mörkare bild utan att ändra färgerna: 8 % i världen, 5 % på systrarna.
+    // Mörkare bild utan att ändra färgerna: 13 % i världen, 5 % på systrarna.
     // Samma kameracentra som föregående pass. Läs djupet bara nära deras silhuetter.
     float nedtoning(vec2 q){
       vec4 r = iP * vec4(q * 2. - 1., .5, 1.);
@@ -111,11 +111,11 @@ export function film(R, scen, cam, SOL, ljus, tjejer, niva) {
       vec2 a = abs(ray * (-uG[0].z) - uG[0].xy), b = abs(ray * (-uG[1].z) - uG[1].xy);
       float fa = (1. - smoothstep(.60, .95, a.x)) * (1. - smoothstep(1.05, 1.35, a.y));
       float fb = (1. - smoothstep(.60, .95, b.x)) * (1. - smoothstep(1.05, 1.35, b.y));
-      if (max(fa, fb) < .001) return .92;
+      if (max(fa, fb) < .001) return .87;
       float z = rz(q);
       fa *= 1. - smoothstep(.65, 1.25, abs(z + uG[0].z));
       fb *= 1. - smoothstep(.65, 1.25, abs(z + uG[1].z));
-      return mix(.92, .95, max(fa, fb));
+      return mix(.87, .95, max(fa, fb));
     }
     void main(){ uq = u; float rb = 0., rus = uRus.x + uRus.y + uRus.z; if (rus > .004) uq = bolja(u, rb); if (uFk.x > .002) uq = fokus(uq); vec3 c = uSkala > .97 ? mjuk(texture2D(tC, uq).rgb) : skarp(uq); if (rus > .004) c = rusfarg(c, uq, rb);
       c += texture2D(tG, uFk.x > .002 ? uq : u).rgb * uGlod * (1. + .35 * uRus.z);
