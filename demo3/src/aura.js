@@ -3,7 +3,18 @@
 import * as T from 'three'; import { FX, K as NIVA } from './kvalitet.js'; import { TON } from './skog.js'; import { SVANS } from './film.js'; import { auraKant } from './figurmaterial.js';
 const { max, min, sin, cos, PI, exp, random, hypot } = Math, mjuk = (a, b, k, dt) => a + (b - a) * (1 - exp(-k * dt)), mix = (a, b, t) => a + (b - a) * t, clamp = v => max(0, min(1, v));
 // per bana: [ljus på världen, dess styrka, färg på flickornas sken, kanten, glorian, ljuset inifrån, spåret efter dem, hur mörk skogen bakom är, hur mycket mörkare världen är utanför ljuset, hur mycket flickorna är skuggfigurer, färgen där ljuset är som starkast, disets färg på flickorna, hur tätt det är]. Provas på en bana i taget: lägg till en rad här så är den på
-export const AURA = { lysskog: ['#a9dcff', 4.2, '#4fb4ff', .5, .20, .8, 1, 1, .42, 1, '#ecf6ff', '#0b4259', 0] };
+// Drömvärldens banor får egna, mjukare auror. Lysskog är den kalla elden (sista 1 = skuggfigurer);
+// på de övriga syns systrarnas egna färger inuti glöden (0), precis som Ori-riktningen vill.
+export const AURA = {
+  lysskog: ['#a9dcff', 4.2, '#4fb4ff', .5, .20, .8, 1, 1, .42, 1, '#ecf6ff', '#0b4259', 0],
+  mansjo: ['#9be8ff', 2.6, '#58d8e8', .46, .16, .65, .9, .75, .28, 0, '#e8ffff', '#06283a', 0],
+  mansjois: ['#bfefff', 2.3, '#72d8ff', .44, .15, .6, .8, .6, .24, 0, '#f0ffff', '#102a3a', 0],
+  klockgrotta: ['#ffe2a6', 2.5, '#ffc86a', .46, .16, .65, .9, .8, .3, 0, '#fff5d8', '#0a2030', 0],
+  molnriket: ['#ffe8b8', 2.2, '#ffd27a', .42, .15, .55, .8, .55, .22, 0, '#fffaf0', '#314766', 0],
+  svamptrippen: ['#b8f6e0', 2.4, '#6fe8d0', .45, .16, .62, .85, .7, .28, 0, '#f0fff8', '#0a2a30', 0],
+  dimdjungel: ['#c8ffe0', 2.5, '#6ff0b0', .45, .16, .65, .9, .8, .3, 0, '#f0fff4', '#0b2a26', 0],
+  ljustrad: ['#ffe6a8', 2.7, '#ffd27a', .46, .17, .68, .9, .75, .3, 0, '#fff8e8', '#26361c', 0]
+};
 const GULD = new T.Color('#fffaf0'), R0 = 4.5, R1 = 6.5, G0 = 1.6, G1 = 2.1, ANTAL = 90;
 const un = { uAuP: { value: new T.Vector4(0, -99, 0, R0) }, uAuF: { value: new T.Vector3() }, uAuM: { value: 0 }, uAuS: { value: Array.from({ length: 8 }, () => new T.Vector4(0, -99, 0, 0)) } };
 // Läggs sist i ljusberäkningen. Allt utanför ljuset är lite mörkare, så att det syns. Räknas i kamerans mått, för de finns redan i alla material
