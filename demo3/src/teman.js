@@ -60,7 +60,7 @@ export const TEMAN = {
     partikel: { f: ['#ffd27a', '#8affd8', '#fff0c0'], pol: '#fff0c8' }, studs: ['#ffd05a', '#1a3a4a'], moln: false,
     fjärran: [[-200, 46, '#12304e', '#1f5a6a', 1, 1.2], [-150, 28, '#0e2844', '#184a5a', 4, 1.5], [-110, 14, '#0a1e34', '#123c4a', 2, 2]] },
   // Drömmarnas dal: skymning, glödande svampar och svävande öar – Rayman/Yooka-fantasi.
-  mansjo: { fog: '#1a3458', fogN: 14, fogF: 60, sol: '#e8f4ff', solI: 2.5, fyll: '#e4dcd8', fyllI: .95, exp: 1.02, env: .55,
+  mansjo: { fog: '#1a3458', fogN: 14, fogF: 60, sol: '#e8f4ff', solI: 2.5, fyllI: .95, exp: 1.02, env: .55,
     sky: S('#8ab8d0', '#4a6aa0', '#0a1430', '#ffd0a8', '#ffffff', 1, .6), shaft: '#c8e8ff', huvud: [.9, .95, 1.], mys: .2, fyll: '#8ab8ff', bark: '#1a2446',
     mark: { g: ['#123a5a', '#2a7a86', '#1a4a78'], s: ['#4a5a8a', '#7a8ab0', '#3a4a78', '#8a9ac0'], a: ['#3a5a78', '#4a6a88'], j: ['#1a2a50', '#0a1430', '#2a3a66'], st: ['#2a4a70', '#5a8aa8'], r: '#8ac8e0', kaustik: 1 },
     gras: ['#0c3a50', '#4ac8b8', .10], löv: ['#1f7a6a', '#2fa89a', '#3a5a9a', '#6fd8c8', '#2a7a8a', '#2a8aaa'], vatten: { w: ['#1a4a8a', '#8ad8ff'], d: ['#0a2a5a', '#041030'] },
