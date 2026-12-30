@@ -4,7 +4,7 @@ import { settBana, valdBana } from './adress.js';
 const NYCKEL = 'alma3d-dev', SPARAS_EJ = /^alma3d-(framsteg|mal|kassa|mynt|gomda|spoke|dagens)/;
 export const vaxlaDev = () => { try { if (localStorage.getItem(NYCKEL)) localStorage.removeItem(NYCKEL); else localStorage.setItem(NYCKEL, '1'); } catch { /* lagringen är låst */ } };
 if (valdBana() === 'dev') { vaxlaDev(); settBana('karta'); }
-export const DEV = !!localStorage.getItem(NYCKEL);
+export const DEV = !!localStorage.getItem(NYCKEL) || new URLSearchParams(location.search).get('feel') === '1';
 // TILLFÄLLIGT: DEV-knappen med listan över alla banor syns alltid på kartan, så att ägaren kan prova på mobilen. Framstegen sparas som vanligt. Sätt false när spelet är klart
 export const KNAPP = DEV || true;
 if (DEV && typeof Storage !== 'undefined') { const spara = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (!SPARAS_EJ.test(k)) spara.call(this, k, v); }; }

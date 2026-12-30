@@ -52,14 +52,15 @@ for (const [A, max, acc] of [[true, 7.7, 53], [false, 7, 44]]) {
 // Controller integration: use the real Spelare with only browser audio stubbed.
 const { build } = await import('esbuild');
 const result = await build({
-  entryPoints: [new URL('../src/spelare.js', import.meta.url).pathname],
+  stdin: { contents: "export { Spelare, KAN } from './spelare.js'; export { feelPreset, FEEL } from './feel.js';", resolveDir: new URL('../src/', import.meta.url).pathname },
   bundle: true, format: 'esm', platform: 'node', target: 'es2022', write: false,
   plugins: [{ name: 'stub-audio', setup(b) {
     b.onResolve({ filter: /^\.\/ljud\.js$/ }, () => ({ path: 'audio', namespace: 'stub' }));
     b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'export const ljud = {};' }));
   } }]
 });
-const { Spelare, KAN } = await import('data:text/javascript;base64,' + Buffer.from(result.outputFiles[0].contents).toString('base64'));
+const { Spelare, KAN, feelPreset, FEEL } = await import('data:text/javascript;base64,' + Buffer.from(result.outputFiles[0].contents).toString('base64'));
+feelPreset('tidigare');
 const dt = 1 / 60;
 for (const [vem, K] of Object.entries(KAN)) {
   const player = (extra = {}) => {
@@ -100,3 +101,39 @@ for (const [vem, K] of Object.entries(KAN)) {
   }
   console.log('PASS',vem,'real controller: both directions, brake, narrow platform, ice, air and reversal');
 }
+
+// Feel presets change normal motion only. Wall launches have a finite airtime budget.
+const player = (extra = {}) => {
+  const b={mark:()=>0,tunnel:{x0:999,x1:1000,h:1},minX:-100,maxX:100,plattor:[],...extra};
+  return new Spelare(b,{steg(){},broms(){},hopp(){},land(){},vaggstuds(){this.wall=(this.wall||0)+1}});
+};
+const d=1/120;
+const ordinary=(preset,rytm,hold) => {
+  feelPreset(preset);const s=player({rytm});s.tryck();s.steg1(d,0);
+  if(!hold)s.slapp();let t=d,h=s.y;
+  while(!s.mark && t<3){s.steg1(d,0);h=Math.max(h,s.y);t+=d;}
+  assert.ok(s.mark); return {t,h};
+};
+for(const rytm of [false,true])for(const hold of [false,true]){
+  const old=ordinary('tidigare',rytm,hold), now=ordinary('latt',rytm,hold);
+  assert.ok(now.t>old.t&&now.h>old.h);
+  console.log('Free jump',rytm?'rhythm':'normal',hold?'held':'tap',old.t.toFixed(3),'→',now.t.toFixed(3),'s, apex',old.h.toFixed(2),'→',now.h.toFixed(2));
+}
+const special=preset=>{
+  feelPreset(preset);const s=player({rytm:true});s.vem='luna';s.mark=false;s.y=4;s.vy=2;
+  assert.ok(s.egen());let top=s.y,t=0;while(!s.mark&&t<3){s.steg1(d,0);t+=d;top=Math.max(top,s.y);}
+  return {top,t};
+};
+const prev=special('tidigare'), next=special('latt');assert.ok(next.top>prev.top && next.t>prev.t);
+console.log('Luna special',prev.t.toFixed(3),'→',next.t.toFixed(3),'s; apex',prev.top.toFixed(2),'→',next.top.toFixed(2));
+const collision=(marked,press)=>{
+  const w={x0:4,x1:5,y:8,studsVagg:marked};const s=player({vaggar:[w]});Object.assign(s,{x:3.74,y:3,vx:5,vy:0,mark:false,hoppat:true});
+  if(press)s.tryck();s.steg1(d,1);return {s,w};
+};
+feelPreset('latt');
+for(const [marked,press] of [[false,true],[true,false]]){const {s}=collision(marked,press);assert.equal(s.vx,0);}
+const {s,w}=collision(true,true);assert.ok(s.vx<0&&s.vy>=11.5&&s.trickT>0);
+assert.ok(s.vaggStudsad);s.buf=.2;assert.equal(s.vaggStudsa(w,-1),false);
+feelPreset('rapp');const brake=player();brake.vx=7.7;brake.steg1(d,0);assert.ok(Math.abs(brake.vx-(7.7-38*1.3*d))<1e-8);
+feelPreset('tidigare');const ordinaryOld=player({rytm:true});ordinaryOld.mark=false;ordinaryOld.hoppat=true;ordinaryOld.hall=true;ordinaryOld.sikte={perfekt:true};assert.equal(ordinaryOld.friGrav(),null);
+console.log('PASS gated wall bounce, no repeat boost, light and snappy presets, perfect-bounce gravity isolation');

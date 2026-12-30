@@ -20,5 +20,5 @@ export function sikte(x, y, n, lås, g = STD) {
   return { n, t: 0, T, x, y, mx: m[0], my: m[1], vy: v, fart: (m[0] - x + (lås ? .25 : 1.3)) / T, kvar: T };
 }
 // tid kvar tills man är nere på höjden dy (relativt fötterna) med nuvarande fart, eller -1 om man inte når dit
-export function tidKvar(vy, dy, hall, g = STD) { let y = 0; for (let t = 0; t < 2.4; t += DT) { vy = Math.max(vy - tyngd(vy, hall, g) * DT, -g.max); y += vy * DT; if (vy < 0 && y <= dy) return y - vy * DT < dy ? -1 : t; } return -1; }
+export function tidKvar(vy, dy, hall, g = STD, grav = null) { let y = 0; for (let t = 0; t < 2.4; t += DT) { vy = Math.max(vy - (grav ? grav(vy) : tyngd(vy, hall, g)) * DT, -g.max); y += vy * DT; if (vy < 0 && y <= dy) return y - vy * DT < dy ? -1 : t; } return -1; }
 export const bana = (x, y, n, us, g = STD) => { const s = sikte(x, y, n, null, g), ut = []; let i = 0; hojd(s.vy, s.T, g, (u, h) => { if (i < us.length && u >= us[i]) { ut.push([x + (s.mx - x) * u, y + h]); i++; } }); return ut; };
