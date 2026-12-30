@@ -19,7 +19,7 @@ export function systrar({ scen, P, FL, ljud }) {
   const noter = Array.from({ length: 9 }, (_, i) => { const o = new T.Sprite(new T.SpriteMaterial({ map: NT[i % 2], transparent: true, depthWrite: false, fog: false })); o.visible = false; o.renderOrder = 6; scen.add(o); return { o, t: 9, x: 0, y: 0, d: 1 }; }); let ni = 0;
   const not = (x, y, z, d) => { const n = noter[ni++ % noter.length]; Object.assign(n, { t: 0, x, y, z, d, s: .26 + random() * .10 }); n.o.material.color.set(NOTF[ni % 4]); };
 
-  const av = { alma: {}, luna: {} }, A = { T: 0, akt: 0, hand: 0, kast: 0, kastare: null, peka: 0, mal: null, sett: null, V: 0, Vi: 0, Vn: 0, mun: 0, munM: 0, slut: 0, five: 0, fiveT: 0, komboFirat: false, komboVantar: 0, komboAntal: 0, komboAnim: false, hjalp: 0, hjalpT: 0, puff: 0, puffT: 0, puffad: 0, putt: 0, vaggT: 0 }; const mote = new T.Vector3(), gras = { alma: new T.Vector3(), luna: new T.Vector3() }, grK = { alma: 0, luna: 0 }, ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }; const vin = { alma: new T.Vector3(), luna: new T.Vector3() }; let nar = 0, sang = 0, komboNara = 0, komboX = 0;
+  const av = { alma: {}, luna: {} }, A = { T: 0, akt: 0, hand: 0, kast: 0, kastare: null, peka: 0, mal: null, sett: null, V: 0, Vi: 0, Vn: 0, mun: 0, munM: 0, slut: 0, five: 0, fiveT: 0, komboFirat: false, komboVantar: 0, komboAntal: 0, komboAnim: false, hjalp: 0, hjalpT: 0, puff: 0, puffT: 0, puffad: 0, putt: 0, vaggT: 0 }; const mote = new T.Vector3(), gras = { alma: new T.Vector3(), luna: new T.Vector3() }, grK = { alma: 0, luna: 0 }, ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }; const vin = { alma: new T.Vector3(), luna: new T.Vector3() }; let nar = 0, sang = 0;
   const plats = (q, x, y, z, ut) => { const f = FL[q], c = cos(f.yaw), s = sin(f.yaw); return ut.set(f.pos.x + c * x + s * z, f.pos.y + y, f.pos.z - s * x + c * z); }, v1 = new T.Vector3(), v2 = new T.Vector3();
   const HOJD = [.36, .36, .86, 1.80], FRAM = [.42, .42, .36, .13], typ = k => [0, 1, 0, 2, 1, 0, 3, 1][((k % 8) + 8) % 8];
   // bollen: en båge mellan varje tillslag, sedan fri när hon springer iväg
@@ -33,24 +33,70 @@ export function systrar({ scen, P, FL, ljud }) {
   const sangSteg = (dt, t, pa, bana) => { sang = pa ? sang + dt : 0; if (!pa) { A.V = 0; A.Vi = 0; A.munM = 0; A.sl = undefined; } else { const S8 = ljud.attondel(); A.V -= dt / S8; if (A.V <= 0) { const [n, l] = VISA[A.Vi++ % VISA.length]; A.V += l; A.munM = n < -5 ? 0 : 1; A.munT = l * S8; if (n > -5) { ljud.sjung(n, l * S8); const f = FL.luna; plats('luna', .10, 1.52, .30, v2); not(v2.x, v2.y, v2.z, f.yaw > 0 ? 1 : -1); } } A.munT -= dt; if (A.munT < .12) A.munM = 0; bana.sjunger?.(FL.luna.pos.x, FL.luna.pos.y, sang); } A.mun = mjuk(A.mun, A.munM, 16, dt);
     for (const n of noter) { if (n.t > 2.2) { n.o.visible = false; continue; } n.t += dt; const u = n.t / 2.2; n.o.visible = true; n.o.position.set(n.x + n.d * u * .9 + .12 * sin(n.t * 5 + n.s * 40), n.y + u * 1.7, n.z + .1); n.o.material.rotation = .25 * sin(n.t * 4 + n.s * 30); n.o.material.opacity = min(1, n.t * 7) * clamp((1 - u) * 2.4); n.o.scale.setScalar(n.s * (.5 + min(1, n.t * 5) * .5) * (1 + u * .5)); } };
 
-  // Keep the combo's celebration separate from flag/checkpoint high fives.
-  // Wait for safe ground without changing score, movement or the combo's lifetime.
-  // Separate reward bookkeeping: neither score nor movement depends on these events.
-  let flykt = false, landningar = 0, marktid = 0;
+  // Combobelöningen är en visuell händelse, oberoende av följarens markkontakt,
+  // historik, avstånd, poängräknarens nollställning och ledarens hastighet.
+  let flykt = false, landningar = 0, marktid = 0, lyckade = 0, femmaTyp = '', femmaTid = 0, femmaSida = -1;
+  const femmaMal = new T.Vector3(), femmaBak = new T.Vector3();
   const avslutaFlykt = () => {
     if (!flykt) return;
     flykt = false; marktid = 0;
-    if (++landningar >= KOMBO_FIVE && !A.komboAnim) A.komboVantar = 1;
+    if (++landningar >= KOMBO_FIVE) A.komboVantar = 1;
   };
-  const komboAvbryt = (blockera = false) => { flykt = false; landningar = marktid = komboNara = 0; A.komboFirat = blockera; A.komboVantar = 0; A.komboAntal = 0; if (A.komboAnim) { A.komboAnim = false; A.fiveT = 0; } };
+  const startFemma = typ => {
+    if (typ === 'land') {
+      A.komboVantar = A.komboAntal = 0; A.komboFirat = true; landningar = marktid = lyckade = 0;
+    }
+    femmaTyp = typ; femmaTid = 0; A.komboAnim = true; A.smack = 0;
+    A.fiveT = A.five = A.hjalpT = A.puffT = A.kast = 0;
+    A.T = A.akt = 0;
+  };
+  const komboAvbryt = (blockera = false) => {
+    flykt = false; landningar = marktid = lyckade = 0;
+    A.komboFirat = blockera; A.komboVantar = A.komboAntal = 0;
+    if (A.komboAnim) { A.komboAnim = false; A.fiveT = 0; } femmaTyp = ''; femmaTid = 0;
+  };
   return { av, get nar() { return nar; }, get hinder() { return A.akt; },
-    // The following sister briefly closes the running gap along the recorded path.
-    get komboSamling() { return !!(A.komboVantar || A.komboAnim); },
-    get komboNara() { return komboNara; }, get komboX() { return komboX; },
+    // Follower simulation remains entirely original. Only its rendered pose is blended.
+    get komboSamling() { return false; },
+    get komboNara() { return 0; }, get komboX() { return 0; },
     get femmaLandningar() { return landningar; },
+    get femmaTyp() { return femmaTyp; }, get femmaTid() { return femmaTid; },
     femmaHopp() { flykt = true; marktid = 0; },
     femmaStuds() { avslutaFlykt(); flykt = true; marktid = 0; },
-    femmaLand() { avslutaFlykt(); },
+    femmaLand(n = 0) {
+      avslutaFlykt();
+      if (A.komboVantar || !A.komboFirat && max(n, A.komboAntal, lyckade) >= KOMBO_FIVE) startFemma('land');
+    },
+    femmaByte() { startFemma('byte'); },
+    // Called after the real render position was calculated, just before the
+    // skeleton's inverse kinematics. Both hands use the same world target.
+    femmaBild(vem, S, st, golv) {
+      if (!A.komboAnim || !femmaTyp) return;
+      const led = S.vem, fv = led === 'alma' ? 'luna' : 'alma', l = FL[led], f = FL[vem];
+      const u = femmaTid, T0 = femmaTyp === 'byte' ? .38 : .54;
+      const k = ss(0, .105, u) * (1 - ss(T0 - .16, T0, u));
+      const handK = ss(0, .13, u) * (1 - ss(T0 - .19, T0 - .025, u));
+      if (vem === led) {
+        const d = -S.dir || -1;
+        const x = l.pos.x + d * .72, gy = golv(x, l.pos.y + .2);
+        // Use the side with footing; on narrow platforms they meet in depth.
+        const annan = golv(l.pos.x - d * .72, l.pos.y + .2);
+        femmaSida = !S.mark || abs(gy - l.pos.y) < .6 ? d : abs(annan - l.pos.y) < .6 ? -d : 0;
+        femmaBak.set(l.pos.x + femmaSida * .72, l.pos.y + (femmaTyp === 'byte' ? .05 : 0), l.pos.z - (femmaSida ? .26 : .70));
+        femmaMal.copy(l.pos).lerp(femmaBak, .5); femmaMal.y += 1.60; femmaMal.z += .19;
+      } else {
+        f.pos.lerp(femmaBak, k);
+        if (k > .5) { st.vx = abs(S.vx); st.vy = S.vy; st.mark = S.mark; st.dir = S.dir; }
+      }
+      const dx = femmaMal.x - f.pos.x, dz = femmaMal.z - f.pos.z;
+      // Final priority: no idle pose, cast, pointing or hand-hold may erase this.
+      Object.assign(st, { akt: null, pose: null, hander: null, kant: null, rygg: false, glad: 1, min: 'glad',
+        hand: { p: femmaMal, k: handK, sida: dx * cos(f.yaw) - dz * sin(f.yaw) > 0 ? 'L' : 'R' },
+        volt: 0, vandMot: (S.dir || 1) * .75 });
+      if (vem === fv && !A.smack && u >= .15) {
+        A.smack = 1; ljud.klapp(); P.gnistor(femmaMal.x, femmaMal.y, 13, '#ffe9a0', 3); P.ring(femmaMal.x, femmaMal.y, '#ffffff', .18, 3.5);
+      }
+    },
     A, B, boll, noter,
     // den ena kastar den andra: kastaren slänger upp armarna
     kast(fran, till) { A.kast = .42; A.kastare = fran; A.kastad = till; },
@@ -61,10 +107,10 @@ export function systrar({ scen, P, FL, ljud }) {
     komboPerfekt(n) {
       if (n === 1) { A.komboAntal = 1; A.komboFirat = false; }
       else A.komboAntal = max(n, A.komboAntal + 1);
-      if (A.komboAntal >= KOMBO_FIVE && !A.komboFirat) A.komboVantar = 1;
+      lyckade++; if (max(lyckade, A.komboAntal) >= KOMBO_FIVE && !A.komboFirat) A.komboVantar = 1;
     },
     komboBra(n) {
-      if (n > 0) { A.komboAntal = max(n, A.komboAntal) + 1; if (A.komboAntal >= KOMBO_FIVE && !A.komboFirat) A.komboVantar = 1; }
+      if (n > 0) { A.komboAntal = max(n, A.komboAntal) + 1; lyckade++; if (max(lyckade, A.komboAntal) >= KOMBO_FIVE && !A.komboFirat) A.komboVantar = 1; }
     },
     // The points may be banked in midair or while the follower is still catching up.
     // No timeout: an earned celebration waits for the next safe shared landing.
@@ -86,45 +132,24 @@ export function systrar({ scen, P, FL, ljud }) {
       if (nar > .05 && par) { const a = FL[led], b = FL[fv]; v1.set((a.pos.x + b.pos.x) / 2, (a.pos.y + b.pos.y) / 2 + (a.handH || .84) /* lägre när de sitter */ + .03 * sin(t * 3), (a.pos.z + b.pos.z) / 2 + (a.handH ? .34 : .16)); for (const [q, o] of [[led, b], [fv, a]]) { const f = FL[q]; av[q].hand = { p: v1, k: clamp(nar * 1.4 - .3) * (hypot(a.pos.x - b.pos.x, a.pos.y - b.pos.y) < 1.15 ? 1 : 0), sida: (o.pos.x - f.pos.x) * cos(f.yaw) > 0 ? 'L' : 'R' }; } }
       // ---- systrarna tillsammans: high five, en hjälpande hand och en knuff på skoj ----
       const na = par && S.mark && S.dod <= 0 && c.spelar && !akt && !S.rutsch && !S.kryp && !S.simma && !S.skate && oro < .3 && FL[led].mesh.visible && hypot(FL.alma.pos.x - FL.luna.pos.x, FL.alma.pos.y - FL.luna.pos.y) < 1.75; A.five = max(0, A.five - dt); A.hjalp = max(0, A.hjalp - dt);
-      // The combo can continue after touching down; celebrate only once for that chain.
       if (!S.topp && !A.komboVantar && !A.komboAnim) { A.komboFirat = false; A.komboAntal = 0; }
-      if (c.spelar && S.mark && !flykt && !A.komboVantar && (marktid += dt) > 1.25) landningar = 0;
+      if (c.spelar && S.mark && !flykt && !A.komboVantar && (marktid += dt) > 1.25) landningar = lyckade = 0;
       if (ens || S.dod > 0 || S.fangad || S.faller || c.klar >= 0 || S.simma || S.vatten || S.hang || S.vagn || S.kanon || S.skate) komboAvbryt();
-      else if (c.spelar && max(S.topp, A.komboAntal) >= KOMBO_FIVE && !A.komboFirat) A.komboVantar = 1;
-      // The old 'na' also required a quiet area and a gap under 1.75 m.
-      // A combo high five may happen while running past enemies; still never
-      // start it during actual damage, unsafe footing or while airborne.
-      const femmaAvstand = hypot(FL.alma.pos.x - FL.luna.pos.x, FL.alma.pos.y - FL.luna.pos.y);
-      const komboPa = A.komboVantar > 0;
-      const tryggMark = !ens && c.spelar && S.mark && S.dod <= 0 && !S.fangad && !S.rutsch && !S.kryp && !S.simma && !S.skate && FL[led].mesh.visible && FL[fv].mesh.visible && !S.vatten && !S.hang && !S.fast && !S.styrd && !S.vagn && !S.kanon && !S.p?.studs && S.p?.typ !== 'gunga';
-      // Reuse the game's side-by-side presentation, not its player physics.
-      // Choose a safe nearby point on the same height, preferably behind the leader.
-      const sida = A.komboAnim ? A.femmaSida : (F.x ?? FL[fv].pos.x) > S.x + .05 ? 1 : -1;
-      const sidor = [sida, -sida], platsSida = sidor.find(d => abs(c.golv(S.x + d * .74, S.y + .1) - S.y) < .35);
-      const samla = tryggMark && (komboPa || A.komboAnim) && platsSida && F.mark && abs(F.y - S.y) < .65 && femmaAvstand < 3.6;
-      if (samla) { A.femmaSida = platsSida; komboX = S.x + platsSida * .74; }
-      else if (komboNara > .01) komboX = S.x + (A.femmaSida || -S.dir) * .74;
-      komboNara = mjuk(komboNara, samla ? 1 : 0, samla ? 14 : 9, dt);
-      if (komboNara < .01) komboNara = 0;
-      const tryggFemma = tryggMark && F.mark && abs(F.y - S.y) < .65 && femmaAvstand < (A.komboAnim ? 1.65 : 1.22);
-      if (na && A.hjalp > 0 && abs(S.vx) < 4 && !A.fiveT) { A.hjalp = 0; A.hjalpT = .95; }
-      else if (!A.fiveT && !A.hjalpT && !A.kast && !A.puffT && (na && A.five > 0 || tryggFemma && komboPa)) {
-        A.komboAnim = tryggFemma && komboPa; A.five = 0; A.fiveT = .72; A.smack = 0;
-        if (A.komboAnim) { A.T = 0; A.akt = 0; }
+      else if (c.spelar && !A.komboFirat && max(S.topp, A.komboAntal, lyckade) >= KOMBO_FIVE) A.komboVantar = 1;
+      // Fallback for levels that land players via a special routine rather than Spelare.landa.
+      if (c.spelar && !ens && S.mark && A.komboVantar && !A.komboFirat && !S.dod && !S.fangad && !S.simma && !S.vatten && !S.hang && !S.vagn && !S.kanon && !S.skate) startFemma('land');
+      if (A.komboAnim) {
+        femmaTid += dt;
+        if (femmaTid >= (femmaTyp === 'byte' ? .38 : .54)) { A.komboAnim = false; femmaTyp = ''; femmaTid = 0; }
       }
-      const tvas = (y, z, k) => { const a = FL[led], b = FL[fv]; mote.set((a.pos.x + b.pos.x) / 2 + (A.komboAnim ? .5 * (S.vx + (F.vx ?? S.vx)) * dt : 0), (a.pos.y + b.pos.y) / 2 + y, (a.pos.z + b.pos.z) / 2 + z); for (const [q, o] of [[led, b], [fv, a]]) { const f = FL[q]; av[q].hand = { p: mote, k, sida: (o.pos.x - f.pos.x) * cos(f.yaw) - (o.pos.z - f.pos.z) * sin(f.yaw) > 0 ? 'L' : 'R' }; av[q].min = 'glad'; av[q].blick = [clamp((o.pos.x - f.pos.x) * S.dir, -.8, .8), -.1]; } };
-      if (A.fiveT > 0) {
-        A.fiveT = (A.komboAnim ? (tryggFemma || A.smack && tryggMark) : na) ? max(0, A.fiveT - dt * (A.komboAnim ? 1.35 : 1)) : 0;
-        const u = .72 - A.fiveT;
+      // Checkpoint gestures retain their original quiet-ground behaviour.
+      if (!A.komboAnim && na && A.hjalp > 0 && abs(S.vx) < 4 && !A.fiveT) { A.hjalp = 0; A.hjalpT = .95; }
+      else if (!A.komboAnim && !A.fiveT && !A.hjalpT && !A.kast && !A.puffT && na && A.five > 0) { A.five = 0; A.fiveT = .72; A.smack = 0; }
+      const tvas = (y, z, k) => { const a = FL[led], b = FL[fv]; mote.set((a.pos.x + b.pos.x) / 2, (a.pos.y + b.pos.y) / 2 + y, (a.pos.z + b.pos.z) / 2 + z); for (const [q, o] of [[led, b], [fv, a]]) { const f = FL[q]; av[q].hand = { p: mote, k, sida: (o.pos.x - f.pos.x) * cos(f.yaw) - (o.pos.z - f.pos.z) * sin(f.yaw) > 0 ? 'L' : 'R' }; av[q].min = 'glad'; av[q].blick = [clamp((o.pos.x - f.pos.x) * S.dir, -.8, .8), -.1]; } };
+      if (A.fiveT > 0 && !A.komboAnim) {
+        A.fiveT = na ? max(0, A.fiveT - dt) : 0; const u = .72 - A.fiveT;
         if (A.fiveT > 0) tvas(1.62 + .10 * sin(u * 9), .20, ss(.02, .22, u) * (1 - ss(.44, .70, u)));
-        if (u > .24 && !A.smack && A.fiveT > 0 && (!A.komboAnim || femmaAvstand < 1.27)) {
-          A.smack = 1;
-          // Count the celebration only when the palms actually meet. If the
-          // player jumps away before then, retry at the next safe opportunity.
-          if (A.komboAnim) { A.komboVantar = 0; landningar = marktid = 0; flykt = false; A.komboFirat = true; }
-          ljud.klapp(); P.gnistor(mote.x, mote.y, 9, '#ffe9a0', 3); P.ring(mote.x, mote.y, '#ffffff', .15, 3);
-        }
-        if (!A.fiveT) A.komboAnim = false;
+        if (u > .24 && !A.smack && A.fiveT > 0) { A.smack = 1; ljud.klapp(); P.gnistor(mote.x, mote.y, 9, '#ffe9a0', 3); P.ring(mote.x, mote.y, '#ffffff', .15, 3); }
       }
       if (A.hjalpT > 0) { A.hjalpT = na ? max(0, A.hjalpT - dt) : 0; const u = .95 - A.hjalpT; if (A.hjalpT > 0) tvas(1.02 + .16 * ss(.2, .7, u), .22, ss(0, .20, u) * (1 - ss(.66, .93, u))); }
       { // knuffen: en gång då och då när de just har stannat
@@ -142,7 +167,7 @@ export function systrar({ scen, P, FL, ljud }) {
       if (dans) { A.slut += dt; const d = A.slut; for (const q of ['alma', 'luna']) { const v = q === 'alma', p = (d + (v ? 0 : 1.1)) % 5.2, sn = p > 4.2 && p < 5.1 ? (p - 4.2) / .9 : 0, e = sn * sn * (3 - 2 * sn); Object.assign(av[q], { akt: 'dans', dT: d, sn: sn > 0 ? sin(sn * PI) : 0, min: 'glad', hand: null, vandMot: (v ? .3 : -.2) + e * PI * 2 }); } } else A.slut = 0;
       // Almas segergest kommer först, sedan dansar hon med
       if (c.klar > .2 && c.klar < FRED && !c.fall && !(c.borta && led !== 'alma')) Object.assign(av.alma, { akt: 'fred', min: 'glad', hand: null, vandMot: .10, blick: [0, 0] });
-      if (A.kast > 0) { A.kast -= dt; Object.assign(av[A.kastare], { akt: 'kast', min: 'glad', hand: null }); av[A.kastad].min = 'glad'; }
+      if (A.kast > 0) { A.kast -= dt; if (!A.komboAnim) Object.assign(av[A.kastare], { akt: 'kast', min: 'glad', hand: null }); av[A.kastad].min = 'glad'; }
       for (const q of ['alma', 'luna']) { const a = av[q]; if (!a.min) a.min = oro > .3 ? 'radd' : c.spelar && S.kedja >= 5 ? 'glad' : c.lugn && c.spelar ? 'forundran' : null; }
       bollSteg(dt, t, av.alma.akt === 'boll' && !(ens && led !== 'alma'), S, c.golv); sangSteg(dt, t, av.luna.akt === 'sang' && !(ens && led !== 'luna'), c.bana);
       // eldflugor i lugna partier
