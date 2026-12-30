@@ -1,0 +1,41 @@
+name: demo3 Drömmätaren boss Playwright test
+
+on:
+  push:
+    branches:
+      - chatgpt/bossattack-projectile-20261228
+    paths:
+      - "demo3/**"
+      - ".github/workflows/demo3-boss-playwright.yml"
+  workflow_dispatch:
+
+jobs:
+  boss-browser-test:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.55.0-noble
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: demo3/test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright test dependency
+        run: npm install
+      - name: Install game build dependencies
+        run: npm --prefix .. install
+      - name: Build standalone game bundle
+        run: npm --prefix .. run build
+      - name: Test Drömmätaren attack and defeat sequence
+        run: npm run test:boss
+      - name: Upload boss screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: drommataren-playwright-screenshots
+          path: demo3/test/artifacts/*.png
+          if-no-files-found: ignore
