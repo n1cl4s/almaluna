@@ -75,3 +75,7 @@ export const platsljud = (A, till, brus, klang) => {
     get id() { return nu; },
   };
 };
+
+
+// Verkligheten bakom: en dov ton från ett tomt köpcentrum som andas som en skog, med långa glasiga ekon.
+PLATS.verkligheten = { b: [['bandpass', 190, .9, .034, .045, .6], ['bandpass', 1150, 1.7, .006, .11, .8]], h: [['vindil', 5.5, .026], ['ding', 10, .018], ['klocka', 14, .014], ['droppe', 8, .012]] };

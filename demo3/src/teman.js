@@ -224,3 +224,11 @@ const MALMO = ['skolgard', 'emporia', 'skatepark', 'planen', 'cykel', 'xzone'];
 // Varifrån solen lyser, och var den syns på himlen.
 const rikt = ([az, el]) => { const a = az * Math.PI / 180, e = el * Math.PI / 180; return [-Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)]; };
 export const solen = tema => ({ ljus: tema.solRikt ? rikt(tema.solRikt) : MALMO.some(id => TEMAN[id] === tema) ? [-.60, .50, .70] : tema.ljus || [-.62, .60, .50], himmel: tema.film?.solHimmel || STANDARD.solHimmel });
+
+
+// Verkligheten bakom: köpcentrets svala kakel möter skogens djupa grönska under en onaturligt varm timme.
+// Basen är Fallet; färgerna är valda för att skilja Alma (isblått) och Luna (rosalila) från bakgrunden.
+TEMAN.verkligheten = { ...TEMAN.fallet, fog: '#102331', fogN: 30, fogF: 190, sol: '#ffe0bd', solI: 3.0, fyll: '#74b7dc', fyllI: .90, exp: 1.03, env: .76,
+  sky: S('#112b36', '#226873', '#1e2968', '#ffcfad', '#ffe1b7', .48, .55, .22), shaft: '#c8ffe8', huvud: [1., .96, .86], mys: .10, bark: '#4a3c38',
+  partikel: { f: ['#78f3df', '#ffd36a', '#ff86c3', '#ffffff'], pol: '#d8fbff', accent: '#7df5df' },
+  film: { ...TEMAN.fallet.film, stral: { farg: [.5, .95, 1], styrka: .11 }, bloom: { troskel: .60, styrka: .075 }, vinjett: { styrka: .40, farg: [.03, .10, .16] }, grade: { ...TEMAN.fallet.film?.grade, gronTillRod: 0 } } };
