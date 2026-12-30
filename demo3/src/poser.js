@@ -1,3 +1,4 @@
+import { lopfot } from './lopcykel.js';
 // Alla rörelser. En pose är en platt lista tal, så vilka poser som helst kan blandas mjukt.
 // Var och en har sitt eget sätt att röra sig.
 // Alma: låg och bred, rullar axlarna, slänger armarna ut från kroppen, snabba kast och lutande huvud.
@@ -91,6 +92,39 @@ export const spring = (A, ph, s) => { const o = steget(A, ph, s), k = s * s; o[i
   const lugn = 1 - ss(.35, .85, s); if (lugn < 1) fotbollslop(A, ph, 1 - lugn, o);
   const v = sin((ph + .22) * TAU), l = 1 - .55 * k; if (A) { /* bredare fötter, rullande axlar och armarna ut från kroppen */ o[ix.hy] -= .022 * (.5 + s); o[ix.cr] += .09 * v * (.45 + .55 * l); o[ix.sr] -= .04 * v; o[ix.cw] *= 1.22; o[ix.hdr] += .07 * v; o[ix.hdw] -= .06 * v; for (const q of ['L', 'R']) { const g = q === 'L' ? 1 : -1; o[ix['f' + q + 'x']] += g * .030; o[ix['a' + q + 'x']] += g * (.05 + .10 * lugn) * (.6 + .4 * s); o[ix['e' + q + 'x']] += g * .35 * lugn; o[ix['k' + q]] += g * .14; } }
   else { /* höften följer med i steget, bröstet är öppet, armarna svänger långt och händerna är mjuka */ o[ix.hr] += .060 * l * cos(ph * TAU) + .02 * v; o[ix.hx] += .020 * l * cos(ph * TAU); o[ix.cp] -= .055; o[ix.sp] -= .02; o[ix.hdp] -= .03; for (const q of ['L', 'R']) { const g = q === 'L' ? 1 : -1; o[ix['a' + q + 'x']] += g * (.03 + .07 * lugn); o[ix['a' + q + 'y']] -= .10 * l * lugn; o[ix['cu' + q]] *= 1 - .55 * lugn; o[ix['w' + q]] += .25 * lugn; } } return o; };
+// Ny löpcykel för tjejerna: färre, sammanhängande lager. Häl–sula–tå,
+// varannan fotisättning, mjuka knän och ett litet motvrid i överkroppen.
+export const springMjuk = (A, ph, P, driv = 0, sprint = 0) => {
+  const k = P.k, o = {}, x = clamp(sprint), motor = clamp(driv), tw = sin((ph - .06) * TAU), bob = cos((ph - .10) * 2 * TAU);
+  for (const q of ['L', 'R']) {
+    const g = q === 'L' ? 1 : -1, p = ((ph + (g > 0 ? 0 : .5)) % 1 + 1) % 1, f = lopfot(P, p);
+    const sw = -cos((p - .045) * TAU), fram = .5 + .5 * sw, mitt = 1 - sw * sw;
+    // Handens båge är kontinuerlig, utan hårt lägesbyte när armen passerar mitten.
+    const z = .025 + sw * mix(.18, (A ? .43 : .38) + .055 * motor + .07*x, k);
+    Object.assign(o, {
+      ['f' + q + 'x']: g * mix(.014, A ? .035 : .026, k),
+      ['f' + q + 'z']: f.z, ['f' + q + 'y']: f.y, ['f' + q + 'p']: f.vinkel, ['f' + q + 't']: f.ta,
+      ['k' + q]: g * mix(.10, A ? .17 : .12, k),
+      ['a' + q + 'x']: g * (mix(.24, A ? .21 : .17, k) + .065 * mitt*k - .045*fram*k),
+      ['a' + q + 'y']: mix(-.87, mix(A ? -.68 : -.72, A ? -.38 : -.44, fram) - .07*mitt, k),
+      ['a' + q + 'z']: z,
+      ['e' + q + 'x']: g * mix(.44, .54, fram), ['e' + q + 'y']: mix(-.24, -.77, fram),
+      ['e' + q + 'z']: mix(-.95, -.50, fram), ['cu' + q]: mix(.36, A ? .48 : .33, k),
+      ['w' + q]: (A ? .16 : .20) * sin((p - .13) * TAU) * k
+    });
+  }
+  // Två lika stora nedfjädringar per cykel. Håll huvud och lodlinje stabila
+  // så att man inte läser sidogunget som att bara ett ben bär tyngden.
+  return set(pose(), {...o,
+    hy: -mix(.030, A ? .108 : .118, k) - mix(.009, A ? .029 : .025, k) * bob,
+    hx: (A ? .009 : .006) * tw*k, hz: -.012*k,
+    hp: mix(.035, A ? .22 : .185, k) + .04*motor + .04*x,
+    hw: -(A ? .20 : .17)*tw*k, hr: (A ? .022 : .015)*cos((ph-.05)*TAU)*k,
+    sp: mix(.025, .09, k) + .025*motor, sw: .075*tw*k, sr: -.018*tw*k,
+    cp: -.020*k - .032*motor, cw: (A ? .245 : .20)*sin((ph-.11)*TAU)*k, cr: -.022*tw*k,
+    hdp: -.03*k - .018*bob*k, hdr: .014*sin((ph-.17)*TAU)*k
+  });
+};
 // ---- fart i kroppen, ovanpå löpstegen (flicka.js lägger på dem). Allt ändrar i o ----
 /** så mycket längre kliv i full fart. Farten i steget räknas med samma tal i flicka.js, annars glider fötterna mot marken */
 export const KLIV = A => A ? 1.04 : 1.13;

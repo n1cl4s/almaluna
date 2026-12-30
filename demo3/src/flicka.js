@@ -1,5 +1,6 @@
+import { lopprofil, lopfas } from './lopcykel.js';
 import { Rorelsebild } from './rorelsebild.js';
-import * as T from 'three'; import { figurMaterial } from './figurmaterial.js'; import { K as KVAL } from './kvalitet.js'; import { arLugn } from './rus.js'; import { skuggLod } from './skugglod.js'; import { hatt, EGNA_SKOR } from './klader.js'; import { luvNat, LUV } from './luva.js'; import { kladNat } from './kladform.js'; import { fred, svimma, trampa, skata, sparka, N, ix, clamp, mix, ss, pose, vila, spegla, spring, stil, KLIV, avstamp, hejda, terrang, YTOR, skrida, luft, sitta, krypa, glida, jubel, BROMSA, HUKAD, simma, dyk, kicka, sjung, vingla, kasta, dans, aka, grensla, kanthang, hanga, ihop, rygg } from './poser.js';
+import * as T from 'three'; import { figurMaterial } from './figurmaterial.js'; import { K as KVAL } from './kvalitet.js'; import { arLugn } from './rus.js'; import { skuggLod } from './skugglod.js'; import { hatt, EGNA_SKOR } from './klader.js'; import { luvNat, LUV } from './luva.js'; import { kladNat } from './kladform.js'; import { fred, svimma, trampa, skata, sparka, N, ix, clamp, mix, ss, pose, vila, spegla, spring, springMjuk, stil, KLIV, avstamp, hejda, terrang, YTOR, skrida, luft, sitta, krypa, glida, jubel, BROMSA, HUKAD, simma, dyk, kicka, sjung, vingla, kasta, dans, aka, grensla, kanthang, hanga, ihop, rygg } from './poser.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), { sin, cos, PI, max, min, abs, exp, sqrt } = Math, TAU = PI * 2;
 const t1 = V(), t2 = V(), t3 = V(), m1 = new T.Matrix4(), m2 = new T.Matrix4(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), eu = new T.Euler(0, 0, 0, 'YXZ'), ETT = V(1, 1, 1);
 // Lånade vektorer: de räcker en bild och används om i nästa, så att inget skräp blir kvar att städa. Det som ska sparas till nästa bild måste vara en egen V()
@@ -112,7 +113,7 @@ export class Flicka {
   // s: { mark, vx (i färdriktningen), vy, max, dir, broms, glid, kryp, rutsch, jubel, lut, skala, vandMot, blick, volt, vind, titta }
   uppdatera(dt, s) {
     lanN = 0;
-    this.t += dt; this.ihopkrupen = s.ihop; const A = this.A, fart = abs(s.vx), n = clamp(fart / s.max); this.storlek = s.skala || 1; let m, yaw = .62, snabb = 16, hjalte = 0;
+    this.t += dt; this.ihopkrupen = s.ihop; const A = this.A, fart = abs(s.vx), n = clamp(fart / s.max); this.storlek = s.skala || 1; let m, yaw = .62, snabb = 16, hjalte = 0, naturlop = false;
     this.tidLand += dt; this.tidHopp += dt; this.tidLuft = s.mark ? 0 : this.tidLuft + dt;
     const dy = s.dyk;
     // Banans specialposer, fordon, paraply och filmsekvenser har redan
@@ -137,7 +138,15 @@ export class Flicka {
     else if (!s.mark) { m = luft(A, s.vy, n, this.tidLuft, flow); yaw = 1; snabb = this.tidHopp < .16 ? 26 : 11; }
     else if (s.broms) { m = BROMSA; yaw = 1.15; snabb = 24; this.ph = .1; }
     else if (this.skridskor && n > .06) { const g = ss(.1, .9, n); this.ph += dt * mix(.75, 1.25, g); m = skrida(A, this.ph, g); if (n < .24) { const v = vila(A, this.t), u = ss(.06, .24, n); for (let i = 0; i < N; i++) m[i] = mix(v[i], m[i], u); } yaw = mix(.85, 1.12, g); snabb = 15; } // skridskor: banan sätter skridskor på flickan när hon står på is
-    else if (n > .04) { const g = ss(.1, .95, n); if (this.tidLand <= dt * 1.5 && n > .45) this.ph = Math.round(this.ph * 2) / 2; /* landar i farten: foten som sätts i är redan nästa steg */ const full = ss(.55, 1, n), okar = s.vx - this.fvx, a = dt > 0 ? okar / dt : 0; this.ph += dt * (fart + (s.yta === 'is' && a > 1.5 ? 3.2 : 0) /* på is snurrar fötterna innan de får fäste */) / mix(mix(1.5, A ? 2.75 : 3.15, g), this.leg * 4.22 * (1 + (KLIV(A) - 1) * full), ss(.35, .85, g)); /* 4,22 = fotens väg i marken genom STOD i poser.js */ m = stil(A, spring(A, this.ph, g), this.ph, full, clamp((fart / s.max - 1) / .22), flow?.driv);
+    else if (n > .04) { const g = ss(.1, .95, n); if (this.tidLand <= dt * 1.5 && n > .45) this.ph = Math.round(this.ph * 2) / 2; /* landar i farten: foten som sätts i är redan nästa steg */ const full = ss(.55, 1, n), okar = s.vx - this.fvx, a = dt > 0 ? okar / dt : 0; const sprint = clamp((fart / s.max - 1) / .22); naturlop = !!flow && s.yta !== 'is';
+      if (naturlop) {
+        const P = lopprofil(A, g, sprint);
+        this.ph += lopfas(fart, dt, this.leg, this.storlek, mix(.85, 1.16, g), P);
+        m = springMjuk(A, this.ph, P, flow.driv, sprint);
+      } else {
+        this.ph += dt * (fart + (s.yta === 'is' && a > 1.5 ? 3.2 : 0)) / mix(mix(1.5, A ? 2.75 : 3.15, g), this.leg * 4.22 * (1 + (KLIV(A) - 1) * full), ss(.35, .85, g));
+        m = stil(A, spring(A, this.ph, g), this.ph, full, sprint, flow?.driv);
+      }
       { /* sätter av, stannar och vänder */ if (s.dir !== this.dirF) this.vandT = .34; this.vandT = max(0, (this.vandT || 0) - dt); const st = this.varB = (this.varB || 0) + ((a > 6 && n < .85 ? 1 : 0) - (this.varB || 0)) * (1 - exp(-dt * 16)), br = this.hejd = (this.hejd || 0) + ((a < -14 ? 1 : 0) - (this.hejd || 0)) * (1 - exp(-dt * 15)); const tr = flow ? min(1, flow.avstamp * .85 + flow.vand * .55) : min(1, st * .8 + ss(0, .16, this.vandT) * .6), bromsbild = flow ? flow.broms : br; if (tr > .02) avstamp(m, tr); if (bromsbild > .02) hejda(m, bromsbild * ss(.04, .25, n)); const Y = this.yk ||= [0, 0, 0, 0]; let nagot = abs(s.lut || 0) > .06; for (let i = 0; i < 4; i++) { Y[i] += ((s.yta === YTOR[i] ? 1 : 0) - Y[i]) * (1 - exp(-dt * 7)); if (Y[i] > .02) nagot = true; } if (nagot) terrang(m, Y, clamp(s.lut || 0, -.8, .8), n, this.t, this.ph); } if (n < .22) { const v = vila(A, this.t), u = ss(.04, .22, n); for (let i = 0; i < N; i++) m[i] = mix(v[i], m[i], u); } yaw = mix(.85, 1.16, g); snabb = mix(30, 46, g); }
     else { this.tv = (this.tv || 0) + dt; m = vila(A, this.t, this.tv); if (s.dir < 0) m = spegla(m); yaw = .62; hjalte = 1; }
     if (s.mark && this.tidLand < .34 && !s.rutsch && !s.kryp && !s.simma && !s.skate) { /* ner fort, hålls kvar 0,08–0,16 s efter hur hårt det var, och upp igen */ const kvar = .04 + .08 + .08 * this.landK, vikt = ss(0, .04, this.tidLand) * (1 - ss(kvar, kvar + .12, this.tidLand)) * this.landK * (1 - (.62 + .24 * ss(.5, .9, n)) * n); /* i farten rullar hon vidare i stället för att sätta sig */ m = this.mot(m, vikt); snabb = 34; }
@@ -146,6 +155,16 @@ export class Flicka {
     if (s.orka !== undefined && !s.ihop && !s.svim && !s.skate && !s.dyk && !s.simma && !s.kryp && !s.rutsch) m = this.hallning(m, s.orka, dt, n);
     if (this.tungT > 0) { this.tungT -= dt; m = this.mot(m, .6); snabb = max(snabb, 30); }
     const c = this.cur, e = 1 - exp(-dt * snabb); for (let i = 0; i < N; i++) c[i] += (m[i] - c[i]) * e;
+    // Kroppen kan släpa mjukt, men stödfoten måste hinna följa löpcykelns
+    // markkontakt. Blanda in snabbare fotrespons gradvis vid normal löpning.
+    const fotK = naturlop ? ss(.18,.50,n) * ss(.045,.15,this.tidLand) : 0;
+    this.lopFotK = fotK;
+    if (fotK > 0) {
+      const extra = 1 - exp(-dt * 74 * fotK);
+      for (const q of ['L','R']) for (const ax of ['x','y','z','p','t']) {
+        const i = ix['f' + q + ax]; c[i] += (m[i] - c[i]) * extra;
+      }
+    }
     this.yaw += ((s.vandMot ?? s.dir * yaw) - this.yaw) * (1 - exp(-dt * 13));
     // töj och tryck ihop, med bevarad volym
     this.sqv += (-this.sq * 520 - this.sqv * 24) * dt; this.sq += this.sqv * dt; const sy = 1 + (s.mark || dy ? 0 : clamp(abs(s.vy) / 16 * .13, 0, .125)) + this.sq, sx = 1 / sqrt(sy);
@@ -193,8 +212,17 @@ export class Flicka {
     for (const E of ['L', 'R']) {
       const q = E === 'L' ? 1 : -1, f = 'f' + E, a = 'a' + E, el = 'e' + E, n = k => B[k + E];
       // ben
-      const h = rel('thigh' + E, 'hips'), fp = g(f + 'p'), fy = g(f + 'y'), mal = L_(J['foot' + E].x + g(f + 'x'), D.footY + fy * Lg + (fp > 0 && fy < .12 ? sin(min(fp, 1.3)) * .07 : 0), J['foot' + E].z + g(f + 'z') * Lg);
-      this.ik(h, mal, D.thigh, D.shin, L_(g('k' + E), .15, 1).applyQuaternion(q1.setFromEuler(eu.set(g('hp') * .5, g('hw'), 0))), n('thigh'), n('shin'), n('foot'), L_(0, -1, 0), L_(0, 0, 1)); Q[n('foot')].setFromEuler(eu.set(fp, q * .10 + g('k' + E) * .4, 0)); rel('toe' + E, 'foot' + E); rot('toe' + E, 'foot' + E, g(f + 't'), 0, 0);
+      const h = rel('thigh' + E, 'hips'), fp = g(f + 'p'), fy = g(f + 'y'), lopK = this.lopFotK || 0;
+      // Tidigare försvann hällyftet tvärt när fy passerade .12. En kontinuerlig
+      // övergång gör att fotleden inte hoppar när stödbenet börjar sitt sving.
+      const heel = fp > 0 ? sin(min(fp,1.3))*.07 * mix(fy < .12 ? 1 : 0, 1-ss(.055,.16,fy), lopK) : 0;
+      const mal = L_(J['foot' + E].x + g(f + 'x'), D.footY + fy * Lg + heel, J['foot' + E].z + g(f + 'z') * Lg);
+      // Rotens framåtlutning får inte växelvis lyfta/slå ner den planterade
+      // foten. Kompensera pitch nära marken, bara på vanliga löpytor.
+      const fotStod = !s.lut || abs(s.lut) < .20 ? lopK * (1-ss(.045,.18,fy)) : 0;
+      const rm = this.root.elements;
+      if (fotStod && abs(rm[5]) > .5) mal.y -= fotStod * rm[9] * mal.z / rm[5];
+      this.ik(h, mal, D.thigh, D.shin, L_(g('k' + E), .15, 1).applyQuaternion(q1.setFromEuler(eu.set(g('hp') * .5, g('hw'), 0))), n('thigh'), n('shin'), n('foot'), L_(0, -1, 0), L_(0, 0, 1)); Q[n('foot')].setFromEuler(eu.set(fp - this.lut * fotStod, q * .10 + g('k' + E) * .4, 0)); rel('toe' + E, 'foot' + E); rot('toe' + E, 'foot' + E, g(f + 't'), 0, 0);
       // armar
       const ax = rel('arm' + E, 'chest').add(t1.set(q * .008 * an, .027 * an, -.004 * an).applyQuaternion(Q[B.chest])), hd = L_(g(a + 'x'), g(a + 'y'), g(a + 'z')).multiplyScalar(this.arm).applyQuaternion(Q[B.chest]).add(ax); if (s.hand && s.hand.sida === E && s.hand.k > .01) { const h = s.hand, p = L_().copy(h.p).applyMatrix4(m1.copy(this.root).invert()); if (h.peka) p.sub(ax).normalize().multiplyScalar(this.arm * .97).add(ax); hd.lerp(p, h.k); } if (s.greppa?.k > .01) { /* båda händerna runt en boll */ const h = s.greppa; hd.lerp(L_().copy(h.p).applyMatrix4(m1.copy(this.root).invert()).add(t3.set(q * h.b, -.05, .035)).sub(t2.copy(hd).sub(ax).normalize().multiplyScalar(.02)), h.k); } const kt = s.kant?.k > .01 ? s.kant : null; if (kt) /* handen ligger kvar på kanten, var kroppen än är */ hd.lerp(L_().copy(kt[E]).applyMatrix4(m1.copy(this.root).invert()), kt.k); const ep = L_(g(el + 'x'), g(el + 'y'), g(el + 'z')).applyQuaternion(Q[B.chest]); const om = s.hander?.[E]; if (om?.k > .01) { /* handen på någon annans kropp (src/kram.js) */ const b = om.vem.bones[om.vem.B[om.ben]].matrixWorld; m1.copy(this.root).invert(); hd.lerp(L_(...om.o).applyMatrix4(b).applyMatrix4(m1), om.k); ep.normalize().lerp(L_(...om.pol).transformDirection(m1), om.k); } const vz = r => q1.setFromAxisAngle(t3.set(0, 0, 1), r);
       this.ik(ax, hd, D.up, D.fo, ep, n('arm'), n('fore'), n('hand'), L_(q * sin(D.A), -cos(D.A), 0), L_(0, 0, -1)); Q[n('hand')].copy(Q[n('fore')]).multiply(vz(-q * (.12 + g('w' + E)))); if (kt) { /* handflatan ner och fingrarna in över kanten */ const om = m1.copy(this.root).invert(), in_ = L_(kt.d, -.12, 0).transformDirection(om), qh = q2.identity(); rikta(qh, L_(q * sin(D.A), -cos(D.A), 0), L_(0, 0, -1), in_, L_(0, 0, -q * kt.d).transformDirection(om)); Q[n('hand')].slerp(qh, kt.k); } if (om?.k > .01) { const b = om.vem.bones[om.vem.B[om.ben]].matrixWorld, till = m2.copy(this.root).invert().multiply(b), fi = L_(...om.f).transformDirection(till), ny = L_(...om.n).transformDirection(till), qh = q2.identity(), pi = L_().crossVectors(fi, ny).multiplyScalar(q); rikta(qh, L_(q * sin(D.A), -cos(D.A), 0), L_(0, 0, -1), fi, pi); Q[n('hand')].slerp(qh, om.k); } if (this.fr > .01) { /* handflatan framåt och fingrarna upp */ const fi = L_(q * .30, 1, .06).normalize(), qh = q2.identity(); rikta(qh, L_(q * sin(D.A), -cos(D.A), 0), L_(0, 0, -1), fi, L_().crossVectors(fi, L_(0, 0, 1)).multiplyScalar(q)); Q[n('hand')].slerp(qh, this.fr); } rel('fing' + E, 'hand' + E); Q[n('fing')].copy(Q[n('hand')]).multiply(vz(-q * g('cu' + E)));
