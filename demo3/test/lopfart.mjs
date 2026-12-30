@@ -137,3 +137,32 @@ assert.ok(s.vaggStudsad);s.buf=.2;assert.equal(s.vaggStudsa(w,-1),false);
 feelPreset('rapp');const brake=player();brake.vx=7.7;brake.steg1(d,0);assert.ok(Math.abs(brake.vx-(7.7-38*1.3*d))<1e-8);
 feelPreset('tidigare');const ordinaryOld=player({rytm:true});ordinaryOld.mark=false;ordinaryOld.hoppat=true;ordinaryOld.hall=true;ordinaryOld.sikte={perfekt:true};assert.equal(ordinaryOld.friGrav(),null);
 console.log('PASS gated wall bounce, no repeat boost, light and snappy presets, perfect-bounce gravity isolation');
+
+// Quick Flow: same run curve, half the previous rise/tap/special adjustments,
+// and a gradual faster drop after a high peak (not on authored perfect arcs).
+for (const rytm of [false,true])for(const hold of [false,true]){
+  const old=ordinary('latt',rytm,hold), now=ordinary('flow',rytm,hold);
+  assert.ok(now.t<old.t && now.h<old.h);
+  console.log('Quick Flow',rytm?'rhythm':'normal',hold?'held':'tap',old.t.toFixed(3),'→',now.t.toFixed(3),'s, apex',old.h.toFixed(2),'→',now.h.toFixed(2));
+}
+const fastSpecial=special('flow');
+assert.ok(fastSpecial.t < next.t && fastSpecial.t >= prev.t && fastSpecial.top > prev.top);
+console.log('Quick Flow Luna special',next.t.toFixed(3),'→',fastSpecial.t.toFixed(3),'s; apex',next.top.toFixed(2),'→',fastSpecial.top.toFixed(2));
+const bounce=(preset,perfect=false)=>{
+  feelPreset(preset);
+  const s=player({rytm:true});
+  if(perfect)Object.assign(s,{mark:false,hoppat:true,y:0,vy:16,hall:true,hoppY:0,sikte:{perfekt:true,n:{},t:0,T:1,my:0,mx:100,kort:0}});
+  else{s.mark=false;s.studsa(16);}
+  let time=0,top=0,peakT=0;
+  while(!s.mark&&time<3){s.steg1(d,0);time+=d;if(s.y>top){top=s.y;peakT=time;}}
+  assert.ok(s.mark);
+  return {time,top,drop:time-peakT};
+};
+const b0=bounce('latt'), b1=bounce('flow');
+assert.ok(Math.abs(b0.top-b1.top)<1e-8 && b1.drop<b0.drop);
+console.log('Untimed high bounce',b0.time.toFixed(3),'→',b1.time.toFixed(3),'s; descent',b0.drop.toFixed(3),'→',b1.drop.toFixed(3),'s; same apex',b1.top.toFixed(2));
+const p0=bounce('latt',true),p1=bounce('flow',true);assert.deepEqual(p0,p1);
+console.log('PASS perfect high bounce identical:',p1.time.toFixed(3),'s');
+const run=preset=>{feelPreset(preset);const s=player(), speeds=[];for(let i=0;i<60;i++){s.steg1(d,1);speeds.push(s.vx)}return speeds};
+assert.deepEqual(run('latt'),run('flow'));
+console.log('PASS identical acceleration and maximum run speed');
