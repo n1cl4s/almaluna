@@ -112,6 +112,20 @@ export const stil = (A, o, ph, k, x = 0, driv = null) => { const b = cos((ph - .
     a('e' + q + 'x', g * (.045 * motor + .06 * sprint)); a('cu' + q, -.045 * sprint);
   }
   return o; };
+// Behåll steget och framåtsvingen, men låt armbågen vara böjd även när
+// fartlagren tillsammans skickar handen långt bak (räckvidd i armlängder).
+export const mjukaBakarmar = o => {
+  for (const q of ['L', 'R']) {
+    const x = ix['a' + q + 'x'], y = ix['a' + q + 'y'], z = ix['a' + q + 'z'], bak = -o[z];
+    const k = ss(.22, .58, bak);
+    if (!k) continue;
+    o[z] = -.22 - (bak - .22) * (1 - .35 * k);
+    o[y] += .065 * k;
+    const r = Math.hypot(o[x], o[y], o[z]);
+    if (r > .94) { const f = mix(1, .94 / r, k); o[x] *= f; o[y] *= f; o[z] *= f; }
+  }
+  return o;
+};
 /** trycker ifrån: låg, framåtlutad och armarna hugger tag. Används när de sätter av och när de vänder */
 export const avstamp = (o, k) => { const a = (n, v) => { o[ix[n]] += v * k; }; a('hp', .26); a('sp', .08); a('hy', -.075); a('hdp', -.04); for (const q of ['L', 'R']) { a('a' + q + 'y', .10); o[ix['a' + q + 'z']] *= 1 + .35 * k; o[ix['f' + q + 'z']] *= 1 + .10 * k; } return o; };
 /** skjuter på något som är i vägen: båda händerna mot det, ena foten långt bak */

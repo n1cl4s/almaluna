@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict';
+import { lopaccel } from '../src/lopfart.js';
+import { spring, stil, avstamp, hejda, mjukaBakarmar, ix, ss } from '../src/poser.js';
+
+for (const [A, max, acc] of [[true, 7.7, 53], [false, 7, 44]]) {
+  const name = A ? 'Alma' : 'Luna';
+  // Samma Euler-steg och farttak som spelaren, på plan mark.
+  const tid = (fn, hz) => {
+    let v = 0, frames = 0;
+    while (v < max && frames < hz) {
+      const nv = Math.min(max, v + fn(acc, v, max) / hz);
+      assert.ok(nv > v && nv <= max);
+      v = nv;
+      frames++;
+    }
+    assert.equal(v, max);
+    return frames / hz;
+  };
+  assert.ok(lopaccel(acc, 0, max) < acc);
+  assert.equal(lopaccel(acc, max * .7, max), acc);
+  for (const hz of [60, 120, 240]) {
+    const original = tid(a => a, hz), ny = tid(lopaccel, hz);
+    assert.ok(ny > original && ny < original + .09);
+    console.log(name, hz + 'Hz', '0→max', original.toFixed(3), '→', ny.toFixed(3), 's');
+  }
+  let bak = 0, bakNy = 0, rak = 0, rakNy = 0;
+  // Hela ursprungliga cykeln, gång/löpning/sprint/avstamp, båda armarna.
+  for (let i = 0; i < 240; i++) for (const n of [.2, .5, .8, 1, 1.24]) for (const tr of [0, .5, 1]) {
+    const ph = i / 240, g = ss(.1,.95,n), full = ss(.55,1,n);
+    const o = stil(A, spring(A, ph, g), ph, full, Math.max(0,Math.min(1,(n - 1)/.22)), full);
+    avstamp(o, tr); hejda(o, .2);
+    const ny = mjukaBakarmar(o.slice());
+    const changed = new Set();
+    for (const q of ['L','R']) {
+      const z = ix['a'+q+'z'], x = ix['a'+q+'x'], y = ix['a'+q+'y'];
+      if (o[z] >= -.22) for (const k of [x,y,z]) assert.equal(ny[k], o[k]);
+      else {
+        for (const k of [x,y,z]) changed.add(k);
+        assert.ok(ny[z] >= o[z] && ny[z] < 0);
+        const r = p => Math.hypot(p[x],p[y],p[z]);
+        assert.ok(r(ny) <= r(o) + 1e-6);
+        rak = Math.max(rak,r(o)); rakNy = Math.max(rakNy,r(ny));
+      }
+      bak = Math.max(bak,-o[z]); bakNy = Math.max(bakNy,-ny[z]);
+    }
+    for (let k=0;k<o.length;k++) if (!changed.has(k)) assert.equal(ny[k],o[k]);
+  }
+  assert.ok(bakNy < bak * .9);
+  console.log(name, 'bakre hand', bak.toFixed(3), '→', bakNy.toFixed(3), 'armlängder; räckvidd', rak.toFixed(3), '→', rakNy.toFixed(3));
+}
+
+// Controller integration: use the real Spelare with only browser audio stubbed.
+const { build } = await import('esbuild');
+const result = await build({
+  entryPoints: [new URL('../src/spelare.js', import.meta.url).pathname],
+  bundle: true, format: 'esm', platform: 'node', target: 'es2022', write: false,
+  plugins: [{ name: 'stub-audio', setup(b) {
+    b.onResolve({ filter: /^\.\/ljud\.js$/ }, () => ({ path: 'audio', namespace: 'stub' }));
+    b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'export const ljud = {};' }));
+  } }]
+});
+const { Spelare, KAN } = await import('data:text/javascript;base64,' + Buffer.from(result.outputFiles[0].contents).toString('base64'));
+const dt = 1 / 60;
+for (const [vem, K] of Object.entries(KAN)) {
+  const player = (extra = {}) => {
+    const b = { mark: () => 0, tunnel: { x0: 999, x1: 1000, h: 1 }, minX: -100, maxX: 100, plattor: [], ...extra };
+    const s = new Spelare(b, { steg() {}, broms() {} }); s.vem = vem; return s;
+  };
+  const approx = (x,y) => assert.ok(Math.abs(x-y) < 1e-8, x + ' != ' + y);
+  for (const dir of [-1,1]) {
+    const s = player(); let v = 0;
+    for (let i=0; i<20; i++) {
+      v = Math.min(K.max, v + lopaccel(K.acc,v,K.max)*dt);
+      s.steg1(dt,dir); approx(s.vx,dir*v);
+    }
+    s.steg1(dt,0); approx(s.vx,dir*(K.max-38*dt));
+  }
+  const kort = player(); kort.p = { x0: 0, x1: 2, yAt: () => 0 };
+  kort.steg1(dt,1); approx(kort.vx,K.acc*dt);
+  const is = player({ halt: () => true }); is.steg1(dt,1); approx(is.vx,K.acc*dt);
+  const luft = player(); luft.mark = false; luft.y = 5; luft.steg1(dt,1); approx(luft.vx,K.luft*dt);
+  const vand = player(); vand.vx = K.max; vand.steg1(dt,-1); approx(vand.vx,K.max-K.acc*1.65*dt);
+  console.log('PASS',vem,'real controller: both directions, brake, narrow platform, ice, air and reversal');
+}
