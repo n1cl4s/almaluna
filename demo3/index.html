@@ -4370,7 +4370,7 @@ roughnessFactor = glansF;`).replace("#include <opaque_fragment>",`outgoingLight 
         vec3 skS = mix(uAuV * .95, mix(uAuC, uAuV, .22) * .80, min(.85, nerS * (.55 + .45 * laS) + .14 * laS * (1. - huS))); skS = mix(skS, mix(uAuC * .004, uAuV, eldG), eldO); outgoingLight = mix(outgoingLight, mix(skS, uAuD.rgb, uAuD.w), uAuSk); }
 `:"")+"#include <opaque_fragment>").replace("#include <fog_fragment>",n==="alma"||n==="luna"?`if (uAuSk < .5) {
 #include <fog_fragment>
-}`:"#include <fog_fragment>").replace("#include <premultiplied_alpha_fragment>",(i?`gl_FragColor.rgb *= 1. + uDirektMork * .0919540;
+}`:"#include <fog_fragment>").replace("#include <premultiplied_alpha_fragment>",(i?`gl_FragColor.rgb *= 1. + uDirektMork * .03448276;
 `:"")+"#include <premultiplied_alpha_fragment>").replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
 totalEmissiveRadiance += gl; ${n==="alma"||n==="luna"?`if (uAuKant.x > .001) { vec3 nA = normalize(normal); float vA = max(0., dot(nA, normalize(vViewPosition))), fA = pow(1. - vA, 3.), lA = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722)), huv = smoothstep(${(e.D.neck+.02).toFixed(3)}, ${(e.D.neck+.07).toFixed(3)}, vB.y); /* svagare p\xE5 ljusa kl\xE4der s\xE5 att de inte fr\xE4ter ut, halva i ansiktet, mer upptill i h\xE5ret */ float hA = harF * (.85 + .45 * smoothstep(-.1, .7, dot(nA, normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz)))) ${a?"* (1. - smoothstep(.45, .85, vLo.y)) * .55":""}; totalEmissiveRadiance += mix(vec3(dot(uAuKant, vec3(.4))) * vec3(1.1, 1.32, 1.4), uAuKant, smoothstep(.10, .55, fA)) * fA * (1. - .6 * min(1., lA * 1.6)) * mix(mix(1., .25, huv), hA, harF); /* ljuset inifr\xE5n: hud, h\xE5r och kl\xE4der lyser i sin egen f\xE4rg med aurans ton, och m\xF6rka kl\xE4der f\xE5r ett sken. Ansiktets drag kommer av f\xE4rgen, s\xE5 de finns kvar */ float iA = uAuIn * (.62 + .38 * vA); totalEmissiveRadiance += (diffuseColor.rgb * (.55 + uAuKant * .9) * mix(1., mix(.42, .50, huv), hudF) /* samma ljus p\xE5 ansikte och armar, annars ser ansiktet brunare ut */ * (1. - .9 * ogF) /* \xF6gonvitan lyser inte sj\xE4lv: d\xE5 ser det ut som glas\xF6gon */ * (1. - .75 * smoothstep(.12, .6, lA) * (1. - hudF)) + uAuKant * vec3(.75, 1., 1.) * mix(.30, .05, max(hudF, min(1., lA * 1.5))) * (1. - .30 * harF) * (1. - ogF)) * iA ${a?" * (1. - .95 * smoothstep(.45, .90, vLo.y))":""}; }`:""} if (uKantL.x + uKantL.z > .001) { float kr = 1. - max(0., dot(normalize(normal), normalize(vViewPosition))); totalEmissiveRadiance += uKantL * (kr * kr * kr * .42 + .05) * (1. - harF) + diffuseColor.rgb * uKantL.z * .45 ${a&&i?" * (1. - .75 * smoothstep(.55, 1., vLo.y))":""}; }`).replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
 #ifdef FULL
@@ -5008,7 +5008,7 @@ ${i.djup?`#define DJUPT
       vec3 c = vec3(0.), mn = min(min(t[3], t[4]), min(t[7], t[8])), mx = max(max(t[3], t[4]), max(t[7], t[8])); float w = 0.;
       for (int i = 0; i < 12; i++) { vec2 v = k[i] - f; v = vec2(dot(v, d), dot(v, vec2(-d.y, d.x))) * l2; float q = min(dot(v, v), clp), b = .4 * q - 1., a = lob * q - 1.; b = 1.5625 * b * b - .5625; a *= a; c += t[i] * b * a; w += b * a; } c /= w;
       vec3 med = (t[0] + t[1] + t[2] + t[5] + t[6] + t[9] + t[10] + t[11]) * .125; float nara = 1. - smoothstep(2.6, 5., abs(rz(uv) - fok)); c += (c - med) * mix(.06, .24, nara); vec3 sp = (mx - mn) * .03; c = clamp(c, max(mn - sp, vec3(0.)), min(mx + sp, vec3(.985))); return c / (1. - max(c.r, max(c.g, c.b))); }
-    // M\xF6rkare bild utan att \xE4ndra f\xE4rgerna: 13 % i v\xE4rlden, 5 % p\xE5 systrarna.
+    // M\xF6rkare bild utan att \xE4ndra f\xE4rgerna: 13 % i v\xE4rlden, 10 % p\xE5 systrarna.
     // Samma kameracentra som f\xF6reg\xE5ende pass. L\xE4s djupet bara n\xE4ra deras silhuetter.
     float nedtoning(vec2 q){
       vec4 r = iP * vec4(q * 2. - 1., .5, 1.);
@@ -5020,7 +5020,7 @@ ${i.djup?`#define DJUPT
       float z = rz(q);
       fa *= 1. - smoothstep(.65, 1.25, abs(z + uG[0].z));
       fb *= 1. - smoothstep(.65, 1.25, abs(z + uG[1].z));
-      return mix(.87, .95, max(fa, fb));
+      return mix(.87, .90, max(fa, fb));
     }
     void main(){ uq = u; float rb = 0., rus = uRus.x + uRus.y + uRus.z; if (rus > .004) uq = bolja(u, rb); if (uFk.x > .002) uq = fokus(uq); vec3 c = uSkala > .97 ? mjuk(texture2D(tC, uq).rgb) : skarp(uq); if (rus > .004) c = rusfarg(c, uq, rb);
       c += texture2D(tG, uFk.x > .002 ? uq : u).rgb * uGlod * (1. + .35 * uRus.z);
