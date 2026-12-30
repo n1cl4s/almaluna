@@ -141,7 +141,7 @@ export const STANDARD = {
   lov: { pa: 1, mork: [.58, .62, .82], ljus: [1.17, 1.10, .98] }, // lövskuggor: bara ute under träd
   stral: { pa: 1, farg: [1, .70, .34], styrka: .42 },
   solHimmel: [-.45, .30, -.85], // var solen eller månen syns, sett från kameran. Strålarna kommer därifrån
-  grade: { skugga: [.86, .96, 1.20], ljus: [1.05, 1.0, .93], exp: 1.30, kurva: .38, gronTillRod: .20 },
+  grade: { skugga: [.86, .96, 1.20], ljus: [1.05, 1.0, .93], exp: 1.30, kurva: .38, gronTillRod: .20, matning: 0 },
   bloom: { troskel: .75, styrka: .055 },
   vinjett: { styrka: .34, farg: [0, 0, 0] },
   bak: { farg: [.2, .2, .2], styrka: 0 }, // mellantonen bakom flickorna, så att de syns mot bakgrunden. Sätts per bana i BAK
@@ -219,6 +219,22 @@ for (const id of GODISVARLD) if (TEMAN[id]) TEMAN[id].partikel = { ...TEMAN[id].
 for (const id of ['lysskog', 'mansjo', 'mansjois', 'klockgrotta', 'molnriket', 'svamptrippen', 'dimdjungel', 'ljustrad']) { TEMAN[id].partikel = { ...TEMAN[id].partikel, tom: 1 }; TEMAN[id].rim = id === 'mansjo' || id === 'mansjois' ? '#fff0d0' : '#ffd890'; TEMAN[id].kant = .45; if (TEMAN[id].gras) TEMAN[id].gras = [...TEMAN[id].gras.slice(0, 2), 1e-9]; /* inga småblommor i gräset */ }
 // Malmö: varm sol från sidan, långa skuggor och svala skuggsidor
 for (const id of ['skatepark', 'planen', 'cykel']) Object.assign(TEMAN[id], { sol: '#ffd9a8', fyll: '#9ab8d8' }); for (const id of ['skolgard', 'emporia', 'xzone']) TEMAN[id].fyll = '#9ab8d8';
+// Färgregi: vardagen är varm och naturlig, godisvärlden lekfull och drömmen djupare.
+const MAGISKA = new Set(['lysskog', 'mansjo', 'mansjois', 'klockgrotta', 'molnriket', 'svamptrippen', 'dimdjungel', 'ljustrad', 'drom', 'morkskogen']);
+const MARD = new Set(['skuggstad', 'nojesfaltet', 'nattemporia', 'fallet', 'skuggslottet']);
+for (const [id, t] of Object.entries(TEMAN)) {
+  const drom = MAGISKA.has(id), mard = MARD.has(id), godis = GODISVARLD.includes(id), dag = DAGVARLD.includes(id);
+  const f = t.film;
+  if (!f) continue;
+  f.grade.matning = drom ? .38 : mard ? .25 : godis ? .23 : dag ? .10 : .15;
+  f.grade.kurva += drom ? .065 : mard ? .045 : .025;
+  f.bloom.styrka = Math.min(.13, f.bloom.styrka * (drom ? 1.28 : godis || mard ? 1.14 : 1));
+  t.dromFarg = drom ? 1 : mard ? .65 : godis ? .35 : 0;
+}
+// Svamptrippen: behåll turkos/rosa kontrast även i fjärran i stället för att allt blir pastell.
+TEMAN.svamptrippen.film.luft.styrka = .08;
+TEMAN.svamptrippen.film.bak.farg = [.075, .19, .29];
+
 const MALMO = ['skolgard', 'emporia', 'skatepark', 'planen', 'cykel', 'xzone'];
 
 // Varifrån solen lyser, och var den syns på himlen.
