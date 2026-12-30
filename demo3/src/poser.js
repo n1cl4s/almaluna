@@ -95,10 +95,23 @@ export const spring = (A, ph, s) => { const o = steget(A, ph, s), k = s * s; o[i
 /** så mycket längre kliv i full fart. Farten i steget räknas med samma tal i flicka.js, annars glider fötterna mot marken */
 export const KLIV = A => A ? 1.04 : 1.13;
 /** Alma är låg, studsig och pumpar med armarna som en fotbollsspelare. Luna är lång och mjuk, svävar längre och har armarna fria från kroppen. k = 0 till 1 i full fart, x = spurten */
-export const stil = (A, o, ph, k, x = 0) => { const b = cos((ph - .11) * 2 * TAU), kl = 1 + (KLIV(A) - 1) * k, a = (n, v) => { o[ix[n]] += v * k; };
+export const stil = (A, o, ph, k, x = 0, driv = null) => { const b = cos((ph - .11) * 2 * TAU), kl = 1 + (KLIV(A) - 1) * k, a = (n, v) => { o[ix[n]] += v * k; };
   a('hp', (A ? .15 : .125) + .07 * x); a('sp', (A ? .07 : .06) + .03 * x); a('cp', A ? .03 : .01); a('hz', -.02); a('hy', (A ? -.030 : -.012) - (A ? .022 : .030) * b); a('hdr', (A ? .035 : .02) * cos((ph - .27) * TAU));
   for (const q of ['L', 'R']) { const g = q === 'L' ? 1 : -1, z = ix['a' + q + 'z'], f = clamp(o[z] * 1.4 + .4); o[ix['f' + q + 'z']] *= kl; o[ix['f' + q + 'y']] *= 1 + (A ? .10 : .06) * k;
-    o[z] *= 1 + (A ? .16 : .30) * k; a('a' + q + 'x', g * (A ? .05 : .13 - .05 * f)); a('a' + q + 'y', A ? .10 * f : .04 + .10 * f); a('e' + q + 'x', g * (A ? .15 : .30)); if (!A) { a('cu' + q, -.12); a('w' + q, .12 * sin((ph + (g > 0 ? 0 : .5)) * TAU)); } } return o; };
+    o[z] *= 1 + (A ? .16 : .30) * k; a('a' + q + 'x', g * (A ? .05 : .13 - .05 * f)); a('a' + q + 'y', A ? .10 * f : .04 + .10 * f); a('e' + q + 'x', g * (A ? .15 : .30)); if (!A) { a('cu' + q, -.12); a('w' + q, .12 * sin((ph + (g > 0 ? 0 : .5)) * TAU)); } }
+  // Ett tydligt kraftfullt löpsteg även innan Alma når sprint. Luna får en
+  // öppnare, mjukare armföring. Förstärk det verkliga motsatta armsvinget
+  // (ingen lika-på-båda-armarna-offset). Steglängd och fotplantering är orörda.
+  if (driv === null) return o;
+  const motor = clamp(driv), sprint = clamp(x);
+  a('hp', (A ? .045 : .025) * motor + .04 * sprint);
+  a('sp', .035 * motor + .025 * sprint); a('cp', -.035 * motor - .025 * sprint);
+  a('hdp', -.025 * motor - .025 * sprint);
+  for (const q of ['L', 'R']) { const g = q === 'L' ? 1 : -1;
+    o[ix['a' + q + 'z']] *= 1 + (A ? .14 : .10) * motor * k + .15 * sprint * k;
+    a('e' + q + 'x', g * (.045 * motor + .06 * sprint)); a('cu' + q, -.045 * sprint);
+  }
+  return o; };
 /** trycker ifrån: låg, framåtlutad och armarna hugger tag. Används när de sätter av och när de vänder */
 export const avstamp = (o, k) => { const a = (n, v) => { o[ix[n]] += v * k; }; a('hp', .26); a('sp', .08); a('hy', -.075); a('hdp', -.04); for (const q of ['L', 'R']) { a('a' + q + 'y', .10); o[ix['a' + q + 'z']] *= 1 + .35 * k; o[ix['f' + q + 'z']] *= 1 + .10 * k; } return o; };
 /** skjuter på något som är i vägen: båda händerna mot det, ena foten långt bak */
@@ -124,9 +137,23 @@ const UPP = { true: pose({ hy: .03, hp: .10, sp: -.06, cp: -.10, hdp: -.16, fLy:
   false: pose({ hy: .02, hp: .12, sp: -.08, cp: -.12, hdp: -.12, fLy: .40, fLz: .40, fLp: .55, fRy: .12, fRz: -.60, fRp: 1.25, kL: .1, kR: -.1, aLx: .72, aLy: .20, aLz: -.42, eLx: .6, eLy: -.6, eLz: -.7, cuL: .15, aRx: -.50, aRy: -.12, aRz: .62, eRx: -1, eRy: -.6, eRz: -.2, cuR: .15 }) };
 const TOPP = { true: pose({ hy: -.02, hp: .24, sp: .16, cp: .06, hdp: -.02, fLy: .48, fLz: .10, fLp: .70, fRy: .56, fRz: .26, fRp: .45, kL: .35, kR: -.35, aLx: .88, aLy: .22, aLz: .10, eLx: .3, eLy: -1, eLz: -.4, cuL: .15, aRx: -.88, aRy: .22, aRz: .02, eRx: -.3, eRy: -1, eRz: -.4, cuR: .15 }),
   false: pose({ hp: .16, sp: .04, cp: -.02, hdp: .02, fLy: .40, fLz: .42, fLp: .45, fRy: .36, fRz: -.46, fRp: 1.2, kL: .1, kR: -.1, aLx: .92, aLy: .10, aLz: -.10, eLx: .2, eLy: -1, eLz: -.3, cuL: .1, aRx: -.92, aRy: .14, aRz: .10, eRx: -.2, eRy: -1, eRz: -.3, cuR: .1 }) };
-export const luft = (A, vy, s, tid) => { const u = clamp(-vy / 11, -1, 1), up = clamp(-u * 1.25), dn = clamp(u * 1.25), R = UPP[A], M = TOPP[A], w = sin(tid * 17) * .06, ay = A ? .52 : .34, o = new Float32Array(N);
+export const luft = (A, vy, s, tid, flow = null) => { const u = clamp(-vy / 11, -1, 1), up = clamp(-u * 1.25), dn = clamp(u * 1.25), R = UPP[A], M = TOPP[A], w = sin(tid * 17) * .06, ay = A ? .52 : .34, o = new Float32Array(N);
   const D = pose({ hp: .04, sp: .12, cp: .05, hdp: .16, fLy: .20, fLz: .24, fLp: .18, fRy: .13, fRz: -.10, fRp: .40, kL: .3, kR: -.3, aLx: .80, aLy: ay + w, aLz: .02, eLx: .5, eLy: -1, eLz: -.5, cuL: .1, aRx: A ? -.80 : -.90, aRy: A ? ay - w : .06 - w, aRz: A ? .08 : -.15, eRx: -.5, eRy: -1, eRz: -.5, cuR: .1 });
-  for (let i = 0; i < N; i++) o[i] = M[i] * (1 - up - dn) + R[i] * up + D[i] * dn; o[ix.hp] += .12 * s; return o; };
+  for (let i = 0; i < N; i++) o[i] = M[i] * (1 - up - dn) + R[i] * up + D[i] * dn; o[ix.hp] += .12 * s;
+  if (flow) {
+    // Mjuk båge: en löpande figur bär med sig rörelseriktningen även över
+    // hoppets topp. Mot marken går posen gradvis tillbaka inför landning.
+    const fram = clamp(flow.luft), svav = 1 - ss(2, 8, abs(vy)), ned = ss(4, 13, -vy);
+    const strack = fram * (1 - .7 * ned), oppen = fram * (.30 + .70 * svav);
+    o[ix.hp] += (A ? .085 : .055) * strack; o[ix.sp] += .035 * strack;
+    o[ix.cp] -= .035 * oppen; o[ix.hdp] -= .035 * strack;
+    for (const q of ['L', 'R']) { const g = q === 'L' ? 1 : -1;
+      o[ix['a' + q + 'x']] += g * (A ? .06 : .105) * oppen;
+      o[ix['a' + q + 'y']] += .12 * oppen;
+      o[ix['f' + q + 'z']] -= (A ? .07 : .10) * strack;
+    }
+  }
+  return o; };
 
 
 export const sitta = leg => pose({ hy: -leg * .88, hp: -.35, sp: .10, cp: .12, hdp: .12, fLy: .10, fLz: .92, fLp: -.5, fRy: .14, fRz: .88, fRp: -.55, kL: .3, kR: -.3, aLx: .85, aLy: .45, aLz: 0, eLx: .4, eLy: -1, aRx: -.80, aRy: .55, aRz: .05, eRx: -.4, eRy: -1, cuL: .1, cuR: .1 });
