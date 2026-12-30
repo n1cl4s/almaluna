@@ -146,6 +146,7 @@ export const STANDARD = {
   vinjett: { styrka: .34, farg: [0, 0, 0] },
   bak: { farg: [.2, .2, .2], styrka: 0 }, // mellantonen bakom flickorna, så att de syns mot bakgrunden. Sätts per bana i BAK
   luft: { farg: [.6, .66, .8], styrka: 0, mark: 0 }, // ljusa banor: blekare fjärran och mättad mark. Sätts per bana i LUFT
+  regi: { djup: [.12, .23, .36], skugga: [.70, .83, 1.02], sol: [1.18, 1.05, .86], styrka: 0, svamp: 0 },
   over: {}, // temavärden som läggs in av anpassaTeman i kvalitet.js
 };
 // morgonljuset på skolan är gjort för filmbilden. Emporiabanan börjar utanför skolan och har samma ljus
@@ -234,6 +235,67 @@ for (const [id, t] of Object.entries(TEMAN)) {
 // Svamptrippen: behåll turkos/rosa kontrast även i fjärran i stället för att allt blir pastell.
 TEMAN.svamptrippen.film.luft.styrka = .08;
 TEMAN.svamptrippen.film.bak.farg = [.075, .19, .29];
+
+// V3: färgsätt tre bildplan, inte bara varje enskilt objekt. Värdena är linjära.
+// Fjärran har en egen luftfärg; förgrunden är kallare och spelplanet fångar den varma/kalla nyckeln.
+const REGI = {
+  vardag: [[.22, .39, .58], [.63, .80, 1.01], [1.35, 1.16, .86], .72],
+  skog: [[.025, .24, .30], [.36, .69, .89], [1.21, 1.30, .95], .94],
+  man: [[.065, .13, .39], [.34, .54, .96], [1.18, 1.21, 1.42], .96],
+  guld: [[.12, .17, .39], [.58, .54, .92], [1.48, 1.22, .74], .90],
+  svamp: [[.065, .16, .34], [.43, .58, .94], [1.39, 1.13, 1.24], .82],
+  moln: [[.31, .19, .45], [.65, .67, 1.03], [1.42, 1.17, .87], .94],
+  godis: [[.25, .31, .62], [.68, .69, 1.03], [1.36, 1.13, .91], .72],
+  koppar: [[.30, .095, .04], [.83, .51, .38], [1.44, 1.12, .72], .79],
+  mard: [[.12, .045, .28], [.48, .43, .91], [1.36, .98, 1.28], .89],
+  rum: [[.17, .22, .34], [.69, .75, .91], [1.22, 1.10, .94], .46]
+};
+const REGI_ID = {
+  skolgard: 'vardag', skatepark: 'vardag', planen: 'vardag', cykel: 'guld', emporia: 'vardag', xzone: 'rum',
+  lysskog: 'skog', mansjo: 'man', mansjois: 'man', klockgrotta: 'guld', molnriket: 'moln', svamptrippen: 'svamp', dimdjungel: 'skog', ljustrad: 'skog', drom: 'moln',
+  godis: 'godis', glass: 'godis', glassmalt: 'guld', sockervadd: 'moln', bakverk: 'godis', orkester: 'moln', godisbutik: 'mard', choklad: 'koppar',
+  skuggstad: 'mard', nojesfaltet: 'mard', nattemporia: 'koppar', fallet: 'man', skuggslottet: 'mard', morkskogen: 'skog', hemresan: 'guld',
+  djungel: 'skog', pirat: 'guld', sno: 'man', oken: 'koppar', klock: 'guld', konsert: 'mard'
+};
+for (const [id, t] of Object.entries(TEMAN)) {
+  const f = t.film;
+  const [djup, skugga, sol, styrka] = REGI[REGI_ID[id] || 'rum'];
+  f.regi = { djup, skugga, sol, styrka, svamp: id === 'svamptrippen' ? 1 : 0 };
+  // Även utan filmbilden: mindre platt omgivningsljus och en tydligare huvudljuskälla.
+  const key = .99 + .24 * styrka, fill = 1 - .25 * styrka, env = 1 - .20 * styrka;
+  t.solI *= key; t.fyllI *= fill; t.env *= env;
+  if (f.over) {
+    if (f.over.solI !== undefined) f.over.solI *= key;
+    if (f.over.fyllI !== undefined) f.over.fyllI *= fill;
+    if (f.over.env !== undefined) f.over.env *= env;
+  }
+  // ACES ger redan en kontrastkurva. Bevara ljusa dräkter och undvik att svart hår blir kolsvart.
+  f.grade.kurva = DAGVARLD.includes(id) ? .20 : .31;
+  f.grade.exp *= DAGVARLD.includes(id) ? .99 : 1.06;
+  f.grade.skugga = f.grade.skugga.map(v => .38 + .62 * v);
+  f.grade.ljus = f.grade.ljus.map(v => .50 + .50 * v);
+  f.grade.matning = Math.max(f.grade.matning, .20 + .25 * styrka);
+  f.bloom.troskel = Math.max(.72, f.bloom.troskel);
+  f.bloom.styrka = Math.min(.17, f.bloom.styrka * (MAGISKA.has(id) ? 1.45 : 1.15));
+  f.stral.styrka *= MAGISKA.has(id) ? 1.45 : 1.10;
+  if (f.luft) f.luft = { ...f.luft, styrka: f.luft.styrka * .55, mark: f.luft.mark * .65 };
+  if (DAGVARLD.includes(id)) f.vinjett = { ...f.vinjett, styrka: .13 };
+  else f.vinjett = { ...f.vinjett, styrka: Math.min(.48, f.vinjett.styrka + .04) };
+  // En större, varm färgyta på den riktiga himlen: fungerar även utan film.
+  t.sky = { ...t.sky, solstyrka: t.sky.solstyrka * (1 + .13 * styrka) };
+}
+// Hela omgivningen får nya horisonter, men banornas egna målade bakgrunder ersätts inte.
+Object.assign(TEMAN.skolgard.film.over, { sol: '#ffd0a0', sky: S('#ffdbb0', '#75a9d8', '#385e9a', '#ffe2b8', '#fff1c8', .75) });
+Object.assign(TEMAN.emporia.film.over, { sol: '#ffd0a0', sky: S('#ffdbb0', '#75a9d8', '#385e9a', '#ffe2b8', '#fff1c8', .75) });
+for (const id of ['skatepark', 'planen']) TEMAN[id].sky = S('#d6effb', '#4b98e2', '#1d508e', '#ffedca', '#fff2d6', .92);
+TEMAN.lysskog.sky = S('#72ffe0', '#127b9e', '#101c48', '#a8fff0', '#c4ffe9', 1.32, .7);
+TEMAN.mansjo.sky = S('#6cb8d8', '#304a9c', '#0a1039', '#ffd6aa', '#d2f3ff', 1.21, .85);
+TEMAN.mansjois.sky = S('#79d8f6', '#3c509c', '#111843', '#a5faff', '#e7ffff', 1.2, .85, .55);
+TEMAN.molnriket.sky = S('#fbb0a4', '#95649e', '#293673', '#ffd68a', '#fff1bb', 1.15, .16);
+TEMAN.ljustrad.sky = S('#1a9d8b', '#154470', '#080f38', '#8affcb', '#fff5c8', 1.25, .9, .8);
+TEMAN.dimdjungel.sky = S('#8cf5b4', '#278da0', '#153b67', '#fff0b0', '#fff5d0', 1.1);
+TEMAN.godis.sky = S('#ffccb2', '#73bde8', '#3962bf', '#ffe6ad', '#fff4d9', 1.07);
+TEMAN.sockervadd.sky = S('#ffc6d9', '#b08bdc', '#6253bf', '#ffd29e', '#fff4d2', 1.05);
 
 const MALMO = ['skolgard', 'emporia', 'skatepark', 'planen', 'cykel', 'xzone'];
 
