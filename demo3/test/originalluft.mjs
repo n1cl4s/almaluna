@@ -14,7 +14,7 @@ const dt = 1/120;
 const player = (ny, vem='alma', extra={}) => {
   const b={ mark:()=>0, tunnel:{x0:999,x1:1000,h:1}, minX:-100,maxX:100, plattor:[], ...extra };
   const s=new Spelare(b,{steg(){},broms(){},hopp(){},land(){},studs(){}});
-  s.vem=vem; s.nyLuft=ny; return s;
+  s.vem=vem; s.nyLuft=ny; s.nyStuds=s.nyLop=false; return s;
 };
 function arc(ny, vem, extra, start, release) {
   const s=player(ny,vem,extra); s.vx=KAN[vem].max; start(s);

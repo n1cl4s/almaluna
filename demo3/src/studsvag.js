@@ -11,7 +11,7 @@ const DT = 1 / 120;
 // höjden efter T sekunder om man hoppar med farten v och håller in hopp
 const hojd = (v, T, g, spar) => { let y = 0; for (let t = 0; t < T; t += DT) { v = Math.max(v - tyngd(v, true, g) * DT, -g.max); y += v * DT; spar?.(t / T, y); } return y; };
 /** Hur hårt man ska skjuta iväg för att vara på höjden dy efter T sekunder. */
-export const kraft = (dy, T, g = STD) => { let a = 0, b = 34, v = 0; for (let k = 0; k < 18; k++) { v = (a + b) / 2; if (hojd(v, T, g) < dy) a = v; else b = v; } return v; };
+export const kraft = (dy, T, g = STD, tak = 34) => { let a = 0, b = tak, v = 0; for (let k = 0; k < 18; k++) { v = (a + b) / 2; if (hojd(v, T, g) < dy) a = v; else b = v; } return v; };
 // lås: på musikbanan ger banan tiden till taktslagen, och studsen väljer den lufttid som landar på ett slag
 export function sikte(x, y, n, lås, g = STD) {
   let T = Math.min(1.40, Math.max(.70, (n.x - x) / 8.0)), m, v = 0;
