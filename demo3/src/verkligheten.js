@@ -176,7 +176,8 @@ export function verkligheten(scen) {
     rytm: false, hogt: true, fron: false, golvF: '#425a6d', studsvag: [], minK: 1, maxK: SLUTX - 1, slut: SLUTX + 6, maxX: MAX, lugn: () => false, sjunger() {}, inne: () => true, oro: s => mode === 'dual' && !solved ? .15 : 0,
     // Kameran rullar mjukt i tyngdlösheten så att väggen blir golv på skärmen. I lugnt läge står vyn stilla.
     ovan(cam) { if (abs(roll) > .0005) cam.rotateZ(roll); },
-    kamera: s => mode === 'wall' ? { x: s.x + .75, y: s.y + 1.1, d: 2.8, upp: 0, k: 5 } : mode === 'korridor' ? { d: .7, upp: .15 } : null,
+    // x och y måste alltid finnas när banan tar över kameran; annars blir kameramålet NaN och hela bilden vit.
+    kamera: s => mode === 'wall' ? { x: s.x + .75, y: s.y + 1.1, d: 2.8, upp: 0, k: 5 } : mode === 'korridor' ? { x: s.x + 2.7, y: s.y + 1.65, d: .7, upp: .15, k: 4 } : null,
     nolla() { mode = 'korridor'; loop = 0; introduced = false; dualT = 0; solved = false; solvedAt = 0; wallHint = homeHint = false; showLoop(0); resetPads(); if (S0) { S0.wallAir = false; S0.styr = null; S0.vagn = null; } },
     ater() { this.nolla(); if (S0) { S0.wallAir = false; S0.styr = null; S0.vagn = null; } },
     fortsatt() { return false; },
