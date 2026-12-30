@@ -92,7 +92,7 @@ export function film(R, scen, cam, SOL, ljus, tjejer, niva) {
     // och det som är nära (figurerna och spelplanet) vässas en aning extra. Idén är densamma som i AMD FSR 1 (MIT). Färgen trycks ihop först, så att starkt ljus inte ger taggiga kanter.
     vec3 tr(vec2 p){ vec3 c = max(texture2D(tC, p).rgb, vec3(0.)); return c / (1. + max(c.r, max(c.g, c.b))); } float tl(vec3 c){ return c.g + .5 * (c.r + c.b); }
     void lut(inout vec2 d, inout float len, float w, float a, float b, float c, float e, float g){ float dc = g - c, cb = c - b; d.x += (g - b) * w; float lx = clamp(abs(g - b) / max(max(abs(dc), abs(cb)), 1e-4), 0., 1.); len += lx * lx * w; dc = e - c; cb = c - a; d.y += (e - a) * w; float ly = clamp(abs(e - a) / max(max(abs(dc), abs(cb)), 1e-4), 0., 1.); len += ly * ly * w; }
-    vec3 skarp(vec2 uv){ vec2 pp = uv / px - .5, f = fract(pp), o = (floor(pp) + .5) * px; vec3 t[12]; vec2 k[12]; float l[12];
+    vec3 skarp(vec2 uv, float z){ vec2 pp = uv / px - .5, f = fract(pp), o = (floor(pp) + .5) * px; vec3 t[12]; vec2 k[12]; float l[12];
       k[0] = vec2(0., -1.); k[1] = vec2(1., -1.); k[2] = vec2(-1., 0.); k[3] = vec2(0.); k[4] = vec2(1., 0.); k[5] = vec2(2., 0.); k[6] = vec2(-1., 1.); k[7] = vec2(0., 1.); k[8] = vec2(1.); k[9] = vec2(2., 1.); k[10] = vec2(0., 2.); k[11] = vec2(1., 2.);
       t[3] = tr(o); t[4] = tr(o + vec2(px.x, 0.)); t[7] = tr(o + vec2(0., px.y)); t[8] = tr(o + px); l[3] = tl(t[3]); l[4] = tl(t[4]); l[7] = tl(t[7]); l[8] = tl(t[8]);
       // jämna ytor som himmel och mark behöver bara en vanlig mjuk förstoring. Det sparar det mesta av arbetet
@@ -102,25 +102,31 @@ export function film(R, scen, cam, SOL, ljus, tjejer, niva) {
       float r = dot(d, d); d = r < 3e-5 ? vec2(1., 0.) : d * inversesqrt(r); len *= .5; len *= len; float st = 1. / max(abs(d.x), abs(d.y)); vec2 l2 = vec2(1. + (st - 1.) * len, 1. - .5 * len); float lob = .5 - .29 * len, clp = 1. / lob;
       vec3 c = vec3(0.), mn = min(min(t[3], t[4]), min(t[7], t[8])), mx = max(max(t[3], t[4]), max(t[7], t[8])); float w = 0.;
       for (int i = 0; i < 12; i++) { vec2 v = k[i] - f; v = vec2(dot(v, d), dot(v, vec2(-d.y, d.x))) * l2; float q = min(dot(v, v), clp), b = .4 * q - 1., a = lob * q - 1.; b = 1.5625 * b * b - .5625; a *= a; c += t[i] * b * a; w += b * a; } c /= w;
-      vec3 med = (t[0] + t[1] + t[2] + t[5] + t[6] + t[9] + t[10] + t[11]) * .125; float nara = 1. - smoothstep(2.6, 5., abs(rz(uv) - fok)); c += (c - med) * mix(.06, .24, nara); vec3 sp = (mx - mn) * .03; c = clamp(c, max(mn - sp, vec3(0.)), min(mx + sp, vec3(.985))); return c / (1. - max(c.r, max(c.g, c.b))); }
+      vec3 med = (t[0] + t[1] + t[2] + t[5] + t[6] + t[9] + t[10] + t[11]) * .125; float nara = 1. - smoothstep(2.6, 5., abs(z - fok)); c += (c - med) * mix(.06, .24, nara); vec3 sp = (mx - mn) * .03; c = clamp(c, max(mn - sp, vec3(0.)), min(mx + sp, vec3(.985))); return c / (1. - max(c.r, max(c.g, c.b))); }
     // Mörkare bild utan att ändra färgerna: 13 % i världen, 10 % på systrarna.
-    // Samma kameracentra som föregående pass. Läs djupet bara nära deras silhuetter.
-    float nedtoning(vec2 q){
+    // Djupet har redan lästs i slutpasset; skydda systrarna med deras kameracentra.
+    float nedtoning(vec2 q, float z, vec3 o){
+      // Djupregi i visningsfärgen: 25 % mörkare mellantoner, upp till 35 % i skuggorna.
+      // Fasa in bakom spelplanet, och lämna de ljusaste glödpartierna i fred.
+      float bakplan = smoothstep(fokL + 1.8, fokL + 12., z);
+      float lum = dot(o, vec3(.2126, .7152, .0722));
+      float skugga = mix(.35, .25, smoothstep(.08, .42, lum));
+      float glod = smoothstep(.62, .94, max(o.r, max(o.g, o.b)));
+      float varld = .87 * (1. - bakplan * skugga * (1. - glod));
       vec4 r = iP * vec4(q * 2. - 1., .5, 1.);
       vec2 ray = r.xy / -r.z;
       vec2 a = abs(ray * (-uG[0].z) - uG[0].xy), b = abs(ray * (-uG[1].z) - uG[1].xy);
       float fa = (1. - smoothstep(.60, .95, a.x)) * (1. - smoothstep(1.05, 1.35, a.y));
       float fb = (1. - smoothstep(.60, .95, b.x)) * (1. - smoothstep(1.05, 1.35, b.y));
-      if (max(fa, fb) < .001) return .87;
-      float z = rz(q);
+      if (max(fa, fb) < .001) return varld;
       fa *= 1. - smoothstep(.65, 1.25, abs(z + uG[0].z));
       fb *= 1. - smoothstep(.65, 1.25, abs(z + uG[1].z));
-      return mix(.87, .90, max(fa, fb));
+      return mix(varld, .90, max(fa, fb));
     }
-    void main(){ uq = u; float rb = 0., rus = uRus.x + uRus.y + uRus.z; if (rus > .004) uq = bolja(u, rb); if (uFk.x > .002) uq = fokus(uq); vec3 c = uSkala > .97 ? mjuk(texture2D(tC, uq).rgb) : skarp(uq); if (rus > .004) c = rusfarg(c, uq, rb);
+    void main(){ uq = u; float rb = 0., rus = uRus.x + uRus.y + uRus.z; if (rus > .004) uq = bolja(u, rb); if (uFk.x > .002) uq = fokus(uq); float djupZ = rz(uq); vec3 c = uSkala > .97 ? mjuk(texture2D(tC, uq).rgb) : skarp(uq, djupZ); if (rus > .004) c = rusfarg(c, uq, rb);
       c += texture2D(tG, uFk.x > .002 ? uq : u).rgb * uGlod * (1. + .35 * uRus.z);
       float l = dot(c, vec3(.2126, .7152, .0722)); float gx = max(0., c.g - max(c.r, c.b)); c.g -= gx * uGron; c.r += gx * uGron * .8; c *= mix(uSkug, uLjus, smoothstep(.02, .42, l)); c *= uExp;
-      gl_FragColor = vec4(c, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n vec3 o = clamp(gl_FragColor.rgb, 0., 1.); o = mix(o, o * o * (3. - 2. * o), uKurva); vec2 e = u - .5; o *= mix(vec3(1.), uVinF, uVin * smoothstep(.16, .62, dot(e, e) * 1.35)); gl_FragColor.rgb = o * nedtoning(uq); }`, { uG: { value: GG }, tG: { value: upp[0].texture }, uSkala: { value: 1 }, ...RUS, ...FOKUS });
+      gl_FragColor = vec4(c, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n vec3 o = clamp(gl_FragColor.rgb, 0., 1.); o = mix(o, o * o * (3. - 2. * o), uKurva); vec2 e = u - .5; o *= mix(vec3(1.), uVinF, uVin * smoothstep(.16, .62, dot(e, e) * 1.35)); gl_FragColor.rgb = o * nedtoning(uq, djupZ, o); }`, { uG: { value: GG }, tG: { value: upp[0].texture }, uSkala: { value: 1 }, ...RUS, ...FOKUS });
   // Ljussvansen (src/aura.js): flickornas sken ritas litet, och lagret minns det i ett par tiondelar. Kameran följer dem, så det gamla flyttas först lika mycket som kameran har rört sig
   const SV = K.figur ? [rt(), rt(), rt()] : null, mMin = SV && mat('uniform sampler2D tN; uniform vec4 fl; uniform float kvar; void main(){ vec2 q = u * fl.xy + fl.zw; vec3 g = vec3(0.); if (all(greaterThan(q, vec2(0.))) && all(lessThan(q, vec2(1.)))) { g = texture2D(tC, q).rgb * .6; for (int i = 0; i < 4; i++) { vec2 o = (vec2(i & 1, i >> 1) * 2. - 1.) * px * 1.4; g += texture2D(tC, q + o).rgb * .1; } } gl_FragColor = vec4(max(texture2D(tN, u).rgb, g * kvar), 1.); }', { tN: { value: null }, fl: { value: new T.Vector4(1, 1, 0, 0) }, kvar: { value: 0 } }),
     mLagg = SV && Object.assign(mat(`${DJUP} uniform sampler2D tN; void main(){ vec3 c = max(texture2D(tC, u).rgb - texture2D(tN, u).rgb * .85, vec3(0.)); /* bara det som släpar, inte det som redan ligger runt dem */ gl_FragColor = vec4(c * vec3(.14, .27, .30) * smoothstep(fok + .75, fok + 1.15, zz(u)), 1.); }`, { tN: { value: null } }), { transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor }), VP = new T.Matrix4(), VP0 = new T.Matrix4(), a1 = new T.Vector3(), a2 = new T.Vector3(), b1 = new T.Vector3(), b2 = new T.Vector3(); let svPa = false;
