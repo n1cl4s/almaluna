@@ -6,7 +6,7 @@ export const KAN = {
   luna: { max: 7.0, acc: 44, hopp: 12.75, luft: 38, namn: 'Luna', glid: 1 }, // hoppar högst, svävar när man håller in hopp
 };
 const SPRINT = .24; // så mycket snabbare blir hon
-const G = 29.5, KANTTID = .14, NIVA = .26;
+const RESPONS = 1.10, G = 29.5, KANTTID = .14 * RESPONS, NIVA = .26;
 const MARKBROMS = [24, 38, 46], LUFTBROMS = 12, LUFTVAND = 1.6;
 const FART = 1.2; // så länge behåller man extra fart efter en rutschkana, en studs eller en gunga
 const MAGNET = 2.0, VILA = .9; // hur fort farten rättas mot nästa studs, och hur länge man får stå på marken innan kombon räknas in
@@ -28,7 +28,7 @@ export class Spelare {
   get g() { return this.b.spanst || STD; }
   // hur trött den som hoppar är: 0 de första studsarna, 1 när benen är helt slut
   get trott() { const u = clamp((this.slit[this.vem] - FRISK) / (1 - FRISK)); return u * u * (3 - 2 * u) * .5 + u * .5; }
-  get buffert() { return this.b.rytm ? .22 : .16; }
+  get buffert() { return (this.b.rytm ? .22 : .16) * RESPONS; }
   // Som i Tony Hawk: ju längre kombo, desto snävare tajming. Fönstret krymper mot SMAL, fortast i början: efter SVAR studsar är två tredjedelar av vägen gången
   get fonster() { return this.snall ? .30 : SMAL + (PERFEKT - SMAL) * Math.exp(-this.kedja / SVAR); }
   // samma sak efter nedslaget
@@ -169,8 +169,10 @@ export class Spelare {
     else {
       const g0 = !this.mark && inp > 0 && this.sikte?.perfekt ? this.sikte : null, behov = g0 && g0.kvar > .08 && this.x < g0.mx ? (g0.mx - g0.kort - this.x) / g0.kvar : 99, mx = g0 ? behov < 90 ? clamp(behov * 1.03, 5.6, max(K.max, g0.fart)) /* farten anpassas mjukt över hela hoppet, så att en perfekt studs landar där den siktar i stället för allt längre fram */ : max(K.max, g0.fart) : (this.kryp ? 3.3 : K.max * (1 + SPRINT * (this.sprint || 0))) * (djupt ? .82 : simma ? .58 : vatten ? .74 : 1) * (this.mark ? 1 - .14 * lut * sign(this.vx) : 1), a0 = this.mark ? K.acc : K.luft * (inp && abs(this.vx) > 1.2 && sign(inp) !== sign(this.vx) ? LUFTVAND : 1);
       // Bara vanlig löpning på riktig mark; behåll vändningar, korta plattformar och specialfysik.
-      const q = this.p, vanlig = this.mark && !this.kryp && !vatten && !this.skate && !this.broms && !this.las && !b.halt?.(this.x, q) && (!q || q.typ !== 'gunga' && !q.studs && q.x1 - q.x0 > 6) && (!this.vx || sign(inp) === sign(this.vx));
-      const a = vanlig ? lopaccel(a0, abs(this.vx), mx) : a0;
+      const q = this.p, friMark = this.mark && !this.kryp && !vatten && !this.skate && !this.las && !b.halt?.(this.x, q) && (!q || q.typ !== 'gunga' && !q.studs && q.x1 - q.x0 > 6),
+        vanlig = friMark && !this.broms && (!this.vx || sign(inp) === sign(this.vx)),
+        friLuft = !this.mark && !vatten && !this.skate && !this.las && !this.dyk && !this.kastad && !this.egenT && !this.glid && !this.sikte?.perfekt && !this.g.kontakt;
+      const a = vanlig ? lopaccel(a0 * RESPONS, abs(this.vx), mx) : friMark || friLuft ? a0 * RESPONS : a0;
       if (inp) { if (sign(inp) !== sign(this.vx) && abs(this.vx) > 2.6 && this.mark && !this.kryp) { if (this.broms <= 0) this.h.broms(this); this.broms = .12; this.vx += inp * a * 1.65 * dt; } else if (abs(this.vx) > mx && sign(this.vx) === sign(inp)) this.vx -= sign(this.vx) * min(abs(this.vx) - mx, (this.kryp ? 40 : this.fartT > 0 ? 3.5 : 7) * dt); else this.vx = clamp(this.vx + inp * a * dt, -max(mx, abs(this.vx)), max(mx, abs(this.vx))); if (!this.broms) this.dir = sign(inp); }
       else { const br = (this.mark ? (abs(this.vx) > K.max ? MARKBROMS[0] : abs(this.vx) > 3 ? MARKBROMS[1] : MARKBROMS[2]) : LUFTBROMS) * dt; this.vx = abs(this.vx) <= br ? 0 : this.vx - sign(this.vx) * br; }
     }
@@ -184,7 +186,10 @@ export class Spelare {
     // ---- i luften ----
     const vyF = this.vy; // farten före tyngden: höjden räknas på medelfarten, så att hoppen blir lika höga i 60, 90 och 120 Hz
     if (!this.mark) {
-      const fri = this.sikte?.perfekt && this.x < this.sikte.mx + .5, upp = this.vy > 0, g = this.b.rytm ? (upp && this.hoppat && !this.hall && !fri ? (this.g.kontakt ? this.g.upp * 2.1 : G * 1.5) : tyngd(this.vy, this.hall || fri, this.g)) : upp ? (this.hoppat && !this.hall ? G * 2.15 : abs(this.vy) < 2.5 && this.hall ? G * .52 : G) : abs(this.vy) < 2.5 && this.hall ? G * .58 : G * 1.28; this.vy = max(this.vy - (this.dyk ? 95 : g) * dt, this.dyk ? -25 : -this.g.max);
+      const fri = this.sikte?.perfekt && this.x < this.sikte.mx + .5, upp = this.vy > 0, g = this.b.rytm ? (upp && this.hoppat && !this.hall && !fri ? (this.g.kontakt ? this.g.upp * 2.1 : G * 1.5) : tyngd(this.vy, this.hall || fri, this.g)) : upp ? (this.hoppat && !this.hall ? G * 2.15 : abs(this.vy) < 2.5 && this.hall ? G * .52 : G) : abs(this.vy) < 2.5 && this.hall ? G * .58 : G * 1.28; // Ett kort tryck behöver inte hållas så hårt: mjukare klippning av vanliga hopp.
+      // Fulla hopp och perfekta/taktsatta studsar behåller sin gamla båge.
+      const kortTryck = upp && this.hoppat && !this.hall && !fri && !this.sikte?.perfekt && !this.g.kontakt && !this.dyk && !this.kastad && !this.egenT && !this.skate && !vatten && !this.las;
+      this.vy = max(this.vy - (this.dyk ? 95 : g * (kortTryck ? .90 : 1)) * dt, this.dyk ? -25 : -this.g.max);
       if (this.vy > 0 || this.hoppY === undefined) this.hoppY = min(this.hoppY ?? 99, this.y); /* med spänst fälls paraplyet ut först när hon fallit förbi det hon hoppade från, så att ett vanligt hopp är ett rent hopp */ const gl = K.glid && !(this.g.kontakt && this.y > this.hoppY - .8) && !this.dyk && this.hall && this.vy < 0 && !fri && !(hjalp && this.x > this.sikte.mx - 1.8 && this.y > this.sikte.my) && !(this.sikte && this.sedanTryck < this.buffert); /* trycker man strax före en studs ska paraplyet inte bromsa */ if (gl && this.vy < -2.3) this.vy = min(-2.3, this.vy + 75 * dt); if (gl !== this.glid) this.glid = gl && this.vy < -.6;
       if (this.voltT > 0) { this.voltT -= dt; }
     } else { this.vy = 0; this.hoppY = this.y; }

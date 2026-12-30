@@ -64,13 +64,13 @@ const dt = 1 / 60;
 for (const [vem, K] of Object.entries(KAN)) {
   const player = (extra = {}) => {
     const b = { mark: () => 0, tunnel: { x0: 999, x1: 1000, h: 1 }, minX: -100, maxX: 100, plattor: [], ...extra };
-    const s = new Spelare(b, { steg() {}, broms() {} }); s.vem = vem; return s;
+    const s = new Spelare(b, { steg() {}, broms() {}, hopp() {}, land() {} }); s.vem = vem; return s;
   };
   const approx = (x,y) => assert.ok(Math.abs(x-y) < 1e-8, x + ' != ' + y);
   for (const dir of [-1,1]) {
     const s = player(); let v = 0;
     for (let i=0; i<20; i++) {
-      v = Math.min(K.max, v + lopaccel(K.acc,v,K.max)*dt);
+      v = Math.min(K.max, v + lopaccel(K.acc*1.10,v,K.max)*dt);
       s.steg1(dt,dir); approx(s.vx,dir*v);
     }
     s.steg1(dt,0); approx(s.vx,dir*(K.max-38*dt));
@@ -78,7 +78,25 @@ for (const [vem, K] of Object.entries(KAN)) {
   const kort = player(); kort.p = { x0: 0, x1: 2, yAt: () => 0 };
   kort.steg1(dt,1); approx(kort.vx,K.acc*dt);
   const is = player({ halt: () => true }); is.steg1(dt,1); approx(is.vx,K.acc*dt);
-  const luft = player(); luft.mark = false; luft.y = 5; luft.steg1(dt,1); approx(luft.vx,K.luft*dt);
-  const vand = player(); vand.vx = K.max; vand.steg1(dt,-1); approx(vand.vx,K.max-K.acc*1.65*dt);
+  const luft = player(); luft.mark = false; luft.y = 5; luft.steg1(dt,1); approx(luft.vx,K.luft*1.10*dt);
+  const vand = player(); vand.vx = K.max; vand.steg1(dt,-1); approx(vand.vx,K.max-K.acc*1.10*1.65*dt);
+  const skyddad = player(); skyddad.mark = false; skyddad.y = 5; skyddad.kastad = true; skyddad.steg1(dt,1); approx(skyddad.vx,K.luft*dt);
+  approx(player().buffert,.176); approx(player({rytm:true}).buffert,.242);
+  // Standardhopp har kvar avstampet. Endast uppvägen efter tidigt släpp blir mjukare.
+  for (const rytm of [false,true]) {
+    const kort = player({rytm}), hall = player({rytm});
+    kort.tryck(); hall.tryck(); kort.steg1(dt,0); hall.steg1(dt,0);
+    approx(kort.vy,hall.vy); kort.slapp();
+    const innan=kort.vy; kort.steg1(dt,0); hall.steg1(dt,0);
+    approx(innan-kort.vy, (rytm ? 29.5*1.5 : 29.5*2.15)*.9*dt);
+    approx(innan-hall.vy, (rytm ? 24.5 : 29.5)*dt);
+  }
+  for(const hz of [60,120]) {
+    let v=0,steps=0; while(v<K.max){v=Math.min(K.max,v+lopaccel(K.acc,v,K.max)/hz);steps++;}
+    const fore=steps/hz; const s=player();
+    steps=0;while(s.vx<K.max && steps<hz){s.steg1(1/hz,1);steps++}
+    assert.equal(s.vx,K.max);assert.ok(steps/hz <= fore);
+    console.log(vem,hz+'Hz', 'tid till max föregående → ny:',fore.toFixed(3),'→',(steps/hz).toFixed(3));
+  }
   console.log('PASS',vem,'real controller: both directions, brake, narrow platform, ice, air and reversal');
 }
