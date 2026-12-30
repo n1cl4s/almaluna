@@ -13,7 +13,7 @@ export const TEMAN = {
     sky: S('#cfe4f4', '#6fb0ea', '#2f78cc', '#fbf0dc', '#fff4da', .7), shaft: '#fff0d0', huvud: [1., .97, .90], mys: .06, bark: '#5d4a3a',
     mark: { g: ['#4a7a2e', '#84a84a', '#64903e'], s: ['#9a8a7c', '#b3a496', '#87786c', '#a89a8c'], a: ['#7d8386', '#9aa0a2'], gr: ['#86736c', '#a5938a'], j: ['#6b5140', '#35281f', '#85664e'], st: ['#5f5044', '#a89a8c'], r: '#a89a8c' },
     gras: ['#3f6e28', '#98b456', .07], löv: ['#5a9a3a', '#86b04c', '#3f7a3e', '#8fae50', '#6f9a3c', '#2f5a38'], vatten: { w: ['#5b7c92', '#a9bcc6'], d: ['#3f5a6c', '#2c4252'] },
-    partikel: { f: ['#d8cfae', '#b9a04a', '#ffffff'], pol: '#fffaf0' }, studs: ['#3a6f96', '#2b3440'],
+    partikel: { f: ['#d8cfae', '#b9a04a', '#f0b45a'], pol: '#fffaf0' }, studs: ['#3a6f96', '#2b3440'],
     fjärran: [[-120, 4, '#93a596', '#b0bcae', 2, 2.2], [-160, 6, '#aebcc4', '#c6d0d4', 4, 1.3]] },
   djungel: { fog: '#8fd8bc', fogN: 34, fogF: 200, sol: '#ffe2a0', solI: 3.4, fyll: '#6fc8e0', fyllI: .42, exp: .89, env: .58,
     sky: S('#a8e8d0', '#1290d8', '#073c94', '#ffd868', '#fff2b0'), shaft: '#fff0a0', huvud: [1., .9, .56], mys: .2, bark: '#6b4a2a',
@@ -31,7 +31,7 @@ export const TEMAN = {
     sky: S('#c2d8f8', '#3a68cc', '#0c1658', '#ff8cc8', '#f0f6ff', .8, 1, 1), shaft: '#c8ecff', huvud: [.82, .92, 1.], mys: .15, bark: '#4a3a4a',
     mark: { g: ['#9cc0ec', '#f0f8ff', '#c4e0fa'], s: ['#9cbce0', '#c8e0f8', '#7498c6', '#b0d0ee'], a: ['#5874a4', '#84a2cc'], j: ['#4e5e88', '#262f50', '#6e7aac'], st: ['#44507a', '#9cb0d8'], r: '#aebce0' },
     gras: ['#4268ac', '#d0e4fa', 0], löv: ['#155a5e', '#249086', '#0f464a', '#38b096', '#155a5e', '#54c0ac'], vatten: { w: ['#1c7ec0', '#7cd8f4'], d: ['#125294', '#0c346c'] },
-    partikel: { f: ['#ffffff', '#dcecff', '#c4e2ff', '#ffffff', '#eaf6ff'], pol: '#ffffff', snö: 1 }, studs: ['#2f8fe0', '#173a6a'],
+    partikel: { f: ['#cfe8ff', '#dcecff', '#c4e2ff', '#a8d0ff', '#eaf6ff'], pol: '#ffffff', snö: 1 }, studs: ['#2f8fe0', '#173a6a'],
     fjärran: [[-200, 62, '#2a3f88', '#7a9ad8', 1, 1.3], [-150, 40, '#23347a', '#5f84c8', 4, 1.6], [-110, 22, '#1c2c68', '#4a6cb0', 2, 2.2]] },
   oken: { fog: '#f2cc94', fogN: 34, fogF: 205, sol: '#ffe0a0', solI: 3.9, fyll: '#8fc8ff', fyllI: .4, exp: .95, env: .62,
     sky: S('#ffd080', '#2fa8e8', '#0e4cb8', '#ffc060', '#fff2b8'), shaft: '#ffe29a', huvud: [1., .86, .56], mys: .2, bark: '#8a6238',
@@ -50,7 +50,7 @@ export const TEMAN = {
     sky: S('#eceae8', '#d4d6da', '#a9acb4', '#c8cbd0', '#ffffff', .6), shaft: '#ffffff', huvud: [1., .96, .92], mys: .10, bark: '#3a3d45',
     mark: { g: ['#c8c7cc', '#e2e1e4', '#d4d3d8'], s: ['#d8d6da', '#eceae8', '#b8b6bc', '#e0dee2'], a: ['#c9c8ce', '#dedde2'], j: ['#7a2a6a', '#35124c', '#c0448a'], st: ['#6a6870', '#c8c6cc'], r: '#e8484a' },
     gras: ['#b4b4bc', '#d4d4da', 0], löv: ['#3a3d45', '#ff4a5a', '#5c616c', '#ffd0d4', '#241058', '#8a8e98'], vatten: { w: ['#fff0f4', '#ffd0d8'], d: ['#f0b0c0', '#d08098'] },
-    partikel: { f: ['#ffffff', '#f4f0ea', '#e8e8ee'], pol: '#ffffff' }, studs: ['#ff4a5a', '#ffd0d4'], moln: false,
+    partikel: { f: ['#ff7a5a', '#f4f0ea', '#e8e8ee'], pol: '#ffffff' }, studs: ['#ff4a5a', '#ffd0d4'], moln: false,
     fjärran: [[-190, 54, '#5c616c', '#a9acb4', 1, 1.2], [-150, 36, '#6a6f7a', '#b8bcc4', 4, 1.4], [-108, 20, '#8a8e98', '#c8cbd0', 2, 2]] },
   // Ljusträdets krona: en klar natt med norrsken. Trädet är det som lyser upp banan (src/ljustrad.js).
   ljustrad: { fog: '#0c2a40', fogN: 24, fogF: 130, sol: '#cfe6ff', solI: 2.5, fyll: '#8ab4d8', fyllI: .85, exp: 1.0, env: .5,
@@ -76,13 +76,13 @@ export const TEMAN = {
     sky: S('#8aa0b8', '#3a5a8a', '#2a4a7a', '#ffc890', '#ffe2b0', .9), shaft: '#ffd88a', huvud: [1., .95, .92], mys: .08, bark: '#c98a5a',
     mark: { g: ['#ffe9f2', '#ffffff', '#e8d0f4'], s: ['#ffffff', '#ffe9f2', '#e8d0f4', '#ffffff'], a: ['#ffffff', '#ffe9f2'], j: ['#e8c8f0', '#c8a8e8', '#ffe0f0'], st: ['#e0d0f0', '#ffffff'], r: '#ffd0e4' },
     gras: ['#ffffff', '#ffe9f2', .10], löv: ['#ffd0e4', '#ffffff', '#d8e8ff', '#ffe8b0', '#ffc8d8', '#e0d0ff'], vatten: { w: ['#8ad0ff', '#ffffff'], d: ['#4a90e0', '#2a60b0'] },
-    partikel: { f: ['#ffffff', '#b8fff0', '#fff0b0', '#c8e8ff', '#e0d0ff'], pol: '#ffffff' }, studs: ['#ff9ec8', '#e06aa8'], moln: false },
+    partikel: { f: ['#ffe0a0', '#b8fff0', '#fff0b0', '#c8e8ff', '#e0d0ff'], pol: '#ffffff' }, studs: ['#ff9ec8', '#e06aa8'], moln: false },
   // Klockgrottan: blåsvart sten med guld och turkos
   klockgrotta: { fog: '#10284e', fogN: 14, fogF: 58, sol: '#cfe4ff', solI: 2.3, fyll: '#ffb070', fyllI: .8, exp: 1.04, env: .5,
     sky: S('#1a3a5a', '#0a1830', '#040a18', '#8fd8ff', '#ffffff', 1, .5), shaft: '#a8d8ff', huvud: [1., .97, .92], mys: .3, bark: '#1a2238',
     mark: { g: ['#16263e', '#2c4660', '#1c3050'], s: ['#2a3c5c', '#48628a', '#1e2e4a', '#5a78a0'], a: ['#34486a', '#4a6288'], j: ['#101c34', '#060c1a', '#1c2c4a'], st: ['#1c2c4a', '#48688f'], r: '#4a7a98' },
     gras: ['#16263e', '#2c4660', .10], löv: ['#1f4a6a', '#2f6a8a', '#24365a', '#4fa8c8', '#3a6ab0', '#2a5a8a'], vatten: { w: ['#5a1a96', '#e07aff'], d: ['#2c0a52', '#0a0218'] },
-    partikel: { f: ['#ffe2a0', '#8df6ff', '#ffffff', '#c8b8ff', '#ffd27a'], pol: '#fff2d0' }, studs: ['#ffc84a', '#3a2a1a'], moln: false },
+    partikel: { f: ['#ffe2a0', '#8df6ff', '#ffd27a', '#c8b8ff', '#ffd27a'], pol: '#fff2d0' }, studs: ['#ffc84a', '#3a2a1a'], moln: false },
   lysskog: { fog: '#05263a', fogN: 12, fogF: 40, sol: '#c8f6ff', solI: 2.6, fyll: '#ffb488', fyllI: 1.05, exp: 1.02, env: .55,
     sky: S('#7af0e6', '#1f8fa8', '#062a48', '#c8fff4', '#e8ffff', 1.2, .5), shaft: '#a8fbff', huvud: [.86, 1., 1.], mys: .34, bark: '#16283e',
     mark: { g: ['#062b38', '#12695f', '#07384c'], s: ['#24465f', '#33687c', '#1a3650', '#3d7a88'], a: ['#3a5a78', '#4a6a88'], j: ['#0c2a3e', '#051522', '#143a4e'], st: ['#173a52', '#3f8a98'], r: '#5fd8c8' },
@@ -129,7 +129,7 @@ TEMAN.fallet = { ...TEMAN.godis, godis: 0, solRikt: null, sky: TEMAN.konsert.sky
 // Skuggslottet: lila kväll, och när Lo är fri blir det morgon
 TEMAN.skuggslottet = { ...TEMAN.godis, godis: 0, solRikt: null, sky: TEMAN.konsert.sky, fog: '#1a2030', sol: '#c8d8ff', fyll: '#7a90c8', shaft: '#8ab4ff', partikel: { f: ['#a8c8ff', '#ffd890', '#8ad8ff'], pol: '#e0ecff' } };
 // Hemresan: natt som blir morgon
-TEMAN.godisbutik = { ...TEMAN.godis, godis: 0, solRikt: null, sky: TEMAN.konsert.sky, fog: '#141226', fogN: 40, fogF: 150, sol: '#8a90d8', fyll: '#5a5ab0', shaft: '#ff9ac0', partikel: { f: ['#ffd0e0', '#ffffff'], pol: '#ffe0f0' } };
+TEMAN.godisbutik = { ...TEMAN.godis, godis: 0, solRikt: null, sky: TEMAN.konsert.sky, fog: '#141226', fogN: 40, fogF: 150, sol: '#8a90d8', fyll: '#5a5ab0', shaft: '#ff9ac0', partikel: { f: ['#ffd0e0', '#ffd0a0'], pol: '#ffe0f0' } };
 TEMAN.hemresan = { ...TEMAN.godis, godis: 0, solRikt: null, sky: TEMAN.konsert.sky, fog: '#1c1a34', fogN: 60, fogF: 190, sol: '#8a90ff', fyll: '#5a5ad0', shaft: '#ffc890', partikel: { f: ['#ffe0b0', '#ffc0a0'], pol: '#fff0d8' } };
 
 // ---- filmbildens färger ----
