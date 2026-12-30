@@ -1,0 +1,61 @@
+name: Demo3 whole-game visual polish
+on:
+  push:
+    branches: [feat/whole-game-visual-polish-20261229, feat/stronger-cinematic-contrast-20261229, feat/visual-material-lighting-pass-20261229, feat/visual-depth-lighting-pass-20261229, feat/visual-light-shaping-pass-20261229, feat/character-light-separation-20261229, feat/verkligheten-bakom-20261229]
+    paths:
+      - 'demo3/src/**'
+      - 'demo3/test/visual-polish.mjs'
+      - 'demo3/verktyg/**'
+      - 'demo3/index.html'
+      - '.github/workflows/demo3-visual-polish.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  visual-audit:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.55.0-noble
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build and browser test dependencies
+        run: |
+          npm --prefix demo3 install
+          npm --prefix demo3 install --no-save playwright@1.55.0
+      - name: Capture baseline from main
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          mkdir -p /tmp/baseline
+          git archive refs/remotes/origin/main demo3 | tar -x -C /tmp/baseline
+          cp demo3/test/visual-polish.mjs /tmp/baseline/demo3/test/visual-polish.mjs
+          npm --prefix /tmp/baseline/demo3 install
+          npm --prefix /tmp/baseline/demo3 run build
+          PLAYWRIGHT="$GITHUB_WORKSPACE/demo3/node_modules/playwright" node /tmp/baseline/demo3/test/kor.mjs visual-polish
+          mkdir -p demo3/test/artifacts/visual-polish/before
+          cp /tmp/baseline/demo3/test/artifacts/visual-polish/*.png demo3/test/artifacts/visual-polish/before/
+      - name: Build and capture candidate
+        run: |
+          npm --prefix demo3 run build
+          node demo3/test/kor.mjs visual-polish
+          mkdir -p demo3/test/artifacts/visual-polish/after
+          cp demo3/test/artifacts/visual-polish/*.png demo3/test/artifacts/visual-polish/after/
+      - name: Publish built demo3 files on this development branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add demo3/index.html demo3/del/*.js
+          if ! git diff --cached --quiet; then
+            git commit -m "Build playable demo3 preview [skip ci]"
+            git push origin HEAD:${GITHUB_REF_NAME}
+          fi
+      - name: Upload before and after screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alma-luna-visual-before-after
+          path: |
+            demo3/test/artifacts/visual-polish/before/*.png
+            demo3/test/artifacts/visual-polish/after/*.png
+            demo3/index.html
+          if-no-files-found: warn
