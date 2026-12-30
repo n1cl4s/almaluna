@@ -62,11 +62,12 @@ export const mocka = K => { const { D, luna, ank, parts } = K, delar = []; for (
   return { delar, runt: [...parts.filter(p => !['shoe', 'sole', 'lace'].includes(p.k)), ...delar.filter(p => p.k !== 'lace')] }; };
 export function figur(G, plagg) {
   const mam = G === 'mamma' /* mamma: vuxen och längre, med lång öppen kappa, stickad tröja och raka byxor */, luna = G === 'luna' || mam, mv = G === 'malvakt' /* pojken i målet på Fotbollsplanen: en smal och lång 15-åring med långa ärmar, kort hår med lugg och handskar */, bror = G === 'lillebror', tv1 = G === 'tvilling1', tv2 = G === 'tvilling2', barn = bror || tv1 || tv2 /* syskonen på Cykelturen: kortare kropp mot samma huvud */, lang = luna || mv || tv1 || tv2, sneak = luna || barn /* vanliga skor och korta strumpor */, parts = [], solids = [];
+  const al = G === 'alma', lu = G === 'luna', systrar = al || lu;
   // Mått: 4,4 huvuden (Alma) och 4,7 huvuden (Luna)
   const D = mam ? { hipY: .985, hipX: .078, thigh: .455, shin: .440, spine: 1.095, chest: 1.235, neck: 1.438, head: 1.462, shX: .134, shY: 1.376, up: .275, fo: .242, hs: 1.0, foot: .25 }
     : bror ? { hipY: .505, hipX: .064, thigh: .215, shin: .205, spine: .580, chest: .672, neck: .806, head: .822, shX: .099, shY: .770, up: .146, fo: .130, hs: 1.0, foot: .196 }
     : barn ? { hipY: .640, hipX: .066, thigh: .280, shin: .275, spine: .718, chest: .820, neck: .974, head: .990, shX: .105, shY: .930, up: .176, fo: .158, hs: 1.0, foot: .212 }
-    : luna ? { hipY: .845, hipX: .078, thigh: .39, shin: .365, spine: .94, chest: 1.07, neck: 1.262, head: 1.284, shX: .132, shY: 1.205, up: .24, fo: .215, hs: 1.0, foot: .25 }
+    : luna ? { hipY: .845, hipX: .078, thigh: .39, shin: .365, spine: .94, chest: 1.07, neck: 1.262, head: 1.292, shX: .132, shY: 1.205, up: .24, fo: .215, hs: 1.0, foot: .25 }
     : mv ? /* 15 år: 5,6 huvuden, långa ben och armar */ { hipY: .945, hipX: .078, thigh: .435, shin: .425, spine: 1.048, chest: 1.190, neck: 1.398, head: 1.418, shX: .146, shY: 1.338, up: .265, fo: .238, hs: 1.0, foot: .268 }
     : { hipY: .74, hipX: .072, thigh: .335, shin: .318, spine: .83, chest: .95, neck: 1.122, head: 1.140, shX: .118, shY: 1.072, up: .205, fo: .185, hs: 1.0, foot: .238 };
   const A = .70, ad = q => [q * sin(A), -cos(A), 0], an = q => [-q * cos(A), -sin(A), 0];
@@ -76,10 +77,10 @@ export function figur(G, plagg) {
   const hy = D.head, O = y => hy + y; // y inne i huvudet
   // ---- huvud ----
   // Ögon, fransar, bryn och mun målas i figurmaterial.js (ANS har måtten). Här formas bara det mjuka: runda kinder, liten haka, kulnäsa och en svag buktning där ögonen sitter
-  const EY = .143, EX = .0610, eR = .0465, eyeC = q => [q * EX, O(EY), .0755];
-  const face = U(.055, ell([0, O(.185), -.012], [.136, .135, .142]), ell([0, O(mv ? .104 : .112), .028], luna ? [.086, .084, .094] : mv ? [.083, .086, .094] : [.092, .082, .096]), sph([0, O(luna ? .043 : mv ? .031 : .046), .070], luna ? .024 : mv ? .029 : .025));
-  const cheeks = U(.045, face, ...[1, -1].map(q => ell([q * .061, O(.098), .076], mv ? [.024, .026, .030] : luna ? [.031, .029, .034] : [.036, .033, .037])));
-  const globes = U(.022, cheeks, ...[1, -1].map(q => ell([q * EX, O(EY), .0735], [.043, .037, .0465])));
+  const EY = .143, EX = systrar ? .0510 : .0610, eR = .0465, eyeC = q => [q * EX, O(EY), .0755];
+  const face = U(.055, ell([0, O(.185), -.012], al ? [.141, .140, .145] : lu ? [.134, .137, .142] : [.136, .135, .142]), ell([0, O(mv ? .104 : .112), .028], al ? [.096, .084, .097] : lu ? [.085, .087, .094] : luna ? [.086, .084, .094] : mv ? [.083, .086, .094] : [.092, .082, .096]), sph([0, O(lu ? .041 : luna ? .043 : mv ? .031 : .046), .070], luna ? .024 : mv ? .029 : .025));
+  const cheeks = U(.045, face, ...[1, -1].map(q => ell([q * .061, O(.098), .076], mv ? [.024, .026, .030] : lu ? [.030, .030, .033] : luna ? [.031, .029, .034] : al ? [.038, .035, .038] : [.036, .033, .037])));
+  const globes = U(.022, cheeks, ...[1, -1].map(q => ell([q * EX, O(EY), .0735], systrar ? [.043, .035, .045] : [.043, .037, .0465])));
   // Alma och Luna har startbildens näsa: smal rygg, liten uppåtnäsa och små näsvingar, längre ner än på de andra. Höjderna är desamma som nas och mun i ANS
   const tj = G === 'alma' || G === 'luna', NY = luna ? .0920 : .0950, MY = luna ? .0610 : .0640;
   const nose = tj ? U(.010, globes, U(.012, ell([0, O(NY), .1285], luna ? [.0106, .0086, .0094] : [.0114, .0090, .0098]), cap([0, O(.142), .1130], [0, O(NY + .006), .1255], .0058, .0068)), ...[1, -1].map(q => sph([q * (luna ? .0106 : .0112), O(NY - .0026), .1198], .0052)))
@@ -91,9 +92,9 @@ export function figur(G, plagg) {
   const headW = p => { const t = ss(D.neck - .03, O(.035), p[1]); return [[B.chest, (1 - t) * (1 - t)], [B.neck, 2 * t * (1 - t)], [B.head, t * t + (p[1] > O(.05) ? 1 : 0)]]; };
   parts.push({ k: 'head', f: head, lo: [-.18, D.neck - .06, -.18], hi: [.18, O(.35), .18], h: .0068, w: headW });
   // ---- hår på huvudet ----
-  const partX = luna ? .002 : .022;
+  const partX = al ? .006 : luna ? .002 : .022; // nära mittbena, med egen volym för Alma
   const strand = p => { const x = p[0] - partX, y = p[1] - O(.31), z = p[2] + .02, a = atan2(z, .05 + abs(x) + max(0, -y) * .75); return .0030 * sin(a * 11 + (x > 0 ? 1.3 : 0)) * ss(.02, .09, abs(x) + max(0, -y)) * ss(.08, -.02, p[2]) + .0060 * exp(-((x / .0075) ** 2)) * ss(.20, .27, p[1] - hy) * ss(-.14, -.04, p[2]); };
-  const capF = mv ? U(.03, ell([0, O(.196), -.018], [.1405, .1440, .1490]), ell([0, O(.128), -.040], [.1330, .100, .102])) : U(.03, ell([0, O(.190), -.020], [.1460, .1495, .155]), ell([0, O(.128), -.044], [.140, .100, .098]));
+  const capF = mv ? U(.03, ell([0, O(.196), -.018], [.1405, .1440, .1490]), ell([0, O(.128), -.040], [.1330, .100, .102])) : U(.03, ell([0, O(.190), -.020], al ? [.1505, .1540, .158] : [.1460, .1495, .155]), ell([0, O(.128), -.044], al ? [.143, .102, .100] : [.140, .100, .098]));
   const line = ell([0, O(.085), .165], [luna ? .108 : .112, luna ? .172 : .170, .135]);
   let hair = Sub(.016, capF, line, mv ? pl([0, 1, -.62], [0, O(.118), -.03]) /* kort i sidorna och nacken */ : pl([0, 1, .55], [0, O(-.005), -.03]));
   const lock = (pts, r, k = .02) => U(k, ...pts.slice(1).map((p, i) => cap(pts[i], p, r[i], r[i + 1])));
@@ -110,7 +111,7 @@ export function figur(G, plagg) {
   if (tv2) { /* rött hårband ovanpå håret, med en stor rosett */ const n = [0, .34, -.94], bl = [0, O(.250), .050], sl = pl(n, bl), RO = (q, a) => { /* en ögla: smal vid knuten, bred och platt ytterst, med en grop i mitten */ const c = cos(a), s = sin(a); return p => { const x = p[0] * q - .010, y = p[1] - O(.338), z = p[2] - .030, u = x * c + y * s, v = -x * s + y * c, k = clamp(u / .135), h = .018 + .046 * ss(0, .75, k), dj = .014 + .016 * sin(k * PI); return ell([.072, 0, 0], [.076, h, dj])([u, v, z + .10 * u * u * 6 - .012 * k]) * .8 + .0045 * exp(-((v / .012) ** 2)) * ss(.02, .06, u) + .0024 * sin(v * 130 + u * 26); }; }, SN = q => lock([[q * .012, O(.330), .046], [q * .050, O(.312), .078], [q * .078, O(.276), .098]], [.012, .017, .011], .01), band = p => max(h0(p) - .0075, abs(sl(p)) - .017, O(.135) - p[1]), rosett = U(.010, U(.008, RO(1, .42), RO(-1, .26), SN(1)), ell([0, O(.336), .036], [.023, .027, .028])); parts.push({ k: 'vante', f: U(.008, band, rosett), lo: [-.24, O(.10), -.12], hi: [.24, O(.47), .21], h: .0066, w: () => [[B.head, 1]] }); }
   // ---- armar och händer ----
   for (const q of [1, -1]) {
-    const E = q > 0 ? 'L' : 'R', d = ad(q), n = an(q), S = sh(q), L = el(q), W = wr(q), K = kn(q), at = (a, b, c) => add(add(add(W, d, a), n, b), [0, 0, 1], c), s = mv ? 1.42 : 1.1, tj = mv ? 1.22 : 1;
+    const E = q > 0 ? 'L' : 'R', d = ad(q), n = an(q), S = sh(q), L = el(q), W = wr(q), K = kn(q), at = (a, b, c) => add(add(add(W, d, a), n, b), [0, 0, 1], c), s = mv ? 1.42 : 1.1, tj = mv ? 1.22 : al ? 1.035 : 1;
     const fing = [[-.0285, .046, .0103], [-.0098, .056, .0112], [.0095, .059, .0115], [.0285, .052, .0112]].map(([z, l, r]) => { const a = at(.060 * s, .002, z * s), b = at((.060 + l * .55) * s, .007, z * 1.06 * s), c = at((.060 + l) * s, .019, z * 1.08 * s); return U(.004, cap(a, b, r * s * tj, r * .97 * s * tj), cap(b, c, r * .97 * s * tj, r * .84 * s * tj)); });
     const thumb = U(.008, cap(at(.016 * s, .006, .022 * s), at(.046 * s, .014, .046 * s), .0155 * s * tj, .0125 * s * tj), cap(at(.046 * s, .014, .046 * s), at(.072 * s, .018, .050 * s), .0125 * s * tj, .0105 * s * tj));
     const palm = U(.02, cap(at(.022, 0, -.014), at(.056 * s, 0, -.019 * tj), .0185 * tj * tj, .0165 * tj * tj), cap(at(.022, 0, .012), at(.056 * s, 0, .018 * tj), .0195 * tj * tj, .0165 * tj * tj), ...(mv ? [cap(at(-.040, 0, 0), at(.012, 0, 0), .0385, .0365)] : []));
