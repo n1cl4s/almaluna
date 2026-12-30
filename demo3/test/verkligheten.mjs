@@ -14,11 +14,11 @@ assert.ok(!las('src/kartmard.js').includes("'fallet', 'skuggslottet'"));
 // Fem delar i själva banmodulen.
 for (const [namn, markör] of [
   ['omöjliga korridoren', "mode === 'korridor'"], ['återvändande varv', 'loop < 2'], ['tyngdlösheten', 'const legStep'],
-  ['omöjliga världen', "mode === 'c1'"], ['två verkligheter', 'const padA'], ['samtidig aktivering', 'padA.on && padB.on'],
-  ['bron', 'broP.y0 = broP.y = mix(-9, 0, u)'], ['hålet hem', 'v.slutmal(SLUTX, 2.35)'], ['egen musik', undefined]
+  ['omöjliga världen', "mode === 'c1'"], ['två verkligheter', 'const padA'], ['samtidig aktivering', 'padA.on&&padB.on'],
+  ['bron', 'broP.y0=broP.y=mix(-9,0,u)'], ['hålet hem', 'v.slutmal(SLUTX, 2.35)'], ['egen musik', undefined]
 ]) { if (markör) assert.ok(vk.includes(markör), 'Saknar ' + namn + ' (' + markör + ')'); }
 assert.match(vk, /mode = 'wall'/); assert.match(vk, /P\.styr = legStep/); assert.match(vk, /mode = 'hem'|v\.slutmal/);
-assert.match(vk, /padA = pad\(331, 'alma', CYAN\)/); assert.match(vk, /padB = pad\(346, 'luna', PINK\)/);
+assert.match(vk, /padA = pad\(329, 'alma', CYAN\)/); assert.match(vk, /padB = pad\(336, 'luna', PINK\)/);
 assert.match(vk, /tryPortal\(P, 'c1', 'c2'/); assert.match(vk, /tryPortal\(P, 'c2', 'c3'/); assert.match(vk, /tryPortal\(P, 'c3', 'dual'/);
 assert.ok(vk.includes('GAP0 = 352') && vk.includes('GAP1 = 372'));
 

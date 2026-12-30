@@ -201,6 +201,7 @@ const KRAV = {
   skuggstaden: { nat: 15 },
   morkskogen: { nat: 18 },
   nojesfaltet: { nat: 20 },
+  verkligheten: { nat: 20 },
   skuggslottet: { nat: 22 },
 };
 for (const b of ALLA) { const K = KRAV[b.id], bygg = b.bygg; if (K) b.bygg = scen => { const L = bygg(scen); if (K.nat !== undefined) L.nat = K.nat; return L; }; }
