@@ -105,7 +105,7 @@ TEMAN.skuggstad = { ...TEMAN.konsert, fog: '#0a0620', sol: '#fff0dc', solI: 1.0,
 // Lösgodisdalen: varm eftermiddag, persika och turkos
 TEMAN.godis = { ...TEMAN.konsert, fog: '#a8d8ff', sol: '#fff2dc', solI: 1.0, fyll: '#bfe4ff', fyllI: 1.0, exp: 1.0, env: 1.0, shaft: '#fff0c8', godis: 1, solRikt: [35, 40], sky: S('#8ac8ff', '#2a5ad8', '#2a5ad8', '#8ac8ff', '#fff4e0', .9), partikel: { accent: '#ffd83a' } };
 // Chokladfabriken: varm mjölk och choklad
-TEMAN.choklad = { ...TEMAN.godis, fog: '#3a1a0c', sol: '#ffb870', fyll: '#ffcf9a', fyllI: .7, shaft: '#ffc880', godis: 0, solRikt: [60, 30], sky: S('#c87838', '#7a3418', '#2a1008', '#c87838', '#ffd08a', .72), partikel: { f: ['#c8803a', '#ffb870'], pol: '#ffe0b0', accent: '#ffcf8a' } };
+TEMAN.choklad = { ...TEMAN.godis, fog: '#362018', sol: '#ffe7ca', fyll: '#e9c9b0', fyllI: .72, shaft: '#ffe0be', godis: 0, solRikt: [60, 30], sky: S('#927052', '#64402e', '#301c16', '#ad896d', '#ffe1b9', .72), partikel: { f: ['#c8803a', '#ffb870'], pol: '#ffe0b0', accent: '#ffcf8a' } };
 // Glassberget: klar kall himmel och starka glassfärger
 TEMAN.glass = { ...TEMAN.godis, fog: '#d0ecff', sol: '#fff6e4', fyll: '#8fc8ff', shaft: '#ffd070', godis: 1, solRikt: [30, 45], sky: S('#bfe4ff', '#1f4ad0', '#1f4ad0', '#bfe4ff', '#fff4e0', .9), partikel: { accent: '#ffd83a' } };
 // Sockervaddsmolnen: kvällssol, rosa och lila
@@ -179,7 +179,7 @@ const FILM = {
   konsert: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { pa: 0 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
   skuggstad: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { pa: 0 }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
   godis: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .87, .58], styrka: .10 }, vinjett: { styrka: .06, farg: [.10, .14, .30] }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
-  choklad: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .78, .5], styrka: .30 }, vinjett: { styrka: .16, farg: [.22, .10, .04] }, bloom: { troskel: .62, styrka: .075 }, grade: { gronTillRod: 0 } }, // inne i fabriken
+  choklad: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .86, .72], styrka: .06 }, vinjett: { styrka: .09, farg: [.18, .10, .06] }, bloom: { troskel: .78, styrka: .035 }, grade: { gronTillRod: 0 } }, // inne i fabriken
   glass: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [.74, .90, 1], styrka: .10 }, vinjett: { styrka: .06, farg: [.10, .14, .30] }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
   glassmalt: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .84, .52], styrka: .10 }, vinjett: { styrka: .06, farg: [.30, .14, .10] }, bloom: { styrka: .024 }, grade: { gronTillRod: 0 } },
   orkester: { dis: { styrka: 0 }, lov: { pa: 0 }, stral: { farg: [1, .74, .52], styrka: .10 }, vinjett: { styrka: .08, farg: [.16, .08, .30] }, bloom: { styrka: .028 }, grade: { gronTillRod: 0 } },
@@ -205,7 +205,7 @@ const starkare = f => { const G = { ...STANDARD.grade, ...f.grade }, B = { ...ST
 for (const id in FILM) { const t = TEMAN[id], f = TEMAN[id].film = starkare(FILM[id]); t.solI *= 1.16; t.fyllI *= .84; if (f.over?.solI) f.over = { ...f.over, solI: f.over.solI * 1.12 }; }
 
 // Mellantonen bakom flickorna (film.js): [färg], hur mycket, och hur stark ljuskanten på kläderna är. Banor som saknas syns de redan bra på
-const BAK = { konsert: [[.08, .12, .26], .46, .5], choklad: [[.30, .16, .08], .45, .4], nattemporia: [[.34, .17, .10], .52, .5], nojesfaltet: [[.05, .16, .27], .42, .45], fallet: [[.10, .26, .40], .50, .6], skuggslottet: [[.08, .11, .19], .40, .5], dimdjungel: [[.10, .30, .24], .26, -.2], morkskogen: [[.06, .25, .25], .38, .35], klockgrotta: [[.05, .14, .36], .20, .4], lysskog: [[.03, .13, .19], .34, .3], mansjois: [[.08, .24, .38], .26, .1], mansjo: [[.08, .20, .36], .30, .3], skuggstad: [[.17, .10, .34], .26, .35],
+const BAK = { konsert: [[.08, .12, .26], .46, .5], choklad: [[.23, .13, .09], .30, .4], nattemporia: [[.34, .17, .10], .52, .5], nojesfaltet: [[.05, .16, .27], .42, .45], fallet: [[.10, .26, .40], .50, .6], skuggslottet: [[.08, .11, .19], .40, .5], dimdjungel: [[.10, .30, .24], .26, -.2], morkskogen: [[.06, .25, .25], .38, .35], klockgrotta: [[.05, .14, .36], .20, .4], lysskog: [[.03, .13, .19], .34, .3], mansjois: [[.08, .24, .38], .26, .1], mansjo: [[.08, .20, .36], .30, .3], skuggstad: [[.17, .10, .34], .26, .35],
   bakverk: [[.10, .18, .42], .16, -.6], orkester: [[.20, .10, .40], .22, -.6], sockervadd: [[.12, .20, .52], .16, -.6], svamptrippen: [[.10, .30, .36], .36, -.6], emporia: [[.30, .22, .16], .26, -.6], molnriket: [[.10, .20, .42], .16, -.6], glass: [[.10, .22, .50], .16, -.6], glassmalt: [[.40, .20, .22], .16, -.6] };
 for (const id in BAK) { const [farg, styrka, kant] = BAK[id]; TEMAN[id].film = { ...TEMAN[id].film, bak: { farg, styrka } }; TEMAN[id].kant = kant; }
 // Skillnad mellan det man springer på och det som är bakom (film.js): [färgen långt bort], hur mycket den tar över, och hur mycket mörkare och mer mättad marken är. Prov: test/kontrast.mjs

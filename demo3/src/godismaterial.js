@@ -6,9 +6,9 @@ const { sin, cos, PI, abs, min, max, floor } = Math;
 export const BLABAR = '#34106a', LROD = '#ff3a5a', GUL = '#ffd83a', GODISFARG = ['#e8203a', '#ff6aa8', '#ff8a1a', '#ffd83a', '#8ae83a', '#2ad0c8'];
 /** Per bana: himlens topp och horisont, solens färg och styrka, dis */
 export const HIMMEL = {
-  godis: { topp: '#2a5ad8', hor: '#8ac8ff', sol: '#fff0d8', styrka: 2.6, dis: '#a8d8ff', d: .30 }, choklad: { topp: '#2a54d0', hor: '#6a9cf0', sol: '#ffd8a0', styrka: 2.4, dis: '#c89a70', d: .25 }, glassmalt: { topp: '#1f6ae8', hor: '#ffc878', sol: '#fff0b8', styrka: 3.0, dis: '#ffd0a0', d: .26 }, glass: { topp: '#1f4ad0', hor: '#a8d8ff', sol: '#ffffff', styrka: 3.0, dis: '#d0ecff', d: .30 },
-  sockervadd: { topp: '#3a70e8', hor: '#ffd0e8', sol: '#fff0e0', styrka: 2.6, dis: '#ffd8ec', d: .35 }, bakverk: { topp: '#2a5ad8', hor: '#9ad0ff', sol: '#ffe8c8', styrka: 2.4, dis: '#ffe0c0', d: .25 },
-  orkester: { topp: '#2a1a78', hor: '#ff9a7a', sol: '#ffd0a0', styrka: 2.5, dis: '#d87ab0', d: .28 } };
+  godis: { topp: '#2a5ad8', hor: '#8ac8ff', sol: '#fff0d8', styrka: 2.6, dis: '#a8d8ff', d: .24 }, choklad: { topp: '#53506a', hor: '#b0a1a0', sol: '#ffe7ca', styrka: 2.4, dis: '#b5a091', d: .22 }, glassmalt: { topp: '#1f6ae8', hor: '#ffc878', sol: '#fff0b8', styrka: 3.0, dis: '#ffd0a0', d: .23 }, glass: { topp: '#1f4ad0', hor: '#a8d8ff', sol: '#ffffff', styrka: 3.0, dis: '#d0ecff', d: .25 },
+  sockervadd: { topp: '#3a70e8', hor: '#ffd0e8', sol: '#fff0e0', styrka: 2.6, dis: '#ffd8ec', d: .29 }, bakverk: { topp: '#2a5ad8', hor: '#9ad0ff', sol: '#ffe8c8', styrka: 2.4, dis: '#ffe0c0', d: .21 },
+  orkester: { topp: '#2a1a78', hor: '#ff9a7a', sol: '#ffd0a0', styrka: 2.5, dis: '#d87ab0', d: .24 } };
 export const FYLL = '#9ac0ff'; // skuggorna blir svala mot den varma solen
 const UT = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n', VS = 'varying vec3 w; varying vec2 u; void main(){ u = uv; w = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }';
 const C = new T.Color(), rgb = (f, k = 1, vit = 0) => { C.set(f); const q = v => Math.round(255 * min(1, max(0, v))), s = C.getHexString(), n = [0, 2, 4].map(i => parseInt(s.slice(i, i + 2), 16) / 255); return `rgb(${n.map(v => q((v + (1 - v) * vit) * k)).join()})`; };
