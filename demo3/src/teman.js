@@ -105,7 +105,7 @@ TEMAN.skuggstad = { ...TEMAN.konsert, fog: '#0a0620', sol: '#fff0dc', solI: 1.0,
 // Lösgodisdalen: varm eftermiddag, persika och turkos
 TEMAN.godis = { ...TEMAN.konsert, fog: '#a8d8ff', sol: '#fff2dc', solI: 1.0, fyll: '#bfe4ff', fyllI: 1.0, exp: 1.0, env: 1.0, shaft: '#fff0c8', godis: 1, solRikt: [35, 40], sky: S('#8ac8ff', '#2a5ad8', '#2a5ad8', '#8ac8ff', '#fff4e0', .9), partikel: { accent: '#ffd83a' } };
 // Chokladfabriken: varm mjölk och choklad
-TEMAN.choklad = { ...TEMAN.godis, fog: '#362018', sol: '#ffe7ca', fyll: '#e9c9b0', fyllI: .72, shaft: '#ffe0be', godis: 0, solRikt: [60, 30], sky: S('#927052', '#64402e', '#301c16', '#ad896d', '#ffe1b9', .72), partikel: { f: ['#c8803a', '#ffb870'], pol: '#ffe0b0', accent: '#ffcf8a' } };
+TEMAN.choklad = { ...TEMAN.godis, fog: '#362018', sol: '#ffe7ca', fyll: '#e9c9b0', fyllI: .72, shaft: '#ffe0be', godis: 0, solRikt: [60, 30], sky: S('#936746', '#68432f', '#352119', '#a77b59', '#d2a27a', .72), partikel: { f: ['#c8803a', '#ffb870'], pol: '#ffe0b0', accent: '#ffcf8a' } };
 // Glassberget: klar kall himmel och starka glassfärger
 TEMAN.glass = { ...TEMAN.godis, fog: '#d0ecff', sol: '#fff6e4', fyll: '#8fc8ff', shaft: '#ffd070', godis: 1, solRikt: [30, 45], sky: S('#bfe4ff', '#1f4ad0', '#1f4ad0', '#bfe4ff', '#fff4e0', .9), partikel: { accent: '#ffd83a' } };
 // Sockervaddsmolnen: kvällssol, rosa och lila
