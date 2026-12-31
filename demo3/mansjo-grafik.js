@@ -9,7 +9,9 @@
     vattenFram: { ljus: 100, farg: "#ffffff" },
     miljoljusUpp: 100,
     miljoljusNer: 100,
-    kantljusVatten: 100
+    kantljusVatten: 100,
+    materialkant: 0,
+    skarpkant: 0
   };
   const grupper = [
     ["figurUpp", "Figurer över vatten", "uGrafikFigurUpp"],
@@ -27,7 +29,11 @@
   const kopia = x => JSON.parse(JSON.stringify(x));
   let config = kopia(STANDARD), aktiv = false, host, uppdateraUI;
   const uniforms = Object.fromEntries(grupper.map(([, , uniform]) => [uniform, { value: { x: 1, y: 1, z: 1 } }]));
+  uniforms.uGrafikMaterialkant = {value:1};
+  uniforms.uGrafikSkarpkant = {value:1};
   function synka() {
+    uniforms.uGrafikMaterialkant.value = aktiv ? Math.max(0, Math.min(1, (config.materialkant ?? 0)/100)) : 1;
+    uniforms.uGrafikSkarpkant.value = aktiv ? Math.max(0, Math.min(1, (config.skarpkant ?? 0)/100)) : 1;
     for (const [key, , u] of grupper) {
       const { ljus, farg } = config[key];
       const hex = /^#[0-9a-f]{6}$/i.test(farg) ? farg : "#ffffff";
@@ -68,14 +74,19 @@
     </style><section class="panel"><header><strong>Månsjön · grafik</strong><button id="toggle" type="button" aria-expanded="true">Dölj</button></header><div class="body" id="body"><small>Ändra medan du spelar. Färg tonar originalet; vit behåller originalfärgen.</small><div id="controls"></div><div class="actions"><button id="reset" type="button">Återställ</button><button class="primary" id="copy" type="button">Kopiera kod</button></div><small id="status" role="status"></small><textarea id="code" class="hidden" readonly aria-label="Exporterad konfiguration"></textarea></div></section>`;
     const q = id => root.getElementById(id);
     const updates = [];
-    function range(parent, title, get, change) {
+    function range(parent, title, get, change, max = 200) {
       const label = document.createElement("label"), name = document.createElement("span"), out = document.createElement("output");
       name.textContent = title; label.append(name, out);
-      const input = document.createElement("input"); input.type = "range"; input.min = "0"; input.max = "200"; input.step = "1"; input.setAttribute("aria-label", title);
+      const input = document.createElement("input"); input.type = "range"; input.min = "0"; input.max = String(max); input.step = "1"; input.setAttribute("aria-label", title);
       const update = () => { input.value = get(); out.textContent = input.value + "%"; };
       input.addEventListener("input", () => { change(Number(input.value)); update(); });
       parent.append(label, input); updates.push(update); update();
     }
+    const kontur = document.createElement('details'), konturRubrik = document.createElement('summary');
+    konturRubrik.textContent = 'Kontur runt tjejerna'; kontur.append(konturRubrik); kontur.open = true;
+    range(kontur, 'Materialkontur', () => config.materialkant ?? 0, v => set('materialkant',v), 100);
+    range(kontur, 'Skärpehalo nära spelplanet', () => config.skarpkant ?? 0, v => set('skarpkant',v), 100);
+    q('controls').append(kontur);
     for (const [key, title] of grupper) {
       const group = document.createElement("details"), summary = document.createElement("summary");
       summary.textContent = title; group.append(summary); group.open = key.startsWith("figur");
