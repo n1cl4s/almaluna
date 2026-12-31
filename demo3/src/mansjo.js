@@ -1,3 +1,4 @@
+import { FLOW_PADS, FLOW_FINISH } from './momentumflow.js';
 // Drömvärlden, bana 2: Månsjön. En stilla sjö under en himmel utan måne, för hon har fallit i vattnet, och en egen värld av sjunkna ruiner, tång och maneter under den.
 // Sju delar: näckrosorna, första dyket, sjunkna staden, manetlyftet, djupet, ålens jakt och Lillmånen. Det som lever finns i mansjoliv.js.
 import * as T from 'three'; import { K } from './kvalitet.js'; import { Bygg, laga, tid, slump, BASF, VAG, YTLINJE, LJUSNAT } from './bygge.js'; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { lager, dimma, TON } from './skog.js'; import { liv } from './skogsliv.js'; import { gomda } from './gomda.js'; import { kantljus } from './figurmaterial.js'; import { sjoliv, lillmane, VITMANE } from './mansjoliv.js'; import { bana as flykt } from './studsvag.js'; import { manetfard, TAND, TANDKOD } from './manetfard.js';
@@ -62,6 +63,7 @@ export const sjomanet = (scen, v, r) => {
 };
 
 export function mansjo(scen) {
+  const flow = new URLSearchParams(location.search).get('flow') === 'showcase';
   const LAND = [[-40, .7], [-6, .5], [6, .45], [13, .3], [16, -3], [24, -9], [70, -9.5], [110, -12.5], [170, -13], [280, -13.5], [340, -13], [356, -17], [372, -22], [430, -23], [462, -19.5], [530, -19.5], [560, -22], [580, -23], [612, -23], [622, -8], [630, .6], [700, .6]], kurv = P => x => { let i = 1; while (i < P.length - 1 && P[i][0] < x) i++; const a = P[i - 1], b = P[i]; return a[1] + (b[1] - a[1]) * ss(a[0], b[0], x); }, v0 = kurv(LAND);
   const T1 = kurv([[166, 3], [175, -2.6], [200, -2], [226, -3.4], [238, -3], [242, -.2], [248, -.2], [252, -2.6], [270, -2.4], [279, 3]]), T2 = kurv([[350, 3], [364, -9.5], [400, -10.5], [430, -9], [470, -8], [520, -8.5], [564, -9.5], [578, 3]]), tak = x => x > 166 && x < 279 ? T1(x) : x > 350 && x < 578 ? T2(x) : 99, NX = 596;
   const v = new Varld(scen, TEMAN.mansjo, { seed: 37, minX: -8, maxX: 636, markMax: 690, har: false, skog: false, ridå: 0, moln: false, land: LAND, vatten: [], sank: (x, z) => ss(3.4, 9, -z) * 12, utanGras: (x, z) => v0(x) < -1 && z > .5 }), M = v.mark, r = slump(9), X0 = -110, X1 = 760;
@@ -115,7 +117,29 @@ export function mansjo(scen) {
   for (const [x, y, h] of [[184, -7, 5], [196, -9.4, 4.6], [208, -5.8, 4.4], [221, -9, 4.4], [256, -6.4, 4.4], [268, -8.8, 4.6]]) { V.mur(x, y, h); v.rad(x - 2, y, x + 2, y, 3); }
   V.brann(190.4, -7.6, { dy: 2.6, T: 4.4 }); V.brann(202.4, -7, { dy: 2.8, T: 4 }); V.blas(214.6, -7.6); V.strom(226, 232, -13, -3.4, .6, 5.2); V.strom(234, 250, -11.6, -7.4, 4.6, 0); V.brann(238.5, -5, { dy: .7, T: 3 }); V.brann(262, -8, { dy: 2.8, T: 3.8 }); v.rad(229, -10.6, 229, -5, 5); v.rad(235, -9.4, 249, -9.4, 7); v.äpple(245, -1.9); v.rad(243.2, -2.2, 246.8, -2.2, 3); 
   // ==== 4. Manetlyftet: upp ur vattnet, från manet till manet, och ett högt dyk ner igen ====
-  const luft = (x, y, i) => { const g = manet(1.35, ['#5ae8ff', '#8df6ff', '#a8ffe0', '#7ae0ff'][i % 4], ['#1a8ad8', '#2a8ae8', '#1ab88a', '#1a7ad8'][i % 4], 14, 3.2), p = v.platta({ x0: x - 1.2, x1: x + 1.2, y, typ: 'studs', studs: 13.4 }); g.position.set(x, y - 1.0, 0); v.rorliga.push((t, dt) => { if (abs(x - (v.KX ?? 0)) > 26) return; p.dv += (-p.dip * 220 - p.dv * 8) * dt; p.dip += p.dv * dt; const k = max(-.25, min(.45, p.dip)); g.scale.set(1 + k * .5, 1 - k * .8, 1 + k * .5); g.position.y = y - 1.0 + .05 * sin(t * 1.3 + x); }); NOD.push({ typ: 'svamp', p, x, y }); };
+  const luft = (x, y, i, w = 1.2) => { const g = manet(1.35 * w / 1.2, ['#5ae8ff', '#8df6ff', '#a8ffe0', '#7ae0ff'][i % 4], ['#1a8ad8', '#2a8ae8', '#1ab88a', '#1a7ad8'][i % 4], 14, 3.2), p = v.platta({ x0: x - w, x1: x + w, y, typ: 'studs', studs: 13.4 }); g.position.set(x, y - w / 1.2, 0); v.rorliga.push((t, dt) => { if (abs(x - (v.KX ?? 0)) > 26) return; p.dv += (-p.dip * 220 - p.dv * 8) * dt; p.dip += p.dv * dt; const k = max(-.25, min(.45, p.dip)); g.scale.set(1 + k * .5, 1 - k * .8, 1 + k * .5); g.position.y = y - w / 1.2 + .05 * sin(t * 1.3 + x); }); NOD.push({ typ: 'svamp', p, x, y }); };
+  // Momentum Flow: opt-in alternate opening across the lake. No player tuning.
+  let flowShowcase = null;
+  if (flow) {
+    const pads = FLOW_PADS;
+    pads.forEach(([x, y], i) => { luft(x, y, i, 1.55); NOD.at(-1).flow = true; });
+    const {x0,x1,y} = FLOW_FINISH, x = (x0 + x1) / 2;
+    const p = v.platta({ x0, x1, y, typ: 'matta' });
+    // A broad, luminous leaf raft: solid runway for a full-speed combo landing.
+    const B = new Bygg(95);
+    B.lagg(new T.SphereGeometry(1, 40, 16), '#124e51', 1, laga(x, y - .30, 0, 0, 0, 0, [(x1-x0)/2 + .24, .32, 1.85]));
+    B.lagg(new T.SphereGeometry(1, 40, 12), '#42b991', 2, laga(x, y - .05, 0, 0, 0, 0, [(x1-x0)/2 + .08, .08, 1.72]));
+    B.mellan([x0, y+.044, 0], [x1, y+.044, 0], .034, .034, '#b8ffdc', 7, 6);
+    for (let i=0; i<10; i++) {
+      const px=x0+.65+i*1.35, z=1.5*Math.sqrt(Math.max(0,1-((px-x)/7.1)**2));
+      for (const dir of [-1,1]) B.mellan([px-.55,y+.04,0],[px+.35,y+.02,dir*z],.022,.012,'#8de6bd',4,5);
+    }
+    const mesh = new T.Mesh(B.geo(), v.sm); mesh.receiveShadow = true; scen.add(mesh);
+    // Mark the end of the landing lane with the water's reflected moonlight.
+    v.glöd(x0+.7, y+.10, -.5, 1.4, '#a8ffe0'); v.glöd(x1-.5, y+.10, -.5, 1.4, '#a8ffe0');
+    NOD.push({ typ: 'hylla', p, x: x0+2.2, y, flow: true });
+    flowShowcase = { pads, finish: p, end: x1 };
+  }
   blad(283.5, 3.2, -.05); blad(288, 3, -.05); [[293.5, 1.4], [301, 3.6], [309, 5.8], [317, 8.2], [325, 10.4], [333, 12]].forEach(([x, y], i) => luft(x, y, i)); v.rad(337, 14.6, 346, 3.6, 7, 2.6); v.äpple(333, 16.6); v.rad(284, -4, 344, -6, 14, 1.6); V.blas(312, -7); V.brann(328, -8, { dy: 2, T: 5 });
   // ==== 5. Djupet: mörkt, bara Lykta lyser ====
   const LYK = V.lykta(361, -15.4); V.brann(376, -14, { dy: 1.6, T: 4 }); V.brann(388, -18.6, { dy: 1.8, T: 4.6 }); V.blas(395, -14); V.brann(403, -16.4, { dx: 2.4, dy: 1.4, T: 5 }); V.mur(382, -16, 6, 'tang'); V.mur(411, -18, 5.4, 'tang'); V.blas(418, -14.6); V.brann(425, -18.4, { dy: 1.6, T: 4 }); v.rad(366, -15.4, 380, -16, 7, -.8); v.rad(384, -15.6, 400, -18, 8, -1.4); v.rad(404, -18.6, 424, -16, 9, .8); v.äpple(391, -20.4);
@@ -156,7 +180,7 @@ export function mansjo(scen) {
     else if (F.lage === 'himlen') { if (S.x < STRAND + 5.4 && c.spelar) { S.x = STRAND + 5.4; S.vx = max(0, S.vx); } /* inte ut i sjön igen */ }
     else p.set(LM.x, LM.y, -.6); LM.g.rotation.z = F.lage === 'fri' ? .06 * sin(F.T * 5) : F.lage === 'himlen' ? .10 * sin(F.T * 4.2) * (1 - ss(.6, 2.2, F.T)) : 0; if (AL.g.visible) AL.rita(dt, t); };
   const nollAl = igen => { if (F.lage === 'stiger' || F.lage === 'fri' || F.lage === 'himlen') { if (!igen) return; } Object.assign(F, { lage: 'vila', T: 0, w: 1, sa: 0, k: 0, pl: 0, hemma: 0 }); AL.visa(false); AL.s = 1; for (const q of KN) { q.borta = 0; q.k = 1; } kvar = KN.length; };
-  const U = v.slut(); return Object.assign(U, { farliga: [...v.farliga, ...V.farliga], fron: true, rytm: true, hogt: true, simmar: true, golvF: '#0a2a4a', studsvag, vaggar: L.vaggar, vatten: [], minK: 2.6, maxK: 652, slut: 652, maxX: 658, LM, STRAND, F, AL, KN, LYK, V, M, tak,
+  const U = v.slut(); return Object.assign(U, { farliga: [...v.farliga, ...V.farliga], fron: true, rytm: true, hogt: true, simmar: true, golvF: '#0a2a4a', studsvag, flowShowcase, vaggar: L.vaggar, vatten: [], minK: 2.6, maxK: 652, slut: 652, maxX: 658, LM, STRAND, F, AL, KN, LYK, V, M, tak,
     jagare: (P, J) => { if (!((F.lage === 'jagar' || F.lage === 'vaktar') && Math.hypot(P.x - AL.x, P.y - AL.y) < 16)) return false; J.x = AL.x; J.y = AL.y; return true; }, gomda: GOM, lugn: (x, y) => F.lage === 'stiger' && F.T > 1.4 || F.lage === 'himlen' && F.T < 1.2 || MF.borta() || x < 12.5 && x > 3, sjunger: (x, y, s) => { for (const b of L.blommor) if (abs(b.x - x) < 1 + s * 1.6) b.vak = 1; },
     ljus: (x, dt, direkt) => { const d = min(1, max(0, (-KY - .5) / 3)); KX = x; TON.uM.value = 0; himmel.position.set(x, 9 + KY * .5, -62); manFlyg(); djup.material.uniforms.kx.value = x; DJ += (v0(x) + 13 - DJ) * (direkt ? 1 : 1 - exp(-2 * (dt || 0))); LAG.forEach(([m, y], i) => { if (i >= LU) m.position.y = y + min(3.5, DJ); }); return { sol: mix(1, .85, d), fyll: mix(1, 1.5, d), env: 1, solF: SOLF.copy(S_UPP).lerp(S_NER, d), fyllF: FYLLF.copy(F_UPP).lerp(F_NER, d), dimma: DIM.copy(D_UPP).lerp(D_NER, d) }; }, inne: () => false,
     MF, malen: () => { const B = L.mal(6, 0); B.koppla?.(c); return B; }, egenVy: () => MF.pagar(), akt: vem => { if (!c || !S_) return null; if (MF.borta() || F.lage !== 'stiger') return MF.akt(vem, c.FL[vem], S_); if (vem === F.vem) return null; /* systern får egen plats på månen, annars sjunker hon tillbaka till botten */ const e = ss(.15, 1.35, F.T), h = clamp((F.T - AV - .12) / .9), p = LM.g.position, my = p.y + LM.R - .15; return { x: mix(mix(F.fx, p.x - .8, e), LANDAR[1], h), y: mix(mix(F.fy, my, e), M(LANDAR[1]), h) + (1 - e) * e * 1.6 + h * (1 - h) * 6, mark: e > .98 && (h <= 0 || h >= 1), simma: false, vatten: null, p: null, hang: null, vx: h > 0 && h < 1 ? 6 : 0, vy: h > 0 && h < 1 ? 7 - 14 * h : 0, dir: 1, dyk: e < .98 ? { lutar: 0, vrid: 0 } : null }; }, kanBytas: () => F.lage !== 'stiger' && !MF.borta(), kamera: s => { const mf = MF.kamera(s); if (mf) return mf; if (F.lage === 'jagar') return { x: s.x + .4, d: 4.6, upp: 0, k: 7 }; if (F.lage === 'himlen') return F.T < 7.6 ? { x: s.x - 1.2 * (1 - ss(1, 5, F.T)) + .6, d: 11.5, upp: 1.4, k: 1.6 } : null; /* se månen flyga upp och sätta sig */ if (s.x < 572 || F.lage === 'vila' || F.lage === 'jagar') return null; const st = F.lage === 'stiger', p = LM.g.position, h = ss(AV - .6, AV + .9, F.T), y = st ? mix(p.y - .4, 1.6, h) : mix(-17.6, s.y, .32); return { x: st ? mix(p.x, s.x, h) : mix(s.x, NX, .5), d: st ? 11.5 : 7.5, upp: y - s.y - (st ? .2 : 1), k: 3 }; },
