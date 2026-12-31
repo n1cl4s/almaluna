@@ -292,7 +292,7 @@ for (const [id, t] of Object.entries(TEMAN)) {
   t.sky = { ...t.sky, solstyrka: t.sky.solstyrka * (1 + .13 * styrka) };
 }
 // Chokladtest: 100 mättnad, 49 bakgrund, 0 ljushet/dimma/bloom, 30 glans.
-Object.assign(TEMAN.choklad, { fogN: 1000, fogF: 2000 });
+Object.assign(TEMAN.choklad, { fogN: 1000, fogF: 2000, bildskala: 1.10 });
 Object.assign(TEMAN.choklad.film, { foljDimma: 0, grade: { ...TEMAN.choklad.film.grade, matning: 1 }, bloom: { ...TEMAN.choklad.film.bloom, styrka: 0 }, dis: { ...TEMAN.choklad.film.dis, styrka: 0 }, luft: { ...TEMAN.choklad.film.luft, styrka: 0, mark: 0 } });
 // Hela omgivningen får nya horisonter, men banornas egna målade bakgrunder ersätts inte.
 Object.assign(TEMAN.skolgard.film.over, { sol: '#ffd0a0', sky: S('#ffdbb0', '#75a9d8', '#385e9a', '#ffe2b8', '#fff1c8', .75) });
