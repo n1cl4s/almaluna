@@ -295,7 +295,10 @@ for (const [id, t] of Object.entries(TEMAN)) {
 Object.assign(TEMAN.skolgard.film.over, { sol: '#ffd0a0', sky: S('#ffdbb0', '#75a9d8', '#385e9a', '#ffe2b8', '#fff1c8', .75) });
 Object.assign(TEMAN.emporia.film.over, { sol: '#ffd0a0', sky: S('#ffdbb0', '#75a9d8', '#385e9a', '#ffe2b8', '#fff1c8', .75) });
 for (const id of ['skatepark', 'planen']) TEMAN[id].sky = S('#d6effb', '#4b98e2', '#1d508e', '#ffedca', '#fff2d6', .92);
-TEMAN.lysskog.sky = S('#72ffe0', '#127b9e', '#101c48', '#a8fff0', '#c4ffe9', 1.32, .7);
+// Den lysande skogen: inga synliga solar, månar eller strålar. Bara lokalt ljus.
+const mystisk = TEMAN.lysskog;
+Object.assign(mystisk, { fog: '#06142a', fogN: 10, fogF: 34, sol: '#b5d8ff', solI: mystisk.solI * .35, fyll: '#9ccfff', fyllI: mystisk.fyllI * .5, env: mystisk.env * .55, solRikt: [25, 72], sky: S('#06142a', '#081632', '#0a1a3a', '#06142a', '#a7caff', 0, 0, 0) });
+Object.assign(mystisk.film, { foljDimma: 0, stral: { ...mystisk.film.stral, pa: 0, styrka: 0 }, vinjett: { styrka: .55, farg: [.02, .04, .10] }, bloom: { troskel: .50, styrka: .10 }, dis: { ...mystisk.film.dis, fjarr: [.004, .023, .068], sol: [.004, .023, .068], styrka: .25, start: 30, tathet: .02 }, regi: { ...mystisk.film.regi, djup: [.006, .024, .065], skugga: [.42, .57, .83], sol: [1., 1., 1.], styrka: .40 }, bak: { ...mystisk.film.bak, styrka: 0 }, luft: { ...mystisk.film.luft, styrka: 0, mark: 0 } });
 TEMAN.mansjo.sky = S('#6cb8d8', '#304a9c', '#0a1039', '#ffd6aa', '#d2f3ff', 1.21, .85);
 TEMAN.mansjois.sky = S('#79d8f6', '#3c509c', '#111843', '#a5faff', '#e7ffff', 1.2, .85, .55);
 TEMAN.molnriket.sky = S('#fbb0a4', '#95649e', '#293673', '#ffd68a', '#fff1bb', 1.15, .16);

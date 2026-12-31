@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import * as T from 'three';
+globalThis.location = { search: '?film=latt' };
+const { mystiskaLjus, lysandeKanter, MYSTLJUS, slackaMystljus, puls } = await import('../src/mystiskaLjus.js');
+const { TEMAN } = await import('../src/teman.js');
+const { tid, slemMaterial } = await import('../src/bygge.js');
+const scen=new T.Scene(), cam=new T.PerspectiveCamera(42,1.8,.1,120);
+cam.position.set(40,3,12); cam.updateMatrixWorld();
+const b = Array.from({length:30},(_,i)=>({x:i*3,y:1,o:{position:{z:0}}}));
+const l=mystiskaLjus(scen,()=>0,()=>true,b);
+assert.equal(scen.children.length,1);
+assert.ok(l.källor.filter(p=>p.guld).length/l.källor.length<=.20);
+assert.ok(l.källor.every(p=>p.radie>=1&&p.radie<=1.8&&p.hz>=.2&&p.hz<=.5));
+for(let t=0;t<20;t+=.05) assert.ok(puls(t,.6,.35)>=.85-1e-10&&puls(t,.6,.35)<=1.15+1e-10);
+const stj=[{x:40,y:1,tagen:0}],bok=[{x:40,y:1,g:{position:{y:1}},tagen:1}];
+for(const x of [40,150,300,600]){
+ cam.position.x=x; cam.updateMatrixWorld(); tid.uT.value=x;
+ l.rita(cam,x,1,stj,bok,720);
+ assert.equal(MYSTLJUS.uMystN.value,16);
+ const p=MYSTLJUS.uMystP.value[0]; assert.ok(Math.abs(p.x)<4);
+ assert.ok(MYSTLJUS.uMystP.value.every(p=>p.w>=1/1.8**2&&p.w<=1));
+}
+slackaMystljus(); assert.equal(MYSTLJUS.uMystN.value,0);
+const p1={x0:1,x1:4,yAt:()=>2,typ:'sten'},p2={x0:7,x1:9,yAt:()=>3,typ:'gunga'},r=[];
+lysandeKanter(scen,[p1,p2],r,()=>8);r[0]();
+assert.equal(scen.children.at(-1).count,1);
+assert.equal(TEMAN.lysskog.sky.solstyrka,0); assert.equal(TEMAN.lysskog.film.stral.pa,0);
+assert.equal(TEMAN.lysskog.fog,'#06142a'); assert.equal(TEMAN.lysskog.fogN,10); assert.equal(TEMAN.lysskog.fogF,34);
+assert.match(slemMaterial('#bd73ef','#18072c','#c89aff',0,.25).yta().fragmentShader,/vec4\(c \* 0\.25,/);
+console.log('Mystisk skog: 16 ljus, radier, puls, färgfördelning, mosskanter och släckta strålar OK');

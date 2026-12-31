@@ -511,7 +511,7 @@ Missade tryck visas inte med text: `Flicka.fel()` och `ljud.tock()` säger om de
 - Konsertens ljus pulserar vartannat slag, så att inget blinkar oftare än två gånger i sekunden.
 - Bilder från alla banor: `UT=/tmp/fore node test/kor.mjs banfoto skolgard`. Hur stora tjejerna är i bild: `node test/kor.mjs kamera bakverk`.
 
-**Hjältestrålar i Den lysande skogen:** `src/hjaltestrale.js` bygger fasta ljuskilar från samma höga punkt; `SOLPLATS` i `skog.js` placerar dem på torra stigar. Max två aktiva i bilden, med markellips och lokal belysning i aurans befintliga material (`HJALTESOL` i `aura.js`). Dammet har 40 punkter per stråle, 20 på `latt`, inga vid `av` (då bara kilen). All rörelse sker i shadern. Förgrunden ritas ovanpå dem. De gamla breda strålplanen används inte i drömbanorna; filmens sol-/månstrålar har halv styrka. Prov: `node test/hjaltestrale-enhet.mjs` och `NIVA=latt node test/kor.mjs hjaltestrale lysskog`.
+**Mystisk lysande skog:** inga hjältestrålar eller solar. `mystiskaLjus.js` samlar växter, eldflugor och otagna samlarobjekt; som mest 16 lokala ljus i aurans befintliga världsmaterial. Mjuk puls 0,2–0,5 Hz och blågrön mossa visar vägen; flickornas egna färger syns i auran. Prov: `node test/mystljus-enhet.mjs`.
 
 ## Drömlandet och vattnet
 

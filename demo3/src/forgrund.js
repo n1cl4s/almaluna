@@ -4,7 +4,7 @@ import * as T from 'three'; import { FX } from './kvalitet.js';
 const { sin, cos, tan, PI, max, min, abs, exp } = Math, W = 384, H0 = 192;
 // [silhuettens färg, kantljusets färg, hur långt det är mellan dem, hur täta de är, formerna (två uppe, två nere, null = inget uppe), hur suddiga de är]
 const F = { skolgard: ['#24421a', '#f0cc5e', 9.5, .82],
-  lysskog: ['#04151c', '#1f7f7c', 9.5, .86, 'skog'], mansjo: ['#04101e', '#1c5f86', 9, .84, 'sjo'], mansjois: ['#04101e', '#2a7a9e', 9, .80, 'sjo'], klockgrotta: ['#040a18', '#3f9fb4', 9, .9, 'grotta'], molnriket: ['#c8d8f0', '#ffffff', 9, .62, 'moln', 9], svamptrippen: ['#07132c', '#469eac', 8.5, .89, 'svamp'],
+  lysskog: ['#020810', '#0b3446', 9.5, .94, 'skog'], mansjo: ['#04101e', '#1c5f86', 9, .84, 'sjo'], mansjois: ['#04101e', '#2a7a9e', 9, .80, 'sjo'], klockgrotta: ['#040a18', '#3f9fb4', 9, .9, 'grotta'], molnriket: ['#c8d8f0', '#ffffff', 9, .62, 'moln', 9], svamptrippen: ['#07132c', '#469eac', 8.5, .89, 'svamp'],
   dimdjungel: ['#102d26', '#94b869', 10, .76, 'skog'], morkskogen: ['#100e25', '#5b72a4', 10, .74, 'skog'],
   djungel: ['#153629', '#a5c66a', 10, .76, 'skog'], drom: ['#211846', '#cc91ce', 11, .65, 'svamp'],
   cykel: ['#354624', '#e8b465', 16, .43], skatepark: ['#264528', '#b1cc78', 18, .38],
