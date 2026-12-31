@@ -58,7 +58,7 @@ export const TEMAN = {
     mark: { g: ['#0c3a48', '#1f7a74', '#12505a'], s: ['#3a4660', '#566684', '#2a3650', '#4a5a78'], a: ['#34506a', '#446480'], j: ['#1c2440', '#0c1226', '#2a3452'], st: ['#22304c', '#4a6684'], r: '#5a8a98' },
     gras: ['#0c3f4a', '#3fb8a0', .06], löv: ['#2fae8a', '#3fc89a', '#a8e08a', '#ffcf5a', '#ff8fa0', '#ffe9b0'], vatten: { w: ['#1a4a8a', '#8ad8ff'], d: ['#0a2a5a', '#041030'] },
     partikel: { f: ['#ffd27a', '#8affd8', '#fff0c0'], pol: '#fff0c8' }, studs: ['#ffd05a', '#1a3a4a'], moln: false,
-    fjärran: [[-200, 46, '#12304e', '#1f5a6a', 1, 1.2], [-150, 28, '#0e2844', '#184a5a', 4, 1.5], [-110, 14, '#0a1e34', '#123c4a', 2, 2]] },
+    fjärran: [[-200, 46, '#1b405e', '#2c7180', 1, 1.2], [-150, 28, '#133750', '#225d70', 4, 1.5], [-110, 14, '#0a2238', '#18495a', 2, 2]] },
   // Drömmarnas dal: skymning, glödande svampar och svävande öar – Rayman/Yooka-fantasi.
   mansjo: { fog: '#1a3458', fogN: 14, fogF: 60, sol: '#e8f4ff', solI: 2.5, fyllI: .95, exp: 1.02, env: .55,
     sky: S('#8ab8d0', '#4a6aa0', '#0a1430', '#ffd0a8', '#ffffff', 1, .6), shaft: '#c8e8ff', huvud: [.9, .95, 1.], mys: .2, fyll: '#8ab8ff', bark: '#1a2446',
