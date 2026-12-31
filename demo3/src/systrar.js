@@ -90,7 +90,7 @@ export function systrar({ scen, P, FL, ljud }) {
       }
       const dx = femmaMal.x - f.pos.x, dz = femmaMal.z - f.pos.z;
       // Final priority: no idle pose, cast, pointing or hand-hold may erase this.
-      Object.assign(st, { akt: null, pose: null, hander: null, kant: null, rygg: false, glad: 1, min: 'glad',
+      Object.assign(st, { akt: null, pose: null, hander: null, kant: null, rygg: false, jubel: false, heja: 0, glad: 1, min: 'glad',
         hand: { p: femmaMal, k: handK, sida: dx * cos(f.yaw) - dz * sin(f.yaw) > 0 ? 'L' : 'R' },
         volt: 0, vandMot: (S.dir || 1) * .75 });
       if (vem === fv && !A.smack && u >= .15) {

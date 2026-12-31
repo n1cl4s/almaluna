@@ -15,7 +15,7 @@ function setup(){
     time+=dt;S.x+=S.vx*dt;F.x=S.x-4;SY.steg(dt,time,c);
     for(const q of [S.vem,c.foljare]){
       const f=FL[q],p=q===S.vem?S:F;f.pos.set(p.x,p.y,q===S.vem?.12:-.55);
-      const st=states[q]={mark:p.mark,vx:p.vx,...SY.av[q]};
+      const st=states[q]={mark:p.mark,vx:p.vx,jubel:true,heja:.9,...SY.av[q]};
       SY.femmaBild(q,S,st,c.golv);
     }
   }
@@ -29,6 +29,7 @@ assert.equal(KOMBO_FIVE,4);
  for(let i=0;i<4;i++){a.SY.femmaHopp();a.S.mark=false;a.run(25);a.SY.femmaLand();a.S.mark=true;a.frame();if(i<3)assert.equal(a.SY.femmaTyp,'');}
  assert.equal(a.SY.femmaTyp,'land');assert.ok(a.states.alma.hand.k>0);
  a.run(12);assert.equal(a.claps,1);assert.ok(a.states.alma.hand.k>.9&&a.states.luna.hand.k>.9);
+ assert.equal(a.states.alma.jubel,false);assert.equal(a.states.luna.jubel,false);assert.equal(a.states.luna.heja,0,'high five takes priority over cheering');
  assert.equal(a.S.vx,8.08);assert.equal(a.F.mark,false);assert.equal(a.F.x,a.S.x-4);
  a.run(65);assert.equal(a.claps,1);assert.equal(a.SY.femmaTyp,'');
 }

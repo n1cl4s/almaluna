@@ -63,3 +63,32 @@ for(const A of [true,false]){
   }
 }
 console.log('PASS sprint hand release, unreachable pair, reciprocal compact arm cycle');
+
+// A normal cheer must never replace the follower's running or jumping pose.
+// Use the actual rigs and compare every limb channel against an uncheered twin.
+for (const q of ['alma','luna']) {
+  const ordinary=new Flicka(q,data[q],scen), cheering=new Flicka(q,data[q],scen);
+  ordinary.t=cheering.t=0;
+  let t=0, largestNod=0, maxSmile=0;
+  const limbs=Object.keys(ix).filter(k=>/^(f[LR]|a[LR]|e[LR]|k[LR]|w[LR]|cu[LR])/.test(k));
+  for (const [speed,ground,vy] of [[1.6,true,0],[KAN[q].max,true,0],[KAN[q].max,false,6],[KAN[q].max,false,-5],[KAN[q].max,true,0]]) {
+    for(let i=0;i<36;i++){
+      t+=dt;
+      const s={mark:ground,vx:speed,vy,dir:1,max:KAN[q].max,skala:1.2};
+      for(const f of [ordinary,cheering]) f.pos.x+=speed*dt;
+      ordinary.uppdatera(dt,s);
+      cheering.uppdatera(dt,{...s,heja:.9-i*dt});
+      assert.ok(Math.abs(ordinary.ph-cheering.ph)<1e-8,'cheering keeps the gait clock advancing');
+      for(const key of limbs) assert.ok(Math.abs(ordinary.cur[ix[key]]-cheering.cur[ix[key]])<1e-7,'cheering preserves '+q+' '+key);
+      if(ground)largestNod=Math.max(largestNod,Math.abs(ordinary.cur[ix.hdp]-cheering.cur[ix.hdp]));
+      maxSmile=Math.max(maxSmile,cheering.le-ordinary.le);
+    }
+  }
+  assert.ok(largestNod>.02,'moving cheer has a visible head gesture');
+  assert.ok(maxSmile>.1,'moving cheer retains the smile');
+  // Standing still still allows the old full-body celebration.
+  const s={mark:true,vx:0,vy:0,dir:1,max:KAN[q].max};
+  for(let i=0;i<30;i++){ordinary.uppdatera(dt,{...s,jubel:true});cheering.uppdatera(dt,{...s,heja:.8});}
+  for(const key of limbs)assert.ok(Math.abs(ordinary.cur[ix[key]]-cheering.cur[ix[key]])<.002,'stationary cheer keeps the original pose');
+  console.log('PASS',q,'walking, sprinting, airborne and idle cheer; gait and arm swing unchanged in motion');
+}
