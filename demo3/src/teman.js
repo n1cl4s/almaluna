@@ -147,6 +147,7 @@ export const STANDARD = {
   bak: { farg: [.2, .2, .2], styrka: 0 }, // mellantonen bakom flickorna, så att de syns mot bakgrunden. Sätts per bana i BAK
   luft: { farg: [.6, .66, .8], styrka: 0, mark: 0 }, // ljusa banor: blekare fjärran och mättad mark. Sätts per bana i LUFT
   regi: { djup: [.12, .23, .36], skugga: [.70, .83, 1.02], sol: [1.18, 1.05, .86], styrka: 0, svamp: 0 },
+  natt: 0, // slutbildens djupare skuggor; dagbanorna behåller sin egen ljuskaraktär
   over: {}, // temavärden som läggs in av anpassaTeman i kvalitet.js
 };
 // morgonljuset på skolan är gjort för filmbilden. Emporiabanan börjar utanför skolan och har samma ljus
@@ -257,8 +258,11 @@ const REGI_ID = {
   skuggstad: 'mard', nojesfaltet: 'mard', nattemporia: 'koppar', fallet: 'man', skuggslottet: 'mard', morkskogen: 'skog', hemresan: 'guld',
   djungel: 'skog', pirat: 'guld', sno: 'man', oken: 'koppar', klock: 'guld', konsert: 'mard'
 };
+// Nattregi i slutbilden, utan att färga om faror, kläder eller hela banans ljus.
+const NATT = { lysskog: 1, mansjo: .85, mansjois: .55, klockgrotta: .90, morkskogen: 1, ljustrad: .80, svamptrippen: .72, dimdjungel: .38, molnriket: .30, drom: .75, skuggstad: .65, nojesfaltet: .55, nattemporia: .45, fallet: .90, skuggslottet: .80, klock: .65, konsert: .40 };
 for (const [id, t] of Object.entries(TEMAN)) {
   const f = t.film;
+  f.natt = NATT[id] ?? 0;
   const [djup, skugga, sol, styrka] = REGI[REGI_ID[id] || 'rum'];
   f.regi = { djup, skugga, sol, styrka, svamp: id === 'svamptrippen' ? 1 : 0 };
   // Även utan filmbilden: mindre platt omgivningsljus och en tydligare huvudljuskälla.
