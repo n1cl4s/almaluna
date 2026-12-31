@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {STD} from '../src/studsvag.js';
+import {timingCue,descendingContact,flowfeedback} from '../src/flowfeedback.js';
+const pad={x0:4,x1:7,yAt:()=>1,studs:13.4,typ:'studs',vx:0,vy:0};
+const b={rytm:true,plattor:[pad],mark:()=>0};
+const S={x:2.6,y:3.8,vx:8,vy:-5,dir:1,dod:0,mark:false,g:STD,fonster:.16,buffert:.22,buf:0};
+const expectCue=()=>timingCue(S,b,true);
+assert.ok(expectCue() && !expectCue().ready,'show approach before the real timing window');
+Object.assign(S,{x:4.7,y:1.75,vy:-8});
+assert.ok(descendingContact(S,b).p===pad);
+assert.equal(expectCue().ready,true);
+assert.ok(expectCue().t<=S.fonster);
+S.buf=.20;
+assert.equal(expectCue().buffered,true,'recent buffered press is visually confirmed');
+S.spam=true;assert.equal(expectCue().ready,false,'spam must not advertise valid timing');S.spam=false;
+S.buf=.08;assert.equal(expectCue().buffered,false,'expired before contact not confirmed');S.buf=0;
+S.fonster=.045;assert.equal(expectCue().ready,false,'longer combo uses the narrower actual window');S.fonster=.16;
+S.vx=-20;S.x=4.05;assert.equal(expectCue(),null,'steering away does not give a false ready target');
+Object.assign(S,{x:4.7,vx:8,y:1.75});
+const solid={x0:3,x1:8,yAt:()=>1.5,typ:'sten'};b.plattor.unshift(solid);
+S.sikte={n:{p:pad,x:5.5,y:1,typ:'svamp'},kvar:.08,perfekt:true};
+assert.equal(expectCue(),null,'higher solid platform intercepts a planned bounce');
+b.plattor.shift();S.sikte=null;
+for (const k of ['mark','simma','glid','hang','vagn','skate','kontakt','styrd','dod']){
+ S[k]=true;assert.equal(expectCue(),null,'hide cue during '+k);S[k]=false;
+}
+assert.equal(timingCue(S,b,false),null);
+const scene=new T.Scene(), F=flowfeedback(scene);
+const initial=JSON.stringify(S);
+F.step(1/60,S,b,true);
+assert.equal(JSON.stringify(S),initial,'presentation must not write player state');
+F.contact(S,true);assert.ok(F.impact(S,'bounce',true,.56));
+F.step(1/60,S,b,true);
+assert.equal(F.state.pulses.length,1);
+S.x+=.22;S.y+=.23;
+assert.ok(F.impact(S,'perfect',true,.9));
+F.step(1/60,S,b,true);
+assert.equal(F.state.pulses.length,1,'late perfect upgrades the original pulse, no doubled flash');
+assert.equal(F.state.pulses[0].kind,'perfect');
+assert.ok(Math.abs(F.state.pulses[0].x-(S.x-.22))<.001,'effect stays at actual contact not airborne character');
+F.step(1/60,S,b,false);assert.equal(F.state.pulses.length,0);
+F.step(1/60,S,b,true);assert.equal(F.state.pulses.length,0,'no stale effect when returning from pause');
+for(let i=0;i<20;i++){F.contact(S,true);F.impact(S,'perfect',true,1);F.step(1/120,S,b,true);}
+assert.ok(F.state.pulses.length<=6,'bounded effects pool');
+F.reset();assert.deepEqual(F.state,{cue:null,pulses:[]});
+console.log('PASS landing cue: actual timing window, blocked/missed target, buffer, read-only rendering, pooled and upgraded contact feedback');
