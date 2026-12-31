@@ -264,7 +264,8 @@ for (const [id, t] of Object.entries(TEMAN)) {
   const f = t.film;
   f.natt = NATT[id] ?? 0;
   const [djup, skugga, sol, styrka] = REGI[REGI_ID[id] || 'rum'];
-  f.regi = { djup, skugga, sol, styrka, svamp: id === 'svamptrippen' ? 1 : 0 };
+  // Låt skogens blå fjärran vara mörkare än de närbelägna turkosa ljuskällorna.
+  f.regi = { djup: id === 'lysskog' ? [.012, .075, .19] : djup, skugga, sol, styrka, svamp: id === 'svamptrippen' ? 1 : 0 };
   // Även utan filmbilden: mindre platt omgivningsljus och en tydligare huvudljuskälla.
   const key = .99 + .24 * styrka, fill = 1 - .25 * styrka, env = 1 - .20 * styrka;
   t.solI *= key; t.fyllI *= fill; t.env *= env;

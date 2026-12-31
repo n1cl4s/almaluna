@@ -103,7 +103,7 @@ export function film(R, scen, cam, SOL, ljus, tjejer, niva) {
       vec3 c = vec3(0.), mn = min(min(t[3], t[4]), min(t[7], t[8])), mx = max(max(t[3], t[4]), max(t[7], t[8])); float w = 0.;
       for (int i = 0; i < 12; i++) { vec2 v = k[i] - f; v = vec2(dot(v, d), dot(v, vec2(-d.y, d.x))) * l2; float q = min(dot(v, v), clp), b = .4 * q - 1., a = lob * q - 1.; b = 1.5625 * b * b - .5625; a *= a; c += t[i] * b * a; w += b * a; } c /= w;
       vec3 med = (t[0] + t[1] + t[2] + t[5] + t[6] + t[9] + t[10] + t[11]) * .125; float nara = 1. - smoothstep(2.6, 5., abs(z - fok)); c += (c - med) * mix(.06, .24, nara); vec3 sp = (mx - mn) * .03; c = clamp(c, max(mn - sp, vec3(0.)), min(mx + sp, vec3(.985))); return c / (1. - max(c.r, max(c.g, c.b))); }
-    // V7: mörkare siluetter i förgrunden, djupare färgplan bakom och ett läsbart spelplan.
+    // V8: djupare nattsiluetter, bevarade höga ljus och ett läsbart spelplan.
     // Samma djup och figurmask som förut, inga nya texturer eller pass.
     vec3 nedtoning(vec2 q, float z, vec3 o){
       float bakplan = smoothstep(fokL + 1.8, fokL + 12., z);
@@ -114,12 +114,12 @@ export function film(R, scen, cam, SOL, ljus, tjejer, niva) {
       float glod = smoothstep(.62, .94, maxF);
       float skydd = 1. - mix(glod, smoothstep(.72, .97, maxF), uNatt);
       float dunkelt = 1. - smoothstep(.10, .48, lum);
-      float extraBak = bakplan * mix(.14, .28, uNatt) * (.65 + .35 * dunkelt);
-      float extraFram = framplan * mix(.12, .48, uNatt) * (.35 + .65 * dunkelt);
+      float extraBak = bakplan * mix(.14, .35, uNatt) * (.65 + .35 * dunkelt);
+      float extraFram = framplan * mix(.12, .58, uNatt) * (.35 + .65 * dunkelt);
       float extraSpel = (1. - max(bakplan, framplan)) * uNatt * .10 * dunkelt;
       vec3 varld = vec3(.87 * (1. - bakplan * skugga * (1. - glod)) * (1. - (extraBak + extraFram + extraSpel) * skydd));
       // Svalare svärta i drömvärlden. Färgen i belysta ytor och faror lämnas kvar.
-      varld *= mix(vec3(1.), vec3(.75, .90, 1.), uNatt * skydd * dunkelt * max(bakplan, framplan));
+      varld *= mix(vec3(1.), vec3(.67, .84, 1.), uNatt * skydd * dunkelt * max(bakplan, framplan));
       vec4 r = iP * vec4(q * 2. - 1., .5, 1.);
       vec2 ray = r.xy / -r.z;
       vec2 a = abs(ray * (-uG[0].z) - uG[0].xy), b = abs(ray * (-uG[1].z) - uG[1].xy);
