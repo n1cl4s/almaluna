@@ -1,3 +1,4 @@
+import { FARGDJUP, FARGDJUP_GLSL } from './fargdjup.js';
 // Bildbehandlingen: kontaktskuggor, lövskuggor, dis, mjuk bakgrund, glöd, solstrålar och färgton. Vad som är på bestäms i kvalitet.js.
 import * as T from 'three'; import { GLSL, tid } from './bygge.js';
 import { STANDARD } from './teman.js'; import { VAG } from './tripp.js'; import { RUS, RUSKOD } from './rus.js'; import { FOKUS, FOKUSKOD } from './fokus.js'; import { FX } from './kvalitet.js';
@@ -105,7 +106,7 @@ export function film(R, scen, cam, SOL, ljus, tjejer, niva) {
       vec3 med = (t[0] + t[1] + t[2] + t[5] + t[6] + t[9] + t[10] + t[11]) * .125; float nara = 1. - smoothstep(2.6, 5., abs(z - fok)); c += (c - med) * mix(.06, .24, nara); vec3 sp = (mx - mn) * .03; c = clamp(c, max(mn - sp, vec3(0.)), min(mx + sp, vec3(.985))); return c / (1. - max(c.r, max(c.g, c.b))); }
     // V8: djupare nattsiluetter, bevarade höga ljus och ett läsbart spelplan.
     // Samma djup och figurmask som förut, inga nya texturer eller pass.
-    vec3 nedtoning(vec2 q, float z, vec3 o){
+    vec3 nedtoning(vec2 q, float z, vec3 o${FARGDJUP?', out float figurMask':''}){
       float bakplan = smoothstep(fokL + 1.8, fokL + 12., z);
       float framplan = 1. - smoothstep(fok - 5., fok - 1.6, z);
       float lum = dot(o, vec3(.2126, .7152, .0722));
@@ -125,15 +126,17 @@ export function film(R, scen, cam, SOL, ljus, tjejer, niva) {
       vec2 a = abs(ray * (-uG[0].z) - uG[0].xy), b = abs(ray * (-uG[1].z) - uG[1].xy);
       float fa = (1. - smoothstep(.60, .95, a.x)) * (1. - smoothstep(1.05, 1.35, a.y));
       float fb = (1. - smoothstep(.60, .95, b.x)) * (1. - smoothstep(1.05, 1.35, b.y));
-      if (max(fa, fb) < .001) return varld;
+      if (max(fa, fb) < .001) { ${FARGDJUP?'figurMask=0.;':''} return varld; }
       fa *= 1. - smoothstep(.65, 1.25, abs(z + uG[0].z));
       fb *= 1. - smoothstep(.65, 1.25, abs(z + uG[1].z));
+      ${FARGDJUP?'figurMask=max(fa,fb);':''}
       return mix(varld, vec3(.90), max(fa, fb));
     }
+    ${FARGDJUP?FARGDJUP_GLSL:''}
     void main(){ uq = u; float rb = 0., rus = uRus.x + uRus.y + uRus.z; if (rus > .004) uq = bolja(u, rb); if (uFk.x > .002) uq = fokus(uq); float djupZ = rz(uq); vec3 c = uSkala > .97 ? mjuk(texture2D(tC, uq).rgb) : skarp(uq, djupZ); if (rus > .004) c = rusfarg(c, uq, rb);
       c += texture2D(tG, uFk.x > .002 ? uq : u).rgb * uGlod * (1. + .35 * uRus.z);
       float l = dot(c, vec3(.2126, .7152, .0722)); float gx = max(0., c.g - max(c.r, c.b)); c.g -= gx * uGron; c.r += gx * uGron * .8; c *= mix(uSkug, uLjus, smoothstep(.02, .42, l)); c *= uExp;
-      gl_FragColor = vec4(c, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n vec3 o = clamp(gl_FragColor.rgb, 0., 1.); o = mix(o, o * o * (3. - 2. * o), uKurva); vec2 e = u - .5; o *= mix(vec3(1.), uVinF, uVin * smoothstep(.16, .62, dot(e, e) * 1.35)); gl_FragColor.rgb = o * nedtoning(uq, djupZ, o); }`, { uG: { value: GG }, tG: { value: upp[0].texture }, uSkala: { value: 1 }, ...RUS, ...FOKUS });
+      gl_FragColor = vec4(c, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n vec3 o = clamp(gl_FragColor.rgb, 0., 1.); o = mix(o, o * o * (3. - 2. * o), uKurva); vec2 e = u - .5; o *= mix(vec3(1.), uVinF, uVin * smoothstep(.16, .62, dot(e, e) * 1.35)); ${FARGDJUP?`float figurMask; vec3 bas=o*nedtoning(uq,djupZ,o,figurMask); gl_FragColor.rgb=fargdjup(bas,max(o.r,max(o.g,o.b)),uNatt,figurMask);`:'gl_FragColor.rgb = o * nedtoning(uq, djupZ, o);'} }`, { uG: { value: GG }, tG: { value: upp[0].texture }, uSkala: { value: 1 }, ...RUS, ...FOKUS });
   // Ljussvansen (src/aura.js): flickornas sken ritas litet, och lagret minns det i ett par tiondelar. Kameran följer dem, så det gamla flyttas först lika mycket som kameran har rört sig
   const SV = K.figur ? [rt(), rt(), rt()] : null, mMin = SV && mat('uniform sampler2D tN; uniform vec4 fl; uniform float kvar; void main(){ vec2 q = u * fl.xy + fl.zw; vec3 g = vec3(0.); if (all(greaterThan(q, vec2(0.))) && all(lessThan(q, vec2(1.)))) { g = texture2D(tC, q).rgb * .6; for (int i = 0; i < 4; i++) { vec2 o = (vec2(i & 1, i >> 1) * 2. - 1.) * px * 1.4; g += texture2D(tC, q + o).rgb * .1; } } gl_FragColor = vec4(max(texture2D(tN, u).rgb, g * kvar), 1.); }', { tN: { value: null }, fl: { value: new T.Vector4(1, 1, 0, 0) }, kvar: { value: 0 } }),
     mLagg = SV && Object.assign(mat(`${DJUP} uniform sampler2D tN; void main(){ vec3 c = max(texture2D(tC, u).rgb - texture2D(tN, u).rgb * .85, vec3(0.)); /* bara det som släpar, inte det som redan ligger runt dem */ gl_FragColor = vec4(c * vec3(.14, .27, .30) * smoothstep(fok + .75, fok + 1.15, zz(u)), 1.); }`, { tN: { value: null } }), { transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor }), VP = new T.Matrix4(), VP0 = new T.Matrix4(), a1 = new T.Vector3(), a2 = new T.Vector3(), b1 = new T.Vector3(), b2 = new T.Vector3(); let svPa = false;
