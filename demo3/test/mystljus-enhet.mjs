@@ -4,6 +4,7 @@ globalThis.location = { search: '?film=latt' };
 const { mystiskaLjus, lysandeKanter, MYSTLJUS, slackaMystljus, puls } = await import('../src/mystiskaLjus.js');
 const { TEMAN } = await import('../src/teman.js');
 const { prickar } = await import('../src/prickar.js');
+const { lager } = await import('../src/skog.js');
 const { tid, slemMaterial, sakMaterial } = await import('../src/bygge.js');
 const scen=new T.Scene(), cam=new T.PerspectiveCamera(42,1.8,.1,120);
 cam.position.set(40,3,12); cam.updateMatrixWorld();
@@ -43,4 +44,12 @@ assert.notEqual(normal.customProgramCacheKey(),accent.customProgramCacheKey());
 const shader=m=>{const s={uniforms:{},vertexShader:'#include <common>\n#include <begin_vertex>',fragmentShader:'#include <common>\n#include <color_fragment>\n#include <emissivemap_fragment>'}; m.onBeforeCompile(s);return s.fragmentShader;};
 assert.match(shader(accent),/ljus = max\(ljus, max\(c, vec3\(0\.\)\) \* accent \* 0\.42/);
 assert.doesNotMatch(shader(normal),/fgMax/);
-console.log('Mystisk skog: 16 ljus, radier, puls, färgfördelning, mosskanter, släckta strålar i båda systemen och färgskydd OK');
+// Extra läsbarhet i Lysskog gäller bara de målade bakre trädlagren,
+ // inte den mörka förgrunden eller andra banors lager.
+const lagerProv = { x0:0,x1:50,y:0,h:20,z:-20,mörk:'#102440',dis:'#294c74' };
+const trad = lager(new T.Scene(),new T.Texture(),{...lagerProv,lasbar:.9});
+const annat = lager(new T.Scene(),new T.Texture(),lagerProv);
+assert.equal(trad.material.uniforms.uTrad.value,.9);
+assert.equal(annat.material.uniforms.uTrad.value,0);
+assert.match(trad.material.fragmentShader,/mix\(tona\(c\), c, uTrad\)/);
+console.log('Mystisk skog: 16 ljus, radier, puls, färgfördelning, mosskanter, släckta strålar i båda systemen färgskydd och separat bakgrundsläsbarhet OK');
