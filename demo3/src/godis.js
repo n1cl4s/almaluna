@@ -9,6 +9,7 @@ const PAST = 'vec3 matt(vec3 c, float l){ float g = dot(c, vec3(.30, .59, .11));
 
 export function godisdalen(scen) {
   const v = new Varld(scen, TEMAN.godis, { seed: 131, minX: -2, maxX: SLUT + 2, har: false, skog: false, ridå: 0, inne: true, moln: false, land: [[-40, 0], [600, 0]] }), b = x => v.b(x), sm = v.sm, r = slump(77); v.strålar = []; v.mark = x => LASK.some(([a, c]) => x > a && x < c) ? -4 : 0;
+  const fas1 = typeof location === 'undefined' || new URLSearchParams(location.search).get('godis') !== 'original';
   const nat = (g, m, till = scen, sk = true) => { const o = new T.Mesh(g, m); o.castShadow = sk; o.receiveShadow = true; till.add(o); return o; }, FOLJ = [], un = { ...tid };
   const shader = (f, extra = {}, o = {}) => new T.ShaderMaterial({ fog: false, uniforms: { ...un, ...extra }, vertexShader: VW, fragmentShader: `varying vec3 w; varying vec2 u; uniform float uT; ${GLSL} ${PAST} ${Object.keys(extra).map(k => extra[k].d).join(' ')} ${f}`, ...o });
   // gelé: lyser upp i kanterna som om ljuset går rakt igenom, med sockerkorn som glittrar
@@ -73,7 +74,7 @@ export function godisdalen(scen) {
   // gelébjörnen: mjukast av allt. Hela björnen trycks ihop när man landar på huvudet
   const nalle = (x, h, f, o = {}) => { const N = nod(x, h, (J, F, g, H) => { const s = H / 2.62, k = (R, X, Y, Z, S) => J.klot(R * s, f, 0, laga(X * s, Y * s, Z * s - .1, 0, 0, 0, S), 3); k(.92, 0, .98, 0, [1, 1.12, .86]); k(.74, 0, 2.06, .02, [1.06, .78, .92]); k(.27, 0, 1.98, .60, [1.1, .85, .8]); for (const q of [-1, 1]) { k(.27, q * .60, 2.42, -.05, [1, .8, .8]); k(.29, q * .84, 1.30, .40, [.9, 1.2, .9]); k(.40, q * .54, .30, .50, [1, .9, 1.2]); F.klot(.07 * s, '#4a1420', 0, laga(q * .25 * s, 2.2 * s, .60 * s), 2); } F.klot(.085 * s, '#4a1420', 0, laga(0, 2.04 * s, .74 * s, 0, 0, 0, [1.3, .8, .7]), 2); }, { w: 2.2, f, ...o }); N.p.mjuk = 1.35; N.mj = 1; return N; };
   // A: dalen och första läsksjön
-  hallon(16, 1.15); oval(22.9, 1.7, 'ALMA', '#ff7aa8', '#e02058'); melon(29.7, 1.7); jordgubbe(39.6, 1.6); oval(46.4, 2.2, 'LUNA', '#ffd83a', '#ff8a1a'); skumbil(53.3, 1.8); fisk(60.2, 1.0, '#8fd01f', { bas: -1 }); klubba(67, 1.9, 1, { bas: -1 }); fisk(73.9, 1.3, '#ffc21a', { bas: -.6 }); bat(80.7, 1.2, '#ff5a3a', { bas: -1 }); persika(91.4, 1.5);
+  const introGele = hallon(16, 1.15); if (fas1) { introGele.p.mjuk = 1.45; introGele.mj = 1; } oval(22.9, 1.7, 'ALMA', '#ff7aa8', '#e02058'); melon(29.7, 1.7); jordgubbe(39.6, 1.6); oval(46.4, 2.2, 'LUNA', '#ffd83a', '#ff8a1a'); skumbil(53.3, 1.8); fisk(60.2, 1.0, '#8fd01f', { bas: -1 }); klubba(67, 1.9, 1, { bas: -1 }); fisk(73.9, 1.3, '#ffc21a', { bas: -.6 }); bat(80.7, 1.2, '#ff5a3a', { bas: -1 }); persika(91.4, 1.5);
   // B: gelébjörnarna, över läsksjön där det studsar som allra mest
   ananas(98.2, 1.9); hallon(105, 1.4, '#ff8420'); karamell(111.8, 2.0, '#3a9af0'); nalle(118.6, 1.5, '#ff4a4a', { bas: -1 }); nalle(125.4, 2.3, '#ffb01f', { bas: -1 }); klubba(132.2, 1.5, 2, { bas: -1 }); nalle(139, 2.6, '#8ac81f', { bas: -1 }); knall(145.8, 1.1, { bas: -1 }); nalle(152.6, 2.4, '#ff5a9a', { bas: -1 }); nalle(159.4, 1.6, '#ff8a2a', { bas: -1 }); banan(166.2, 1.6); remrulle(173, 2.3); hallon(179.6, 1.3);
   // C: över den tredje sjön med knallgodis
@@ -97,18 +98,55 @@ export function godisdalen(scen) {
 
   const HOPP = []; LASK.forEach(([a, c], k) => { for (let i = 0; i < (k ? 5 : 4); i++) { const B = new Bygg(900 + k * 9 + i), F = new Bygg(950); const f = ['#ffc21a', '#ff6a1f', '#8fd01f', '#ff4a72', '#ffe04a'][i]; fiskB(B, laga(0, 0, 0), f); F.klot(.09, '#2a1430', 0, laga(.98, .14, .33), 1); const g = new T.Group(); nat(B.geo(), GEL, g); nat(F.geo(), sm, g, false); scen.add(g); HOPP.push({ g, x: a + 3 + i * (c - a - 7) / (k ? 4 : 3), z: -3.4 - (i % 3) * 1.5, f: i * 1.3 + k, T: 2.6 + (i % 3) * .5, i: 0 }); } });
   kontakt(scen, [...NOD.filter(n => n.p.y0 > .5 && n.g.position.y === 0 && v.mark(n.x) === 0).map(n => [n.x, 0, -.1, 1.45, .95]), ...BJ.map(g => [g.position.x, 0, g.position.z, 1.35 * g.scale.x, .9 * g.scale.x]), ...SNURR.map(([o]) => [o.position.x, 0, o.position.z, .7 * o.scale.x, .35])]);
-  v.port(404, 0, '#ff5a8a', '#ffe27a'); const U = v.slut(); U.mark = v.mark; U.hot = [];
+  // Fas 1: trygg glidyta före första studsen, och frivillig katapult efter
+  // polkagriskanan. Båda ligger på fast mark; den ursprungliga vägen är kvar.
+  const CHOKLAD = [5.0, 13.0], KATAPULT = 390;
+  let tuggummi = null;
+  if (fas1) {
+    const [a, c] = CHOKLAD;
+    const ch = new T.MeshStandardMaterial({ color: '#71361f', roughness: .19, metalness: 0, envMapIntensity: .85 });
+    const kant = new T.MeshStandardMaterial({ color: '#c88a56', roughness: .38 });
+    const platta = nat(new T.BoxGeometry(c - a, .035, 3.06), ch, scen, false);
+    platta.position.set((a + c) / 2, .009, -.05);
+    for (const z of [-1.57, 1.47]) {
+      const o = nat(new T.BoxGeometry(c - a, .03, .065), kant, scen, false);
+      o.position.set((a + c) / 2, .031, z);
+    }
+    // Tunna karamellstrimmor visar glidytans riktning utan att skapa hinder.
+    for (let x = a + 1; x < c; x += 2) {
+      const o = nat(new T.BoxGeometry(.64, .014, .08), kant, scen, false);
+      o.position.set(x, .036, -.05); o.rotation.y = -.25;
+    }
+    // En ny valfri, upphöjd tuggummiplatta: gå under eller hoppa upp.
+    // Den ingår INTE i studsvag, så musikens befintliga rutt är oförändrad.
+    const g = new T.Group(); g.position.set(KATAPULT, .35, -.1); scen.add(g);
+    const Q = new Bygg(1531);
+    Q.lada(2.45, .38, 1.45, '#e94c92', 4, laga(0, .51, 0), .18)
+      .lada(2.36, .12, 1.36, '#ffb8df', 4, laga(0, .73, 0), .055);
+    for (const d of [-1, 1]) for (const i of [-1, 1])
+      Q.lada(.40, .045, .12, '#fff3aa', 4, laga(d * .53, .81, i * .12, 0, d * i * .58, 0), .02);
+    nat(Q.geo(), GEL, g);
+    const p = v.platta({ x0: KATAPULT - 1.2, x1: KATAPULT + 1.2, y: 1.15, typ: 'studs', studs: 11.6, mjuk: 1.55, godisKast: 9.0 });
+    tuggummi = { p, g };
+  }
+  v.port(404, 0, '#ff5a8a', '#ffe27a'); const U = v.slut(); U.mark = v.mark; U.hot = []; if (fas1) U.godisFriktion = x => x >= CHOKLAD[0] && x <= CHOKLAD[1] ? .32 : 1;
   let hej = 0; const DM = new T.Color(HIMMEL.godis.dis), S1 = new T.Color(HIMMEL.godis.sol), F1 = new T.Color(FYLL);
   // tiden till de kommande taktslagen, så att en perfekt studs kan landa på ett av dem. Missar man takten studsar man som vanligt
   U.takt = () => { const u = pos - floor(pos); return [(1 - u) * S - .045, S]; }; const logg = U.logg = []; U.hiss = HISS;
   return Object.assign(U, { rytm: true, rus: true, spanst: SPANST, nu: () => pos, hogt: true, fron: false, golvF: '#7ad89a', studsvag, minK: 3.5, maxK: SLUT - 4, slut: 404, maxX: SLUT, lugn: () => false, oro: () => 0, sjunger() {}, inne: () => true,
     ljus: () => ({ sol: HIMMEL.godis.styrka, fyll: .62, env: .60, solF: S1, fyllF: F1, dimma: DM }),
     vy: x => { const k = ss(KANA[0] - 4, KANA[0] + 4, x) * (1 - ss(KANA[1] - 6, KANA[1], x)); return { d: 1.1 - .3 * k, upp: -.35 - .1 * k }; },
-    ater() { hej = 0; },
+    ater() { hej = 0; if (tuggummi) { Object.assign(tuggummi.p, { dip: 0, dv: 0, slag: 0 }); tuggummi.g.scale.set(1, 1, 1); } },
     tillbaka(P) { Object.assign(P, { x: clamp(P.trygg, 1, SLUT - 6), y: 0, vx: 0, vy: 0, p: null, mark: true, dod: 0, kedja: 0, topp: 0, sikte: null, sistNod: null }); },
     steg(dt, t, P, q) { const k = q.ljud.takten?.(); if (k && k.bpm === BPM) { const d = k.pos - pos; pos = abs(d) > 1 ? k.pos : pos + d; } else pos += dt / S; const slag = exp(-(pos - floor(pos)) * 3.2), gung = sin(pos * PI); // slag: ett på taktslaget, gung: vänster och höger varannat slag
       for (const { n, i, bas } of HISS) { const y = lyft(pos, i); n.p.vy = n.y + y - n.p.y0; n.p.y0 = n.y + y; n.g.position.y = bas + y; }
       for (const o of FOLJ) o.position.x = q.kx; for (const [o, s] of SNURR) if (abs(o.position.x - q.kx) < 26) o.rotation.z = t * s; BJ.forEach((g, i) => { if (abs(g.position.x - q.kx) < 26) { g.rotation.z = .09 * gung * (i % 2 ? 1 : -1); g.rotation.y = .25 * sin(t * .8 + i); /* björnarna dansar i takt */ } });
+      if (tuggummi) {
+        const { p, g } = tuggummi;
+        if (P.kontakt?.p !== p) { p.dv += (-p.dip * 150 - p.dv * 5.2) * dt; p.dip = clamp(p.dip + p.dv * dt, -.10, .45); }
+        const s = clamp(p.dip / .8, -.12, .55);
+        g.scale.set(1 + .48 * s, 1 - s, 1 + .22 * s);
+      }
       for (const n of NOD) { if (abs(n.x - q.kx) > 26) continue; const p = n.p, i_ = P.kontakt?.p === p; if ((p.dv > 5.5 || p.slag) && !n.tr) { n.tr = 1; n.bl = 1; q.ljud.studston?.(P.kedja); logg.push([n.x, pos, P.kedja]); q.P.ring(n.x, n.y + .1, n.f, .4, 9); q.P.gnistor(n.x, n.y + .2, p.studs > 14 ? 34 : 9, n.f, p.studs > 14 ? 8 : 4); if (p.studs > 14) { q.ljud.pang(); } } if (p.dv < 1 && !p.slag) n.tr = 0; if (!i_) { /* medan hon trycker ihop godiset är det hon som bestämmer. Sedan dallrar det länge */ p.dv += (-p.dip * (n.mj ? 170 : 230) - p.dv * (n.mj ? 3.6 : 4.6)) * dt; p.dip = clamp(p.dip + p.dv * dt, -.34, .60); } n.bl = max(0, n.bl - dt * 2); const s = p.dip / max(1, n.h) + .035 * slag / max(1, n.h * .7), nast = P.sikte && P.sikte.n.x === n.x ? 1 : 0; n.bk = mjuk(n.bk || 0, nast, 8, dt); n.g.scale.set(1 + s * .85 + .06 * slag * n.bk, 1 - s, 1 + s * .85 + .06 * slag * n.bk); /* nästa godisbit pulserar lite mer */ n.g.rotation.z = (n.fl ? .07 : .02) * gung * (n.i % 2 ? 1 : -1); if (Array.isArray(n.extra)) for (const o of n.extra) o.rotation.z = o.q * (.12 * sin(t * 4 + n.x) + .6 * n.bl); else if (n.extra) n.extra.rotation.z = t * .5 + n.bl; }
       for (const s of SPRUT) if (s.dv > 3) { s.dv = 0; q.P.gnistor(P.x, -.6, 30, '#ffb83a', 8); q.P.gnistor(P.x, -.6, 14, '#ffffff', 6); q.ljud.plask(); } for (const s of SPRUT) s.dip = 0;
       for (const o of HOPP) { if (abs(o.x - q.kx) > 26) { o.g.visible = false; continue; } const u = ((t + o.f) % o.T) / o.T, s = u * o.T / 1.25; o.g.visible = s < 1; if (s < 1) { o.g.position.set(o.x - 1.7 + 3.4 * s, -1.7 + 4.2 * 4 * s * (1 - s) * .8, o.z); o.g.rotation.z = 1.15 - 2.3 * s; o.ner = 0; } else if (!o.ner) { o.ner = 1; q.P.gnistor(o.x + 1.7, -.7, 10, '#ffd06a', 4); } }
