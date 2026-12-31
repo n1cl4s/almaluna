@@ -87,7 +87,10 @@ export class Spelare {
   tappa() { this.komboGrav = null; this.lopMeter = 0; this.topp = this.kedja = this.braRad = 0; }
   // studsvägen: sikta på nästa studshinder. Perfekt studs ger rätt kraft och lite högre toppfart, men styra och träffa gör man själv
   sikta(perfekt, minst = 2) {
-    this.sikte = null; const V = this.b.studsvag; if (!V || this.y > 30 && !this.b.torn || this.vx < -1) return;
+    this.sikte = null;
+    const route = this.b.flowShowcase, onFlow = route?.kind === 'cave' &&
+      (route.nodes.some(n => n.p === this.flowPad && this.x > n.x-3 && this.x < n.x+13) || this.p === route.vine);
+    const V = onFlow ? route.nodes : this.b.studsvag; if (!V || this.y > 30 && !this.b.torn || this.vx < -1) return;
     const i0 = V.indexOf(this.sistNod), nyss = i0 >= 0 && abs(V[i0].x - this.x) < 2.6, n0 = V.find((q, i) => (nyss ? i > i0 : q.x > this.x + 2) && q.x > this.x + minst && !(q.h && q.h.borta)), hy = perfekt && !this.mark && this.b.nat !== undefined ? this.hylla(n0) : null; if (hy) { this.nodInnan = this.sistNod; this.sikte = sikte(this.x, this.y, hy, this.b.takt, this.g); this.sikte.perfekt = true; this.sikte.u = this.sikte.kort = 0; return; } let n = n0; if (!n || n.x - this.x > 13.8) return; /* ligger nästa studs för nära skulle hon få bromsa in: då flyter hoppet vidare till den efter */ if (perfekt && n.x - this.x < 4.8 && !n.h) { const m = V[V.indexOf(n) + 1]; if (m && !m.h && m.typ !== 'mal' && m.typ !== 'kana' && m.x - this.x < 12.6 && m.y - this.y < 4.5) n = m; }
     this.nodInnan = this.sistNod; this.sistNod = n; this.sikte = sikte(this.x, this.y, n, this.b.takt, this.g); this.sikte.perfekt = perfekt; this.sikte.u = this.sikte.kort = 0; if (perfekt) this.trotta(this.sikte);
   }
@@ -181,6 +184,7 @@ export class Spelare {
   }
   landa(p, y) {
     if (this.arNat(p)) return this.fanga(p), p.dv += 6, true; if (!p && y < -2.5 && this.b.nat !== undefined) return this.fanga({ y0: y }), true; /* föll förbi nätet */ this.minnsFast(p);
+    this.flowPad = this.b.flowShowcase?.kind === 'cave' && p?.studs && this.b.flowShowcase.nodes.some(n=>n.p===p) ? p : null;
     const v = -this.vy; this.y = y; this.kastad = false; this.egenT = 0; if (this.dyk && !(p && p.studs)) { this.dyk = 0; this.h.dyk?.(this, false); } if (abs(this.vx) > KAN[this.vem].max) this.fartT = FART;
     if (p && p.studs) { if (this.g.kontakt && !this.kontakt) return this.tryckNer(p, v); const f = this.hall ? 1 : .86; this.studsa(p.studs * f * (this.b.rytm ? .95 : 1)); this.mark = false; this.p = null; p.dv += 6 + v * .3; this.kant = 0; this.hoppat = !!this.sikte?.perfekt; this.voltT = this.vy > 13.5 ? .78 : 0; if (p.kast) { this.komboGrav = null; this.vy = p.studs; this.vx = p.kast; this.dir = sign(p.kast); this.las = 1.3; } this.h.studs(this, p, f); return true; }
     if (!this.mark) this.h.femmaLand?.(this, p); if (!this.mark && v > 5) this.sedanLand = 0; if (p && p.rutsch && this.kedja > 0) this.buf = 0; if (!this.mark && v > 1.2) { this.h.land(this, v, p); if (p && p.dv !== undefined) p.dv += min(5, v * .28); } this.mark = true; this.komboGrav = null; this.luftlyft = false; this.p = p; this.vy = 0; this.glid = false; this.hoppat = false; this.voltT = 0; return false;

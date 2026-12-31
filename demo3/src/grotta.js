@@ -1,4 +1,5 @@
 import { NY_MILJO } from './miljostil.js';
+import { CAVE_PADS, CAVE_VINE, CAVE_FINISH, caveVineAt } from './momentumflow.js';
 // Drömvärlden, bana 3: Klockgrottan. Ljudet är borta, och utan ljud finns inget ljus. Varje klocka de studsar på spelar nästa ton i en melodi och lyser upp vägen.
 // Sju delar: sista ljuset, klockstigen, kristallkören, ekoschaktet, gruvvagnen, spegelsalen och Tystnaden. Det som lever och låter finns i grottliv.js.
 import * as T from 'three'; import { kantljus, kant } from './figurmaterial.js'; import { Bygg, laga, slump, tid } from './bygge.js'; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { liv } from './skogsliv.js'; import { gomda } from './gomda.js'; import { lager, dimma, TON } from './skog.js'; import { bana as flykt } from './studsvag.js'; import { klocksang, SLUTX } from './klocksang.js'; import { manetin, SKJUTS } from './manetfard.js'; import { sjomanet } from './mansjo.js'; import { grottliv, GIFT, GULD, TURK, ROSA as PERSIKA } from './grottliv.js';
@@ -48,6 +49,28 @@ export function klockgrotta(scen) {
 
   // ==== 1. Sista ljuset: hålet de föll genom lyser bakom dem. De första klockorna visar vad ljud gör ====
   G.lampa(1.5, 3, 11, '#dfeaff', 1); G.lampa(4, 9, 9, '#c8dcff', .9); for (const [x, y] of [[21, 1.5], [28.4, 1.6], [36, 1.8]]) kl(x, y); v.rad(9, 1.3, 17, 1.3, 5); ga(46, 42.5, 50); G.taggar(56, 57.6); v.rad(54.5, 2.6, 59, 2.6, 4, .5); hylla(62, 66, 2.4); hylla(68, 72, 4.2); v.rad(62.4, 3.1, 65.6, 3.1, 4); v.rad(68.4, 4.9, 71.6, 4.9, 4); v.äpple(70, 5.8); G.dropp(77, 6.8, 2.6); G.dropp(81, 6.8, 2.6, .9); G.dropp(85, 6.8, 2.6, 1.8); v.rad(75, 1.6, 88, 1.6, 7); ga(94, 90.5, 98); flyg(90, 3.4, { nod: 0 });
+  // An optional upper flow line. Normal bells remain in their original route.
+  let flowShowcase = null;
+  if (new URLSearchParams(location.search).get('flow') === 'showcase') {
+    const nodes = CAVE_PADS.map(([x,y]) => {
+      const k = G.klocka(x,y,{s:1.05,bred:1.55,kraft:13.4,tak:y+7});
+      return k.nod;
+    });
+    const {x,y,L,amp,freq,w,fas}=CAVE_VINE;
+    let clock=0;
+    const vine=v.gunga(x,y+L-.05,{w,L,amp,freq,fas,lian:true,mystisk:true,färg:'#3a867e',rep:'#368c7d'});
+    v.rorliga.push(t=>{clock=t;});
+    nodes.push({x,y,p:vine,typ:'gunga',sikt:T=>caveVineAt(clock+T)});
+    const {x0,x1,y:fy}=CAVE_FINISH, finish=hylla(x0,x1,fy,TURK);
+    G.lampa(x, y+.6, 5, '#8bffda', .75);
+    G.lampa((x0+x1)/2,fy+.4,5,'#8bffda',.8);
+    nodes.push({x:x0+1.6,y:fy,p:finish,typ:'hylla'});
+    for (let i=0;i<nodes.length-1;i++) {
+      const a=nodes[i], b=nodes[i+1];
+      for(const [xx,yy] of flykt(a.x,a.y,b,[.25,.5,.75])) v.stjarnor.push([xx,yy+.85]);
+    }
+    flowShowcase={kind:'cave',pads:CAVE_PADS,nodes,vine,finish,end:x1};
+  }
   // ==== 2. Klockstigen: över syran, en ton för varje hopp ====
   for (const [x, y] of [[107.6, 1.4], [115, 1.6], [130, 1.8], [137.4, 1.5], [145, 1.6], [160.4, 1.7], [167.6, 1.6], [175.2, 1.7], [183, 2.2], [198.6, 1.6], [206.6, 1.7], [214.4, 2.1]]) kl(x, y); for (const [x, y] of [[122.4, 2.7], [152.6, 2.7], [190.8, 2.9], [221.8, 2.7]]) flyg(x, y); v.äpple(183, 6.2);
   // ==== 3. Kristallkören: Lunas sång bygger vägen, Almas spark öppnar porten ====
@@ -90,7 +113,7 @@ export function klockgrotta(scen) {
   studsvag.sort((a, b) => a.x - b.x); studsvag.forEach((n, i) => { const m = studsvag[i + 1]; if (!m || n.ny || m.ny || m.x - n.x > 13.8) return; for (const [a, c] of flykt(n.x, n.y, { x: m.x, y: m.y, typ: m.typ }, [.3, .5, .7])) v.stjarnor.push([a, c + .85]); }); { const n0 = studsvag[0]; void n0; }
   v.slutmal(SLUTX, M(SLUTX)); KS.klart(); G.klart(); const U = v.slut(), vatten = v.vatten; let KY = 0, SY = 0, HY = 0, saf = null, hej = 0, niva = .1;
   const lugn = x => x > 729 && x < 783 && F.lage === 'vila' || F.lage === 'slut' && F.T > 7 && x < 836, FD = new T.Color('#10284e'), FS = new T.Color('#cfe4ff'), FF = new T.Color('#ffb070');
-  return Object.assign(U, { lampa: G.lampa, ladfri: [[390, 726]], fron: true, rytm: true, hogt: true, golvF: '#1c3050', studsvag, vaggar: L.vaggar, vatten: vatten.map(w => ({ ...w, gift: GIFT })), simHopp: 1.5, minK: 2.6, maxK: SLUTX, slut: SLUTX, maxX: SLUTX + 8, SK, MI, egenVy: () => SK.pagar() || MI.pagar(), akt: vem => S_ ? (H.c && MI.akt(vem, H.c.FL[vem], S_)) || SK.akt(vem, S_) : null, kanBytas: () => !SK.pagar() && !MI.pagar(), G, W, F, E, EK, FRAS, TRE, fi: L.fi, gomda: GOM, PIT: vatten, lugn, strid: () => this_strid(),
+  return Object.assign(U, { lampa: G.lampa, ladfri: [[390, 726]], fron: true, rytm: true, hogt: true, golvF: '#1c3050', studsvag, flowShowcase, vaggar: L.vaggar, vatten: vatten.map(w => ({ ...w, gift: GIFT })), simHopp: 1.5, minK: 2.6, maxK: SLUTX, slut: SLUTX, maxX: SLUTX + 8, SK, MI, egenVy: () => SK.pagar() || MI.pagar(), akt: vem => S_ ? (H.c && MI.akt(vem, H.c.FL[vem], S_)) || SK.akt(vem, S_) : null, kanBytas: () => !SK.pagar() && !MI.pagar(), G, W, F, E, EK, FRAS, TRE, fi: L.fi, gomda: GOM, PIT: vatten, lugn, strid: () => this_strid(),
     sjunger: (x, y, s) => { for (const b of L.blommor) if (!b.vak && abs(b.x - x) < 1 + s * 1.6 && abs(b.y - y) < 9) b.vak = 1; }, oro: S => this_strid() ? .6 : L.fi.some(f => !f.dod && abs(f.x - S.x) < 4.2 && abs(f.y - S.y) < 3) ? .6 : 0,
     ljus: x => { TON.uM.value = 0; const k = G.ljusK; kant.uKantF.value.setRGB(.20, .42, .62); kantljus.uKantL.value.set(.10, .13, .20); LAG.himmel.position.set(x, 9 + KY * .97, -61); const st = x > 726 && x < 784 ? 1 : k; LAG.himmel.material.uniforms.s.value += (st - LAG.himmel.material.uniforms.s.value) * .02; /* i den sista salen flyger de högt: lagren följer bara en bit, annars syns deras underkant */ const sal = MI.pagar() ? 1 : min(1, max(0, (x - 832) / 10)), ky = KY > 0 ? KY + (7 * (1 - exp(-KY / 7)) - KY) * sal : KY; for (const [m, y, f] of LAG) m.position.y = y + ky * f; return { sol: 1 + .35 * k, fyll: 1, env: 1, solF: FS, fyllF: FF, dimma: FD }; }, inne: () => false,
     vy: x => lugn(x) ? { d: 2.6, upp: .8 } : x > 350 && x < 392 ? { d: -2.2, upp: .5 } : F.lage !== 'vila' && x > 790 ? { d: 0, upp: 0 } : { d: 0, upp: 0 },

@@ -1,0 +1,65 @@
+// Hand contact on the actual character rigs: check shared wrists, speed release, and reachability.
+import assert from 'node:assert/strict';
+import { build } from 'esbuild';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const nop=()=>{}, gradient={addColorStop:nop};
+const ctx=new Proxy({}, {get:(o,k)=>k in o?o[k]:k==='createLinearGradient'||k==='createRadialGradient'?()=>gradient:k==='measureText'?()=>({width:100}):nop});
+globalThis.window=globalThis;
+globalThis.matchMedia=()=>({matches:false,addEventListener:nop});
+globalThis.innerWidth=960;globalThis.innerHeight=540;globalThis.devicePixelRatio=1;
+Uint8Array.fromBase64 ||= s=>new Uint8Array(Buffer.from(s,"base64"));
+globalThis.addEventListener=nop;
+globalThis.document={createElement:()=>({getContext:()=>ctx}),createElementNS:()=>({}),getElementById:()=>null};
+globalThis.localStorage={getItem:()=>null};
+globalThis.sessionStorage={getItem:()=>null};
+globalThis.location={search:'',hash:'#svamptrippen'};
+for(const f of ['tjejer','gaster','klader','syskon'])if(fs.existsSync(new URL('../del/'+f+'.js',import.meta.url)))vm.runInThisContext(fs.readFileSync(new URL('../del/'+f+'.js',import.meta.url),'utf8'));
+const r=await build({stdin:{contents:"export * as T from 'three'; export { Spelare, KAN } from './spelare.js'; export { handkontakt } from './handkontakt.js'; export {spring,stil,ix} from './poser.js'; export { systrar } from './systrar.js'; export { Flicka } from './flicka.js'; export { laddaFigurer } from './figurdata.js';",resolveDir:new URL('../src/',import.meta.url).pathname},bundle:true,format:'esm',platform:'node',write:false,loader:{'.bin':'binary'}});
+const {T,Spelare,KAN,handkontakt,spring,stil,ix,systrar,Flicka,laddaFigurer}=await import('data:text/javascript;base64,'+Buffer.from(r.outputFiles[0].contents).toString('base64')).catch(e=>{console.error(e.message);process.exit(1)});
+const scen=new T.Scene(), data=laddaFigurer(), dt=1/60;
+const FL={alma:new Flicka('alma',data.alma,scen),luna:new Flicka('luna',data.luna,scen)};
+const S={x:0,y:0,mark:true,vx:1.6,dir:1,vem:'alma',dod:0,topp:0,kedja:0};
+const F={x:-.74,y:0,mark:true,vx:1.6,dir:1};
+const c={S,foljare:'luna',folj:F,inp:1,spelar:true,klar:-1,borta:false,golv:()=>0,lugn:true,oro:0,hemlig:null,bana:{},gras:false};
+const SY=systrar({scen,FL,ljud:{},P:{gnistor:nop,ring:nop,ny:nop}});
+let time=0, contacts=0, gap=Infinity, maxGap=0, paired=0;
+function frame(distance=.74){
+  time+=dt;S.x+=S.vx*dt;F.x=S.x-distance;
+  SY.steg(dt,time,c);
+  let states={};
+  for(const [q,p] of [['alma',S],['luna',F]]){
+    const f=FL[q];f.pos.set(p.x,p.y,q==='alma'?.12:-.12);
+    const st=states[q]={mark:true,vx:Math.abs(p.vx),vy:0,dir:1,max:KAN[q].max,skala:1.2,...SY.av[q]};
+    f.uppdatera(dt,st);
+  }
+  const a=states.alma.hand,b=states.luna.hand;
+  assert.equal(!!a,!!b,'hand-holding only engages both arms');
+  if (a&&b) {paired++; assert.equal(a.p,b.p);}
+  if(a?.k>.95&&b?.k>.95){
+    const wrist=(q,h)=>new T.Vector3().setFromMatrixPosition(FL[q].bones[FL[q].B['hand'+h.sida]].matrixWorld);
+    const d=wrist('alma',a).distanceTo(wrist('luna',b));gap=Math.min(gap,d);maxGap=Math.max(maxGap,d);contacts++;
+  }
+}
+for(let i=0;i<120;i++)frame();
+assert.ok(contacts>20,'a steady shared contact is possible');
+assert.ok(maxGap<.15,'the actual wrist positions meet within 15 cm');
+console.log('PASS actual rigs: full contact frames',contacts,'min/max wrist gap',gap.toFixed(3),maxGap.toFixed(3));
+S.vx=F.vx=8;
+for(let i=0;i<60;i++){frame();assert.ok(!SY.av.alma.hand&&!SY.av.luna.hand,'no hand-reaching at full speed');}
+S.vx=F.vx=1.6;
+for(let i=0;i<60;i++){frame(3);assert.ok(!SY.av.alma.hand&&!SY.av.luna.hand,'unreachable pair does not reach');}
+for(const A of [true,false]){
+  for(let i=0;i<120;i++){
+    const ph=i/120,o=stil(A,spring(A,ph,1),ph,1);
+    const z=o[ix.aLz]-o[ix.aRz];
+    for(const q of ['L','R']){
+      const [x,y,z]=['x','y','z'].map(k=>o[ix['a'+q+k]]);
+      assert.ok(Math.abs(x)<.40,'compact lateral swing');
+      assert.ok(Math.hypot(x,y,z)<.97,'arm target does not lock at full extension');
+    }
+    const half=stil(A,spring(A,ph+.5,1),ph+.5,1);
+    assert.ok(Math.abs(z+half[ix.aLz]-half[ix.aRz])<.10,'opposed arm cycles');
+  }
+}
+console.log('PASS sprint hand release, unreachable pair, reciprocal compact arm cycle');

@@ -77,8 +77,13 @@ const fotbollslop = (A, ph, k, o) => { const till = (n, v) => { const i = ix[n];
   const liv = sin(ph * 1.31) * .6 + sin(ph * .47 + 2) * .4; /* långsamma skillnader mellan stegen */
   for (const q of ['L', 'R']) { const g = q === 'L' ? 1 : -1, p = ((ph + (g > 0 ? 0 : .5)) % 1 + 1) % 1, [z, y, pi] = varv(p), st = 1 + (A ? .06 : .04) * liv /* lika på båda sidor, annars ser det ut som att hon haltar */, f0 = .5 - .5 * cos((p - .80) * TAU) /* armen kommer lite efter benet */, f = clamp(.5 + (f0 - .5) * .92 * st), fh = .5 - .5 * cos((p - .89) * TAU) /* underarmen hänger efter, så handen går i en båge och armbågen öppnas */, mitt = sin(f * PI), fram = p > STOD, spark = A && fram ? sin(clamp((p - STOD) / .45) * PI) : 0 /* Almas fot sparkar upp bakåt och lite utåt */;
     till('f' + q + 'x', g * (A ? .020 + .055 * spark : .004)); till('f' + q + 'z', z); till('f' + q + 'y', max(0, y) * (fram ? 1 + .20 * spark : 1)); till('f' + q + 'p', pi); till('f' + q + 't', p > .08 && p < STOD + .07 ? -.60 * ss(.08, STOD, p) * (1 - ss(STOD, STOD + .07, p)) : 0); till('k' + q, g * (A ? .16 : .09));
-    /* fram korsar handen mot mitten i brösthöjd, bak hänger armbågen lågt, axlarna är sänkta */ till('a' + q + 'x', g * (mix(A ? .56 : .28, A ? .08 : .02, f) + (A ? .15 : .10) * mitt)); till('a' + q + 'y', mix(-.70, A ? -.28 : -.34, fh) - .26 * mitt); till('a' + q + 'z', mix(A ? -.40 : -.34, A ? .54 : .46, f)); till('e' + q + 'x', g * mix(A ? .50 : .30, .50, f)); till('e' + q + 'y', mix(A ? -.10 : -.30, -.90, f)); till('e' + q + 'z', mix(-1, -.45, f));
-    till('w' + q, (A ? .50 : .42) * sin((p - 1.02) * TAU)); till('cu' + q, (A ? .22 : .30) + .15 * mitt); /* lösa handleder och halvöppna händer som svänger med */ }
+    /* Compact, reciprocal arm swing: relaxed shoulders, bent elbows, hands
+       travelling mostly forward/back instead of reaching sideways. */
+    till('a' + q + 'x', g * (mix(A ? .24 : .18, A ? .12 : .09, f) + .05 * mitt));
+    till('a' + q + 'y', mix(A ? -.59 : -.65, A ? -.23 : -.32, fh) - .08 * mitt);
+    till('a' + q + 'z', mix(A ? -.47 : -.40, A ? .65 : .55, f));
+    till('e' + q + 'x', g * mix(.35, .43, f)); till('e' + q + 'y', mix(-.38, -.93, f)); till('e' + q + 'z', mix(-1, -.48, f));
+    till('w' + q, (A ? .19 : .15) * sin((p - 1.02) * TAU)); till('cu' + q, .39 + .08 * mitt); }
   till('hy', (A ? -.052 : -.036) - (A ? .058 : .050) * cos((ph - .11) * 2 * TAU)); till('hx', (A ? .018 : .006) * cos((ph - .12) * TAU)); till('hz', -.010 + .010 * cos((ph - .30) * 2 * TAU));
   till('hp', (A ? .16 : .15) + .025 * cos((ph - .20) * 2 * TAU)); till('hw', (A ? -.28 : -.24) * vag(0)); till('hr', (A ? .045 : .010) * cos((ph - .10) * TAU)); /* höften sjunker på sidan där benet är i luften */
   till('sp', (A ? .08 : .10) + .030 * cos((ph - .26) * 2 * TAU)); till('sw', .12 * vag(.03)); till('sr', (A ? -.045 : -.035) * cos((ph - .13) * TAU)); till('cp', .01 + .025 * cos((ph - .32) * 2 * TAU)); till('cw', (A ? .40 : .32) * vag(.06)); till('cr', (A ? -.065 : -.045) * cos((ph - .17) * TAU));
@@ -98,7 +103,7 @@ export const KLIV = A => A ? 1.04 : 1.13;
 export const stil = (A, o, ph, k, x = 0) => { const b = cos((ph - .11) * 2 * TAU), kl = 1 + (KLIV(A) - 1) * k, a = (n, v) => { o[ix[n]] += v * k; };
   a('hp', (A ? .15 : .125) + .07 * x); a('sp', (A ? .07 : .06) + .03 * x); a('cp', A ? .03 : .01); a('hz', -.02); a('hy', (A ? -.030 : -.012) - (A ? .022 : .030) * b); a('hdr', (A ? .035 : .02) * cos((ph - .27) * TAU));
   for (const q of ['L', 'R']) { const g = q === 'L' ? 1 : -1, z = ix['a' + q + 'z'], f = clamp(o[z] * 1.4 + .4); o[ix['f' + q + 'z']] *= kl; o[ix['f' + q + 'y']] *= 1 + (A ? .10 : .06) * k;
-    o[z] *= 1 + (A ? .16 : .30) * k; a('a' + q + 'x', g * (A ? .05 : .13 - .05 * f)); a('a' + q + 'y', A ? .10 * f : .04 + .10 * f); a('e' + q + 'x', g * (A ? .15 : .30)); if (!A) { a('cu' + q, -.12); a('w' + q, .12 * sin((ph + (g > 0 ? 0 : .5)) * TAU)); } } return o; };
+    o[z] *= 1 + (A ? .10 : .12) * k; a('a' + q + 'x', g * .025); a('a' + q + 'y', .035 * f); a('e' + q + 'x', g * .06); if (!A) { a('cu' + q, -.06); a('w' + q, .06 * sin((ph + (g > 0 ? 0 : .5)) * TAU)); } } return o; };
 /** trycker ifrån: låg, framåtlutad och armarna hugger tag. Används när de sätter av och när de vänder */
 export const avstamp = (o, k) => { const a = (n, v) => { o[ix[n]] += v * k; }; a('hp', .26); a('sp', .08); a('hy', -.075); a('hdp', -.04); for (const q of ['L', 'R']) { a('a' + q + 'y', .10); o[ix['a' + q + 'z']] *= 1 + .35 * k; o[ix['f' + q + 'z']] *= 1 + .10 * k; } return o; };
 /** skjuter på något som är i vägen: båda händerna mot det, ena foten långt bak */
