@@ -1,10 +1,12 @@
 // Independent atmosphere pass. Compare the approved natural character look with
 // ?env=original; no changes to movement, level geometry or the girls' materials.
 export const NY_MILJO = typeof location === 'undefined' || new URLSearchParams(location.search).get('env') !== 'original';
+export const MANATT = NY_MILJO && (typeof location === 'undefined' || new URLSearchParams(location.search).get('mansjo') !== 'previous');
 const DROM = new Set(['lysskog','mansjo','mansjois','klockgrotta','molnriket','svamptrippen','dimdjungel','ljustrad','drom','morkskogen']);
 const NATT = new Set(['skuggstad','skuggstaden','nojesfaltet','nattemporia','fallet','skuggslottet','konsert','klock','hemresan']);
 const LJUSA = new Set(['skolgard','emporia','skatepark','planen','cykel','godis','choklad','glass','glassmalt','sockervadd','bakverk','orkester','godisbutik']);
 export function miljoProfil(id) {
+  if (MANATT && id === 'mansjo') return { natt: 1, matning: 1.28, dis: .36, markLjus: .43, sma: 1.10 };
   // Bright worlds remain recognizable; the dream worlds are the strongest.
   if (DROM.has(id)) return { natt: id === 'molnriket' ? .72 : .96, matning: .90, dis: .60, markLjus: .36, sma: .90 };
   if (NATT.has(id)) return { natt: .82, matning: .72, dis: .72, markLjus: .34, sma: .65 };
@@ -14,6 +16,7 @@ export function miljoProfil(id) {
 // The final film pass uses the actual camera-space position and depth for each
 // pixel. The brightness field follows both sisters, never a screen-space halo.
 export const LOKALT_LJUS_GLSL = `
+  uniform float uManN; uniform vec4 uManL[8], uManF[8];
   vec3 nedtoning(vec2 q, float z, vec3 o){
     vec4 r = iP * vec4(q * 2. - 1., .5, 1.);
     vec3 p = vec3(r.xy / -r.z * z, -z);
@@ -33,9 +36,24 @@ export const LOKALT_LJUS_GLSL = `
     float fram = 1. - smoothstep(fok - 5., fok - 1.6, z);
     float djup = max(bak, fram);
     float golv = mix(.77, .43, uNatt) * mix(1., .74, djup);
+    if(uManN > .5) golv *= mix(.64,.74,djup);
     // Keep fine midtones, bright objects, hazards and the contrast of silhouettes.
     golv = mix(golv, .85, glod * .72);
     float narljus = mix(golv, .99, na * (1. - .15 * djup));
-    narljus = max(narljus, mix(.30, .40, smoothstep(.05, .40, lum)));
-    return vec3(mix(narljus, .90, kropp));
+    narljus = max(narljus, mix(mix(.30,.19,uManN), mix(.40,.29,uManN), smoothstep(.05, .40, lum)));
+    vec3 varld=vec3(narljus);
+    if(uManN > .5){
+      vec3 spill=vec3(0.); float ljus=0.;
+      for(int i=0;i<8;i++){
+        if(uManL[i].w<=0.)continue;
+        vec3 d=(p-uManL[i].xyz)/vec3(1.,.86,.80);
+        float k=(1.-smoothstep(.12,1.,length(d)/uManL[i].w))*uManF[i].w;
+        ljus=max(ljus,k); spill=max(spill,mix(vec3(.32),uManF[i].rgb,.82)*k);
+      }
+      // Colored pools reveal the actual depth surface; highlights and silhouettes remain crisp.
+      varld=mix(varld,vec3(max(narljus,.91)),ljus*.88);
+      varld+=spill*.46*(1.-glod*.65);
+      varld=mix(varld,vec3(max(narljus,.84)),glod*.60);
+    }
+    return mix(varld,vec3(.90),kropp);
   }`;

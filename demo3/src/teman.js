@@ -1,4 +1,4 @@
-import { NY_MILJO, miljoProfil } from './miljostil.js';
+import { NY_MILJO, MANATT, miljoProfil } from './miljostil.js';
 // Färger, ljus och himmel för varje bana. Mörkare, mustigare Rayman/Yooka-färger: djup skugga, mättad sol och färgstark horisont.
 const S = (låg, mitt, topp, horisont, sol, solstyrka = 1, stjärnor = 0, norrsken = 0) => ({ låg, mitt, topp, horisont, sol, solstyrka, stjärnor, norrsken });
 export const TEMAN = {
@@ -321,6 +321,20 @@ if (NY_MILJO) for (const [id, t] of Object.entries(TEMAN)) {
   if(f.luft) f.luft={...f.luft,styrka:f.luft.styrka*.60};
   // Keep the glare around small sources instead of spreading it into every color.
   f.bloom={...STANDARD.bloom,...f.bloom,styrka:(f.bloom?.styrka ?? STANDARD.bloom.styrka)*.80,troskel:Math.max(.66,f.bloom?.troskel ?? STANDARD.bloom.troskel)};
+}
+
+// Månsjön only: dark sapphire, violet depth and jewel-tone highlights.
+if(MANATT){
+  const t=TEMAN.mansjo, f=t.film;
+  Object.assign(t,{fog:'#091435',fogN:20,fogF:66});
+  t.sky=S('#263b6f','#20265e','#070924','#5264a4','#c4edff',.85,.85,.25);
+  f.foljDimma=0;
+  f.dis={...f.dis,fjarr:[.012,.025,.075],sol:[.025,.045,.12],styrka:.075};
+  f.bak={...f.bak,styrka:.025};
+  f.regi={...f.regi,djup:[.035,.035,.16],skugga:[.38,.49,1.04],sol:[1.15,1.23,1.42],styrka:.75};
+  // Do not change global exposure or character lighting; the final depth mask darkens scenery.
+  f.bloom={troskel:.63,styrka:.115};
+  f.vinjett={...f.vinjett,styrka:.42};
 }
 
 const MALMO = ['skolgard', 'emporia', 'skatepark', 'planen', 'cykel', 'xzone'];
