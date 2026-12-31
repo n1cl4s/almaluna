@@ -283,6 +283,8 @@ for (const [id, t] of Object.entries(TEMAN)) {
   f.bloom.troskel = Math.max(.72, f.bloom.troskel);
   f.bloom.styrka = Math.min(.17, f.bloom.styrka * (MAGISKA.has(id) ? 1.45 : 1.15));
   f.stral.styrka *= MAGISKA.has(id) ? 1.45 : 1.10;
+  // Behåll mån-/solstrålarna i filmen, men hälften så starka i drömmen.
+  if (MAGISKA.has(id)) f.stral.styrka *= .5;
   if (f.luft) f.luft = { ...f.luft, styrka: f.luft.styrka * .55, mark: f.luft.mark * .65 };
   if (DAGVARLD.includes(id)) f.vinjett = { ...f.vinjett, styrka: .13 };
   else f.vinjett = { ...f.vinjett, styrka: Math.min(.48, f.vinjett.styrka + .04) };

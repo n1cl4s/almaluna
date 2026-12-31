@@ -1,6 +1,6 @@
 // Ljusauran, inspirerad av Ori: flickorna lyser. En ljuskant på dem själva (figurmaterial.js), ett sken som följer deras form,
 // en mjuk gloria med ansiktet fritt, ljus på världen runt dem (lagg) och prickar som lossnar när de springer.
-import * as T from 'three'; import { FX, K as NIVA } from './kvalitet.js'; import { TON } from './skog.js'; import { SVANS } from './film.js'; import { auraKant } from './figurmaterial.js';
+import * as T from 'three'; import { FX, K as NIVA } from './kvalitet.js'; import { TON } from './skog.js'; import { SVANS } from './film.js'; import { auraKant } from './figurmaterial.js'; import { HJALTE_LJUS } from './hjaltestrale.js';
 const { max, min, sin, cos, PI, exp, random, hypot } = Math, mjuk = (a, b, k, dt) => a + (b - a) * (1 - exp(-k * dt)), mix = (a, b, t) => a + (b - a) * t, clamp = v => max(0, min(1, v));
 // per bana: [ljus på världen, dess styrka, färg på flickornas sken, kanten, glorian, ljuset inifrån, spåret efter dem, hur mörk skogen bakom är, hur mycket mörkare världen är utanför ljuset, hur mycket flickorna är skuggfigurer, färgen där ljuset är som starkast, disets färg på flickorna, hur tätt det är]. Provas på en bana i taget: lägg till en rad här så är den på
 // Drömvärldens banor får egna, mjukare auror. Lysskog är den kalla elden (sista 1 = skuggfigurer);
@@ -23,13 +23,23 @@ T.ShaderChunk.lights_fragment_end += `
 { vec3 auL = (viewMatrix * vec4(uAuP.xyz, 1.)).xyz + vViewPosition; float auD = length(auL), auK = 1. - smoothstep(0., uAuP.w, auD); auK = pow(auK, 1.6); float auM = 1. - uAuM * (1. - auK);
   /* marken minns: ljuset ligger kvar en stund där de satt fötterna */ float auS = 0.; for (int i = 0; i < AURA_STEG; i++) { vec4 q = uAuS[i]; if (q.w < .01) continue; float l = length((viewMatrix * vec4(q.xyz, 1.)).xyz + vViewPosition); auS = max(auS, q.w * (1. - smoothstep(.1, 1.5, l))); } auK = max(auK, auS * .55);
   reflectedLight.directDiffuse *= auM; reflectedLight.indirectDiffuse *= auM; reflectedLight.directDiffuse += diffuseColor.rgb * uAuF * auK * max(dot(normal, auL / max(auD, .001)), .25); }
+#ifdef HJALTESOL
+{ // Samma princip som auran: mjukt lokalt ljus direkt i världens material, ingen ny lampa.
+  float hj = 0.;
+  for(int i=0;i<2;i++){ vec4 q = uHjSol[i]; if(q.w < .5) continue;
+    vec3 d = q.xyz + vViewPosition; float r2 = dot(d,d);
+    hj = max(hj, (1.-smoothstep(0., 3.24, r2)) * max(dot(normal, d * inversesqrt(max(r2,.001))), .25));
+  }
+  reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.,.69,.28) * 1.5 * hj;
+}
+#endif
 #endif`;
 const klara = new WeakSet();
 /** Kopplar ljuset till allt i rot utom det som hör till figurerna */
-export function lagg(rot, figurer = []) {
+export function lagg(rot, figurer = [], hjaltesol = false) {
   const ej = new Set(); for (const f of figurer) f?.traverse?.(o => { for (const m of [o.material].flat()) if (m) ej.add(m); });
   rot.traverse(o => { for (const m of [o.material].flat()) { if (!m?.isMeshStandardMaterial || klara.has(m) || ej.has(m) || m.userData.figur) continue; klara.add(m); const f = m.onBeforeCompile, nyckel = m.customProgramCacheKey, egen = Object.hasOwn(m, 'customProgramCacheKey');
-    m.defines = { ...m.defines, AURA: '', AURA_STEG: NIVA.niva === 'latt' ? 4 : 8 }; m.customProgramCacheKey = () => (egen ? nyckel.call(m) : f.toString()) + 'aura'; m.onBeforeCompile = function (s, r) { f.call(this, s, r); Object.assign(s.uniforms, un); s.fragmentShader = 'uniform vec4 uAuP; uniform vec3 uAuF; uniform float uAuM; uniform vec4 uAuS[8];\n' + s.fragmentShader; }; m.needsUpdate = true; } });
+    m.defines = { ...m.defines, AURA: '', AURA_STEG: NIVA.niva === 'latt' ? 4 : 8, ...(hjaltesol ? { HJALTESOL: '' } : {}) }; m.customProgramCacheKey = () => (egen ? nyckel.call(m) : f.toString()) + (hjaltesol ? 'aura-hjaltesol' : 'aura'); m.onBeforeCompile = function (s, r) { f.call(this, s, r); Object.assign(s.uniforms, un); if (hjaltesol) { Object.assign(s.uniforms, HJALTE_LJUS); s.fragmentShader = 'uniform vec4 uHjSol[2];\n' + s.fragmentShader; } s.fragmentShader = 'uniform vec4 uAuP; uniform vec3 uAuF; uniform float uAuM; uniform vec4 uAuS[8];\n' + s.fragmentShader; }; m.needsUpdate = true; } });
 }
 export function aura({ scen, FL, storlek }) {
   const lager = o => { o.userData.lager = FX; o.layers.set(FX); o.frustumCulled = false; scen.add(o); return o; }, latt = NIVA.niva !== 'full', enkelt = !NIVA.figur;
