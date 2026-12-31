@@ -8,7 +8,7 @@ const vag = (x, z) => sin(x * .11 + z * .07) * .5 + sin(x * .043 - z * .13 + 2) 
 
 export class Varld {
   constructor(scen, tema, o = {}) {
-    this.tema = tema; this.scen = scen; this.o = o; this.plattor = []; this.rorliga = []; this.stjarnor = []; this.applen = []; this.hot = []; this.bokst = []; this.BB = new Map(); this.GL = []; this.sm = sakMaterial({ kaustik: tema.mark?.kaustik ? KAUSTYRKA() : 0 }); this.r = slump(o.seed || 11);
+    this.tema = tema; this.scen = scen; this.o = o; this.plattor = []; this.rorliga = []; this.stjarnor = []; this.applen = []; this.hot = []; this.bokst = []; this.BB = new Map(); this.GL = []; this.sm = sakMaterial({ kaustik: tema.mark?.kaustik ? KAUSTYRKA() : 0, farglyft: o.mystisk ? .42 : 0 }); this.r = slump(o.seed || 11);
     this.minX = o.minX ?? -6; this.maxX = o.maxX ?? 150; this.har = o.har ?? true;
     this.land = kurva(o.land); this.botten = o.botten ?? -.32; this.vatten = (o.vatten || []).map(d => ({ djup: -.32, ...d })); this.djup = x => { let d = 0; for (const p of this.vatten) d = max(d, ss(p.x0 - .5, p.x0 + 1.1, x) * (1 - ss(p.x1 - 1.1, p.x1 + .5, x))); return d; };
     this.mark = x => mix(this.land(x), this.botten, this.djup(x)); this.markYZ = (x, z) => { const b = -z, l = this.land(x), d = this.djup(x) * (1 - ss(4.2, 7.5, b)); return mix(mix(l, this.botten, d), mix(l, 1 + .3 * vag(x, z), .6), ss(4, 16, b)) + ss(22, 70, b) * (5 + 4 * vag(x * .6, z)) - (o.sank ? o.sank(x, z) : 0); };

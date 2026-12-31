@@ -511,7 +511,7 @@ Missade tryck visas inte med text: `Flicka.fel()` och `ljud.tock()` säger om de
 - Konsertens ljus pulserar vartannat slag, så att inget blinkar oftare än två gånger i sekunden.
 - Bilder från alla banor: `UT=/tmp/fore node test/kor.mjs banfoto skolgard`. Hur stora tjejerna är i bild: `node test/kor.mjs kamera bakverk`.
 
-**Mystisk lysande skog:** inga hjältestrålar eller solar. `mystiskaLjus.js` samlar växter, eldflugor och otagna samlarobjekt; som mest 16 lokala ljus i aurans befintliga världsmaterial. Mjuk puls 0,2–0,5 Hz och blågrön mossa visar vägen; flickornas egna färger syns i auran. Prov: `node test/mystljus-enhet.mjs`.
+**Mystisk lysande skog:** inga hjältestrålar, solar eller gemensamma ljuskäglor (`prickar.js`). Svampar, gungsitsar och de gyllene detaljerna behåller sina egna färger; `sakMaterial` lyfter bara färgstarka detaljer svagt i skogen. `mystiskaLjus.js` samlar växter, eldflugor och otagna samlarobjekt; som mest 16 lokala ljus i aurans befintliga världsmaterial. Mjuk puls 0,2–0,5 Hz och blågrön mossa visar vägen; flickornas egna färger syns i auran. Prov: `node test/mystljus-enhet.mjs`.
 
 ## Drömlandet och vattnet
 
