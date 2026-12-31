@@ -1,3 +1,4 @@
+import { NY_MILJO } from './miljostil.js';
 // Drömvärlden, bana 3: Klockgrottan. Ljudet är borta, och utan ljud finns inget ljus. Varje klocka de studsar på spelar nästa ton i en melodi och lyser upp vägen.
 // Sju delar: sista ljuset, klockstigen, kristallkören, ekoschaktet, gruvvagnen, spegelsalen och Tystnaden. Det som lever och låter finns i grottliv.js.
 import * as T from 'three'; import { kantljus, kant } from './figurmaterial.js'; import { Bygg, laga, slump, tid } from './bygge.js'; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { liv } from './skogsliv.js'; import { gomda } from './gomda.js'; import { lager, dimma, TON } from './skog.js'; import { bana as flykt } from './studsvag.js'; import { klocksang, SLUTX } from './klocksang.js'; import { manetin, SKJUTS } from './manetfard.js'; import { sjomanet } from './mansjo.js'; import { grottliv, GIFT, GULD, TURK, ROSA as PERSIKA } from './grottliv.js';
@@ -7,6 +8,10 @@ const { sin, cos, PI, abs, min, max, floor, exp, hypot } = Math, mjuk = (a, b, k
 const droppsten = (sd, n, h, bas = 110) => { const W = 2048, H = 1024, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), r = slump(sd); g.fillStyle = '#fff'; const varv = f => { for (const q of [-W, 0, W]) { g.save(); g.translate(q, 0); f(); g.restore(); } };
   varv(() => { g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 12) g.lineTo(x, H - bas - 20 - 46 * sin(x / W * 6.283 * 2 + sd) - 24 * sin(x / W * 6.283 * 5 + sd * 2) - 9 * sin(x / W * 6.283 * 19)); g.lineTo(W, H); g.fill(); });
   for (let i = 0; i < n; i++) { const x = r() * W, L = h * (.25 + .75 * r() ** 1.6), w = 16 + L * (.10 + r() * .10), k = (r() - .5) * 30; varv(() => { g.beginPath(); g.moveTo(x - w, H); g.lineTo(x - w * .92, H - bas); for (let u = .1; u <= 1; u += .1) g.lineTo(x - w * (1 - u) ** 1.35 * (1 + .12 * sin(u * 21 + i)) + k * u, H - bas - L * u); for (let u = 1; u >= .1; u -= .1) g.lineTo(x + w * (1 - u) ** 1.35 * (1 + .12 * sin(u * 17 + i * 2)) + k * u, H - bas - L * u); g.lineTo(x + w * .92, H - bas); g.lineTo(x + w, H); g.fill(); }); }
+  if(NY_MILJO) for(let i=0;i<n*2;i++){
+    const x=r()*W, y=H-bas+14, h0=32+r()*120, w=3+r()*8, lean=(r()-.5)*19;
+    varv(()=>{g.beginPath();g.moveTo(x-w,H);g.lineTo(x-w,y);g.lineTo(x+lean,y-h0);g.lineTo(x+w,y+8);g.lineTo(x+w,H);g.closePath();g.fill();});
+  }
   const t = new T.CanvasTexture(c); t.wrapS = T.RepeatWrapping; t.anisotropy = 4; return t; };
 
 // ett mjukare sken än ute i världen: i mörkret syns varje hård kant

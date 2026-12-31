@@ -1,3 +1,4 @@
+import { NY_MILJO, miljoProfil } from './miljostil.js';
 // Färger, ljus och himmel för varje bana. Mörkare, mustigare Rayman/Yooka-färger: djup skugga, mättad sol och färgstark horisont.
 const S = (låg, mitt, topp, horisont, sol, solstyrka = 1, stjärnor = 0, norrsken = 0) => ({ låg, mitt, topp, horisont, sol, solstyrka, stjärnor, norrsken });
 export const TEMAN = {
@@ -309,6 +310,18 @@ TEMAN.ljustrad.sky = S('#1a9d8b', '#154470', '#080f38', '#8affcb', '#fff5c8', 1.
 TEMAN.dimdjungel.sky = S('#8cf5b4', '#278da0', '#153b67', '#fff0b0', '#fff5d0', 1.1);
 TEMAN.godis.sky = S('#ffccb2', '#73bde8', '#3962bf', '#ffe6ad', '#fff4d9', 1.07);
 TEMAN.sockervadd.sky = S('#ffc6d9', '#b08bdc', '#6253bf', '#ffd29e', '#fff4d2', 1.05);
+
+// New color direction: locally illuminated, highly chromatic dream worlds.
+if (NY_MILJO) for (const [id, t] of Object.entries(TEMAN)) {
+  const f=t.film, m=miljoProfil(id);
+  f.natt=m.natt; f.grade.matning=Math.max(f.grade.matning,m.matning);
+  f.stral={...f.stral,pa:0,styrka:0}; // no straight screen-space ray fans
+  f.dis={...STANDARD.dis,...f.dis,styrka:(f.dis?.styrka ?? STANDARD.dis.styrka)*m.dis};
+  f.bak={...f.bak,styrka:(f.bak?.styrka||0)*.62};
+  if(f.luft) f.luft={...f.luft,styrka:f.luft.styrka*.60};
+  // Keep the glare around small sources instead of spreading it into every color.
+  f.bloom={...STANDARD.bloom,...f.bloom,styrka:(f.bloom?.styrka ?? STANDARD.bloom.styrka)*.80,troskel:Math.max(.66,f.bloom?.troskel ?? STANDARD.bloom.troskel)};
+}
 
 const MALMO = ['skolgard', 'emporia', 'skatepark', 'planen', 'cykel', 'xzone'];
 
