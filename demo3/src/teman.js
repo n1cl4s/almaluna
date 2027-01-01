@@ -1,4 +1,4 @@
-import { NY_MILJO, MANATT, miljoProfil, detaljProfil } from './miljostil.js';
+import { NY_MILJO, MANATT, miljoProfil, detaljProfil, ytaProfil } from './miljostil.js';
 // Färger, ljus och himmel för varje bana. Mörkare, mustigare Rayman/Yooka-färger: djup skugga, mättad sol och färgstark horisont.
 const S = (låg, mitt, topp, horisont, sol, solstyrka = 1, stjärnor = 0, norrsken = 0) => ({ låg, mitt, topp, horisont, sol, solstyrka, stjärnor, norrsken });
 export const TEMAN = {
@@ -315,7 +315,7 @@ TEMAN.sockervadd.sky = S('#ffc6d9', '#b08bdc', '#6253bf', '#ffd29e', '#fff4d2', 
 // New color direction: locally illuminated, highly chromatic dream worlds.
 if (NY_MILJO) for (const [id, t] of Object.entries(TEMAN)) {
   const f=t.film, m=miljoProfil(id), d=detaljProfil(id);
-  t.detalj=f.detalj=d;
+  t.detalj=f.detalj=d; t.yta=ytaProfil(id);
   f.natt=m.natt; f.grade.matning=Math.max(f.grade.matning,m.matning);
   f.stral={...f.stral,pa:0,styrka:0}; // no straight screen-space ray fans
   f.dis={...STANDARD.dis,...f.dis,styrka:(f.dis?.styrka ?? STANDARD.dis.styrka)*m.dis*(1-.12*d)};

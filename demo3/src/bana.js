@@ -1,5 +1,6 @@
 // Skolgården: marken, hindren och alla lager från förgrund till himmel.
 // Mått utgår från Alma (1,5 m): dörr 2,2 · bänk 0,68 · fönster 1,5 · plattformar minst 1,5 breda.
+import { K as KVAL } from "./kvalitet.js";
 import * as T from 'three'; import { Bygg, sakMaterial, lovMaterial, markMaterial, vattenMaterial, krona, gras, laga, slump, tid } from './bygge.js'; import { TEMAN } from './teman.js'; import { nat, storBoll, skolsaker } from './fran_demo.js'; import { skolhus, HUS } from './skolhus.js'; import { rast, RUM } from './rast.js'; import { bana as flykt } from './studsvag.js'; import * as V from './verklig.js';
 const { sin, cos, PI, max, min, abs, floor, sqrt, hypot } = Math, clamp = (v, a = 0, b = 1) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const TRA = '#c2a058', TRA2 = '#7d6a4c', ROD = '#b8402f', GUL = '#d8a632', BLA = '#3a6f96', GRON = '#2f6a4c', TEGEL = '#94503f', VIT = '#e6e7e1', PANEL = '#e4e5df', MORK = '#2a3838', STAL = '#aab2b3';
@@ -17,7 +18,7 @@ const vag = (x, z) => sin(x * .11 + z * .07) * .5 + sin(x * .043 - z * .13 + 2) 
 export const markYZ = (x, z) => { const b = -z, l = land(x), d = djup(x) * (1 - ss(4.2, 7.5, b)); return mix(l, mix(l, 1 + .3 * vag(x, z), .6), ss(4, 16, b)) + ss(22, 70, b) * (5 + 4 * vag(x * .6, z)); };
 
 export function byggBana(scen) {
-  const sm = sakMaterial(), lm = { gron: lovMaterial({ color: '#5f9238' }), ljus: lovMaterial({ color: '#83aa48' }), mork: lovMaterial({ color: '#3d6e38' }), skugga: lovMaterial({ color: '#2a4a34' }) }, r = slump(7), plattor = [], rorliga = [], stjarnor = [], applen = [], BB = new Map();
+  const yta=KVAL.niva==="latt"||KVAL.niva==="av"?0:TEMAN.skolgard.yta||0, sm = sakMaterial({detalj:yta}), lm = { gron: lovMaterial({ color: '#5f9238' },yta), ljus: lovMaterial({ color: '#83aa48' },yta), mork: lovMaterial({ color: '#3d6e38' },yta), skugga: lovMaterial({ color: '#2a4a34' },yta) }, r = slump(7), plattor = [], rorliga = [], stjarnor = [], applen = [], BB = new Map();
   const b = x => { const k = floor((x + 40) / 40); if (!BB.has(k)) BB.set(k, new Bygg(k + 5)); return BB.get(k); }; // fasta saker i bitar om 40 m
   const SK = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), skG = new Map(), mesh = (g, m, sk = true) => { const o = new T.Mesh(g, m); o.castShadow = sk; o.receiveShadow = true; scen.add(o); return o; }, obj = fn => { const B = new Bygg(floor(r() * 999)); fn(B); return mesh(B.geo(), sm); };
   const platta = o => { const p = { vx: 0, vy: 0, dip: 0, dv: 0, last: 0, ...o }; if (typeof p.y === 'number') { const y = p.y; p.y0 = y; p.yAt = () => p.y0 - p.dip; } plattor.push(p); return p; };
@@ -25,7 +26,7 @@ export function byggBana(scen) {
   const studsvag = [], NOD = n => { studsvag.push(n); return n; };
   let KX = 0; const langt = x => abs(x - KX) > 24; // hoppa över rörliga nät som inte syns
   // ---- marken ----
-  const PZ = [[2.02, -7, 7], [1.98, -3.4, 3.4], [1.95, -1.6, 1.6], [1.93, -.9, .9], [1.92, -.5, .5], [1.91, -.28, .28], [1.88, -.10, .10], [1.78, -.02, 0], ...[1.5, 1.1, .5, -.2, -.9, -1.5, -2.2, -3.2, -4.4, -6, -8.5, -12, -17, -24, -34, -48, -66, -90].map(z => [z, 0, 0])], mm = markMaterial(TEMAN.skolgard.mark);
+  const PZ = [[2.02, -7, 7], [1.98, -3.4, 3.4], [1.95, -1.6, 1.6], [1.93, -.9, .9], [1.92, -.5, .5], [1.91, -.28, .28], [1.88, -.10, .10], [1.78, -.02, 0], ...[1.5, 1.1, .5, -.2, -.9, -1.5, -2.2, -3.2, -4.4, -6, -8.5, -12, -17, -24, -34, -48, -66, -90].map(z => [z, 0, 0])], mm = markMaterial(TEMAN.skolgard.mark,yta);
   for (let k = 0; k < 29; k++) { const x0 = -40 + k * 40, nx = 134, P = [], TY = [], K = [], I = [], np = PZ.length; for (let i = 0; i <= nx; i++) { const x = x0 + i / nx * 40; PZ.forEach(([z, dy, n]) => { const y = z > 0 ? mark(x) : markYZ(x, z); P.push(x, y + dy, z); TY.push(underlag(x), n); const s = 1 - .25 * ss(.3, 2.2, land(x) - y); K.push(s, s, s); }); }
     for (let i = 0; i < nx; i++) for (let j = 0; j < np - 1; j++) { const a = i * np + j, c = a + np; I.push(a, c, a + 1, a + 1, c, c + 1); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('typ', new T.Float32BufferAttribute(TY, 2)); g.setAttribute('color', new T.Float32BufferAttribute(K, 3)); g.setIndex(I); g.computeVertexNormals(); const N = g.attributes.normal; for (const i of [0, nx]) PZ.forEach(([z], j) => { const x = x0 + i / nx * 40, e = .15, h = z > 0 ? mark : X => markYZ(X, z), n = new T.Vector3(-(h(x + e) - h(x - e)) / (2 * e), 1, z > 1.8 ? 2.5 : .02).normalize(); N.setXYZ(i * np + j, n.x, n.y, n.z); }); const m = mesh(g, mm); m.castShadow = false; }
@@ -33,7 +34,7 @@ export function byggBana(scen) {
 
   // ---- gräs: tuvor bara där det är gräsmatta, och i smala remsor längs asfalten som på skolgården ----
   for (let k = 0; k < 108; k++) { const pk = [], x0 = -26 + k * 10; for (let i = 0; i < 300; i++) { const x = x0 + r() * 10, u = underlag(x), q = r(); let z = q < .46 ? 1.42 + r() * .42 : q < .62 ? -1.35 - r() * .6 : -1.7 - r() ** 1.5 * 6.5; if (u > .5) { if (inne(x) || q < .72) continue; z = -3.0 - r() * .9; } const y = z > 0 ? mark(x) : markYZ(x, z); pk.push([x, y, z, z > 0 ? .18 + r() * .12 : .20 + r() * .20, r() < .05 ? 1 + floor(r() * 2) : 0]); } if (pk.length) { const o = mesh(gras(pk, k + 3, '#3c6326', '#93ad57'), gm(), false); o.castShadow = false; } }
-  function gm() { return gm.m ||= lovMaterial({ roughness: .85, vertexColors: true }); }
+  function gm() { return gm.m ||= lovMaterial({ roughness: .85, vertexColors: true },yta); }
   function inne(x) { return HUS.some(h => x > h.x0 - 1 && x < h.x1 + 1); }
   // ---- träd och buskar ----
   const KR = [krona([[0, 0, 0, 1.5], [-1.25, -.35, .2, 1.05], [1.3, -.2, .1, 1.15], [.35, 1.05, -.1, 1.1], [-.6, .75, .3, .95]], 430, 1, .21), krona([[0, 0, 0, 1.35], [-.9, .6, .1, 1.0], [.95, .5, .2, 1.05], [.1, 1.5, 0, .95], [.0, -.5, .5, 1.0]], 430, 2, .21), krona([[0, 0, 0, 1.0], [0, 1.1, 0, .85], [0, 2.1, 0, .62], [-.3, -.5, .2, .85], [.4, -.4, 0, .85]], 480, 3, .20)], KF = [1, 2, 3].map(k => krona([[0, 0, 0, 1.4], [-1.1, -.2, .1, 1.0], [1.15, -.1, 0, 1.05], [.2, 1.0, 0, 1.0]], 420, k + 20, .15, false));

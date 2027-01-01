@@ -9,12 +9,12 @@ const vag = (x, z) => sin(x * .11 + z * .07) * .5 + sin(x * .043 - z * .13 + 2) 
 
 export class Varld {
   constructor(scen, tema, o = {}) {
-    this.tema = tema; this.scen = scen; this.o = o; this.plattor = []; this.rorliga = []; this.stjarnor = []; this.applen = []; this.hot = []; this.bokst = []; this.BB = new Map(); this.GL = []; this.miljoljus = NY_RELIEF && tema.detalj ? manljus(scen,true) : null; this.sm = sakMaterial({ kaustik: tema.mark?.kaustik ? KAUSTYRKA() : 0, farglyft: o.mystisk ? .42 : 0, detalj: tema.detalj || 0 }); this.r = slump(o.seed || 11);
+    this.tema = tema; this.scen = scen; this.o = o; this.plattor = []; this.rorliga = []; this.stjarnor = []; this.applen = []; this.hot = []; this.bokst = []; this.BB = new Map(); this.GL = []; this.miljoljus = NY_RELIEF && tema.detalj ? manljus(scen,true) : null; this.sm = sakMaterial({ kaustik: tema.mark?.kaustik ? KAUSTYRKA() : 0, farglyft: o.mystisk ? .42 : 0, detalj: Math.max(tema.detalj || 0,K.niva==="latt"||K.niva==="av"?0:tema.yta || 0) }); this.r = slump(o.seed || 11);
     this.minX = o.minX ?? -6; this.maxX = o.maxX ?? 150; this.har = o.har ?? true;
     this.land = kurva(o.land); this.botten = o.botten ?? -.32; this.vatten = (o.vatten || []).map(d => ({ djup: -.32, ...d })); this.djup = x => { let d = 0; for (const p of this.vatten) d = max(d, ss(p.x0 - .5, p.x0 + 1.1, x) * (1 - ss(p.x1 - 1.1, p.x1 + .5, x))); return d; };
     this.mark = x => mix(this.land(x), this.botten, this.djup(x)); this.markYZ = (x, z) => { const b = -z, l = this.land(x), d = this.djup(x) * (1 - ss(4.2, 7.5, b)); return mix(mix(l, this.botten, d), mix(l, 1 + .3 * vag(x, z), .6), ss(4, 16, b)) + ss(22, 70, b) * (5 + 4 * vag(x * .6, z)) - (o.sank ? o.sank(x, z) : 0); };
     const as = o.asfalt || []; this.asf = o.typ || (x => { let m = 0; for (const [a, b] of as) m = max(m, ss(a - 1, a + 1, x) * (1 - ss(b - 1, b + 1, x))); return m; });
-    this.lm = tema.löv.map(c => lovMaterial({ color: c })); this.gm = lovMaterial({ roughness: .85 });
+    this.lm = tema.löv.map(c => lovMaterial({ color: c },tema.yta || 0)); this.gm = lovMaterial({ roughness: .85 },tema.yta || 0);
     const r = this.r, KR = [krona([[0, 0, 0, 1.5], [-1.25, -.35, .2, 1.05], [1.3, -.2, .1, 1.15], [.35, 1.05, -.1, 1.1], [-.6, .75, .3, .95]], 430, (o.seed || 11) + 1, .21), krona([[0, 0, 0, 1.35], [-.9, .6, .1, 1.0], [.95, .5, .2, 1.05], [.1, 1.5, 0, .95], [0, -.5, .5, 1.0]], 430, (o.seed || 11) + 2, .21), krona([[0, 0, 0, 1.0], [0, 1.1, 0, .85], [0, 2.1, 0, .62], [-.3, -.5, .2, .85], [.4, -.4, 0, .85]], 480, (o.seed || 11) + 3, .20)]; this.KR = o.smal ? [KR[2]] : KR;
     this.KF = [1, 2, 3].map(k => krona([[0, 0, 0, 1.4], [-1.1, -.2, .1, 1.0], [1.15, -.1, 0, 1.05], [.2, 1.0, 0, 1.0]], 420, k + 20 + (o.seed || 0), .15));
     this.BU = [krona([[0, .25, 0, .62], [-.65, .12, .1, .48], [.62, .14, .05, .52]], 420, 4, .20), krona([[0, .3, 0, .55], [.55, .1, .1, .42]], 420, 5, .20)];
@@ -28,7 +28,7 @@ export class Varld {
   // ---- backen, vattnet, gräset, fjärran ----
   byggBacke() {
     if (this.o.inne) return; // inomhus: banan bygger eget golv
-    const { tema, r, mark, markYZ, land, djup, asf, sm } = this, tm = tema.mark, mm = markMaterial(tm,tema.detalj || 0), PZ = [[2.02, -7, 7], [1.98, -3.4, 3.4], [1.95, -1.6, 1.6], [1.93, -.9, .9], [1.92, -.5, .5], [1.91, -.28, .28], [1.88, -.10, .10], [1.78, -.02, 0], ...[1.5, 1.1, .5, -.2, -.9, -1.5, -2.2, -3.2, -4.4, -6, -8.5, -12, -17, -24, -34, -48, -66, -90].map(z => [z, 0, 0])];
+    const { tema, r, mark, markYZ, land, djup, asf, sm } = this, tm = tema.mark, mm = markMaterial(tm,Math.max(tema.detalj || 0,K.niva==="latt"||K.niva==="av"?0:tema.yta || 0)), PZ = [[2.02, -7, 7], [1.98, -3.4, 3.4], [1.95, -1.6, 1.6], [1.93, -.9, .9], [1.92, -.5, .5], [1.91, -.28, .28], [1.88, -.10, .10], [1.78, -.02, 0], ...[1.5, 1.1, .5, -.2, -.9, -1.5, -2.2, -3.2, -4.4, -6, -8.5, -12, -17, -24, -34, -48, -66, -90].map(z => [z, 0, 0])];
     const k0 = floor((this.minX - 20) / 40), k1 = floor(((this.o.markMax ?? this.maxX) + 40) / 40);
     for (let k = k0; k <= k1; k++) { const x0 = -40 + k * 40, nx = 134, P = [], TY = [], K = [], I = [], np = PZ.length; for (let i = 0; i <= nx; i++) { const x = x0 + i / nx * 40; PZ.forEach(([z, dy, n]) => { const y = z > 0 ? mark(x) : markYZ(x, z); P.push(x, y + dy, z); TY.push(asf(x), n); const s = 1 - .25 * ss(.3, 2.2, land(x) - y); K.push(s, s, s); }); }
       for (let i = 0; i < nx; i++) for (let j = 0; j < np - 1; j++) { const a = i * np + j, c = a + np; I.push(a, c, a + 1, a + 1, c, c + 1); }

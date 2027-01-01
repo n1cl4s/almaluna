@@ -1,7 +1,7 @@
 // Skateparken bredvid skolan, byggd efter foton av den riktiga: en stor plan yta av ljus slipad betong med låga pyramider, räcken med röda stolpar, lådor och kvartsramper.
 // Precis efter parken ligger den gulröda bollplanen, som är nästa bana. Den byggs här också, så att man rullar rakt fram till den.
 // Alma åker skateboard och Luna kickbike. Åkningen är egen fysik (akning): farten kommer ur backarna, och över en kant flyger man vidare.
-import * as T from 'three'; import { Bygg, laga, slump, tid, GLSL } from './bygge.js'; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { gomda } from './gomda.js'; import { korridor, tunnel } from './gang.js'; import { framgras, lyktstolpe, stangsel, tegelhus } from './bollplan.js'; import { cykelstall, gangskylt } from './verklig.js'; import { PARK, planBygge, planSank, planUtan } from './fotbollsplan.js';
+import * as T from 'three'; import { Bygg, laga, slump, tid, GLSL } from './bygge.js'; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { gomda } from './gomda.js'; import { korridor } from './gang.js'; import { framgras, lyktstolpe, stangsel, tegelhus } from './bollplan.js'; import { cykelstall, gangskylt } from './verklig.js'; import { PARK, planBygge, planSank, planUtan } from './fotbollsplan.js';
 const { sin, cos, PI, abs, min, max, floor, exp, hypot, atan, atan2, sqrt, sign } = Math, mjuk = (a, b, k, dt) => a + (b - a) * (1 - exp(-k * dt)), clamp = (v, a = 0, b = 1) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const BET = '#bab4a2', ROD = '#c8283c', STAL = '#3d4146';
 
