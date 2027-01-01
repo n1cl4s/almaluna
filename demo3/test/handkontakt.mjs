@@ -92,3 +92,35 @@ for (const q of ['alma','luna']) {
   for(const key of limbs)assert.ok(Math.abs(ordinary.cur[ix[key]]-cheering.cur[ix[key]])<.002,'stationary cheer keeps the original pose');
   console.log('PASS',q,'walking, sprinting, airborne and idle cheer; gait and arm swing unchanged in motion');
 }
+
+// Exercise the real rigs through running, reversing, takeoff on alternating
+// stride phases, descent and immediate running landings at 30/60/120 fps.
+for(const q of ['alma','luna'])for(const fps of [30,60,120]){
+  const f=new Flicka(q,data[q],scen), step=1/fps, max=KAN[q].max;
+  let previous, peak=0, jumps=0, lands=0;
+  const frame=(vx,dir,mark,vy=0)=>{
+    const s={vx,dir,mark,vy,max,skala:1.2};
+    const copy={...s};
+    f.pos.x+=vx*dir*step;
+    f.uppdatera(step,s);
+    assert.deepEqual(s,copy,'animation cannot mutate the movement input');
+    assert.ok(f.cur.every(Number.isFinite)&&Number.isFinite(f.yaw)&&Number.isFinite(f.lut));
+    assert.ok(f.bones.every(b=>b.matrixWorld.elements.every(Number.isFinite)));
+    if(previous) peak=Math.max(peak,Math.abs(f.yaw-previous));
+    previous=f.yaw;
+    if(f.motion.launch)jumps++;
+    if(f.motion.land)lands++;
+  };
+  for(let i=0;i<fps;i++)frame(max*i/fps,1,true);
+  for(let j=0;j<2;j++){
+    const dir=j?-1:1;
+    for(let i=0;i<Math.ceil(fps*.4);i++)frame(max,dir,true);
+    f.hopp(true);
+    for(let i=0;i<Math.ceil(fps*.65);i++)frame(max,dir,false,8-16*i/Math.ceil(fps*.65));
+    f.landa(9);
+    for(let i=0;i<Math.ceil(fps*.4);i++)frame(max,dir,true);
+  }
+  assert.equal(jumps,2);assert.equal(lands,2);
+  assert.ok(peak<1.1,'no instantaneous whole-body turn');
+  console.log('PASS transitions',q,fps+'fps');
+}
