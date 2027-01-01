@@ -14,6 +14,15 @@ export const NY_YTA = NY_DJUP && (typeof location === 'undefined' || new URLSear
 export const GODIS_STRAND = typeof location === 'undefined' || new URLSearchParams(location.search).get('shore') !== 'previous';
 // Varmare, färgstarkare dal; samma kustgeometri, fysik och karaktärsmaterial.
 export const GODIS_LJUS = GODIS_STRAND && (typeof location === 'undefined' || new URLSearchParams(location.search).get('candy') !== 'previous');
+// 70/30 mix of the approved valley colors and the pastel reference.
+export const GODIS_PASTELL = GODIS_LJUS && (typeof location === 'undefined' || new URLSearchParams(location.search).get('pastel') !== 'previous');
+export const GODIS_PASTELL_ANDEL = GODIS_PASTELL ? .30 : 0;
+export const godisPastell = (bas, ref) => {
+  const a=GODIS_PASTELL_ANDEL;
+  if (!a) return bas;
+  const n=(f,i)=>parseInt(f.slice(i,i+2),16);
+  return '#'+[1,3,5].map(i=>Math.round(n(bas,i)*(1-a)+n(ref,i)*a).toString(16).padStart(2,'0')).join('');
+};
 // Sockervaddsmolnens visuella skymning, separat från spelreglerna.
 export const VADDKV = NY_MILJO && (typeof location === "undefined" || new URLSearchParams(location.search).get("vadd") !== "previous");
 const YTA = { skolgard:.46, skatepark:.38, planen:.38, emporia:.32, cykel:.46,

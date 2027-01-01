@@ -1,4 +1,4 @@
-import { GODIS_STRAND, GODIS_LJUS, VADDKV, NY_MILJO, MANATT, miljoProfil, detaljProfil, ytaProfil } from './miljostil.js';
+import { GODIS_STRAND, GODIS_LJUS, godisPastell, VADDKV, NY_MILJO, MANATT, miljoProfil, detaljProfil, ytaProfil } from './miljostil.js';
 // Färger, ljus och himmel för varje bana. Mörkare, mustigare Rayman/Yooka-färger: djup skugga, mättad sol och färgstark horisont.
 const S = (låg, mitt, topp, horisont, sol, solstyrka = 1, stjärnor = 0, norrsken = 0) => ({ låg, mitt, topp, horisont, sol, solstyrka, stjärnor, norrsken });
 export const TEMAN = {
@@ -309,7 +309,7 @@ TEMAN.mansjois.sky = S('#79d8f6', '#3c509c', '#111843', '#a5faff', '#e7ffff', 1.
 TEMAN.molnriket.sky = S('#fbb0a4', '#95649e', '#293673', '#ffd68a', '#fff1bb', 1.15, .16);
 TEMAN.ljustrad.sky = S('#1a9d8b', '#154470', '#080f38', '#8affcb', '#fff5c8', 1.25, .9, .8);
 TEMAN.dimdjungel.sky = S('#8cf5b4', '#278da0', '#153b67', '#fff0b0', '#fff5d0', 1.1);
-TEMAN.godis.sky = S('#ffccb2', '#73bde8', '#3962bf', '#ffe6ad', '#fff4d9', 1.07);
+TEMAN.godis.sky = S(godisPastell('#ffccb2','#ffe1bc'), godisPastell('#73bde8','#f2b9de'), godisPastell('#3962bf','#b3a5e2'), godisPastell('#ffe6ad','#ffd9c5'), '#fff4d9', 1.07);
 TEMAN.sockervadd.sky = S('#ffc6d9', '#b08bdc', '#6253bf', '#ffd29e', '#fff4d2', 1.05);
 
 // New color direction: locally illuminated, highly chromatic dream worlds.

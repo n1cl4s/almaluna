@@ -4,11 +4,12 @@ import * as T from 'three';
 import { GLSL, slump, tid } from './bygge.js';
 import { K as KVAL } from './kvalitet.js';
 import { lin } from './godismaterial.js';
-import { GODIS_LJUS } from './miljostil.js';
-const pal=(ny,gammal)=>lin(GODIS_LJUS?ny:gammal);
+import { GODIS_LJUS, GODIS_PASTELL, godisPastell } from './miljostil.js';
+const REF = { '#f77fa9':'#efb1d6','#ffb762':'#edb5d7','#c77bd9':'#d8b5e7','#f7b386':'#f2c3d6','#ffddb0':'#ffe0d3','#fa4393':'#f4b4d2','#ffd13e':'#ffe1a0','#29d3bb':'#a3ded0','#ffd6b9':'#f8d7dc','#205b97':'#8c91c5','#1999bd':'#a4c6e2','#30d8d0':'#b0e1e3','#70c7f5':'#e9b9de','#c4d6ff':'#eac3eb','#f4bade':'#f7d1df','#528cc4':'#b2a5dd' };
+const pal=(ny,gammal)=>lin(GODIS_LJUS?godisPastell(ny,REF[ny]||ny):gammal);
 const { sin, cos, max, min, PI } = Math;
 const VATTEN = -.94;
-const FARG = ['#fa578f','#ffb43a','#65ce86','#a17ce1','#47c6d9','#f38b59','#f59dc7','#edda50'];
+const FARG = ['#fa578f','#ffb43a','#65ce86','#a17ce1','#47c6d9','#f38b59','#f59dc7','#edda50'].map((f,i)=>godisPastell(f,['#f7acd0','#ffdaa0','#afdfbe','#d5b5e8','#a7dce3','#f9c4a9','#f7cde5','#f8e5aa'][i]));
 const profil = [[-20.2,-1.08],[-20.1,-.77],[-19.8,-.34],[-19.3,-.08],[-18.6,0],[-13,0],[-8,0],[-4,0],[-2,0],[-1.2,0],[0,0],[1.2,0],[1.9,0],[2.12,-.055],[2.40,-.22],[2.65,-.48],[2.78,-.78],[2.81,-1.08]];
 
 // Hela banan ligger precis på havsnivån, i stället för en sex meter hög kaka.
@@ -62,7 +63,7 @@ export function godisstrand(scen, land, lakes) {
       col=mix(col,${pal('#ffd6b9','#f4dfc7')}*(.78+.20*brus(vec2(q.x*7.,vStrand.y*5.))),lip);
       diffuseColor.rgb=col;`);
   };
-  m.customProgramCacheKey=()=> 'godisstrand-v1/'+GODIS_LJUS;
+  m.customProgramCacheKey=()=> 'godisstrand-v1/'+GODIS_LJUS+'/'+GODIS_PASTELL;
   const surfaces=[];
   for(const [a,b] of land){
     const o=new T.Mesh(strandGeo(a,b),m);o.name='godis-strand-socker';o.receiveShadow=true;scen.add(o);surfaces.push(o);
