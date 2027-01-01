@@ -1,6 +1,6 @@
 // Chokladfabriken, godislandets andra bana.
-// Praliner att studsa på över en flod av smält choklad, rullband och stämplar som slår i takt, en klättring på strålarna i
-// fontänen och till sist en våg av choklad som de surfar på ut ur fabriken.
+// En kopparbelyst fabrik med en bred chokladgryta, rinnande choklad, rullband och stämplar.
+// Pralinerna leder till den tierade fontänen och till sist vågen de surfar ut ur fabriken på.
 import { himmel, kuliss, kontakt, lampsken, FORM, GODISFARG, HIMMEL, FYLL, BLABAR, LROD, lin, hart } from './godismaterial.js';
 import * as T from 'three'; import { Bygg, laga, slump, tid, GLSL } from './bygge.js'; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { bana as flykt } from './studsvag.js'; import { stallFordon } from './skatepark.js';
 const { sin, cos, PI, abs, min, max, floor, exp, round } = Math, mjuk = (a, b, k, dt) => a + (b - a) * (1 - exp(-k * dt)), clamp = (v, a = 0, b = 1) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -13,24 +13,25 @@ const MO = '#40251d', LJ = '#8d5c46', VI = '#f2dcbc', HA = '#573222', MI = '#c39
 const PAL = `const vec3 MO = vec3(.046,.016,.010), LJ = vec3(.205,.085,.042), VI = vec3(.89,.73,.52), HA = vec3(.125,.043,.020), MI = vec3(.55,.28,.12), GU = vec3(1.,.52,.05);
 const vec3 KAKAO = vec3(.215,.096,.061), SKUGGA = vec3(.082,.030,.019), LYSTER = vec3(.76,.43,.28);
 vec3 rinn(vec2 p,float t){
-  float a=p.x*1.8+.22*sin(p.y*.9+t*.7), b=p.y*2.2-t*1.25+.34*sin(p.x*.7+t*.25);
-  float ridge=.5+.5*sin(a+.35*sin(b)), glans=pow(max(0.,.5+.5*sin(a+.55)),10.);
-  return mix(SKUGGA,KAKAO,.35+.60*ridge)+LYSTER*glans*.075;
+  float a=p.x*1.15+.34*sin(p.y*.62+t*.55), b=p.y*1.65-t*.82+.42*sin(p.x*.48+t*.2);
+  float ridge=.5+.5*sin(a+.48*sin(b)), glans=pow(max(0.,.5+.5*sin(a+.6)),12.);
+  return mix(SKUGGA,KAKAO,.28+.68*ridge)+LYSTER*glans*.11;
 }
-vec3 mjolk(vec2 p,float t){return mix(rinn(p*.82,t),vec3(.36,.19,.12),.34);}
+vec3 mjolk(vec2 p,float t){float r=.5+.5*sin(p.x*1.3+p.y*.28+t*.6);return mix(rinn(p*.72,t),mix(vec3(.30,.13,.06),vec3(.48,.27,.14),r),.68);}
 vec3 bada(vec2 p,float t){return rinn(p*.92,t);}
 vec3 chokYta(vec2 p,float t){
-  float a=p.y*.34+p.x*.68-t*.72+.35*sin(p.x*.7), b=p.y*.82-p.x*.18+t*.48;
-  float broad=.5+.5*sin(a+.42*sin(b)), glans=pow(max(0.,.5+.5*sin(b+.65*sin(a))),10.);
-  return mix(SKUGGA,KAKAO,.49+.40*broad)+LYSTER*(.045*broad+.13*glans);
+  float a=p.y*.24+p.x*.42-t*.46+.42*sin(p.x*.52), b=p.y*.58-p.x*.14+t*.3;
+  float broad=.5+.5*sin(a+.5*sin(b)), glans=pow(max(0.,.5+.5*sin(b+.7*sin(a))),12.);
+  return mix(SKUGGA,KAKAO,.38+.55*broad)+LYSTER*(.055*broad+.16*glans);
 }
 vec3 chokFall(vec2 p,float t,float milk){
-  float a=p.x*2.35+.30*sin(p.y*.8+t*.5), b=p.x*5.1+.18*sin(p.y*1.6+t*.9);
-  float rib=.5+.5*cos(a), flow=.5+.5*sin(p.y*1.2+t*1.35+.35*sin(p.x*1.4));
-  float glans=pow(max(0.,.5+.5*cos(a+.72)),10.);
-  vec3 c=mix(SKUGGA,KAKAO,.31+.68*rib);
-  c=mix(c,vec3(.36,.19,.12),milk*.72);
-  return c+LYSTER*(.035*flow+.11*glans+.012*(.5+.5*cos(b)));
+  float a=p.x*1.8+.34*sin(p.y*.6+t*.35), b=p.x*4.2+.22*sin(p.y*.9+t*.55);
+  float rib=.5+.5*cos(a), flow=.5+.5*sin(p.y*.72+t*.82+.3*sin(p.x*.8));
+  float glans=pow(max(0.,.5+.5*cos(a+.72)),13.);
+  vec3 c=mix(SKUGGA,KAKAO,.24+.74*rib);
+  vec3 light=mix(vec3(.34,.16,.075),vec3(.70,.48,.29),smoothstep(.62,1.,milk));
+  c=mix(c,light,clamp(milk,0.,1.));
+  return c+LYSTER*(.045*flow+.14*glans+.01*(.5+.5*cos(b)));
 }`;
 const rgbT = q => `rgb(${[90, 52, 31].map(v => Math.round(v * (.91 + .18 * q))).join()})`;
 export function chokladfabriken(scen) {
@@ -38,13 +39,14 @@ export function chokladfabriken(scen) {
   const v = new Varld(scen, TEMAN.choklad, { seed: 151, minX: -2, maxX: SLUT + 2, har: false, skog: false, ridå: 0, inne: true, moln: false, land: [[-40, 0], [600, 0]] }), b = x => { const B = v.b(x); B.M = LY ? laga(0, LY, 0) : null; return B; }, sm = v.sm, r = slump(91), HAL = [FLOD, KAR, KAR2]; v.strålar = []; v.mark = x => x >= VAG[0] && x < VAG[1] ? yta(x) : HAL.some(([a, c]) => x > a && x < c) ? -4 : 0;
   const nat = (g, m, till = scen, sk = true) => { const o = new T.Mesh(g, m); o.castShadow = sk; o.receiveShadow = true; if (till === scen) o.position.y = LY; till.add(o); return o; }, FOLJ = [], un = { ...tid };
   const shader = (f, o = {}) => new T.ShaderMaterial({ fog: false, uniforms: { ...un }, vertexShader: VW, fragmentShader: `varying vec3 w; varying vec2 u; uniform float uT; ${GLSL} ${PAL} ${f}`, ...o });
-  // blank choklad: nästan spegelblank, med varm kant
-  const CHOK = (() => { const m0 = new T.MeshStandardMaterial({ vertexColors: true, roughness: .20, metalness: 0 }), m = hart({ vertexColors: true, roughness: .68, envMapIntensity: .34 }); m0.dispose(); if (m.clearcoat) { m.clearcoat = .12; m.clearcoatRoughness = .52; m.roughness = .68; } m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float kv = 1. - abs(dot(normalize(vNormal), normalize(vViewPosition))); totalEmissiveRadiance += diffuseColor.rgb * (.025 + .09 * pow(kv, 2.)) + vec3(1., .82, .64) * .0175 * pow(kv, 3.);'); }; m.customProgramCacheKey = () => 'chok'; return m; })(), GULD = new T.MeshStandardMaterial({ color: '#ffb01c', roughness: .24, metalness: .55, emissive: '#c26a00', emissiveIntensity: .35 }), KOPPAR = hart({ color: '#b0602a', roughness: .22, emissive: '#4a1a06', emissiveIntensity: .30 }), MINT = '#b0602a';
+  // Choklad ska ha en mjuk glans, inte se ut som lackerad metall.
+  const CHOK = (() => { const m = hart({ vertexColors: true, roughness: .38, envMapIntensity: .58 }); if (m.clearcoat) { m.clearcoat = .28; m.clearcoatRoughness = .32; } m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float kv = 1. - abs(dot(normalize(vNormal), normalize(vViewPosition))); totalEmissiveRadiance += diffuseColor.rgb * (.035 + .08 * pow(kv, 2.)) + vec3(1., .82, .64) * .025 * pow(kv, 3.);'); }; m.customProgramCacheKey = () => 'chok'; return m; })(), GULD = new T.MeshStandardMaterial({ color: '#ffb01c', roughness: .24, metalness: .55, emissive: '#c26a00', emissiveIntensity: .35 }), KOPPAR = hart({ color: '#b0602a', roughness: .22, emissive: '#4a1a06', emissiveIntensity: .30 }), MINT = '#a65b30';
 
   const OGA = (B, y, z, s = 1, x = 0, f = '#2a0e08') => { for (const q of [-1, 1]) B.klot(.12 * s, '#e2b070', 0, laga(x + q * .25 * s, y, z - .03, 0, 0, 0, [1, 1.25, .5]), 2).klot(.08 * s, f, 0, laga(x + q * .25 * s, y, z + .02 * s, 0, 0, 0, [1, 1.3, .6]), 2).klot(.03 * s, '#e2b070', 0, laga(x + q * .25 * s + .03 * s, y + .04 * s, z + .07 * s), 1).klot(.08 * s, '#ff7a8a', 0, laga(x + q * .46 * s, y - .15 * s, z - .03, 0, 0, 0, [1.3, .8, .4]), 1); B.lagg(new T.TorusGeometry(.09 * s, .025 * s, 6, 14, PI).rotateZ(PI), '#e2b070', 0, laga(x, y - .10 * s, z + .02)); };
-  // ---- fabrikshallen: mörka tegelväggar med höga blå fönster, mintgröna rör och kugghjul, kittlar och forsar av choklad ----
-  { const MINT = '#b0602a'; const vagg = kuliss('choklad', -62, { W: 84, H: 46, y0: -8, px: 2048, dis: 0, seed: 5, extra: '' }, (g, runt, r, W) => { g.fillStyle = '#402518'; g.fillRect(0, 0, W, 46); for (let y = 0; y < 46; y += 1.4) for (let x = 0; x < W; x += 2.8) { g.fillStyle = rgbT(r()); g.fillRect(x + (y / 1.4 % 2 > .9 ? 1.4 : 0) + .035, y + .035, 2.73, 1.33); } for (let i = 0; i < 6; i++) { runt((i + .5) * 14, 9, k => FORM.fonster(k, 9.5, 4.3, 15)); runt(i * 14, 4, k => { k.fillStyle = '#352017'; k.fillRect(-1.1, 0, 2.2, 46); k.fillStyle = '#62402b'; k.fillRect(-.8, 0, .7, 46); }); } FORM.ror(g, [[-1, 34.5], [W + 1, 34.5]], 1.2, MINT); });
-    const mask = kuliss('choklad', -40, { W: 90, H: 26, y0: -1.6, px: 2048, dis: 0, seed: 9 }, (g, runt, r, W) => { for (const [x, y, R] of [[7, 11, 2.6], [11.4, 8.2, 1.7], [38, 13, 3.0], [43.2, 9.6, 2.0], [66, 10, 2.4], [70.4, 13, 1.6]]) runt(x, 4, k => FORM.kugge(k, 0, y, R, MINT)); for (const x of [2, 27, 49, 76]) runt(x, 10, k => FORM.ror(k, [[0, 0], [0, 15], [6, 15], [6, 26]], .95, MINT)); for (const [x, w, h, f] of [[15, 3.2, 8, '#a85a2a'], [33, 2.6, 6.4, '#8a4218'], [58, 3.4, 9, '#a85a2a'], [82, 3.0, 7, '#8a4218']]) runt(x, 6, k => FORM.kittel(k, 0, w, h, f)); for (const [x, w, h] of [[23, 3.0, 15], [72, 2.6, 12]]) runt(x, 7, k => { FORM.kittel(k, 0, w * 1.5, h * .24, '#5a2a14', null); FORM.fors(k, h * .18, w, h, r); }); g.fillStyle = '#47291c'; g.fillRect(0, 0, W, 2.4); for (let i = 0; i < 30; i++) runt(i * 3 + r(), 3, k => FORM.kulle(k, 1.4, 1.6 + r(), 1.2 + r() * 1.2, ['#70432c', '#47291c', '#b47a4f', '#8f5737'][i % 4], r, 0)); });
+  const varmFonster = (g, y, w, h) => { FORM.fonster(g, y, w, h); g.save(); g.beginPath(); g.moveTo(-w, y); g.lineTo(-w, y + h); g.arc(0, y + h, w, PI, 0, true); g.lineTo(w, y); g.closePath(); g.clip(); const q = g.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, '#ffe2a0'); q.addColorStop(.48, '#d97b37'); q.addColorStop(1, '#70351d'); g.fillStyle = q; g.fillRect(-w, y, w * 2, h); g.fillStyle = 'rgba(255,226,160,.35)'; g.fillRect(-w * .78, y + h * .20, w * .22, h * .65); g.strokeStyle = '#542817'; g.lineWidth = .16; g.beginPath(); g.moveTo(0, y); g.lineTo(0, y + h); g.moveTo(-w, y + h * .62); g.lineTo(w, y + h * .62); g.stroke(); g.restore(); };
+  // ---- fabrikshallen: varm tegel, kopparrör och mjukt bärnstensljus ----
+  { const MINT = '#a65b30'; const vagg = kuliss('choklad', -62, { W: 84, H: 46, y0: -8, px: 2048, dis: 0, seed: 5, extra: '' }, (g, runt, r, W) => { g.fillStyle = '#32180f'; g.fillRect(0, 0, W, 46); for (let y = 0; y < 46; y += 1.4) for (let x = 0; x < W; x += 2.8) { g.fillStyle = rgbT(r()); g.fillRect(x + (y / 1.4 % 2 > .9 ? 1.4 : 0) + .035, y + .035, 2.73, 1.33); } for (let i = 0; i < 6; i++) { runt((i + .5) * 14, 9, k => varmFonster(k, 9.5, 4.3, 15)); runt(i * 14, 4, k => { k.fillStyle = '#29140d'; k.fillRect(-1.1, 0, 2.2, 46); k.fillStyle = '#71452b'; k.fillRect(-.8, 0, .7, 46); }); } FORM.ror(g, [[-1, 34.5], [W + 1, 34.5]], 1.2, MINT); });
+    const mask = kuliss('choklad', -40, { W: 90, H: 26, y0: -1.6, px: 2048, dis: 0, seed: 9 }, (g, runt, r, W) => { for (const [x, y, R] of [[7, 11, 2.6], [11.4, 8.2, 1.7], [38, 13, 3.0], [43.2, 9.6, 2.0], [66, 10, 2.4], [70.4, 13, 1.6]]) runt(x, 4, k => FORM.kugge(k, 0, y, R, MINT)); for (const x of [2, 27, 49, 76]) runt(x, 10, k => FORM.ror(k, [[0, 0], [0, 15], [6, 15], [6, 26]], .95, MINT)); for (const [x, w, h, f] of [[15, 3.2, 8, '#a85a2a'], [33, 2.6, 6.4, '#8a4218'], [58, 3.4, 9, '#a85a2a'], [82, 3.0, 7, '#8a4218']]) runt(x, 6, k => FORM.kittel(k, 0, w, h, f)); for (const [x, w, h] of [[23, 3.0, 15], [72, 2.6, 12]]) runt(x, 7, k => { FORM.kittel(k, 0, w * 1.5, h * .24, '#5a2a14', null); FORM.fors(k, h * .18, w, h, r); }); g.fillStyle = '#47291c'; g.fillRect(0, 0, W, 2.4); for (let i = 0; i < 14; i++) runt(i * 6.4 + r(), 3, k => FORM.kulle(k, 1.4, 1.6 + r(), .9 + r() * .9, ['#70432c', '#47291c', '#b47a4f', '#8f5737'][i % 4], r, 0)); });
     for (const o of [vagg, mask]) { scen.add(o); FOLJ.push(o); }
     // dagsljuset faller snett in genom fönstren
     const st = nat(new T.PlaneGeometry(260, 34), shader('void main(){ float q = w.x - cameraPosition.x * .45 + w.y * .75, i = floor(q / 9.), f = (fract(q / 9.) - .5) * 9.; float s = smoothstep(2.6, .6, abs(f)) * (.7 + .3 * sin(q * 2.2 + uT * .2)) * smoothstep(-1., 5., w.y) * smoothstep(22., 9., w.y) * (.6 + .4 * h21(vec2(i, 4.))); gl_FragColor = vec4(vec3(1., .82, .62) * s * .10, 1.); }', { transparent: true, depthWrite: false, blending: T.AdditiveBlending }), scen, false); st.position.set(0, 14, -14); st.renderOrder = 2; st.frustumCulled = false; FOLJ.push(st); }
@@ -91,6 +93,46 @@ export function chokladfabriken(scen) {
     splash.position.set(x,.03+LY,z+.6);
     for(let i=0;i<6;i++){const o=nat(new T.SphereGeometry(1,14,9),CHOKv(LJ),scen,false);o.position.set(x-W*.42+i*W*.168,.1+LY,z+.7+.3*sin(i*2.1));SKUM.push([o,.34+.24*abs(sin(i*1.7)),i+x]);}
   };
+  const rundFall = (x, z, yTop, yBot, rTop, rBot, k = 0) => {
+    const n = 56, m = 10, P = [], Q = [], I = [];
+    for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) {
+      const u = i / n, v = j / m, a = u * PI * 2, lobe = Math.pow(max(0, cos(a * 8 + .4)), 10) * (.22 + .22 * abs(sin(a * 3)));
+      const r = mix(rTop, rBot, v) + .05 * sin(a * 5 + v * 2), y = yTop + (yBot - yTop) * v - lobe * ss(.72, 1, v);
+      P.push(cos(a) * r, y, sin(a) * r); Q.push(u, v);
+      if (i < n && j < m) { const q = j * (n + 1) + i; I.push(q, q + 1, q + n + 1, q + 1, q + n + 2, q + n + 1); }
+    }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(Q, 2)); g.setIndex(I); g.computeVertexNormals();
+    const milk = k === 1 ? .62 : k === 2 ? 1 : 0, mat = shader(`void main(){vec3 c=chokFall(vec2(u.x*13.,w.y),uT*.82,${milk.toFixed(2)});gl_FragColor=vec4(c,1.);${UT}}`, { side: T.DoubleSide });
+    const o = nat(g, mat, scen, false); o.name = 'choklad-rundfall'; o.position.set(x, 0, z); return o;
+  };
+  // En öppen kopparkittel samlar tre långsamma, tydligt olika chokladströmmar.
+  {
+    const x = 148, z = -5.0, g = new T.Group(), profil = [[0, -.1], [3.5, -.1], [4.0, .45], [4.35, 2.9], [4.45, 3.45], [4.2, 3.72], [3.85, 3.55], [3.7, 1.05], [0, .9]].map(([r, y]) => new T.Vector2(r, y));
+    nat(new T.LatheGeometry(profil, 56), KOPPAR, g, false);
+    nat(new T.TorusGeometry(4.26, .17, 12, 64).rotateX(PI / 2), GULD, g, false).position.y = 3.48;
+    nat(new T.CircleGeometry(3.91, 56).rotateX(-PI / 2), flodT, g, false).position.y = 3.39;
+    g.position.set(x, 0, z); scen.add(g);
+    const B = b(x); B.ror(.20, .24, 22, KOPPAR, 0, laga(x, 9.1, z - 1.5, 0, 0, PI / 2), 24);
+    for (const [dx, k] of [[-3.0, 0], [0, 1], [3.0, 2]]) {
+      B.ror(.16, .19, 1.2, KOPPAR, 0, laga(x + dx, 8.42, z - 1.5), 18);
+      B.lagg(new T.TorusGeometry(.23, .055, 8, 24), GULD, 0, laga(x + dx, 8.16, z - 1.5));
+      rundFall(x + dx, z - 1.5, 8.08, 3.43, .48, .57, k);
+    }
+    B.lagg(new T.TorusGeometry(4.38, .09, 8, 64).rotateX(PI / 2), '#edaa62', 0, laga(x, 3.56, z));
+  }
+  // Stjärn- och mångjutformar hänger över fabriksbanden, utan att likna samlarstjärnor.
+  const gjutform = (x, y, stjarna) => {
+    const s = new T.Shape();
+    if (stjarna) { for (let i = 0; i < 10; i++) { const a = -PI / 2 + i * PI / 5, r = i % 2 ? .72 : 1.55; if (!i) s.moveTo(cos(a) * r, sin(a) * r); else s.lineTo(cos(a) * r, sin(a) * r); } s.closePath(); }
+    else { s.moveTo(.35, 1.35); s.bezierCurveTo(-1.25, 1.65, -1.85, -.45, -.72, -1.18); s.bezierCurveTo(-.05, -1.62, 1.02, -1.38, 1.48, -.58); s.bezierCurveTo(.64, -.85, -.12, -.30, -.03, .38); s.bezierCurveTo(.01, .82, .16, 1.08, .35, 1.35); s.closePath(); }
+    const g = new T.Group(), shape = new T.ExtrudeGeometry(s, { depth: .24, bevelEnabled: true, bevelThickness: .10, bevelSize: .09, bevelSegments: 3, curveSegments: 14 });
+    nat(shape, KOPPAR, g, false);
+    const inlay = new T.Mesh(shape, CHOKv(MO)); inlay.scale.set(.78, .78, .72); inlay.position.z = .23; inlay.castShadow = false; g.add(inlay);
+    const drips = stjarna ? [[-.75, -.88, .42], [0, -1.52, .78], [.76, -.86, .32]] : [[-.55, -1.05, .56], [.18, -1.20, .86], [.88, -.76, .38]];
+    for (const [dx, dy, h] of drips) nat(new T.CapsuleGeometry(.13, h, 4, 10), CHOKv(stjarna ? LJ : MI), g, false).position.set(dx, dy - h * .32, .28);
+    g.position.set(x, y, -5.95); scen.add(g);
+  };
+  gjutform(119.5, 8.1, true); gjutform(175.8, 8.35, false);
   [[74,-17,7.,12.2,0],[200,-18,6.4,11.6,0],[404,-17,7.,12.,0]].forEach(q=>fall(...q));
   // en tunn stråle som rinner rakt ner
   const STR = new Map(), stralM = k => { if (!STR.has(k)) STR.set(k, shader(`void main(){ vec3 c = ${k ? 'mjolk' : 'rinn'}(vec2(u.x * 5., w.y * .35), uT * 1.1) * (.74 + .5 * smoothstep(.0, .5, sin(u.x * 6.2832 + 1.9) * .5 + .5)); gl_FragColor = vec4(c, 1.);${UT}}`)); return STR.get(k); }, strale = (x, z, y0, y1, R, k) => { nat(new T.CylinderGeometry(R * .72, R, y0 - y1, 18, 1, true), stralM(k), scen, false).position.set(x, (y0 + y1) / 2, z); };
@@ -167,7 +209,17 @@ export function chokladfabriken(scen) {
   v.bokstav('M', 153.7, 4.4); v.bokstav('A', 312, yta(312) + 3.5); v.äpple(153.7, 2.6);
 
   // ---- chokladfontänen i fabrikens hjärta ----
-  { const x = 200, z = -4.7, B = b(x), M = new T.ShaderMaterial({ fog: false, side: T.DoubleSide, uniforms: { ...un }, vertexShader: VW, fragmentShader: `varying vec3 w; varying vec2 u; uniform float uT; ${GLSL} ${PAL} void main(){ vec3 c = bada(vec2(u.x * 9., u.y * .7), uT * .75) * (.8 + .5 * smoothstep(.0, .5, sin(u.x * 6.2832 + 1.9) * .5 + .5)); gl_FragColor = vec4(c, 1.);${UT}}` }); for (const [y, R, h] of [[.2, 2.7, .9], [3.3, 2.0, .6], [6.1, 1.35, .5], [8.4, .7, .4]]) { B.lagg(new T.LatheGeometry([[0, -.3], [R * .5, -.28], [R, .12], [R * 1.06, .22], [R * .98, .24], [0, .1]].map(q => new T.Vector2(...q)), 40), GU, 4, laga(x, y, z)); const n = nat(new T.CylinderGeometry(R * .98, R * .98, .05, 40), flodT, scen, false); n.position.set(x, y + .20, z); } for (const [y0, y1, R0, R1] of [[6.25, 3.5, 1.42, 1.62], [3.45, .4, 2.08, 2.35], [8.55, 6.3, .74, .95]]) { nat(new T.CylinderGeometry(R0, R1, y0 - y1, 40, 1, true), M, scen, false).position.set(x, (y0 + y1) / 2, z); } B.ror(.3, .5, 8.4, GU, 4, laga(x, 4.2, z), 18); nat(HJ(), CHOK && new T.MeshStandardMaterial({ color: LJ, roughness: .2, emissive: HA, emissiveIntensity: .25 })).position.set(x, 9.9, z);
+  { const x = 200, z = -4.7, B = b(x);
+    for (const [y, R] of [[.2, 2.7], [3.3, 2.0], [6.1, 1.35], [8.4, .7]]) {
+      B.lagg(new T.LatheGeometry([[0, -.3], [R * .5, -.28], [R, .12], [R * 1.06, .22], [R * .98, .24], [0, .1]].map(q => new T.Vector2(...q)), 40), KOPPAR, 0, laga(x, y, z));
+      B.lagg(new T.TorusGeometry(R * 1.02, .075, 9, 44).rotateX(PI / 2), GULD, 0, laga(x, y + .20, z));
+      const n = nat(new T.CylinderGeometry(R * .98, R * .98, .05, 40), flodT, scen, false); n.position.set(x, y + .20, z);
+    }
+    rundFall(x, z, 8.48, 6.30, .68, 1.02, 2);
+    rundFall(x, z, 6.20, 3.48, 1.32, 1.76, 1);
+    rundFall(x, z, 3.38, .44, 1.98, 2.43, 0);
+    B.ror(.30, .46, 8.0, KOPPAR, 0, laga(x, 4.1, z), 20);
+    nat(HJ(), CHOKv(MI)).position.set(x, 9.9, z);
   }
   // strålarna som stiger och sjunker: [x, lägsta, högsta]
   const STRAL = [[188.6, .7, 2.5], [194.2, 1.8, 4.0], [199.8, 3.1, 5.4], [205.4, 4.5, 6.9], [211, 5.9, 8.2]].map(([x, y0, y1], i) => { const R = .62, s = nat(new T.CylinderGeometry(R * .92, R, 1, 26, 1, true), stralM(i % 2)), g = new T.Group(), J = new Bygg(70 + i), F = new Bygg(80 + i); s.position.set(x, 0, -.1); J.lagg(new T.CylinderGeometry(1.24, 1.10, .30, 36), i % 2 ? MO : VI, 0, laga(0, -.15, 0)).lagg(new T.TorusGeometry(1.17, .10, 10, 40).rotateX(PI / 2), i % 2 ? VI : LJ, 0, laga(0, -.05, 0)); for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283; F.klot(.30, i % 2 ? VI : LJ, 0, laga(cos(a) * .66, -.42 + .06 * sin(k * 2.3), sin(a) * .66), 2); } nat(J.geo(), CHOK, g); nat(F.geo(), sm, g); g.position.x = x; g.position.z = -.1; scen.add(g); const p = v.platta({ x0: x - 1.4, x1: x + 1.4, y: 0, typ: 'gunga' }); p.yAt = () => p.cy; p.cy = y0; p.cx = x; g.scale.set(1.2, 1, 1.2); v.stjarnor.push([x, y1 + 1.1], [x + 2.8, y1 + 2.0]); return { x, y0, y1, s, g, p, f: i * PI * .82 }; });
