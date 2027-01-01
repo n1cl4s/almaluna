@@ -329,11 +329,11 @@ if (NY_MILJO) for (const [id, t] of Object.entries(TEMAN)) {
 if(MANATT){
   const t=TEMAN.mansjo, f=t.film;
   Object.assign(t,{fog:'#102748',fogN:20,fogF:66});
-  t.sky=S('#486a9d','#2d397a','#0b102e','#75a9c9','#d5faff',.95,.85,.35);
+  t.sky=S('#527ba9','#244b83','#0b1936','#89bde1','#d5faff',.95,.85,.35);
   f.foljDimma=0;
   f.dis={...f.dis,fjarr:[.012,.039,.084],sol:[.025,.070,.135],styrka:.075};
   f.bak={...f.bak,styrka:.025};
-  f.regi={...f.regi,djup:[.028,.065,.16],skugga:[.42,.66,1.04],sol:[1.11,1.27,1.42],styrka:.68};
+  f.regi={...f.regi,djup:[.026,.080,.18],skugga:[.52,.72,1.04],sol:[1.10,1.25,1.38],styrka:.68};
   // Do not change global exposure or character lighting; the final depth mask darkens scenery.
   f.bloom={troskel:.63,styrka:.115};
   f.vinjett={...f.vinjett,styrka:.42};
