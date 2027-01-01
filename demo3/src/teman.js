@@ -1,4 +1,4 @@
-import { GODIS_STRAND, GODIS_LJUS, godisPastell, VADDKV, NY_MILJO, MANATT, miljoProfil, detaljProfil, ytaProfil } from './miljostil.js';
+import { GODIS_STRAND, GODIS_LJUS, GODIS_KULOR, godisPastell, VADDKV, NY_MILJO, MANATT, miljoProfil, detaljProfil, ytaProfil } from './miljostil.js';
 // Färger, ljus och himmel för varje bana. Mörkare, mustigare Rayman/Yooka-färger: djup skugga, mättad sol och färgstark horisont.
 const S = (låg, mitt, topp, horisont, sol, solstyrka = 1, stjärnor = 0, norrsken = 0) => ({ låg, mitt, topp, horisont, sol, solstyrka, stjärnor, norrsken });
 export const TEMAN = {
@@ -343,7 +343,7 @@ if(MANATT){
 if (GODIS_STRAND) {
   const f=TEMAN.godis.film;
   f.natt=GODIS_LJUS?.17:.39;
-  f.grade={...f.grade, exp:(f.grade.exp ?? 1)*.96, matning:Math.max(f.grade.matning,.67), kurva:Math.max(f.grade.kurva,.42)};
+  f.grade={...f.grade, exp:(f.grade.exp ?? 1)*.96, matning:Math.max(f.grade.matning,GODIS_KULOR?1.00:.67), kurva:Math.max(f.grade.kurva,.42)};
   f.regi={...f.regi, djup:GODIS_LJUS?[.21,.26,.49]:[.09,.15,.34], skugga:GODIS_LJUS?[.90,.90,1.02]:[.76,.78,.99], sol:[1.19,1.10,.97], styrka:GODIS_LJUS?.43:.66};
   f.vinjett={...f.vinjett,styrka:GODIS_LJUS?.12:.20};
   if(GODIS_LJUS){ f.luft={...f.luft,styrka:f.luft.styrka*.68,mark:f.luft.mark*.76}; f.bak={...f.bak,styrka:f.bak.styrka*.8}; }

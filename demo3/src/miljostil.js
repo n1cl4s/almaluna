@@ -17,11 +17,15 @@ export const GODIS_LJUS = GODIS_STRAND && (typeof location === 'undefined' || ne
 // 70/30 mix of the approved valley colors and the pastel reference.
 export const GODIS_PASTELL = GODIS_LJUS && (typeof location === 'undefined' || new URLSearchParams(location.search).get('pastel') !== 'previous');
 export const GODIS_PASTELL_ANDEL = GODIS_PASTELL ? .30 : 0;
+// Richer chroma on the 70/30 palette, independently switchable.
+export const GODIS_KULOR = GODIS_PASTELL && (typeof location === 'undefined' || new URLSearchParams(location.search).get('color') !== 'previous');
 export const godisPastell = (bas, ref) => {
   const a=GODIS_PASTELL_ANDEL;
   if (!a) return bas;
   const n=(f,i)=>parseInt(f.slice(i,i+2),16);
-  return '#'+[1,3,5].map(i=>Math.round(n(bas,i)*(1-a)+n(ref,i)*a).toString(16).padStart(2,'0')).join('');
+  const c=[1,3,5].map(i=>n(bas,i)*(1-a)+n(ref,i)*a);
+  const l=.2126*c[0]+.7152*c[1]+.0722*c[2];
+  return '#'+c.map(v=>Math.max(0,Math.min(255,Math.round(GODIS_KULOR?l+(v-l)*1.17:v))).toString(16).padStart(2,'0')).join('');
 };
 // Sockervaddsmolnens visuella skymning, separat från spelreglerna.
 export const VADDKV = NY_MILJO && (typeof location === "undefined" || new URLSearchParams(location.search).get("vadd") !== "previous");
