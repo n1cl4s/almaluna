@@ -491,6 +491,7 @@ Ingen bana ska gå att klara genom att bara hålla åt höger. `KRAV` i `src/ban
 - **Utmana en kompis** (`utmaning.js`): spöket packas i länken (`?u=bana.data`, ett till två tusen tecken). Knappen sitter på kartans kort. Test: `node test/kor.mjs lank godis`.
 - **Dagens utmaning** (`dagens.js`): en bana man klarat och ett mål, lika hela dagen. 40 till 100 mynt beroende på dagar i rad. Test: `karta5 skolgard`.
 - **Två spelare** (`duo.js`): i pausen. Den som är längst fram är spelets `S`, den andra har en egen `Spelare`. I vagnar, vatten, svingar och på cykeln följer hon med som vanligt. Bara ledaren tar skada och träffar bossar. Test: `duo glass`.
+- **TV-läget** (`kontroll.js`): rör man en handkontroll göms knapparna på skärmen (`body.tv`), så att spelet går att spegla till en TV. Den första kontrollen styr Alma, den andra Luna och startar två spelare. Ingen inställning. Prov: `kontroll skolgard`, `kontrollkarta karta`. Riktiga kontroller på iPhone måste provas för hand.
 - **Vispen** (`vispen.js`): bossen på Bakverken. Test: `vispen bakverk`.
 
 ## Tajmingen syns på kroppen
