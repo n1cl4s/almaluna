@@ -1,12 +1,13 @@
 // Godislandets gemensamma utseende: djupblå himmel, sockervaddsmoln, kulisser, material och kontaktskuggor för bana 7 till 11.
 // Moln och kulisser målas en gång på en duk när banan byggs. Det är finare och billigare än att räkna ut dem i varje bild.
+import { NY_YTA, GODIS_STRAND } from "./miljostil.js";
 import * as T from 'three'; import { slump, tid, GLSL } from './bygge.js'; import { K as KVAL } from './kvalitet.js';
 const { sin, cos, PI, abs, min, max, floor } = Math;
 /** Mörkt blåbär är fara: allt som gör ont är mörklila med rött. Inget ofarligt får vara mörklila och rött. GUL är för det man använder. Ingen lakrits i spelet. */
 export const BLABAR = '#34106a', LROD = '#ff3a5a', GUL = '#ffd83a', GODISFARG = ['#e8203a', '#ff6aa8', '#ff8a1a', '#ffd83a', '#8ae83a', '#2ad0c8'];
 /** Per bana: himlens topp och horisont, solens färg och styrka, dis */
 export const HIMMEL = {
-  godis: { topp: '#2a5ad8', hor: '#8ac8ff', sol: '#fff0d8', styrka: 2.6, dis: '#a8d8ff', d: .24 }, choklad: { topp: '#543321', hor: '#886045', sol: '#ffe7ca', styrka: 2.4, dis: '#9d755a', d: 0 }, glassmalt: { topp: '#1f6ae8', hor: '#ffc878', sol: '#fff0b8', styrka: 3.0, dis: '#ffd0a0', d: .23 }, glass: { topp: '#1f4ad0', hor: '#a8d8ff', sol: '#ffffff', styrka: 3.0, dis: '#d0ecff', d: .25 },
+  godis: GODIS_STRAND ? { topp: '#233d9e', hor: '#55a7e0', sol: '#ffead0', styrka: 1.85, dis: '#437fb3', d: .15 } : { topp: '#2a5ad8', hor: '#8ac8ff', sol: '#fff0d8', styrka: 2.6, dis: '#a8d8ff', d: .24 }, choklad: { topp: '#543321', hor: '#886045', sol: '#ffe7ca', styrka: 2.4, dis: '#9d755a', d: 0 }, glassmalt: { topp: '#1f6ae8', hor: '#ffc878', sol: '#fff0b8', styrka: 3.0, dis: '#ffd0a0', d: .23 }, glass: { topp: '#1f4ad0', hor: '#a8d8ff', sol: '#ffffff', styrka: 3.0, dis: '#d0ecff', d: .25 },
   sockervadd: { topp: '#3a70e8', hor: '#ffd0e8', sol: '#fff0e0', styrka: 2.6, dis: '#ffd8ec', d: .29 }, bakverk: { topp: '#2a5ad8', hor: '#9ad0ff', sol: '#ffe8c8', styrka: 2.4, dis: '#ffe0c0', d: .21 },
   orkester: { topp: '#2a1a78', hor: '#ff9a7a', sol: '#ffd0a0', styrka: 2.5, dis: '#d87ab0', d: .24 } };
 export const FYLL = '#9ac0ff'; // skuggorna blir svala mot den varma solen
@@ -40,7 +41,13 @@ export const himmel = (id, { hojd = [.46, .68], moln = ['#ff9ad0', '#c8a8ff', '#
   const o = new T.Mesh(new T.PlaneGeometry(B, H), m); o.renderOrder = 1; o.frustumCulled = false; return o; };
 /** En kuliss som går runt, W meter bred och H hög, med nederkanten på y0. par: hur mycket den följer med kameran (0 = står still i världen) */
 export const kuliss = (id, z, { W = 96, H = 18, y0 = -1.6, dis = null, px = 2048, par = 0, spegel = 1, seed = 1, uniforms = {}, dekl = '', extra = '' }, rita) => { const r = slump(seed), t = duk(W, H, px, (g, runt) => rita(g, runt, r, W)), q = HIMMEL[id], d = dis ?? (z < -45 ? q.d + .14 : z < -25 ? q.d * .55 : 0);
-  const m = new T.ShaderMaterial({ fog: false, transparent: true, depthWrite: false, uniforms: { ...tid, ...uniforms, tM: { value: t } }, vertexShader: VS, fragmentShader: `varying vec3 w; varying vec2 u; uniform float uT; uniform sampler2D tM; ${dekl} void main(){ vec4 k = texture2D(tM, vec2(${spegel < 0 ? '-1.' : '1.'} * (w.x - cameraPosition.x * ${par.toFixed(3)}) / ${W.toFixed(1)}, u.y)); if (k.a < .02) discard; vec3 c = mix(k.rgb, ${lin(q.dis)}, ${d.toFixed(3)}); ${extra} gl_FragColor = vec4(c, k.a);${UT}}` });
+  const m = new T.ShaderMaterial({ fog: false, transparent: true, depthWrite: false, uniforms: { ...tid, ...uniforms, tM: { value: t } }, vertexShader: VS, fragmentShader: `varying vec3 w; varying vec2 u; uniform float uT; uniform sampler2D tM; ${dekl} void main(){ vec2 ku=vec2(${spegel < 0 ? '-1.' : '1.'} * (w.x - cameraPosition.x * ${par.toFixed(3)}) / ${W.toFixed(1)}, u.y); vec4 k = texture2D(tM,ku); if (k.a < .02) discard; vec3 c = mix(k.rgb, ${lin(q.dis)}, ${d.toFixed(3)});
+      ${NY_YTA?`{ float l=dot(k.rgb,vec3(.2126,.7152,.0722));
+      float solid=smoothstep(.44,.94,k.a); float gain=mix(.91,1.10,smoothstep(.035,.46,l));
+      c*=mix(1.,gain,solid*${(z<-45?.35:z<-25?.58:.78).toFixed(2)});
+      ${KVAL.niva!=="latt"&&KVAL.niva!=="av"?`vec4 high=texture2D(tM,ku+vec2(-.0014,.003)),low=texture2D(tM,ku+vec2(.0014,-.003));
+      float nearby=smoothstep(.40,.92,min(high.a,low.a)); float form=clamp(dot(high.rgb-low.rgb,vec3(.2126,.7152,.0722)),-.25,.25);
+      c*=1.+nearby*form*.32;`:""} }`:""} ${extra} gl_FragColor = vec4(c, k.a);${UT}}` });
   const o = new T.Mesh(new T.PlaneGeometry(260, H), m); o.position.set(0, y0 + H / 2, z); o.renderOrder = 1.5 + (z + 100) * .01; o.frustumCulled = false; return o; };
 
 /** Mjuka mörka ovaler under allt som står på marken, som ett enda nät: [x, y, z, bredd, djup] */

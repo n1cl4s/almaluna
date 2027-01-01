@@ -15,8 +15,8 @@ globalThis.localStorage={getItem:()=>null};
 globalThis.sessionStorage={getItem:()=>null};
 globalThis.location={search:'',hash:'#svamptrippen'};
 for(const f of ['tjejer','gaster','klader','syskon'])if(fs.existsSync(new URL('../del/'+f+'.js',import.meta.url)))vm.runInThisContext(fs.readFileSync(new URL('../del/'+f+'.js',import.meta.url),'utf8'));
-const r=await build({stdin:{contents:"export * as T from 'three'; export { Spelare, KAN } from './spelare.js'; export { handkontakt } from './handkontakt.js'; export {spring,stil,ix} from './poser.js'; export { systrar } from './systrar.js'; export { Flicka } from './flicka.js'; export { laddaFigurer } from './figurdata.js';",resolveDir:new URL('../src/',import.meta.url).pathname},bundle:true,format:'esm',platform:'node',write:false,loader:{'.bin':'binary'}});
-const {T,Spelare,KAN,handkontakt,spring,stil,ix,systrar,Flicka,laddaFigurer}=await import('data:text/javascript;base64,'+Buffer.from(r.outputFiles[0].contents).toString('base64')).catch(e=>{console.error(e.message);process.exit(1)});
+const r=await build({stdin:{contents:"export * as T from 'three'; export { Spelare, KAN } from './spelare.js'; export { handkontakt } from './handkontakt.js'; export {spring,stil,ix} from './poser.js'; export { systrar } from './systrar.js'; export { Flicka } from './flicka.js'; export { laddaFigurer } from './figurdata.js'; export { figurMaterial } from './figurmaterial.js'; export { K, lana } from './kvalitet.js';",resolveDir:new URL('../src/',import.meta.url).pathname},bundle:true,format:'esm',platform:'node',write:false,loader:{'.bin':'binary'}});
+const {T,Spelare,KAN,handkontakt,spring,stil,ix,systrar,Flicka,laddaFigurer,figurMaterial,K,lana}=await import('data:text/javascript;base64,'+Buffer.from(r.outputFiles[0].contents).toString('base64')).catch(e=>{console.error(e.message);process.exit(1)});
 const scen=new T.Scene(), data=laddaFigurer(), dt=1/60;
 const FL={alma:new Flicka('alma',data.alma,scen),luna:new Flicka('luna',data.luna,scen)};
 const S={x:0,y:0,mark:true,vx:1.6,dir:1,vem:'alma',dod:0,topp:0,kedja:0};
@@ -91,4 +91,70 @@ for (const q of ['alma','luna']) {
   for(let i=0;i<30;i++){ordinary.uppdatera(dt,{...s,jubel:true});cheering.uppdatera(dt,{...s,heja:.8});}
   for(const key of limbs)assert.ok(Math.abs(ordinary.cur[ix[key]]-cheering.cur[ix[key]])<.002,'stationary cheer keeps the original pose');
   console.log('PASS',q,'walking, sprinting, airborne and idle cheer; gait and arm swing unchanged in motion');
+}
+
+// Exercise the real rigs through running, reversing, takeoff on alternating
+// stride phases, descent and immediate running landings at 30/60/120 fps.
+for(const q of ['alma','luna'])for(const fps of [30,60,120]){
+  const f=new Flicka(q,data[q],scen), step=1/fps, max=KAN[q].max;
+  let previous, peak=0, jumps=0, lands=0;
+  const frame=(vx,dir,mark,vy=0,landGap)=>{
+    const s={vx,dir,mark,vy,max,skala:1.2,landGap};
+    const copy={...s};
+    f.pos.x+=vx*dir*step;
+    f.uppdatera(step,s);
+    assert.deepEqual(s,copy,'animation cannot mutate the movement input');
+    assert.ok(f.cur.every(Number.isFinite)&&Number.isFinite(f.yaw)&&Number.isFinite(f.lut));
+    assert.ok(f.bones.every(b=>b.matrixWorld.elements.every(Number.isFinite)));
+    if(previous) peak=Math.max(peak,Math.abs(f.yaw-previous));
+    previous=f.yaw;
+    if(f.motion.launch)jumps++;
+    if(f.motion.land)lands++;
+  };
+  for(let i=0;i<fps;i++)frame(max*i/fps,1,true);
+  for(let j=0;j<2;j++){
+    const dir=j?-1:1;
+    for(let i=0;i<Math.ceil(fps*.4);i++)frame(max,dir,true);
+    f.hopp(true);
+    for(let i=0;i<Math.ceil(fps*.65);i++)frame(max,dir,false,8-16*i/Math.ceil(fps*.65),Math.max(0, 4*(1-i/Math.ceil(fps*.65))));
+    f.landa(9);
+    for(let i=0;i<Math.ceil(fps*.4);i++)frame(max,dir,true);
+  }
+  assert.equal(jumps,2);assert.equal(lands,2);
+  assert.ok(peak<1.1,'no instantaneous whole-body turn');
+  console.log('PASS transitions',q,fps+'fps');
+}
+
+// Generate every new character shader variant against Three's real shader templates.
+const level = K.niva;
+for(const quality of ['full','latt']) {
+  lana(quality);
+  for(const q of ['alma','luna'])for(const hair of [false,true]){
+    const material=figurMaterial(q,data[q],FL[q],hair);
+    const lib=quality==='full'?T.ShaderLib.physical:T.ShaderLib.standard;
+    const shader={uniforms:{...lib.uniforms},vertexShader:lib.vertexShader,fragmentShader:lib.fragmentShader};
+    material.onBeforeCompile(shader);
+    assert.ok(shader.fragmentShader.includes(hair?'fiberAA':'cheekPlane'));
+    assert.ok(!shader.fragmentShader.includes('${'),'all shader templates expanded');
+    assert.ok(shader.fragmentShader.includes('roughnessFactor = glansF'));
+    material.dispose();
+  }
+}
+lana(level);
+console.log('PASS Three.js shader construction for both characters, full/lite, hair/body');
+
+// A quiet shared smile and glance change only the face/head, never limb poses.
+for(const q of ['alma','luna']) {
+  const plain=new Flicka(q,data[q],scen), social=new Flicka(q,data[q],scen);
+  plain.t=social.t=0;
+  const state={mark:true,vx:0,vy:0,dir:1,max:KAN[q].max,skala:1.2};
+  for(let i=0;i<60;i++) {
+    plain.uppdatera(dt,state);social.uppdatera(dt,{...state,blick:[q==='alma'?-.8:.8,q==='alma'?-.15:.15],socialSmile:.6});
+    assert.ok(plain.cur.every((v,j)=>Math.abs(v-social.cur[j])<1e-7),'social face does not replace idle pose');
+  }
+  assert.ok(social.le>plain.le+.15 && social.le<1.4);
+  assert.ok(social.look[0]*(q==='alma'?-1:1)>.55);
+  for(let i=0;i<60;i++)social.uppdatera(dt,{...state,vx:KAN[q].max});
+  assert.ok(Math.abs(social.look[0])<.3,'returns gaze to running direction');
+  console.log('PASS actual rig subtle social expression',q);
 }

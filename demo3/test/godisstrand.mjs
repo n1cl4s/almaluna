@@ -1,0 +1,37 @@
+// A/B check: node test/godisstrand.mjs [--previous]
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import * as T from 'three';
+const previous=process.argv.includes('--previous'), light=process.argv.includes('--light');
+const nop=()=>{}, gradient={addColorStop:nop};
+const ctx=new Proxy({}, {get:(o,k)=>k in o?o[k]:k==='createLinearGradient'||k==='createRadialGradient'?()=>gradient:k==='measureText'?()=>({width:100}):nop});
+globalThis.window=globalThis;globalThis.addEventListener=nop;globalThis.matchMedia=()=>({matches:false,addEventListener:nop});
+globalThis.document={createElement:()=>({getContext:()=>ctx}),createElementNS:()=>({}),getElementById:()=>null};
+globalThis.localStorage={getItem:()=>null}; globalThis.sessionStorage={getItem:()=>null};
+globalThis.location={search:'?film='+(light?'latt':'full')+(previous?'&shore=previous':''),hash:'#godis'};
+const {godisdalen}=await import('../src/godis.js');
+const {GODIS_STRAND}=await import('../src/miljostil.js');
+const {HIMMEL}=await import('../src/godismaterial.js');
+assert.equal(GODIS_STRAND,!previous);
+const scene=new T.Scene(), b=godisdalen(scene), surfaces=[], water=[], pebbles=[];
+scene.traverse(o=>{if(o.name==='godis-strand-socker')surfaces.push(o);if(o.name==='godis-vatten')water.push(o);if(o.name==='godis-strand-linser')pebbles.push(o);});
+assert.equal(surfaces.length,previous?0:4);assert.equal(water.length,previous?0:1);
+if(!previous){
+  assert.ok(pebbles.length>0);
+  assert.equal(water[0].position.y,-.94);
+  assert.match(water[0].material.fragmentShader,/float fres=/);
+  for(const o of surfaces){
+    o.geometry.computeBoundingBox();const {min,max}=o.geometry.boundingBox;
+    assert.ok(min.y>=-1.081&&Math.abs(max.y)<1e-5);
+    assert.ok(o.geometry.attributes.normal.array.every(Number.isFinite));
+    assert.equal(o.material.roughness,.80);
+    const s={uniforms:{...T.ShaderLib.standard.uniforms},vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader};
+    o.material.onBeforeCompile(s);
+    assert.match(s.fragmentShader,/vStrand/);assert.match(s.fragmentShader,/dFdx\(q\)/);
+  }
+  assert.equal(HIMMEL.godis.topp,'#233d9e');
+}
+assert.equal(b.mark(30),0);assert.equal(b.mark(70),-4);
+for(const [a,c] of [[57,85],[116,164],[206,246]])assert.ok(b.plattor.some(p=>Math.abs(p.x0-(a-.1))<.001&&Math.abs(p.x1-(c+.1))<.001&&p.y0===-.9&&p.studs===13.8));
+const physics={mark:Array.from({length:415},(_,i)=>b.mark(i)),plattor:b.plattor.map(p=>[p.x0,p.x1,p.y0,p.typ,p.studs,p.mjuk,p.godisNat,p.godisKast]),stars:b.stjarnor,hot:b.hot.map(h=>[h.a,h.b,h.r,h.vx,h.typ]),rutt:b.studsvag.map(n=>[n.x,n.y]),hiss:b.hiss.map(h=>h.n.x)};
+console.log(createHash('sha256').update(JSON.stringify(physics)).digest('hex'));

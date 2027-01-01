@@ -2,6 +2,24 @@
 // ?env=original; no changes to movement, level geometry or the girls' materials.
 export const NY_MILJO = typeof location === 'undefined' || new URLSearchParams(location.search).get('env') !== 'original';
 export const MANATT = NY_MILJO && (typeof location === 'undefined' || new URLSearchParams(location.search).get('mansjo') !== 'previous');
+// A/B comparison preserves the approved palette and the older Månsjön look.
+export const NY_DETALJ = NY_MILJO && (typeof location === 'undefined' || new URLSearchParams(location.search).get('detail') !== 'previous');
+// Separate comparison with the previous detail pass.
+export const NY_RELIEF = NY_DETALJ && (typeof location === 'undefined' || new URLSearchParams(location.search).get('relief') !== 'previous');
+// The new painted-depth pass can be compared without losing the earlier lighting.
+export const NY_DJUP = NY_RELIEF && (typeof location === 'undefined' || new URLSearchParams(location.search).get('depth') !== 'previous');
+// Separate material pass; keep the approved hue and water.
+export const NY_YTA = NY_DJUP && (typeof location === 'undefined' || new URLSearchParams(location.search).get('surface') !== 'previous');
+// Godisdalens kust är en separat visuell variant; spelplanens kollisioner är samma.
+export const GODIS_STRAND = typeof location === 'undefined' || new URLSearchParams(location.search).get('shore') !== 'previous';
+const YTA = { skolgard:.46, skatepark:.38, planen:.38, emporia:.32, cykel:.46,
+  djungel:.66, pirat:.52, sno:.35, oken:.42, klock:.36, xzone:.38,
+  lysskog:.84, svamptrippen:.90, klockgrotta:.85, dimdjungel:.72, ljustrad:.65, molnriket:.38, morkskogen:.60,
+  godis:.44, glass:.38, glassmalt:.34, sockervadd:.38, bakverk:.42, orkester:.36,
+  skuggstad:.38, skuggstaden:.38, nojesfaltet:.40, nattemporia:.38, fallet:.35, skuggslottet:.38 };
+export const ytaProfil = id => NY_YTA ? YTA[id] || 0 : 0;
+const DETALJ = { lysskog:.84, svamptrippen:.90, klockgrotta:.85, dimdjungel:.72, ljustrad:.65, molnriket:.38, morkskogen:.60 };
+export const detaljProfil = id => NY_DETALJ ? DETALJ[id] || 0 : 0;
 const DROM = new Set(['lysskog','mansjo','mansjois','klockgrotta','molnriket','svamptrippen','dimdjungel','ljustrad','drom','morkskogen']);
 const NATT = new Set(['skuggstad','skuggstaden','nojesfaltet','nattemporia','fallet','skuggslottet','konsert','klock','hemresan']);
 const LJUSA = new Set(['skolgard','emporia','skatepark','planen','cykel','godis','choklad','glass','glassmalt','sockervadd','bakverk','orkester','godisbutik']);

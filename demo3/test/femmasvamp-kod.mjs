@@ -19,10 +19,10 @@ const r=await build({stdin:{contents:"export * as T from 'three'; export { Spela
 const {T,Spelare,KAN,svamptrippen,systrar,Flicka,laddaFigurer}=await import('data:text/javascript;base64,'+Buffer.from(r.outputFiles[0].contents).toString('base64')).catch(e=>{console.error(e.message);process.exit(1)});
 const scen=new T.Scene(), bana=svamptrippen(scen), data=laddaFigurer(), dt=1/60;
 const FL={alma:new Flicka('alma',data.alma,scen),luna:new Flicka('luna',data.luna,scen)};
-let claps=0, hands=0, landningar=0, time=0, minHandgap=Infinity;
+let claps=0, hands=0, landningar=0, time=0, minHandgap=Infinity, maxHandgap=0, hits=0, highest=0;
 const captured=new Set();
-const SY=systrar({scen,FL,ljud:{klapp(){claps++;}},P:{gnistor:nop,ring:nop,ny:nop}});
-const S=new Spelare(bana,{dt,steg:nop,broms:nop,studs:nop,hopp(){SY.femmaHopp();},femmaLand(s){landningar++;SY.femmaLand(s.topp);},femmaStuds(){SY.femmaStuds();},land:nop,perfekt(_,n){SY.komboPerfekt(n);},bra(_,n){SY.komboBra(n);},inkassera(_,n){SY.komboInk(n);},miss:nop});
+const SY=systrar({scen,FL,ljud:{klapp(){claps++;},boll:nop,attondel:()=>.25,sjung:nop},P:{gnistor:nop,ring:nop,ny:nop}});
+const S=new Spelare(bana,{dt,steg:nop,broms:nop,studs(){hits++;},hopp(){SY.femmaHopp();},femmaLand(s){landningar++;SY.femmaLand(s.topp);},femmaStuds(){SY.femmaStuds();},land:nop,perfekt(_,n){highest=Math.max(highest,n);SY.komboPerfekt(n);},bra(_,n){SY.komboBra(n);},inkassera(_,n){SY.komboInk(n);},miss:nop});
 S.x=324;S.y=bana.mark(S.x);S.trygg=S.x;
 const hist=Array.from({length:14},(_,i)=>({x:S.x-(14-i)*.12,y:S.y,mark:true,vx:0}));
 const F={...hist[0]}, golv=(x,y)=>{let b=bana.mark(x);for(const p of bana.plattor)if(x>=p.x0-.1&&x<=p.x1+.1){const q=p.yAt(Math.max(p.x0,Math.min(x,p.x1)));if(q<=y+.12&&q>b)b=q;}return b;};
@@ -42,7 +42,8 @@ function frame(inp=1){
   if(states.alma.hand?.k>.9&&states.luna.hand?.k>.9){
     hands++;
     const hand=q=>new T.Vector3().setFromMatrixPosition(FL[q].bones[FL[q].B['hand'+states[q].hand.sida]].matrixWorld);
-    minHandgap=Math.min(minHandgap,hand('alma').distanceTo(hand('luna')));
+    const gap=hand('alma').distanceTo(hand('luna')); minHandgap=Math.min(minHandgap,gap);maxHandgap=Math.max(maxHandgap,gap);
+    if(SY.femmaTid>.40&&SY.femmaTid<.60){ for(const q of ['alma','luna']) { const f=FL[q],side=states[q].hand.sida,tip=new T.Vector3().setFromMatrixPosition(f.bones[f.B['fing'+side]].matrixWorld); assert.ok(tip.y>hand(q).y+.035,'fingers point upwards'); }}
     // Optional CPU-render inspection of the actual skinned meshes at the contact frame.
     if(process.env.FEMMA_MESH && SY.femmaTid>=.18 && !captured.has(SY.femmaTyp)){
       captured.add(SY.femmaTyp);
@@ -59,46 +60,39 @@ function frame(inp=1){
     }
   }
 }
-for(let i=0;i<30;i++)frame();
-for(let j=0;j<4;j++){
-  S.tryck();frame();for(let i=0;i<5;i++)frame();S.slapp();
-  for(let i=0;i<150&&!S.mark;i++)frame();
-  assert.ok(S.mark,'real jump lands');assert.equal(landningar,j+1);if(j<3)assert.equal(claps,0);else assert.equal(SY.femmaTyp,'land','first frame of fourth landing activates gesture');
-  for(let i=0;i<5;i++)frame();
-}
-for(let i=0;i<60;i++)frame();
-assert.equal(claps,1,'one clap while running after four actual landed jumps');
-assert.ok(hands>0,'both rendered skeletons receive full high-five pose');
-assert.ok(S.vx>5,'still running');
-console.log('PASS Svamptrippen actual terrain, four landings, both character skeletons, clap at running speed',S.vx.toFixed(2), 'pose frames',hands,'closest wrist gap',minHandgap.toFixed(3));
-assert.ok(minHandgap<.25,'real skeleton wrists reach each other');
-
-// Real air switch pose: original cast impulse is invoked independently of reward.
-S.tryck();frame();assert.equal(S.mark,false);S.slapp();
-S.vem='luna';S.kast();const before=[S.x,S.y,S.vx,S.vy];
-SY.kast('alma','luna');SY.femmaByte();
-assert.deepEqual([S.x,S.y,S.vx,S.vy],before,'celebration does not change cast physics');
-assert.equal(SY.femmaTyp,'byte');const handsBefore=hands;
-for(let i=0;i<20;i++)frame();
-assert.equal(claps,2);assert.ok(hands>handsBefore,'both skeletons lift hands at air swap');
-console.log('PASS actual midair cast + independent high-five gesture',hands-handsBefore,'pose frames');
-// Four actual timed mushroom collisions in the level, then a solid landing.
-// Using the real physics and timing input, not calling perfekt() directly.
-SY.nolla();
-const pad=bana.plattor.find(p=>p.studs&&p.x0<22&&p.x1>22);
-assert.ok(pad);
-let hits=0, highest=0;
-const s2=new Spelare(bana,{dt,steg:nop,broms:nop,land:nop,studs(){hits++;},hopp(){SY.femmaHopp();},femmaLand(s){SY.femmaLand(s.topp);},femmaStuds(){SY.femmaStuds();},perfekt(_,n){highest=Math.max(highest,n);SY.komboPerfekt(n);},bra(_,n){SY.komboBra(n);},inkassera(_,n){SY.komboInk(n);},miss:nop});
-s2.x=22;s2.y=pad.yAt(22)+1.4;s2.mark=false;s2.vy=-3;
+// Actual mushroom contacts, with no perfect timing required. Leave the pad after
+// three bounces, release directional input before touching the solid ground.
+const pad=bana.plattor.find(p=>p.studs&&p.x0<22&&p.x1>22);assert.ok(pad);
+S.x=22;S.y=pad.yAt(22)+1.4;S.mark=false;S.vy=-3;S.vx=0;S.trygg=22;
 for(let i=0;i<1200;i++){
-  const y=pad.yAt(22);
-  if(highest<4&&s2.vy<0&&s2.y>y&&(s2.y-y)/-s2.vy<.08&&!s2.hall)s2.tryck();
-  if(s2.vy>0&&s2.hall)s2.slapp();
-  const inp=highest>=4&&s2.x>13?-1:0;
-  s2.steg1(dt,inp);
-  if(highest>=4&&s2.mark)break;
+  const inp=hits>=3&&S.x>pad.x0-2.8?-1:0;
+  frame(inp);
+  if(hits>=3&&S.mark)break;
 }
-assert.ok(hits>=4&&highest>=4,'four real timed mushroom hits');
-assert.ok(s2.mark,'solid landing after timed chain');
-assert.equal(SY.femmaTyp,'land','triggered synchronously by solid landing callback');
-console.log('PASS four actual timed mushroom contacts, combo',highest,'solid landing',s2.x.toFixed(2));
+assert.ok(hits>=3,'three physical mushroom hits');assert.equal(highest,0,'no perfect input needed');assert.ok(S.mark,'solid landing');
+for(let i=0;i<60;i++)frame(0);
+assert.equal(claps,1,'one clap at rest after real bounces');
+assert.ok(hands>5,'both real rigs reach together');assert.ok(minHandgap<.085,'wrist contact within 8.5cm');
+console.log('PASS actual Svamptrippen bounces',hits,'claps',claps,'pose frames',hands,'wrist gap min/max',minHandgap.toFixed(3),maxHandgap.toFixed(3));
+for(const lead of ['alma','luna'])for(const side of [-1,1]){
+ SY.nolla();const follower=lead==='alma'?'luna':'alma',baseX=324,baseY=bana.mark(baseX);let full=0,peakGap=0,closest=Infinity;
+ const control={x:baseX,y:baseY,vx:0,mark:true,dir:-side,vem:lead,dod:0,kedja:0,topp:0};
+ const following={x:baseX+side*.8,y:baseY,vx:0,mark:true}; const cc={...c,S:control,folj:following,foljare:follower,inp:0,golv:()=>baseY};
+ function pose(dt){
+  SY.steg(dt,time+=dt,cc);let wrists=[];
+  for(const q of [lead,follower]){const f=FL[q],v=q===lead?control:following;f.pos.set(v.x,v.y,q===lead?.12:-.55);const st={mark:true,vx:0,vy:0,dir:control.dir,max:KAN[q].max,skala:1.2,...SY.av[q]};SY.femmaBild(q,control,st,cc.golv);f.uppdatera(dt,st);if(st.hand?.highfive&&st.hand.k>.98)wrists.push(new T.Vector3().setFromMatrixPosition(f.bones[f.B['hand'+st.hand.sida]].matrixWorld));}
+  if(wrists.length===2){const gap=wrists[0].distanceTo(wrists[1]);full++;closest=Math.min(closest,gap);peakGap=Math.max(peakGap,gap);}
+ }
+ for(let i=0;i<15;i++)pose(dt);control.mark=false;for(let i=0;i<3;i++)SY.femmaStuds();control.mark=true;SY.femmaLand();
+ for(let i=0;i<65;i++)pose(dt);assert.ok(full>10&&closest<.075,`${lead} side ${side}: gap ${closest}`);console.log('PASS palm gesture',lead,side,'wrist gap',closest.toFixed(3),peakGap.toFixed(3));
+}
+
+// Actual air swap: both models and the original cast physics, while steering.
+for(const lead of ['alma','luna']){
+ SY.nolla();const before=claps;hands=0;minHandgap=Infinity;maxHandgap=0;
+ S.x=324;S.y=bana.mark(S.x)+5;S.vx=6;S.vy=3;S.dir=1;S.mark=false;S.vem=lead;S.kast();
+ const launch=[S.x,S.y,S.vx,S.vy,S.kastad];assert.equal(SY.femmaByte(),false);for(let j=0;j<3;j++)SY.femmaStuds();assert.equal(SY.femmaByte(),true);assert.deepEqual([S.x,S.y,S.vx,S.vy,S.kastad],launch);
+ for(let i=0;i<36;i++)frame(1);
+ assert.equal(claps,before+1,'air switch claps once');assert.ok(hands>5 && minHandgap<.085,`air wrist gap ${minHandgap}`);
+ console.log('PASS actual air switch',lead,'wrist gap min/max',minHandgap.toFixed(3),maxHandgap.toFixed(3));
+}
