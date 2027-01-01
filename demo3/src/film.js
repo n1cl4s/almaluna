@@ -138,10 +138,37 @@ export function film(R, scen, cam, SOL, ljus, tjejer, niva, syns = () => true, m
       fb *= 1. - smoothstep(.65, 1.25, abs(z + uG[1].z));
       return mix(varld, vec3(.90), max(fa, fb));
     }`}
-    void main(){ uq = u; float rb = 0., rus = uRus.x + uRus.y + uRus.z; if (rus > .004) uq = bolja(u, rb); if (uFk.x > .002) uq = fokus(uq); float djupZ = rz(uq); vec3 c = uSkala > .97 ? mjuk(texture2D(tC, uq).rgb) : skarp(uq, djupZ); if (rus > .004) c = rusfarg(c, uq, rb);
+    // MSAA resolves colour but a resolved depth texture still has a hard boundary.
+    // Only the projected silhouette of a visible sister gets extra edge treatment;
+    // preserve fine clothing, facial details, and all background texture.
+    float systerKant(vec2 q){
+      vec4 r=iP*vec4(q*2.-1.,.5,1.); vec2 ray=r.xy/-r.z;
+      float iBild=0.; for(int i=0;i<2;i++){
+        if(uG[i].z>-.51)continue;
+        vec2 d=abs(ray*(-uG[i].z)-uG[i].xy);
+        iBild=max(iBild,(1.-smoothstep(.85,1.15,d.x))*(1.-smoothstep(1.05,1.48,d.y)));
+      }
+      if(iBild<.005)return 0.;
+      float a=rz(q-vec2(px.x,0.)), b=rz(q+vec2(px.x,0.));
+      float c=rz(q-vec2(0.,px.y)), d=rz(q+vec2(0.,px.y)), z=rz(q);
+      float lo=min(z,min(min(a,b),min(c,d))), hi=max(z,max(max(a,b),max(c,d)));
+      // Do not blur a distant object simply because it is behind the sisters.
+      float nara=0.; for(int i=0;i<2;i++){
+        if(uG[i].z>-.51)continue;
+        nara=max(nara,1.-smoothstep(.65,1.35,abs(lo+uG[i].z)));
+      }
+      return iBild*nara*smoothstep(.22,.85,hi-lo);
+    }
+    void main(){ uq = u; float rb = 0., rus = uRus.x + uRus.y + uRus.z; if (rus > .004) uq = bolja(u, rb); if (uFk.x > .002) uq = fokus(uq); float djupZ = rz(uq); float kant=systerKant(uq); vec3 raw=texture2D(tC, uq).rgb; vec3 c = uSkala > .97 ? mjuk(raw) : skarp(uq, djupZ); if(uSkala<=.97 && kant>.01) c=mix(c,mjuk(raw),kant*.85); if (rus > .004) c = rusfarg(c, uq, rb);
       c += texture2D(tG, uFk.x > .002 ? uq : u).rgb * uGlod * (1. + .35 * uRus.z);
       float l = dot(c, vec3(.2126, .7152, .0722)); float gx = max(0., c.g - max(c.r, c.b)); c.g -= gx * uGron; c.r += gx * uGron * .8; c *= mix(uSkug, uLjus, smoothstep(.02, .42, l)); c *= uExp;
-      gl_FragColor = vec4(c, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n vec3 o = clamp(gl_FragColor.rgb, 0., 1.); o = mix(o, o * o * (3. - 2. * o), uKurva); vec2 e = u - .5; o *= mix(vec3(1.), uVinF, uVin * smoothstep(.16, .62, dot(e, e) * 1.35)); gl_FragColor.rgb = o * nedtoning(uq, djupZ, o); }`, { uG: { value: GG }, uManN:MN, uManL:{value:ML}, uManF:{value:MF}, tG: { value: upp[0].texture }, uSkala: { value: 1 }, ...RUS, ...FOKUS });
+      gl_FragColor = vec4(c, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n vec3 o = clamp(gl_FragColor.rgb, 0., 1.); o = mix(o, o * o * (3. - 2. * o), uKurva); vec2 e = u - .5; o *= mix(vec3(1.), uVinF, uVin * smoothstep(.16, .62, dot(e, e) * 1.35)); vec3 ton=nedtoning(uq,djupZ,o);
+      if(kant>.01){ // blend the depth-driven colour grade across a one-texel edge
+        vec2 dx=vec2(px.x*.7,0.),dy=vec2(0.,px.y*.7);
+        vec3 granne=(nedtoning(uq-dx,rz(uq-dx),o)+nedtoning(uq+dx,rz(uq+dx),o)+nedtoning(uq-dy,rz(uq-dy),o)+nedtoning(uq+dy,rz(uq+dy),o))*.25;
+        ton=mix(ton,granne,kant*.28);
+      }
+      gl_FragColor.rgb=o*ton; }`, { uG: { value: GG }, uManN:MN, uManL:{value:ML}, uManF:{value:MF}, tG: { value: upp[0].texture }, uSkala: { value: 1 }, ...RUS, ...FOKUS });
   // Ljussvansen (src/aura.js): flickornas sken ritas litet, och lagret minns det i ett par tiondelar. Kameran följer dem, så det gamla flyttas först lika mycket som kameran har rört sig
   const SV = K.figur ? [rt(), rt(), rt()] : null, mMin = SV && mat('uniform sampler2D tN; uniform vec4 fl; uniform float kvar; void main(){ vec2 q = u * fl.xy + fl.zw; vec3 g = vec3(0.); if (all(greaterThan(q, vec2(0.))) && all(lessThan(q, vec2(1.)))) { g = texture2D(tC, q).rgb * .6; for (int i = 0; i < 4; i++) { vec2 o = (vec2(i & 1, i >> 1) * 2. - 1.) * px * 1.4; g += texture2D(tC, q + o).rgb * .1; } } gl_FragColor = vec4(max(texture2D(tN, u).rgb, g * kvar), 1.); }', { tN: { value: null }, fl: { value: new T.Vector4(1, 1, 0, 0) }, kvar: { value: 0 } }),
     mLagg = SV && Object.assign(mat(`${DJUP} uniform sampler2D tN; void main(){ vec3 c = max(texture2D(tC, u).rgb - texture2D(tN, u).rgb * .85, vec3(0.)); /* bara det som släpar, inte det som redan ligger runt dem */ gl_FragColor = vec4(c * vec3(.14, .27, .30) * smoothstep(fok + .75, fok + 1.15, zz(u)), 1.); }`, { tN: { value: null } }), { transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor }), VP = new T.Matrix4(), VP0 = new T.Matrix4(), a1 = new T.Vector3(), a2 = new T.Vector3(), b1 = new T.Vector3(), b2 = new T.Vector3(); let svPa = false;

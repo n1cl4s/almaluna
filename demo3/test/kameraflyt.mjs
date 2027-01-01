@@ -25,7 +25,7 @@ console.log('PASS pair-centering and running lookahead');
 const {framingScale,cameraDistance}=await import('../src/kameraflyt.js');
 assert.equal(framingScale(calm),.85);
 assert.ok(Math.abs(cameraDistance(11.6,{scale:.85,close:0})-9.86)<1e-8);
-assert.ok(Math.abs(cameraDistance(11.6-NARBILD,{scale:.85,close:1})-5.7975)<1e-8);
+assert.ok(Math.abs(cameraDistance(11.6-NARBILD,{scale:.85,close:1})-((11.6-NARBILD)*.85-.45))<1e-8);
 for(const q of [{scripted:true},{vista:true},{danger:true},{combo:true},{blocked:true},{ground:false,vertical:18},{ground:false,jumpHeight:7},{gap:6}]){
  assert.equal(framingScale({...calm,...q}),1,'wide safety view preserved');
 }
