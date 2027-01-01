@@ -9,8 +9,44 @@ const FLOD = [51, 94], KAR = [113, 177], KAR2 = [184, 224], HUS = [104, 244], TO
 const yta = x => { const u = clamp((x - VAG[0]) / (VAG[1] - VAG[0])); return mix(mix(mix(8.1, 7.7, ss(224, 240, x)), 4.5, ss(243, 259, x)), 0, .62 * clamp((x - 258) / 114) + .38 * ss(366, 390, x)) + .62 * sin((x - 259) * .20) * ss(259, 270, x) * (1 - ss(362, 380, x)) * (1 - .35 * u) + .06; };
 const VW = 'varying vec3 w; varying vec2 u; void main(){ u = uv; w = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }', UT = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 // färger: mörk, ljus och vit choklad. HA är mellanbrun och MI kola
-const MO = '#321a12', LJ = '#79472e', VI = '#f2dcbc', HA = '#573222', MI = '#c39161', GU = '#ffc02a';
-const PAL = 'const vec3 MO = vec3(.046, .016, .010), LJ = vec3(.205, .085, .042), VI = vec3(.89, .73, .52), HA = vec3(.125, .043, .020), MI = vec3(.55, .28, .12), GU = vec3(1., .52, .05); vec3 rinn(vec2 p, float t){ float n = fbm(p * .65 + vec2(0., t)), m = fbm(p * vec2(1.15, .55) + n * 1.1 + 3.); vec3 c = mix(vec3(.038, .012, .006), vec3(.145, .047, .020), smoothstep(.18, .82, m)); c = mix(c, vec3(.205, .075, .029), smoothstep(.46, .62, m) * (1. - smoothstep(.70, .85, m)) * .75); c += vec3(.31, .135, .068) * smoothstep(.40, .52, n) * (1. - smoothstep(.54, .68, n)) * .10; return c; } vec3 mjolk(vec2 p, float t){ vec3 c = rinn(p, t); return mix(c, vec3(.17, .062, .026), .48); } vec3 bada(vec2 p, float t){ return rinn(p * 1.08, t); }';  const rgbT = q => `rgb(${[90, 52, 31].map(v => Math.round(v * (.91 + .18 * q))).join()})`;
+const MO = '#40251d', LJ = '#8d5c46', VI = '#f2dcbc', HA = '#573222', MI = '#c39161', GU = '#ffc02a';
+// Warm cocoa (linear RGB). The soft highlights belong to the liquid, not to the walking surface.
+const PAL = `const vec3 MO = vec3(.046,.016,.010), LJ = vec3(.205,.085,.042), VI = vec3(.89,.73,.52), HA = vec3(.125,.043,.020), MI = vec3(.55,.28,.12), GU = vec3(1.,.52,.05);
+const vec3 KAKAO = vec3(.215,.096,.061), SKUGGA = vec3(.102,.039,.025), LYSTER = vec3(.91,.59,.39);
+vec3 rinn(vec2 p,float t){
+  float n = sin(p.x*3.1 + .26*sin(p.y*1.35+t*.8));
+  float m = sin(p.y*3.2+t*2.15 + .85*sin(p.x*1.4));
+  float ridge = .5+.5*n;
+  vec3 c = mix(SKUGGA,KAKAO,.38+.62*ridge);
+  float glans = pow(max(0.,sin(p.x*3.1+.48+.26*sin(p.y*1.35+t*.8))),8.);
+  return c + LYSTER*glans*(.055+.065*(.5+.5*m));
+}
+vec3 mjolk(vec2 p,float t){return rinn(p,t)*1.13;}
+vec3 bada(vec2 p,float t){return rinn(p*1.08,t);}
+vec3 chokYta(vec2 p,float t){
+  // Wide, slow ripples with smaller cross-ripples; reflected light follows the moving slopes.
+  float a=p.x*1.24+p.y*.41-t*.78+.35*sin(p.y*.82);
+  float b=p.y*2.45-p.x*.17+t*.62+.48*sin(p.x*.62-t*.34);
+  float c=p.x*2.1-p.y*.57-t*.45;
+  float slope=.20*cos(a)+.11*cos(b)+.045*cos(c);
+  float crest=.5+.5*sin(a+.45*sin(b));
+  float glans=pow(max(0.,.5+.5*sin(b+.7*sin(a))),11.);
+  float broad=pow(max(0.,.5+.5*sin(a+.55)),3.);
+  return mix(SKUGGA,KAKAO,.61+.30*crest)+LYSTER*(.07*broad+.20*glans*(.55+.45*cos(a))+.065*abs(slope));
+}
+vec3 chokFall(vec3 p,float t){
+  // Gravity-aligned ridges, with bulges flowing down instead of a sliding noise pattern.
+  float phase=p.x*3.7+.23*sin(p.y*1.8+t*1.25);
+  float bulge=.5+.5*sin(p.y*3.1+t*2.45+1.4*sin(p.x*2.2));
+  float rib=.5+.5*cos(phase);
+  float glans=pow(max(0.,sin(phase+.42)),12.);
+  vec3 normal=normalize(cross(dFdx(p),dFdy(p)));
+  vec3 view=normalize(cameraPosition-p);
+  if(dot(normal,view)<0.) normal=-normal;
+  vec3 halfV=normalize(view+normalize(vec3(-.5,.75,.48)));
+  float sheen=pow(max(0.,dot(normal,halfV)),12.);
+  return mix(SKUGGA,KAKAO,.34+.66*rib)+LYSTER*(glans*(.22+.13*bulge)+.13*sheen);
+}`;  const rgbT = q => `rgb(${[90, 52, 31].map(v => Math.round(v * (.91 + .18 * q))).join()})`;
 export function chokladfabriken(scen) {
   let LY = 0; const U0 = []; // lyfter kulisserna som står på vågens strand
   const v = new Varld(scen, TEMAN.choklad, { seed: 151, minX: -2, maxX: SLUT + 2, har: false, skog: false, ridå: 0, inne: true, moln: false, land: [[-40, 0], [600, 0]] }), b = x => { const B = v.b(x); B.M = LY ? laga(0, LY, 0) : null; return B; }, sm = v.sm, r = slump(91), HAL = [FLOD, KAR, KAR2]; v.strålar = []; v.mark = x => x >= VAG[0] && x < VAG[1] ? yta(x) : HAL.some(([a, c]) => x > a && x < c) ? -4 : 0;
@@ -30,8 +66,8 @@ export function chokladfabriken(scen) {
   // ---- slät, matt mjölkchoklad med mörka kanter: samma kollisionshöjd, utan tjocka konfektlager ----
   const RUTA = 'vec3 ruta(vec2 q, vec3 f){ vec2 i = floor(q), e = abs(fract(q) - .5); float m = max(e.x, e.y); vec3 c = f * (.95 + .10 * h21(i)); c *= mix(1., .51, smoothstep(.46, .495, m)); vec2 s = fract(q) - .5; c *= 1. + .24 * smoothstep(.33, .37, m) * smoothstep(.46, .42, m) * (s.y * -1.6 + s.x * -.8); return c; } ';
   const GLID = [26.4, 46.4], glidzon = x => ss(GLID[0], GLID[0] + 1.3, x) * (1 - ss(GLID[1] - 1.3, GLID[1], x));
-  const gT = shader(`void main(){ vec2 p = w.xz; float n = fbm(p * .45), grain = brus(p * 18.); float kant = smoothstep(1.25, 2.0, abs(p.y + .05)); vec3 c = mix(vec3(.22,.083,.035),vec3(.34,.15,.068),n); c = mix(c,vec3(.087,.028,.012)*(1.+n*.4),kant*.85); float z = abs(p.y+.1+.12*sin(p.x*.8)); float glide = smoothstep(${GLID[0]},${GLID[0]+1.3},p.x)*(1.-smoothstep(${GLID[1]-1.3},${GLID[1]},p.x))*(1.-smoothstep(.85,1.3,z)); float strom = fbm(vec2(p.x*.35,p.y*5.)); c = mix(c,mix(vec3(.16,.049,.017),vec3(.25,.095,.037),strom),glide*.86); c *= .96+.06*grain; gl_FragColor=vec4(c,1.);${UT}}`);
-  const jT = shader('void main(){ float n = fbm(w.xz*.6 + w.y*.6); vec3 c = mix(vec3(.22,.082,.035),vec3(.067,.021,.009),smoothstep(0.,1.05,-w.y)); c *= .92+.16*n; gl_FragColor=vec4(c,1.);' + UT + '}');
+  const gT = shader(`void main(){ vec2 p = w.xz; float n = fbm(p * .45), grain = brus(p * 18.); float kant = smoothstep(1.25, 2.0, abs(p.y + .05)); vec3 c = mix(vec3(.18,.077,.049),vec3(.29,.133,.087),n); c = mix(c,vec3(.074,.029,.019)*(1.+n*.4),kant*.85); float z = abs(p.y+.1+.12*sin(p.x*.8)); float glide = smoothstep(${GLID[0]},${GLID[0]+1.3},p.x)*(1.-smoothstep(${GLID[1]-1.3},${GLID[1]},p.x))*(1.-smoothstep(.85,1.3,z)); float strom = fbm(vec2(p.x*.35,p.y*5.)); c = mix(c,mix(vec3(.16,.066,.043),vec3(.25,.117,.075),strom),glide*.86); c *= .96+.06*grain; gl_FragColor=vec4(c,1.);${UT}}`);
+  const jT = shader('void main(){ float n = fbm(w.xz*.6 + w.y*.6); vec3 c = mix(vec3(.19,.084,.056),vec3(.067,.025,.016),smoothstep(0.,1.05,-w.y)); c *= .92+.16*n; gl_FragColor=vec4(c,1.);' + UT + '}');
   const golvM = shader('void main(){ float n = fbm(w.xz*.42); float seam = smoothstep(.475,.499,abs(fract(w.x/4.0)-.5)); vec3 c = mix(vec3(.125,.043,.018),vec3(.24,.092,.04),n); c *= (1.-.15*seam)*mix(.55,1.,smoothstep(-8.,-2.,w.z)); gl_FragColor=vec4(c,1.);' + UT + '}');
   const mark = (a, c, m = gT, dj = 26) => { const g = nat(new T.PlaneGeometry(c - a, dj).rotateX(-PI / 2), m, scen, false);
     g.name = 'choklad-mark'; g.position.set((a + c) / 2, 0, 2 - dj / 2);
@@ -44,16 +80,45 @@ export function chokladfabriken(scen) {
   };
   mark(-30, FLOD[0]); mark(FLOD[1], HUS[0]); mark(HUS[0], KAR[0], golvM, 10); mark(KAR[1], KAR2[0], golvM, 10); mark(VAG[1], SLUT + 50);
   // den smälta chokladen i floden och i fabrikens kar
-  const flodT = shader('void main(){ vec3 c = bada(vec2(w.z * .42, w.x * .20), -uT * .26); c = mix(c, vec3(.115, .039, .017), (1. - smoothstep(-20., -10., w.z)) * .22); gl_FragColor = vec4(c * .95, 1.);' + UT + '}'), flodF = shader('void main(){ vec3 c = bada(vec2(w.x * .35, w.y * .30), uT * .35) * mix(1.1, .45, smoothstep(-1.2, -4., w.y)); c += vec3(.29, .11, .047) * (1. - smoothstep(.0, .14, abs(w.y + 1.08 + .05 * sin(w.x * 2. + uT * 2.)))) * .20; gl_FragColor = vec4(c * .95, 1.);' + UT + '}');
-  for (const [i, [a, c]] of HAL.entries()) { const dj = i ? 9 : 22, y = -1; nat(new T.PlaneGeometry(c - a, dj).rotateX(-PI / 2), flodT, scen, false).position.set((a + c) / 2, y, 2 - dj / 2); nat(new T.PlaneGeometry(c - a, .65), flodF, scen, false).position.set((a + c) / 2, y - .325, 1.95); }
+  const flodT = shader('void main(){ vec3 c=chokYta(w.xz,uT); gl_FragColor=vec4(c,1.);'+UT+'}'), flodF = shader('void main(){vec3 c=chokYta(vec2(w.x,w.y*2.),uT)*mix(.65,1.,smoothstep(-1.65,-1.,w.y)); gl_FragColor=vec4(c,1.);'+UT+'}');
+  // Continuous bed below the short shore. Only decorative; never part of collision or recovery.
+  const bed=nat(new T.PlaneGeometry(SLUT+80,7.5).rotateX(-PI/2),flodT,scen,false);
+  bed.name='choklad-flodbotten'; bed.position.set((SLUT+20)/2,-1.035,5.6);
+  for (const [i, [a, c]] of HAL.entries()) { const dj = i ? 9 : 22, y = -1;
+    const pool=nat(new T.PlaneGeometry(c - a, dj).rotateX(-PI / 2), flodT, scen, false);
+    pool.name='choklad-flodyta'; pool.position.set((a + c) / 2, y, 2 - dj / 2);
+    nat(new T.PlaneGeometry(c - a, .65), flodF, scen, false).position.set((a + c) / 2, y - .325, 1.95);
+  }
+  // Real curved sheet, continuous across the width, with rounded crest, taper and spreading foot.
+  const FALLM = shader('void main(){vec3 c=chokFall(w,uT); gl_FragColor=vec4(c,1.);'+UT+'}',{side:T.DoubleSide,
+    vertexShader: `varying vec3 w; varying vec2 u; uniform float uT;
+      void main(){u=uv; vec3 p=position; p.z+=.065*sin(p.x*3.7+p.y*2.3+uT*2.1)*sin(u.y*3.14159);
+      w=(modelMatrix*vec4(p,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`});
+  const chokladfall=(x,z,W,H,y0)=>{
+    const nx=Math.ceil(W*8), ny=36, P=[], Q=[], I=[];
+    for(let j=0;j<=ny;j++){
+      const v=j/ny, foot=1-ss(0,.15,v), crest=ss(.84,1,v);
+      for(let i=0;i<=nx;i++){
+        const s=i/nx, dx=(s-.5)*W, ribs=.13*cos((x+dx)*3.7+.35*sin(v*5.2))+.07*cos((x+dx)*6.4+.8*sin(v*7.));
+        P.push(dx*(1+.10*foot),v*H+ribs*.13*foot,ribs+.9*foot-.70*crest);
+        Q.push(s,v);
+        if(i<nx&&j<ny){const k=j*(nx+1)+i; I.push(k,k+1,k+nx+1,k+1,k+nx+2,k+nx+1);}
+      }
+    }
+    const geo=new T.BufferGeometry(); geo.setAttribute('position',new T.Float32BufferAttribute(P,3)); geo.setAttribute('uv',new T.Float32BufferAttribute(Q,2)); geo.setIndex(I); geo.computeVertexNormals();
+    const o=nat(geo,FALLM,scen,false); o.name='choklad-rinnande-fall'; o.position.set(x,y0,z);
+    // Expand bounds for the shader deformation so no edge disappears at the camera.
+    geo.computeBoundingSphere(); geo.boundingSphere.radius+=.1;
+    return o;
+  };
 
   // ---- chokladfallet som matar floden ----
-  { const x = 74, z = -12.5, B = b(x); for (const [dx, h, s, f] of [[-8.6, 9.5, 3.6, MO], [8.6, 10.5, 3.8, MO], [-12.6, 5.2, 3.0, LJ], [12.8, 6.0, 3.1, LJ], [0, 12.6, 4.6, LJ]]) B.lagg(new T.CylinderGeometry(s * .80, s * 1.1, h, 9), f, 0, laga(x + dx, h / 2 - 1.4, z - (dx ? 1.2 : 5.4))).lagg(new T.CylinderGeometry(s * .92, s * .88, .8, 18), '#a96f46', 0, laga(x + dx, h - 1.4, z - (dx ? 1.2 : 5.4))); for (const [dx, h, s] of [[-8.6, 9.5, 3.6], [8.6, 10.5, 3.8]]) for (let i = 0; i < 9; i++) { const a = i / 8 * PI, L = .7 + 1.1 * abs(sin(i * 2.3)); B.lagg(new T.CapsuleGeometry(.36, L, 4, 10), '#a96f46', 0, laga(x + dx + cos(a) * s * .86, h - 1.8 - L / 2, z - 1.2 + sin(a) * s * .86)); }
-    nat(new T.PlaneGeometry(11.4, 12.4, 1, 1), shader('void main(){ float k = abs(u.x - .5) * 2.; vec3 c = bada(vec2(w.x * .62, w.y * .15), uT * .62) * (1.25 - .45 * k); gl_FragColor = vec4(c, 1.);' + UT + '}'), scen, false).position.set(x, 4.8, z); }
+  { const x = 74, z = -12.5, B = b(x); for (const [dx, h, s, f] of [[-8.6, 9.5, 3.6, MO], [8.6, 10.5, 3.8, MO], [-12.6, 5.2, 3.0, LJ], [12.8, 6.0, 3.1, LJ], [0, 12.6, 4.6, LJ]]) B.lagg(new T.CylinderGeometry(s * .80, s * 1.1, h, 9), f, 0, laga(x + dx, h / 2 - 1.4, z - (dx ? 1.2 : 5.4))).lagg(new T.CylinderGeometry(s * .92, s * .88, .8, 18), '#a77459', 0, laga(x + dx, h - 1.4, z - (dx ? 1.2 : 5.4))); for (const [dx, h, s] of [[-8.6, 9.5, 3.6], [8.6, 10.5, 3.8]]) for (let i = 0; i < 9; i++) { const a = i / 8 * PI, L = .7 + 1.1 * abs(sin(i * 2.3)); B.lagg(new T.CapsuleGeometry(.36, L, 4, 10), '#a77459', 0, laga(x + dx + cos(a) * s * .86, h - 1.8 - L / 2, z - 1.2 + sin(a) * s * .86)); }
+    chokladfall(x,z,11.4,12.4,-1.35); }
   const SKUM = []; for (let i = 0; i < 14; i++) { const o = nat(new T.SphereGeometry(1, 16, 10), CHOKv(LJ), scen, false); o.position.set(68.6 + i * .83, -.9, -11.6 + .5 * sin(i * 2.1)); SKUM.push([o, .55 + .35 * abs(sin(i * 1.7)), i]); }
   // fler fall längs vägen: [x, z, bredd, höjd, sort] där 0 är choklad, 1 mjölk och 2 båda
-  const fall = (x, z, W, H, k) => { const B = b(x), s = H / 9; for (const [dx, h, q, f] of [[-W * .5 - 1.6, H + .5, 2.1, MO], [W * .5 + 1.6, H - .4, 2.0, MO], [-W * .5 - 3.9, H * .58, 1.8, LJ], [W * .5 + 3.8, H * .50, 1.7, LJ], [0, H + .2, W * .56, LJ]]) { const zz = z - (dx ? .7 : W * .58); B.lagg(new T.CylinderGeometry(q * .82, q * 1.1, h, 14), f, 0, laga(x + dx, h / 2 - .2, zz)).lagg(new T.CylinderGeometry(q * .94, q * .90, .6, 18), '#a96f46', 0, laga(x + dx, h - .2, zz)); if (dx) for (let i = 0; i < 6; i++) { const a = i / 5 * PI, L = (.5 + .9 * abs(sin(i * 2.3 + dx))) * s; B.lagg(new T.CapsuleGeometry(.24, L, 4, 9), '#a96f46', 0, laga(x + dx + cos(a) * q * .87, h - .45 - L / 2, zz + sin(a) * q * .87)); } }
-    nat(new T.PlaneGeometry(W, H), shader(`void main(){ float e = abs(u.x - .5) * 2.; vec3 c = ${['rinn', 'mjolk', 'bada'][k]}(vec2(w.x * .8, w.y * .18), uT * .70) * (1.2 - .42 * e); gl_FragColor = vec4(c, 1.);${UT}}`), scen, false).position.set(x, H / 2 + LY, z); nat(new T.CircleGeometry(W * .72, 40).rotateX(-PI / 2).scale(1, 1, .5), shader(`void main(){ vec3 c = ${['rinn', 'mjolk', 'bada'][k]}(vec2(w.x * .5, w.z * .5), -uT * .4); gl_FragColor = vec4(c * smoothstep(.52, .46, length(u - .5)) , 1.);${UT}}`), scen, false).position.set(x, .03 + LY, z + .6); for (let i = 0; i < 6; i++) { const o = nat(new T.SphereGeometry(1, 14, 9), CHOKv(LJ), scen, false); o.position.set(x - W * .42 + i * W * .168, .1 + LY, z + .7 + .3 * sin(i * 2.1)); SKUM.push([o, .34 + .24 * abs(sin(i * 1.7)), i + x]); } }; [[74, -17, 7.0, 12.2, 0], [200, -18, 6.4, 11.6, 0], [404, -17, 7.0, 12.0, 0]].forEach(q => fall(...q));
+  const fall = (x, z, W, H, k) => { const B = b(x), s = H / 9; for (const [dx, h, q, f] of [[-W * .5 - 1.6, H + .5, 2.1, MO], [W * .5 + 1.6, H - .4, 2.0, MO], [-W * .5 - 3.9, H * .58, 1.8, LJ], [W * .5 + 3.8, H * .50, 1.7, LJ], [0, H + .2, W * .56, LJ]]) { const zz = z - (dx ? .7 : W * .58); B.lagg(new T.CylinderGeometry(q * .82, q * 1.1, h, 14), f, 0, laga(x + dx, h / 2 - .2, zz)).lagg(new T.CylinderGeometry(q * .94, q * .90, .6, 18), '#a77459', 0, laga(x + dx, h - .2, zz)); if (dx) for (let i = 0; i < 6; i++) { const a = i / 5 * PI, L = (.5 + .9 * abs(sin(i * 2.3 + dx))) * s; B.lagg(new T.CapsuleGeometry(.24, L, 4, 9), '#a77459', 0, laga(x + dx + cos(a) * q * .87, h - .45 - L / 2, zz + sin(a) * q * .87)); } }
+    chokladfall(x,z,W,H,LY-.01); nat(new T.CircleGeometry(W * .72, 40).rotateX(-PI / 2).scale(1, 1, .5), flodT, scen, false).position.set(x, .03 + LY, z + .6); for (let i = 0; i < 6; i++) { const o = nat(new T.SphereGeometry(1, 14, 9), CHOKv(LJ), scen, false); o.position.set(x - W * .42 + i * W * .168, .1 + LY, z + .7 + .3 * sin(i * 2.1)); SKUM.push([o, .34 + .24 * abs(sin(i * 1.7)), i + x]); } }; [[74, -17, 7.0, 12.2, 0], [200, -18, 6.4, 11.6, 0], [404, -17, 7.0, 12.0, 0]].forEach(q => fall(...q));
   // en tunn stråle som rinner rakt ner
   const STR = new Map(), stralM = k => { if (!STR.has(k)) STR.set(k, shader(`void main(){ vec3 c = ${k ? 'mjolk' : 'rinn'}(vec2(u.x * 5., w.y * .35), uT * 1.1) * (.74 + .5 * smoothstep(.0, .5, sin(u.x * 6.2832 + 1.9) * .5 + .5)); gl_FragColor = vec4(c, 1.);${UT}}`)); return STR.get(k); }, strale = (x, z, y0, y1, R, k) => { nat(new T.CylinderGeometry(R * .72, R, y0 - y1, 18, 1, true), stralM(k), scen, false).position.set(x, (y0 + y1) / 2, z); };
   function CHOKv(f) { return new T.MeshStandardMaterial({ color: f, roughness: .5, emissive: f, emissiveIntensity: .12 }); }
@@ -150,7 +215,7 @@ export function chokladfabriken(scen) {
   // ==== vågen ====
   const VB = x => x < HUS[1] ? VZ + .1 : -9.4;
   { const n = 170, P = [], Q = [], I = [], PF = [], QF = [], IF = []; for (let i = 0; i <= n; i++) { const x = mix(VAG[0], VAG[1] + .4, i / n), y = yta(x) - .02, zb = VB(x); P.push(x, y, 2, x, y, zb); Q.push(x, 2, x, zb); PF.push(x, y, 2, x, y - 1.1, 2); QF.push(x, 0, x, 1.1); if (i < n) { const k = i * 2; I.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); IF.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } } const G = (p, q, i) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(q, 2)); g.setIndex(i); g.computeVertexNormals(); return g; };
-    nat(G(P, Q, I), shader('void main(){ vec3 c = bada(vec2(u.y * .42, u.x * .16), -uT * .85); float s = smoothstep(.30, .0, abs(u.y - 1.75 - .10 * sin(u.x * 2. - uT * 6.))); c = mix(c, vec3(.20, .075, .03), s * .45); gl_FragColor = vec4(c, 1.);' + UT + '}', { side: T.DoubleSide }), scen, false).frustumCulled = false; nat(G(PF, QF, IF), shader('void main(){ vec3 c = bada(vec2(u.x * .40, -u.y * .22), uT * .55) * mix(1.08, .42, smoothstep(.15, 1.1, u.y)); c += vec3(.17, .062, .027) * (1. - smoothstep(.0, .16, abs(u.y - .10 - .06 * sin(u.x * 2. - uT * 6.)))) * .42; gl_FragColor = vec4(c, 1.);' + UT + '}', { side: T.DoubleSide }), scen, false).frustumCulled = false;
+    nat(G(P,Q,I),shader('void main(){vec3 c=chokYta(w.xz,uT*1.45); gl_FragColor=vec4(c,1.);'+UT+'}',{side:T.DoubleSide}),scen,false).frustumCulled=false; nat(G(PF, QF, IF), shader('void main(){ vec3 c = chokYta(vec2(u.x,-u.y*2.),uT*1.45)*mix(1.,.55,smoothstep(.15,1.1,u.y)); c += vec3(.17, .062, .027) * (1. - smoothstep(.0, .16, abs(u.y - .10 - .06 * sin(u.x * 2. - uT * 6.)))) * .42; gl_FragColor = vec4(c, 1.);' + UT + '}', { side: T.DoubleSide }), scen, false).frustumCulled = false;
     const m = 76, PB = [], IB = []; for (let i = 0; i <= m; i++) { const x = mix(HUS[1], VAG[1] + 3, i / m); for (let j = 0; j < 5; j++) { const z = -9.0 - j * 4; PB.push(x, max(.02, yta(x)) + (j ? .30 : -.12) + j * .16 + (j ? .16 * sin(x * .5 + j * 2) : 0), z); if (i < m && j < 4) { const k = i * 5 + j; IB.push(k, k + 5, k + 1, k + 1, k + 5, k + 6); } } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(PB, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(PB.length / 3 * 2), 2)); g.setIndex(IB); g.computeVertexNormals(); const o = nat(g, gT, scen, false); o.frustumCulled = false; gT.side = T.DoubleSide; }
   // nötter att hoppa över och broar av våffla att ligga lågt under
   const NOT = [264, 287, 313, 326, 354].map((x, i) => { const g = new T.Group(), B = new Bygg(90 + i), F = new Bygg(95); B.lagg(new T.SphereGeometry(.92, 26, 18).scale(1, .98, .95), '#5a2a14', 0, laga(0, .30, 0)).lagg(new T.SphereGeometry(.94, 26, 10, 0, 6.3, 0, 1.0).scale(1, .98, .95), '#c9803c', 0, laga(0, .31, 0)).lagg(new T.ConeGeometry(.16, .3, 10), '#c9803c', 0, laga(0, 1.32, 0)); nat(B.geo(), CHOK, g); nat(F.geo(), sm, g, false); g.position.set(x, yta(x), 0); scen.add(g); v.rad(x - 1.8, yta(x) + 2.7, x + 1.8, yta(x) + 2.7, 3, .5); return { x, g, i }; });
