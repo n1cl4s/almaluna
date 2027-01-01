@@ -20,9 +20,9 @@ export function godisdalen(scen) {
 
   // ---- himlen och kulisserna: djupblått, sockervaddsmoln, pepparkakshus, polkagriskäppar och gelékullar (godismaterial.js) ----
   { const o = himmel('godis', GODIS_STRAND ? { hojd: [.40, .72], moln: ['#ff9fcf', '#b1a7f2', '#ffd6aa'] } : { hojd: [.44, .60] }); o.position.set(0, 9, -92); scen.add(o); FOLJ.push(o); const F = GODISFARG, val = r => F[floor(r() * F.length)];
-    const K = [kuliss('godis', -58, { seed: 3, H: 16 }, (g, runt, r, W) => { const y = FORM.ang(g, W, 5.2, 1.7, GODIS_STRAND ? '#536fa7' : '#4fb83a', 2, 1); for (let i = 0; i < 22; i++) { const x = (i + r()) * W / 22, f = val(r), s = 1.1 + r() * 1.3; runt(x, 5, k => (i % 3 ? FORM.kulle(k, y(x) - .5, 1.5 * s, 1.9 * s, f, slump(i), .3) : FORM.trad(k, y(x) - .3, 1.2 * s, f))); } FORM.ang(g, W, 2.6, 1.0, GODIS_STRAND ? '#777ec0' : '#54c23c', 3, 2); }),
-      kuliss('godis', -38, { seed: 21, H: 16 }, (g, runt, r, W) => { const y = FORM.ang(g, W, 2.6, .8, GODIS_STRAND ? '#8a79ba' : '#56c43a', 2, 4); const L = []; for (let i = 0; i < 6; i++) L.push([(i + .5) * W / 6 + (r() - .5) * 5, 'h', 1.25 + r() * .5]); for (let i = 0; i < 7; i++) L.push([(i + .1) * W / 7 + (r() - .5) * 4, 'k', 1.5 + r() * .9]); for (let i = 0; i < 24; i++) L.push([(i + r()) * W / 24, i % 4 ? 'g' : 't', .9 + r() * .9]); L.sort((a, b) => 'kthg'.indexOf(a[1]) - 'kthg'.indexOf(b[1])); L.forEach(([x, t, s], i) => { const f = val(r), d = i % 2 ? 1 : -1; runt(x, 8, k => t === 'h' ? FORM.hus(k, y(x) - .4, s, slump(i)) : t === 'k' ? FORM.kapp(k, y(x) - .4, s, d) : t === 't' ? FORM.trad(k, y(x) - .3, 1.3 * s, f) : FORM.kulle(k, y(x) - .6, 1.4 * s, 1.9 * s, f, slump(i), 1)); }); FORM.ang(g, W, 1.5, .5, GODIS_STRAND ? '#68a77e' : '#5cc83a', 3, 1); }),
-      kuliss('godis', -24, { seed: 47, H: 9, W: 72 }, (g, runt, r, W) => { const y = FORM.ang(g, W, 1.5, .35, GODIS_STRAND ? '#c8789d' : '#5cc83a', 2, 2); const L = [...Array(17)].map((_, i) => [(i + r()) * W / 17, .8 + r() * 1.0]); L.forEach(([x, s], i) => { const f = val(r); runt(x, 5, k => i % 5 === 2 ? FORM.klubba(k, y(x) - .4, 1.15 * s, f) : FORM.kulle(k, y(x) - .5, 1.25 * s, 1.8 * s, f, slump(i), 2)); }); })];
+    const K = [kuliss('godis', -58, { seed: 3, H: 16 }, (g, runt, r, W) => { const y = FORM.ang(g, W, 5.2, 1.7, GODIS_STRAND ? '#465d98' : '#4fb83a', 2, 1); for (let i = 0; i < 22; i++) { const x = (i + r()) * W / 22, f = val(r), s = 1.1 + r() * 1.3; runt(x, 5, k => (i % 3 ? FORM.kulle(k, y(x) - .5, 1.5 * s, 1.9 * s, f, slump(i), .3) : FORM.trad(k, y(x) - .3, 1.2 * s, f))); } FORM.ang(g, W, 2.6, 1.0, GODIS_STRAND ? '#696bb2' : '#54c23c', 3, 2); }),
+      kuliss('godis', -38, { seed: 21, H: 16 }, (g, runt, r, W) => { const y = FORM.ang(g, W, 2.6, .8, GODIS_STRAND ? '#7766a6' : '#56c43a', 2, 4); const L = []; for (let i = 0; i < 6; i++) L.push([(i + .5) * W / 6 + (r() - .5) * 5, 'h', 1.25 + r() * .5]); for (let i = 0; i < 7; i++) L.push([(i + .1) * W / 7 + (r() - .5) * 4, 'k', 1.5 + r() * .9]); for (let i = 0; i < 24; i++) L.push([(i + r()) * W / 24, i % 4 ? 'g' : 't', .9 + r() * .9]); L.sort((a, b) => 'kthg'.indexOf(a[1]) - 'kthg'.indexOf(b[1])); L.forEach(([x, t, s], i) => { const f = val(r), d = i % 2 ? 1 : -1; runt(x, 8, k => t === 'h' ? FORM.hus(k, y(x) - .4, s, slump(i)) : t === 'k' ? FORM.kapp(k, y(x) - .4, s, d) : t === 't' ? FORM.trad(k, y(x) - .3, 1.3 * s, f) : FORM.kulle(k, y(x) - .6, 1.4 * s, 1.9 * s, f, slump(i), 1)); }); FORM.ang(g, W, 1.5, .5, GODIS_STRAND ? '#51976d' : '#5cc83a', 3, 1); }),
+      kuliss('godis', -24, { seed: 47, H: 9, W: 72 }, (g, runt, r, W) => { const y = FORM.ang(g, W, 1.5, .35, GODIS_STRAND ? '#b96594' : '#5cc83a', 2, 2); const L = [...Array(17)].map((_, i) => [(i + r()) * W / 17, .8 + r() * 1.0]); L.forEach(([x, s], i) => { const f = val(r); runt(x, 5, k => i % 5 === 2 ? FORM.klubba(k, y(x) - .4, 1.15 * s, f) : FORM.kulle(k, y(x) - .5, 1.25 * s, 1.8 * s, f, slump(i), 2)); }); })];
     for (const o of K) { scen.add(o); FOLJ.push(o); } }
 
   // Strandgrenens tunna, rundade sockerkust. Bara grafik: samma land och LASK.
@@ -82,17 +82,43 @@ export function godisdalen(scen) {
   // gelébjörnen: mjukast av allt. Hela björnen trycks ihop när man landar på huvudet
   const nalle = (x, h, f, o = {}) => { const N = nod(x, h, (J, F, g, H) => { const s = H / 2.62, k = (R, X, Y, Z, S) => J.klot(R * s, f, 0, laga(X * s, Y * s, Z * s - .1, 0, 0, 0, S), 3); k(.92, 0, .98, 0, [1, 1.12, .86]); k(.74, 0, 2.06, .02, [1.06, .78, .92]); k(.27, 0, 1.98, .60, [1.1, .85, .8]); for (const q of [-1, 1]) { k(.27, q * .60, 2.42, -.05, [1, .8, .8]); k(.29, q * .84, 1.30, .40, [.9, 1.2, .9]); k(.40, q * .54, .30, .50, [1, .9, 1.2]); F.klot(.07 * s, '#4a1420', 0, laga(q * .25 * s, 2.2 * s, .60 * s), 2); } F.klot(.085 * s, '#4a1420', 0, laga(0, 2.04 * s, .74 * s, 0, 0, 0, [1.3, .8, .7]), 2); }, { w: 2.2, f, ...o }); N.p.mjuk = 1.35; N.mj = 1; return N; };
   // A: dalen och första läsksjön
-  hallon(16, 1.15); oval(22.9, 1.7, 'ALMA', '#ff7aa8', '#e02058'); melon(29.7, 1.7); jordgubbe(39.6, 1.6); oval(46.4, 2.2, 'LUNA', '#ffd83a', '#ff8a1a'); skumbil(53.3, 1.8); fisk(60.2, 1.0, '#8fd01f', { bas: -1 }); klubba(67, 1.9, 1, { bas: -1 }); fisk(73.9, 1.3, '#ffc21a', { bas: -.6 }); bat(80.7, 1.2, '#ff5a3a', { bas: -1 }); persika(91.4, 1.5);
+  const introGele = hallon(16, 1.15); introGele.p.mjuk = 1.45; introGele.mj = 1; oval(22.9, 1.7, 'ALMA', '#ff7aa8', '#e02058'); melon(29.7, 1.7); jordgubbe(39.6, 1.6); oval(46.4, 2.2, 'LUNA', '#ffd83a', '#ff8a1a'); skumbil(53.3, 1.8); fisk(60.2, 1.0, '#8fd01f', { bas: -1 }); klubba(67, 1.9, 1, { bas: -1 }); fisk(73.9, 1.3, '#ffc21a', { bas: -.6 }); bat(80.7, 1.2, '#ff5a3a', { bas: -1 }); persika(91.4, 1.5);
   // B: gelébjörnarna, över läsksjön där det studsar som allra mest
-  ananas(98.2, 1.9); hallon(105, 1.4, '#ff8420'); karamell(111.8, 2.0, '#3a9af0'); nalle(118.6, 1.5, '#ff4a4a', { bas: -1 }); nalle(125.4, 2.3, '#ffb01f', { bas: -1 }); klubba(132.2, 1.5, 2, { bas: -1 }); nalle(139, 2.6, '#8ac81f', { bas: -1 }); knall(145.8, 1.1, { bas: -1 }); nalle(152.6, 2.4, '#ff5a9a', { bas: -1 }); nalle(159.4, 1.6, '#ff8a2a', { bas: -1 }); banan(166.2, 1.6); remrulle(173, 2.3); hallon(179.6, 1.3);
+  ananas(98.2, 1.9); hallon(105, 1.4, '#ff8420');
+  // Två kraftiga uppsteg följda av ett kort precisionshopp på krönet.
+  karamell(111.8, 2.0, '#3a9af0', { studs: 21, w: 2.25 });
+  nalle(120, 6.4, '#ff4a4a', { bas: 3.8, studs: 22, w: 2.0 });
+  nalle(130, 10.8, '#ffb01f', { bas: 8.2, studs: 10, w: 1.65 });
+  klubba(136, 11.1, 2, { bas: 9.0, studs: 8.4, w: 1.5 });
+  nalle(145.8, 7.8, '#8ac81f', { bas: 5.2, studs: 9.5, w: 1.7 });
+  knall(152.6, 4.3, { bas: 2.5, studs: 10.2, w: 1.8 });
+  nalle(159.4, 1.6, '#ff8a2a', { bas: -1 });
+  banan(166.2, 1.6); remrulle(173, 2.3); hallon(179.6, 1.3);
+  // Sockerpalatsets silhuett, bakom spelplanet: tydliga höjdetapper.
+  for (const [x, y, f] of [[120, 6.4, '#ee4269'], [130, 10.8, '#ffb82e'], [136, 11.1, '#81c628'], [145.8, 7.8, '#e34f9d']]) {
+    const o = nat(new T.CylinderGeometry(.42, .65, y + 1, 20), randig(f, 6));
+    o.position.set(x, (y - 1) / 2, -3.1);
+    const cap = nat(new T.TorusGeometry(1.0, .17, 12, 36).rotateX(PI / 2), randig(f, 5));
+    cap.position.set(x, y - .12, -3.1);
+  }
+  for (const [x, y, f] of [[124, 9.0, '#ff79ba'], [140.5, 12.6, '#ffc24c']]) {
+    const o = nat(new T.TorusGeometry(2.6, .24, 12, 48, PI), randig(f, 8));
+    o.position.set(x, y, -5.2);
+  }
+  // Markpartier kräver att man läser rullande karameller, inte bara håller hopp.
+  const rullande = [[33, 37, .82, 2.2, '#c52865'], [86.4, 90, .72, -2.0, '#d67421'], [167.8, 172, .9, 2.6, '#a02f98'], [180.8, 185, .68, -2.8, '#ea474b']].map(([a,b,r,vx,f]) => {
+    const x = (a+b)/2, o = nat(new T.SphereGeometry(r, 24, 16), virvelM(f, '#fff0d4', 4));
+    o.position.set(x,r,.15); return { a,b,r,vx,x,y:r,z:.15,o,typ:'godiskula',borta:0 };
+  });
+
   // C: över den tredje sjön med knallgodis
-  napp(186, 1.3, '#ff5a30'); ananas(192.9, 1.9); oval(199.7, 2.6, '♥', '#ff8a1a', '#e8203a'); fisk(206.9, 1.4, '#ff6a1f', { bas: -1 }); knall(213.7, 1.0, { bas: -1 }); melon(222.4, 2.0, { bas: .3, fl: 1 }); fisk(229.3, 1.5, '#ff3a5a', { bas: -.6 }); knall(236.1, 1.1, { bas: -1 }); flaska(244.6, 1.6, { bas: -1 });
+  napp(186, 1.3, '#ff5a30'); ananas(192.9, 1.9); oval(199.7, 2.6, '♥', '#ff8a1a', '#e8203a'); fisk(206.9, 1.4, '#ff6a1f', { bas: -1 }); knall(213.7, 1.0, { bas: -1 }); melon(222.4, 3.3, { bas: 1.6, fl: 1, w: 1.55, studs: 13.5 }); fisk(229.3, 2.4, '#ff3a5a', { bas: .3, w: 1.65 }); knall(236.1, 1.1, { bas: -1 }); flaska(244.6, 1.6, { bas: -1 });
   // D: uppför trappan av godis till kanans topp
   jordgubbe(256, 1.5); remrulle(262.9, 2.4); karamell(269.7, 3.5, '#ffb01f', { studs: 12.2 }); oval(276.6, 4.7, 'ALMA', '#8ae83a', '#ff6aa8', { bas: 3.0, studs: 12.2 }); banan(283.4, 6.0, { bas: 4.6, studs: 12.2 }); melon(290.3, 7.3, { bas: 5.6, fl: 1 });
-  studsvag.sort((a, c) => a.x - c.x); studsvag.forEach((n, i) => { const m = studsvag[i + 1]; if (!m || m.x - n.x > 12) return; const F = flykt(n.x, n.y, { x: m.x, y: m.y, typ: 'studs' }, [.3, .5, .7], SPANST), k = [3, 13, 23, 33].indexOf(i); if (k >= 0) { v.bokstav('LUNA'[k], F[1][0], F[1][1] + .9); F.splice(1, 1); } for (const [a, c] of F) v.stjarnor.push([a, c + .85]); }); v.ord = 'LUNA'; v.rad(5, 1.1, 12, 1.1, 5); v.äpple(73.9, 5.2); v.äpple(145.8, 6.4); v.äpple(217.8, 7.2);
+  studsvag.sort((a, c) => a.x - c.x); studsvag.forEach((n, i) => { const m = studsvag[i + 1]; if (!m || m.x - n.x > 12) return; const F = flykt(n.x, n.y, { x: m.x, y: m.y, typ: 'studs' }, [.3, .5, .7], SPANST), k = [3, 13, 23, 33].indexOf(i); if (k >= 0) { v.bokstav('LUNA'[k], F[1][0], F[1][1] + .9); F.splice(1, 1); } for (const [a, c] of F) v.stjarnor.push([a, c + .85]); }); v.ord = 'LUNA'; v.rad(5, 1.1, 12, 1.1, 5); v.äpple(73.9, 5.2); v.äpple(145.8, 10.1); v.äpple(217.8, 7.2);
   // överraskningen i trappan: två av bitarna stiger och sjunker med musiken, så där måste man titta och inte bara minnas. Ett varv är fyra taktslag
-  let pos = 0; const lyft = (n, i) => .75 * cos((n + i * 2) * PI / 2), HISS = [276.6, 283.4].map((x, i) => { const n = NOD.find(q => q.x === x), s = studsvag.find(q => q.x === x); s.sikt = T => [x, n.y + lyft(pos + T / S, i)]; return { n, i, bas: n.g.position.y }; });
-  const SPRUT = LASK.map(([a, c]) => v.platta({ x0: a - .1, x1: c + .1, y: -.9, typ: 'studs', studs: 13.8 }));
+  let pos = 0; const lyft = (n, i) => .75 * cos((n + i * 2) * PI / 2), HISS = [222.4, 229.3, 276.6, 283.4].map((x, i) => { const n = NOD.find(q => q.x === x), s = studsvag.find(q => q.x === x); s.sikt = T => [x, n.y + lyft(pos + T / S, i)]; return { n, i, bas: n.g.position.y }; });
+  const SPRUT = LASK.map(([a, c]) => Object.assign(v.platta({ x0: a - .1, x1: c + .1, y: -.9, typ: 'studs', studs: 13.8 }), { godisNat: true }));
 
   // ---- toppen och polkagriskanan ----
   { const [x, y] = TOPP, w = KANA[0] - x + 3.2, X = x + w / 2 - 2.6; v.platta({ x0: X - w / 2, x1: KANA[0] + .1, y, typ: 'sten' }); const B = b(x); B.lada(w, 1.0, 3.6, '#ffc2d2', 0, laga(X, y - .5, -.2), .3).lada(w + .1, .26, 3.7, '#fff6ee', 0, laga(X, y - .10, -.2), .12); for (let i = 0; i < 9; i++) B.klot(.30, '#fff6ee', 0, laga(X - w / 2 + .5 + i * (w - 1) / 8, y - .30, 1.60, 0, 0, 0, [1, 1.3 + .4 * sin(i * 2.1), .5]), 2); for (const q of [-2.8, 2.8]) for (const z of [-1.4, .9]) { const o = nat(new T.CylinderGeometry(.34, .34, y - .8, 18, 1), randig('#ff5a96', 2.0)); o.position.set(X + q, (y - .8) / 2, z); } }
@@ -106,19 +132,41 @@ export function godisdalen(scen) {
 
   const HOPP = []; LASK.forEach(([a, c], k) => { for (let i = 0; i < (k ? 5 : 4); i++) { const B = new Bygg(900 + k * 9 + i), F = new Bygg(950); const f = ['#ffc21a', '#ff6a1f', '#8fd01f', '#ff4a72', '#ffe04a'][i]; fiskB(B, laga(0, 0, 0), f); F.klot(.09, '#2a1430', 0, laga(.98, .14, .33), 1); const g = new T.Group(); nat(B.geo(), GEL, g); nat(F.geo(), sm, g, false); scen.add(g); HOPP.push({ g, x: a + 3 + i * (c - a - 7) / (k ? 4 : 3), z: -3.4 - (i % 3) * 1.5, f: i * 1.3 + k, T: 2.6 + (i % 3) * .5, i: 0 }); } });
   kontakt(scen, [...NOD.filter(n => n.p.y0 > .5 && n.g.position.y === 0 && v.mark(n.x) === 0).map(n => [n.x, 0, -.1, 1.45, .95]), ...BJ.map(g => [g.position.x, 0, g.position.z, 1.35 * g.scale.x, .9 * g.scale.x]), ...SNURR.map(([o]) => [o.position.x, 0, o.position.z, .7 * o.scale.x, .35])]);
-  v.port(404, 0, '#ff5a8a', '#ffe27a'); const U = v.slut(); U.mark = v.mark; U.hot = [];
+  // Fas 2: chokladytan borttagen. Den frivilliga tuggummikatapulten är kvar.
+  const KATAPULT = 390;
+  let tuggummi = null;
+  {
+    // En ny valfri, upphöjd tuggummiplatta: gå under eller hoppa upp.
+    // Den ingår INTE i studsvag, så musikens befintliga rutt är oförändrad.
+    const g = new T.Group(); g.position.set(KATAPULT, .35, -.1); scen.add(g);
+    const Q = new Bygg(1531);
+    Q.lada(2.45, .38, 1.45, '#e94c92', 4, laga(0, .51, 0), .18)
+      .lada(2.36, .12, 1.36, '#ffb8df', 4, laga(0, .73, 0), .055);
+    for (const d of [-1, 1]) for (const i of [-1, 1])
+      Q.lada(.40, .045, .12, '#fff3aa', 4, laga(d * .53, .81, i * .12, 0, d * i * .58, 0), .02);
+    nat(Q.geo(), GEL, g);
+    const p = v.platta({ x0: KATAPULT - 1.2, x1: KATAPULT + 1.2, y: 1.15, typ: 'studs', studs: 11.6, mjuk: 1.55, godisKast: 9.0 });
+    tuggummi = { p, g };
+  }
+  v.port(404, 0, '#ff5a8a', '#ffe27a'); const U = v.slut(); U.mark = v.mark; U.hot = rullande;
   let hej = 0; const DM = new T.Color(HIMMEL.godis.dis), S1 = new T.Color(HIMMEL.godis.sol), F1 = new T.Color(GODIS_STRAND ? "#c1c6ff" : FYLL);
   // tiden till de kommande taktslagen, så att en perfekt studs kan landa på ett av dem. Missar man takten studsar man som vanligt
   U.takt = () => { const u = pos - floor(pos); return [(1 - u) * S - .045, S]; }; const logg = U.logg = []; U.hiss = HISS;
   return Object.assign(U, { rytm: true, rus: true, spanst: SPANST, nu: () => pos, hogt: true, fron: false, golvF: GODIS_STRAND ? '#e5b29f' : '#7ad89a', studsvag, minK: 3.5, maxK: SLUT - 4, slut: 404, maxX: SLUT, lugn: () => false, oro: () => 0, sjunger() {}, inne: () => true,
-    ljus: () => ({ sol: HIMMEL.godis.styrka, fyll: GODIS_STRAND ? .82 : .62, env: GODIS_STRAND ? .72 : .60, solF: S1, fyllF: F1, dimma: DM }),
+    ljus: () => ({ sol: HIMMEL.godis.styrka, fyll: GODIS_STRAND ? .70 : .62, env: GODIS_STRAND ? .66 : .60, solF: S1, fyllF: F1, dimma: DM }),
     vy: x => { const k = ss(KANA[0] - 4, KANA[0] + 4, x) * (1 - ss(KANA[1] - 6, KANA[1], x)); return { d: 1.1 - .3 * k, upp: -.35 - .1 * k }; },
-    ater() { hej = 0; },
+    ater() { hej = 0; if (tuggummi) { Object.assign(tuggummi.p, { dip: 0, dv: 0, slag: 0 }); tuggummi.g.scale.set(1, 1, 1); } },
     tillbaka(P) { Object.assign(P, { x: clamp(P.trygg, 1, SLUT - 6), y: 0, vx: 0, vy: 0, p: null, mark: true, dod: 0, kedja: 0, topp: 0, sikte: null, sistNod: null }); },
     steg(dt, t, P, q) { const k = q.ljud.takten?.(); if (k && k.bpm === BPM) { const d = k.pos - pos; pos = abs(d) > 1 ? k.pos : pos + d; } else pos += dt / S; const slag = exp(-(pos - floor(pos)) * 3.2), gung = sin(pos * PI); // slag: ett på taktslaget, gung: vänster och höger varannat slag
       for (const { n, i, bas } of HISS) { const y = lyft(pos, i); n.p.vy = n.y + y - n.p.y0; n.p.y0 = n.y + y; n.g.position.y = bas + y; }
       for (const o of FOLJ) o.position.x = q.kx; for (const [o, s] of SNURR) if (abs(o.position.x - q.kx) < 26) o.rotation.z = t * s; BJ.forEach((g, i) => { if (abs(g.position.x - q.kx) < 26) { g.rotation.z = .09 * gung * (i % 2 ? 1 : -1); g.rotation.y = .25 * sin(t * .8 + i); /* björnarna dansar i takt */ } });
-      for (const n of NOD) { if (abs(n.x - q.kx) > 26) continue; const p = n.p, i_ = P.kontakt?.p === p; if ((p.dv > 5.5 || p.slag) && !n.tr) { n.tr = 1; n.bl = 1; q.ljud.studston?.(P.kedja); logg.push([n.x, pos, P.kedja]); q.P.ring(n.x, n.y + .1, n.f, .4, 9); q.P.gnistor(n.x, n.y + .2, p.studs > 14 ? 34 : 9, n.f, p.studs > 14 ? 8 : 4); if (p.studs > 14) { q.ljud.pang(); } } if (p.dv < 1 && !p.slag) n.tr = 0; if (!i_) { /* medan hon trycker ihop godiset är det hon som bestämmer. Sedan dallrar det länge */ p.dv += (-p.dip * (n.mj ? 170 : 230) - p.dv * (n.mj ? 3.6 : 4.6)) * dt; p.dip = clamp(p.dip + p.dv * dt, -.34, .60); } n.bl = max(0, n.bl - dt * 2); const s = p.dip / max(1, n.h) + .035 * slag / max(1, n.h * .7), nast = P.sikte && P.sikte.n.x === n.x ? 1 : 0; n.bk = mjuk(n.bk || 0, nast, 8, dt); n.g.scale.set(1 + s * .85 + .06 * slag * n.bk, 1 - s, 1 + s * .85 + .06 * slag * n.bk); /* nästa godisbit pulserar lite mer */ n.g.rotation.z = (n.fl ? .07 : .02) * gung * (n.i % 2 ? 1 : -1); if (Array.isArray(n.extra)) for (const o of n.extra) o.rotation.z = o.q * (.12 * sin(t * 4 + n.x) + .6 * n.bl); else if (n.extra) n.extra.rotation.z = t * .5 + n.bl; }
+      if (tuggummi) {
+        const { p, g } = tuggummi;
+        if (P.kontakt?.p !== p) { p.dv += (-p.dip * 150 - p.dv * 5.2) * dt; p.dip = clamp(p.dip + p.dv * dt, -.10, .45); }
+        const s = clamp(p.dip / .8, -.12, .55);
+        g.scale.set(1 + .48 * s, 1 - s, 1 + .22 * s);
+      }
+      for (const n of NOD) { if (abs(n.x - q.kx) > 26) continue; const p = n.p, i_ = P.kontakt?.p === p; if ((p.dv > 5.5 || p.slag) && !n.tr) { n.tr = 1; n.bl = 1; q.ljud.studston?.(P.kedja); logg.push([n.x, pos, P.kedja]); q.P.ring(n.x, p.y0 + .1, n.f, .4, 9); q.P.gnistor(n.x, p.y0 + .2, p.studs > 14 ? 34 : 9, n.f, p.studs > 14 ? 8 : 4); if (p.studs > 14) { q.ljud.pang(); } } if (p.dv < 1 && !p.slag) n.tr = 0; if (!i_) { /* medan hon trycker ihop godiset är det hon som bestämmer. Sedan dallrar det länge */ p.dv += (-p.dip * (n.mj ? 170 : 230) - p.dv * (n.mj ? 3.6 : 4.6)) * dt; p.dip = clamp(p.dip + p.dv * dt, -.34, .60); } n.bl = max(0, n.bl - dt * 2); const s = p.dip / max(1, n.h) + .035 * slag / max(1, n.h * .7), nast = P.sikte && P.sikte.n.x === n.x ? 1 : 0; n.bk = mjuk(n.bk || 0, nast, 8, dt); n.g.scale.set(1 + s * .85 + .06 * slag * n.bk, 1 - s, 1 + s * .85 + .06 * slag * n.bk); /* nästa godisbit pulserar lite mer */ n.g.rotation.z = (n.fl ? .07 : .02) * gung * (n.i % 2 ? 1 : -1); if (Array.isArray(n.extra)) for (const o of n.extra) o.rotation.z = o.q * (.12 * sin(t * 4 + n.x) + .6 * n.bl); else if (n.extra) n.extra.rotation.z = t * .5 + n.bl; }
       for (const s of SPRUT) if (s.dv > 3) { s.dv = 0; q.P.gnistor(P.x, -.6, 30, GODIS_STRAND ? '#69d6ef' : '#ffb83a', 8); q.P.gnistor(P.x, -.6, 14, '#ffffff', 6); q.ljud.plask(); } for (const s of SPRUT) s.dip = 0;
       for (const o of HOPP) { if (abs(o.x - q.kx) > 26) { o.g.visible = false; continue; } const u = ((t + o.f) % o.T) / o.T, s = u * o.T / 1.25; o.g.visible = s < 1; if (s < 1) { o.g.position.set(o.x - 1.7 + 3.4 * s, -1.7 + 4.2 * 4 * s * (1 - s) * .8, o.z); o.g.rotation.z = 1.15 - 2.3 * s; o.ner = 0; } else if (!o.ner) { o.ner = 1; q.P.gnistor(o.x + 1.7, -.7, 10, '#ffd06a', 4); } }
       if (!P.styr && q.spelar && P.y < 1.2 && P.vy < 1 && P.x > RADD - 1.2 && P.x < 294) { Object.assign(P, { mark: false, p: null, vy: 29, vx: P.x > 289 ? 5.4 : 7.6, dir: 1, sikte: null, trygg: RADD - 3 }); q.ljud.pang(); q.P.gnistor(P.x, .6, 34, '#ffd23a', 9); q.skak(.4); }

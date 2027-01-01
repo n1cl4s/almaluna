@@ -7,7 +7,7 @@ const { sin, cos, PI, abs, min, max, floor } = Math;
 export const BLABAR = '#34106a', LROD = '#ff3a5a', GUL = '#ffd83a', GODISFARG = ['#e8203a', '#ff6aa8', '#ff8a1a', '#ffd83a', '#8ae83a', '#2ad0c8'];
 /** Per bana: himlens topp och horisont, solens färg och styrka, dis */
 export const HIMMEL = {
-  godis: GODIS_STRAND ? { topp: '#2947b0', hor: '#67bdf2', sol: '#ffead0', styrka: 1.85, dis: '#5594c5', d: .17 } : { topp: '#2a5ad8', hor: '#8ac8ff', sol: '#fff0d8', styrka: 2.6, dis: '#a8d8ff', d: .24 }, choklad: { topp: '#543321', hor: '#886045', sol: '#ffe7ca', styrka: 2.4, dis: '#9d755a', d: 0 }, glassmalt: { topp: '#1f6ae8', hor: '#ffc878', sol: '#fff0b8', styrka: 3.0, dis: '#ffd0a0', d: .23 }, glass: { topp: '#1f4ad0', hor: '#a8d8ff', sol: '#ffffff', styrka: 3.0, dis: '#d0ecff', d: .25 },
+  godis: GODIS_STRAND ? { topp: '#233d9e', hor: '#55a7e0', sol: '#ffead0', styrka: 1.85, dis: '#437fb3', d: .15 } : { topp: '#2a5ad8', hor: '#8ac8ff', sol: '#fff0d8', styrka: 2.6, dis: '#a8d8ff', d: .24 }, choklad: { topp: '#543321', hor: '#886045', sol: '#ffe7ca', styrka: 2.4, dis: '#9d755a', d: 0 }, glassmalt: { topp: '#1f6ae8', hor: '#ffc878', sol: '#fff0b8', styrka: 3.0, dis: '#ffd0a0', d: .23 }, glass: { topp: '#1f4ad0', hor: '#a8d8ff', sol: '#ffffff', styrka: 3.0, dis: '#d0ecff', d: .25 },
   sockervadd: { topp: '#3a70e8', hor: '#ffd0e8', sol: '#fff0e0', styrka: 2.6, dis: '#ffd8ec', d: .29 }, bakverk: { topp: '#2a5ad8', hor: '#9ad0ff', sol: '#ffe8c8', styrka: 2.4, dis: '#ffe0c0', d: .21 },
   orkester: { topp: '#2a1a78', hor: '#ff9a7a', sol: '#ffd0a0', styrka: 2.5, dis: '#d87ab0', d: .24 } };
 export const FYLL = '#9ac0ff'; // skuggorna blir svala mot den varma solen

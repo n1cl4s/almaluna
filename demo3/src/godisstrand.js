@@ -44,10 +44,10 @@ export function godisstrand(scen, land, lakes) {
       float v=.5+.5*sin(q.x*.032+sin(q.x*.017)*.7);
       vec3 side=mix(${lin('#ec7895')},${lin('#edb371')},v);
       side=mix(side,${lin('#b97aba')},smoothstep(4.,15.,-q.y)*.65);
-      side*=.87+.20*n+.14*fine;
+      side*=.78+.26*n+.15*fine;
       float way=abs(q.y+.05+.07*sin(q.x*.43));
       vec3 path=mix(${lin('#edbc99')},${lin('#ffdbb0')}, n);
-      path*=.92+.10*fine;
+      path*=.86+.15*fine;
       // Fyra mjukt böljande fruktremmar, en tunn detalj utanför löpytan.
       float edge=abs(way-1.42-.04*sin(q.x*.65));
       float ribbon=1.-smoothstep(.15,.24,edge);
@@ -57,7 +57,7 @@ export function godisstrand(scen, land, lakes) {
       vec3 col=mix(side,path,1.-smoothstep(1.13,1.30,way));
       col=mix(col,candy,ribbon*.82);
       float lip=smoothstep(.03,.58,-vStrand.y);
-      col=mix(col,${lin('#f4dfc7')}*(.87+.16*brus(vec2(q.x*7.,vStrand.y*5.))),lip);
+      col=mix(col,${lin('#f4dfc7')}*(.78+.20*brus(vec2(q.x*7.,vStrand.y*5.))),lip);
       diffuseColor.rgb=col;`);
   };
   m.customProgramCacheKey=()=> 'godisstrand-v1';
@@ -81,7 +81,7 @@ export function godisstrand(scen, land, lakes) {
       float fres=pow(1.-clamp(dot(N,V),0.,1.),3.);
       float nearBank=1.-smoothstep(2.7,8.,abs(p.y));
       float depth=brus(p*.31);
-      vec3 base=mix(${lin('#194c83')},${lin('#218cae')},.42+.4*depth);
+      vec3 base=mix(${lin('#163e70')},${lin('#177ca3')},.42+.4*depth);
       base=mix(base,${lin('#29c1bf')},nearBank*.38);
       vec3 sky=mix(${lin('#59b8ec')},${lin('#b3c9f5')},.38+.25*a+.13*b);
       float cloud=smoothstep(.55,.82,brus(vec2(p.x*.18+a*.15,p.y*.83+b*.12)));
@@ -91,7 +91,7 @@ export function godisstrand(scen, land, lakes) {
       col+=vec3(.90,.77,.60)*spec*.35;
       float streak=smoothstep(.89,.99,.5+.5*sin(p.y*8.6+p.x*.47+a*.86+uT*.8));
       col+=vec3(.19,.39,.45)*streak*.12*(1.-smoothstep(14.,55.,d));
-      col=mix(col,${lin('#428dba')},smoothstep(39.,92.,d)*.65);
+      col=mix(col,${lin('#347dac')},smoothstep(39.,92.,d)*.65);
       gl_FragColor=vec4(col,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>

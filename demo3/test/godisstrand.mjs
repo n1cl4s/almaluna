@@ -29,9 +29,9 @@ if(!previous){
     o.material.onBeforeCompile(s);
     assert.match(s.fragmentShader,/vStrand/);assert.match(s.fragmentShader,/dFdx\(q\)/);
   }
-  assert.equal(HIMMEL.godis.topp,'#2947b0');
+  assert.equal(HIMMEL.godis.topp,'#233d9e');
 }
 assert.equal(b.mark(30),0);assert.equal(b.mark(70),-4);
 for(const [a,c] of [[57,85],[116,164],[206,246]])assert.ok(b.plattor.some(p=>Math.abs(p.x0-(a-.1))<.001&&Math.abs(p.x1-(c+.1))<.001&&p.y0===-.9&&p.studs===13.8));
-const physics={mark:Array.from({length:415},(_,i)=>b.mark(i)),plattor:b.plattor.map(p=>[p.x0,p.x1,p.y0,p.typ,p.studs,p.mjuk]),stars:b.stjarnor,hot:b.hot,rutt:b.studsvag.map(n=>[n.x,n.y]),hiss:b.hiss.map(h=>h.n.x)};
+const physics={mark:Array.from({length:415},(_,i)=>b.mark(i)),plattor:b.plattor.map(p=>[p.x0,p.x1,p.y0,p.typ,p.studs,p.mjuk,p.godisNat,p.godisKast]),stars:b.stjarnor,hot:b.hot.map(h=>[h.a,h.b,h.r,h.vx,h.typ]),rutt:b.studsvag.map(n=>[n.x,n.y]),hiss:b.hiss.map(h=>h.n.x)};
 console.log(createHash('sha256').update(JSON.stringify(physics)).digest('hex'));

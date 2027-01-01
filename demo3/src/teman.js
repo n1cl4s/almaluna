@@ -1,4 +1,4 @@
-import { NY_MILJO, MANATT, miljoProfil, detaljProfil, ytaProfil } from './miljostil.js';
+import { GODIS_STRAND, NY_MILJO, MANATT, miljoProfil, detaljProfil, ytaProfil } from './miljostil.js';
 // Färger, ljus och himmel för varje bana. Mörkare, mustigare Rayman/Yooka-färger: djup skugga, mättad sol och färgstark horisont.
 const S = (låg, mitt, topp, horisont, sol, solstyrka = 1, stjärnor = 0, norrsken = 0) => ({ låg, mitt, topp, horisont, sol, solstyrka, stjärnor, norrsken });
 export const TEMAN = {
@@ -339,6 +339,14 @@ if(MANATT){
   f.vinjett={...f.vinjett,styrka:.42};
 }
 
+// A little deeper in the candy valley, protecting the masked sisters and highlights.
+if (GODIS_STRAND) {
+  const f=TEMAN.godis.film;
+  f.natt=.39;
+  f.grade={...f.grade, exp:(f.grade.exp ?? 1)*.96, matning:Math.max(f.grade.matning,.67), kurva:Math.max(f.grade.kurva,.42)};
+  f.regi={...f.regi, djup:[.09,.15,.34], skugga:[.76,.78,.99], sol:[1.19,1.10,.97], styrka:.66};
+  f.vinjett={...f.vinjett,styrka:.20};
+}
 const MALMO = ['skolgard', 'emporia', 'skatepark', 'planen', 'cykel', 'xzone'];
 
 // Varifrån solen lyser, och var den syns på himlen.
