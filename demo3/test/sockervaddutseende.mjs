@@ -1,0 +1,20 @@
+// Sockervadd: compare the new material and cloud shelves with their previous visual variant.
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+const nop=()=>{}, gradient={addColorStop:nop};
+const ctx=new Proxy({}, {get:(o,k)=>k in o?o[k]:k==='createLinearGradient'||k==='createRadialGradient'?()=>gradient:k==='measureText'?()=>({width:100}):nop});
+globalThis.window=globalThis;globalThis.addEventListener=nop;globalThis.matchMedia=()=>({matches:false,addEventListener:nop});
+globalThis.document={createElement:()=>({getContext:()=>ctx}),createElementNS:()=>({}),getElementById:()=>null};
+globalThis.localStorage={getItem:()=>null}; globalThis.sessionStorage={getItem:()=>null}; globalThis.location={search:'?film=full',hash:'#sockervadd'};
+const r=await build({stdin:{contents:"export * as T from 'three'; export { sockervaddsmolnen } from './sockervadd.js'; export { VADDKV } from './miljostil.js';",resolveDir:new URL('../src/',import.meta.url).pathname},bundle:true,format:'esm',platform:'node',target:'node20',write:false,loader:{'.bin':'binary'}});
+const data='data:text/javascript;base64,'+Buffer.from(r.outputFiles[0].contents).toString('base64');
+const load=async previous=>{location.search=previous?'?film=full&vadd=previous':'?film=full';const {T,sockervaddsmolnen,VADDKV}=await import(data+'#'+previous);assert.equal(VADDKV,!previous);const scene=new T.Scene(),b=sockervaddsmolnen(scene);let faces=0;
+ scene.traverse(o=>{if(!o.isMesh)return;const p=o.geometry?.attributes.position;if(p){assert.ok(p.array.every(Number.isFinite));faces+=(o.geometry.index?.count??p.count)/3;}});
+ const route={mark:Array.from({length:450},(_,i)=>b.mark(i)), platforms:b.plattor.map(p=>[p.x0,p.x1,p.y0??p.y,p.typ,p.studs]), bounce:b.studsvag.map(n=>[n.x,n.y,n.p.studs])};
+ return {route,faces,light:b.ljus(),count:scene.children.length};
+};
+const before=await load(true),after=await load(false);
+assert.deepEqual(after.route,before.route,'visual changes must preserve all collision and bounce routes');
+assert.ok(after.faces<before.faces,'thin cloud skirts reduce geometry');
+assert.ok(after.light.sol<before.light.sol,'less uniform surface light');
+console.log(JSON.stringify({before:{faces:before.faces,count:before.count},after:{faces:after.faces,count:after.count},platforms:after.route.platforms.length,bounce:after.route.bounce.length}));

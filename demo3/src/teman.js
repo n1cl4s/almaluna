@@ -1,4 +1,4 @@
-import { GODIS_STRAND, NY_MILJO, MANATT, miljoProfil, detaljProfil, ytaProfil } from './miljostil.js';
+import { GODIS_STRAND, VADDKV, NY_MILJO, MANATT, miljoProfil, detaljProfil, ytaProfil } from './miljostil.js';
 // Färger, ljus och himmel för varje bana. Mörkare, mustigare Rayman/Yooka-färger: djup skugga, mättad sol och färgstark horisont.
 const S = (låg, mitt, topp, horisont, sol, solstyrka = 1, stjärnor = 0, norrsken = 0) => ({ låg, mitt, topp, horisont, sol, solstyrka, stjärnor, norrsken });
 export const TEMAN = {
@@ -346,6 +346,15 @@ if (GODIS_STRAND) {
   f.grade={...f.grade, exp:(f.grade.exp ?? 1)*.96, matning:Math.max(f.grade.matning,.67), kurva:Math.max(f.grade.kurva,.42)};
   f.regi={...f.regi, djup:[.09,.15,.34], skugga:[.76,.78,.99], sol:[1.19,1.10,.97], styrka:.66};
   f.vinjett={...f.vinjett,styrka:.20};
+}
+// Sockervadd: mörkare färgdjup i rummet, inte en ökad glöd på figurerna.
+if (VADDKV) {
+  const t=TEMAN.sockervadd, f=t.film;
+  t.sky=S('#cc789e','#76518c','#29265d','#f7a58d','#ffe5be',.90);
+  f.natt=.42;
+  f.grade={...f.grade,matning:Math.max(f.grade.matning,.64),kurva:Math.max(f.grade.kurva,.38)};
+  f.regi={...f.regi,djup:[.105,.075,.29],skugga:[.73,.69,.97],sol:[1.18,1.08,.93],styrka:.57};
+  f.vinjett={...f.vinjett,styrka:.17};
 }
 const MALMO = ['skolgard', 'emporia', 'skatepark', 'planen', 'cykel', 'xzone'];
 
