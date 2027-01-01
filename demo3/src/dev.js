@@ -5,8 +5,8 @@ const NYCKEL = 'alma3d-dev', SPARAS_EJ = /^alma3d-(framsteg|mal|kassa|mynt|gomda
 export const vaxlaDev = () => { try { if (localStorage.getItem(NYCKEL)) localStorage.removeItem(NYCKEL); else localStorage.setItem(NYCKEL, '1'); } catch { /* lagringen är låst */ } };
 if (valdBana() === 'dev') { vaxlaDev(); settBana('karta'); }
 export const DEV = !!localStorage.getItem(NYCKEL);
-// TILLFÄLLIGT: DEV-knappen med listan över alla banor syns alltid på kartan, så att ägaren kan prova på mobilen. Framstegen sparas som vanligt. Sätt false när spelet är klart
-export const KNAPP = DEV || true;
+// DEV-knappen med listan över alla banor visas bara i utvecklarläget (#dev eller fem snabba tryck på tassräknaren).
+export const KNAPP = DEV;
 if (DEV && typeof Storage !== 'undefined') { const spara = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (!SPARAS_EJ.test(k)) spara.call(this, k, v); }; }
 
 /** Listan med alla banor. grupper: [[rubrik, [bana, ...], öppna kartan eller null]] */

@@ -141,7 +141,7 @@ Materialet (`src/figurmaterial.js`) har två nivåer. Telefonen får mjukt ljus 
 - Landningar (`src/landning.js`): varje bana har sitt underlag (trä, mossa, sten, vatten, socker, vadd, plåt) med eget ljud (`land` och `steg` i `src/ljud.js`) och eget stänk.
 - Fiender går i bitar (`src/bitar.js`, `krossa` i `src/main.js`). Bollar är inga fiender och studsar bara iväg.
 - Ljuset: `starkare` i `src/teman.js` höjer kontrasten lika mycket på alla banor. `src/prickar.js` har eldflugorna, pollenet och ljuskäglorna, med färg per bana.
-- Suddig förgrund (`src/forgrund.js`) är på prov på Skolgården. Fler banor läggs till i `F`. Den tonar undan framför flickorna, och löven blir mindre när kameran går nära så att de aldrig täcker bilden.
+- Suddig förgrund (`src/forgrund.js`) finns på 22 banor i tabellen `F`. Den tonar undan framför flickorna, och löven blir mindre när kameran går nära så att de aldrig täcker bilden.
 - **Flickorna ska synas mot bakgrunden** (`BAK` i `src/teman.js`, `uBakF` i `src/film.js`): bakom dem drar sig bakgrunden mjukt mot en mellanton, så att både Lunas svarta tröja och de vita byxorna syns. Inget sken läggs på dem själva. Tredje talet är ljuskanten på kläderna, och är det negativt blir vita kläder mörkare mot kanten i stället.
 - **Bana och bakgrund ska skiljas åt på ljusa banor** (`LUFT` i `src/teman.js`, `uLuftS` och `uMarkS` i `src/film.js`): det långt bort blir ljusare och blekare, det man springer på mörkare och mer mättat. Flickorna undantas. Prov: `UT=mapp node test/kor.mjs kontrast sockervadd`, sedan `python3 verktyg/kontrast.py mapp`.
 - **Platsens egna ljud** (`src/plats.js`): ett svagt underlag och små händelser per bana i `PLATS`. En bana kan byta plats på vägen med `ljudplats: x => 'namn'`.
@@ -502,7 +502,7 @@ Missade tryck visas inte med text: `Flicka.fel()` och `ljud.tock()` säger om de
 
 ## Kanter och låg dimma
 
-`src/natur.js`, inspirerat av Ori. `kanter()` hänger mossa och rötter över hyllornas och markens framkant (kort framtill, så att huvudena syns under en hylla). `lagdimma()` lägger ett band av dis längs marken. Används i Den lysande skogen, där de närmaste träden också ligger i ljusare dis så att spelplanen är tydligast. I skogen är **bara det farliga lila**: träsket, himlen och bildkanterna går i blått och mint. `ram()` ger mörka ormbunkar längs nederkanten, och `golvljus()` en varm ljuspöl på marken där tjejerna går (aldrig runt kropparna, styrkan är sista värdet). Bilder: `X=70,266 node test/kor.mjs designbild lysskog`.
+`src/natur.js`, inspirerat av Ori. `kanter()` hänger mossa och rötter över hyllornas och markens framkant (kort framtill, så att huvudena syns under en hylla), och `ram()` ger mörka ormbunkar längs nederkanten. Båda används i Den lysande skogen, där de närmaste träden också ligger i ljusare dis så att spelplanen är tydligast. `lagdimma()` finns i filen men är inte påslagen just nu. I skogen är **bara det farliga lila**: träsket, himlen och bildkanterna går i blått och mint. `golvljus()` ger en varm ljuspöl på marken där tjejerna går (aldrig runt kropparna, styrkan är sista värdet). Bilder: `X=70,266 node test/kor.mjs designbild lysskog`.
 
 ## Färg och ljus på alla banor
 
@@ -664,7 +664,7 @@ Studssaker som står på marken (trummor, sköldar, muffins) springer tjejerna o
 
 ## Ljusauran
 
-Önskad av ägaren 2026-12-27, inspirerad av Ori: på banor med en rad i `AURA` (`src/aura.js`) lyser flickorna. **Provas bara i Den lysande skogen än så länge.** På alla andra banor gäller fortfarande inget sken på dem. Tänkt sedan: drömbanorna och de mörka mardrömsbanorna, en rad per bana.
+Önskad av ägaren 2026-12-27, inspirerad av Ori: på banor med en rad i `AURA` (`src/aura.js`) lyser flickorna. **På de åtta drömbanorna nu** (lysskog, mansjo, mansjois, klockgrotta, molnriket, svamptrippen, dimdjungel, ljustrad). På alla andra banor gäller fortfarande inget sken på dem. Tänkt sedan: de mörka mardrömsbanorna, en rad per bana.
 
 - **Skenet** (`skal`) är figurens egen form, lite större, bara baksidan, så att det följer konturen. Det ritas av samma enkla form som skuggan. Djupet räknas som om det stod bakom, annars lyser det över armar och ansikte.
 - **Kanten** ligger i `figurmaterial.js` (`uAuKant`): svagare på ljusa kläder, halva i ansiktet, mer upptill i håret.
