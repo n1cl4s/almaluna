@@ -4,6 +4,8 @@ import * as T from 'three';
 import { GLSL, slump, tid } from './bygge.js';
 import { K as KVAL } from './kvalitet.js';
 import { lin } from './godismaterial.js';
+import { GODIS_LJUS } from './miljostil.js';
+const pal=(ny,gammal)=>lin(GODIS_LJUS?ny:gammal);
 const { sin, cos, max, min, PI } = Math;
 const VATTEN = -.94;
 const FARG = ['#fa578f','#ffb43a','#65ce86','#a17ce1','#47c6d9','#f38b59','#f59dc7','#edda50'];
@@ -42,25 +44,25 @@ export function godisstrand(scen, land, lakes) {
       float n=brus(q*.36), fine=mix(.5,brus(q*22.),1.-smoothstep(.20,.90,22.*max(length(dFdx(q)),length(dFdy(q)))));
       // Blanka stenar och rutmönster ersätts av en mjuk nougatmatta.
       float v=.5+.5*sin(q.x*.032+sin(q.x*.017)*.7);
-      vec3 side=mix(${lin('#ec7895')},${lin('#edb371')},v);
-      side=mix(side,${lin('#b97aba')},smoothstep(4.,15.,-q.y)*.65);
-      side*=.78+.26*n+.15*fine;
+      vec3 side=mix(${pal('#f77fa9','#ec7895')},${pal('#ffb762','#edb371')},v);
+      side=mix(side,${pal('#c77bd9','#b97aba')},smoothstep(4.,15.,-q.y)*.65);
+      side*=${GODIS_LJUS? ".88":".78"}+.26*n+.15*fine;
       float way=abs(q.y+.05+.07*sin(q.x*.43));
-      vec3 path=mix(${lin('#edbc99')},${lin('#ffdbb0')}, n);
-      path*=.86+.15*fine;
+      vec3 path=mix(${pal('#f7b386','#edbc99')},${pal('#ffddb0','#ffdbb0')}, n);
+      path*=${GODIS_LJUS? ".93":".86"}+.15*fine;
       // Fyra mjukt böljande fruktremmar, en tunn detalj utanför löpytan.
       float edge=abs(way-1.42-.04*sin(q.x*.65));
       float ribbon=1.-smoothstep(.15,.24,edge);
       float stripe=sin(q.x*1.95+q.y*2.7+.6*sin(q.x*1.15));
-      vec3 candy=mix(${lin('#ef4888')},${lin('#ffc23d')},smoothstep(-.4,.4,stripe));
-      candy=mix(candy,${lin('#37c3a7')},smoothstep(.45,.82,sin(q.x*1.56+2.6))*.88);
+      vec3 candy=mix(${pal('#fa4393','#ef4888')},${pal('#ffd13e','#ffc23d')},smoothstep(-.4,.4,stripe));
+      candy=mix(candy,${pal('#29d3bb','#37c3a7')},smoothstep(.45,.82,sin(q.x*1.56+2.6))*.88);
       vec3 col=mix(side,path,1.-smoothstep(1.13,1.30,way));
       col=mix(col,candy,ribbon*.82);
       float lip=smoothstep(.03,.58,-vStrand.y);
-      col=mix(col,${lin('#f4dfc7')}*(.78+.20*brus(vec2(q.x*7.,vStrand.y*5.))),lip);
+      col=mix(col,${pal('#ffd6b9','#f4dfc7')}*(.78+.20*brus(vec2(q.x*7.,vStrand.y*5.))),lip);
       diffuseColor.rgb=col;`);
   };
-  m.customProgramCacheKey=()=> 'godisstrand-v1';
+  m.customProgramCacheKey=()=> 'godisstrand-v1/'+GODIS_LJUS;
   const surfaces=[];
   for(const [a,b] of land){
     const o=new T.Mesh(strandGeo(a,b),m);o.name='godis-strand-socker';o.receiveShadow=true;scen.add(o);surfaces.push(o);
@@ -81,17 +83,17 @@ export function godisstrand(scen, land, lakes) {
       float fres=pow(1.-clamp(dot(N,V),0.,1.),3.);
       float nearBank=1.-smoothstep(2.7,8.,abs(p.y));
       float depth=brus(p*.31);
-      vec3 base=mix(${lin('#163e70')},${lin('#177ca3')},.42+.4*depth);
-      base=mix(base,${lin('#29c1bf')},nearBank*.38);
-      vec3 sky=mix(${lin('#59b8ec')},${lin('#b3c9f5')},.38+.25*a+.13*b);
+      vec3 base=mix(${pal('#205b97','#163e70')},${pal('#1999bd','#177ca3')},.42+.4*depth);
+      base=mix(base,${pal('#30d8d0','#29c1bf')},nearBank*.38);
+      vec3 sky=mix(${pal('#70c7f5','#59b8ec')},${pal('#c4d6ff','#b3c9f5')},.38+.25*a+.13*b);
       float cloud=smoothstep(.55,.82,brus(vec2(p.x*.18+a*.15,p.y*.83+b*.12)));
-      sky=mix(sky,${lin('#e9c2de')},cloud*.42);
+      sky=mix(sky,${pal('#f4bade','#e9c2de')},cloud*.42);
       vec3 col=mix(base,sky,.18+.62*fres);
       float spec=pow(max(0.,dot(N,normalize(V+normalize(vec3(-.57,.66,.48))))),44.);
       col+=vec3(.90,.77,.60)*spec*.35;
       float streak=smoothstep(.89,.99,.5+.5*sin(p.y*8.6+p.x*.47+a*.86+uT*.8));
       col+=vec3(.19,.39,.45)*streak*.12*(1.-smoothstep(14.,55.,d));
-      col=mix(col,${lin('#347dac')},smoothstep(39.,92.,d)*.65);
+      col=mix(col,${pal('#528cc4','#347dac')},smoothstep(39.,92.,d)*.65);
       gl_FragColor=vec4(col,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>

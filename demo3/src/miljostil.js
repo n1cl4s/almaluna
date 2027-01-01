@@ -12,6 +12,8 @@ export const NY_DJUP = NY_RELIEF && (typeof location === 'undefined' || new URLS
 export const NY_YTA = NY_DJUP && (typeof location === 'undefined' || new URLSearchParams(location.search).get('surface') !== 'previous');
 // Godisdalens kust är en separat visuell variant; spelplanens kollisioner är samma.
 export const GODIS_STRAND = typeof location === 'undefined' || new URLSearchParams(location.search).get('shore') !== 'previous';
+// Varmare, färgstarkare dal; samma kustgeometri, fysik och karaktärsmaterial.
+export const GODIS_LJUS = GODIS_STRAND && (typeof location === 'undefined' || new URLSearchParams(location.search).get('candy') !== 'previous');
 // Sockervaddsmolnens visuella skymning, separat från spelreglerna.
 export const VADDKV = NY_MILJO && (typeof location === "undefined" || new URLSearchParams(location.search).get("vadd") !== "previous");
 const YTA = { skolgard:.46, skatepark:.38, planen:.38, emporia:.32, cykel:.46,
