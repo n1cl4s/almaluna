@@ -12,6 +12,11 @@ float brus(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return m
 float fbm(vec2 p){ return brus(p) * .55 + brus(p * 2.1 + 7.) * .28 + brus(p * 4.3 + 3.) * .17; }`;
 // Lila betyder fara. basf drar lila och magenta i en bakgrund till banans grundfärg med samma ljushet; allt annat är orört
 export const BASF = ([r, g, b]) => `vec3 basf(vec3 c){ float m = max(max(c.r, c.b), .0001), p = smoothstep(.00, .20, (min(c.r, c.b * 1.15) - c.g) / m) * smoothstep(.16, .42, c.b / m); return mix(c, vec3(${[r, g, b].map(v => v.toFixed(3)).join()}) * dot(c, vec3(.36, .44, .20)), p); }`;
+const FINYTA = `float finyta(vec2 q){
+  float w=max(length(dFdx(q)),length(dFdy(q)));
+  float mask=1.-smoothstep(.22,.85,w);
+  return (brus(q)-.5)*mask;
+}`;
 const MUSTIG = `vec3 mustig(vec3 c){ float l = dot(c, vec3(.2126,.7152,.0722)); c = mix(vec3(l), c, 1.20); return c * (.92 + .13 * c); }`;
 const c3 = h => { const c = new T.Color(h); return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; };
 // Mjuk kantbelysning och varmt genomsken, samma för hela världen
@@ -21,10 +26,10 @@ const KANT = `#include <lights_fragment_end>
 // kantljusets och lampornas uniformer måste finnas i både sak- och markshadern
 const medKant = (m, P = '') => { const f = m.onBeforeCompile; /* annars delar marken och sakerna shader, för omslaget ser likadant ut */ m.customProgramCacheKey = () => f.toString() + P; /* färgerna står i själva programmet, så varje tema behöver sitt eget */ m.onBeforeCompile = (s, r) => { f(s, r); Object.assign(s.uniforms, kant, lampa); s.fragmentShader = 'uniform vec3 uKantF; uniform float uLampa;\n' + s.fragmentShader; }; return m; };
 // ---- fasta saker: typ 0 målat, 1 trä, 2 tegel, 3 takpannor, 4 metall, 5 sten, 6 fönsterglas, 7 gummi, 8 tänt fönster, 9 korrugerad plåt ----
-export const sakMaterial = ({ kaustik = 0, farglyft = 0 } = {}) => { const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: 0 });
+export const sakMaterial = ({ kaustik = 0, farglyft = 0, detalj = 0 } = {}) => { const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: 0 });
   m.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 mt; varying vec4 vM; varying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvM = mt; vW = (modelMatrix * vec4(position, 1.)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vM; varying vec3 vW; float ru; ${MUSTIG} ${GLSL}`).replace('#include <color_fragment>', `#include <color_fragment>
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vM; varying vec3 vW; float ru; ${MUSTIG} ${GLSL} ${detalj?FINYTA:""}`).replace('#include <color_fragment>', `#include <color_fragment>
       int k = int(vM.x + .5); vec2 u = vM.zw; float sd = vM.y; ru = .82; vec3 c = diffuseColor.rgb; vec3 ljus = vec3(0.);
       if (k == 1) { float g = brus(vec2(u.x * 2.2 + sd * 31., u.y * 46. + 2.5 * brus(u * vec2(1.6, 7.) + sd * 9.))), kv = brus(vec2(u.x * 1.1, u.y * 6.) + sd * 17.); c *= .76 + .36 * g; c = mix(c, c * vec3(.68, .56, .50), smoothstep(.60, .80, kv) * .65); c *= .90 + .2 * sd; ru = .76; }
       else if (k == 2) { vec2 b = vec2(u.x / .44, u.y / .15); float rad = floor(b.y); b.x += mod(rad, 2.) * .5; vec2 id = vec2(floor(b.x), rad), f = fract(b); vec2 w = fwidth(b) + .02; float fog = min(smoothstep(0., .05 + w.x, f.x) * (1. - smoothstep(.95 - w.x, 1., f.x)), smoothstep(0., .12 + w.y, f.y) * (1. - smoothstep(.88 - w.y, 1., f.y))); float r = h21(id + 3.); c *= .74 + .46 * r; c = mix(c, c * vec3(1.18, .9, .78), step(.8, r)); c *= .9 + .2 * smoothstep(.2, .95, f.y); c = mix(${c3('#b9a08a')} * .75, c, mix(.55, 1., fog)); c *= .88 + .24 * fbm(u * .55); ru = .9; }
@@ -39,10 +44,17 @@ export const sakMaterial = ({ kaustik = 0, farglyft = 0 } = {}) => { const m = n
       else if (k == 12) { float g = brus(u * vec2(1.6, .7) + sd * 30.); c *= .82 + .34 * g; c += c * .20 * smoothstep(.0, .03, sin((u.x + u.y) * 2.2 + sd * 6.) - .6); ljus = c * .30; ru = .14; }
       else if (k == 9) { float v = sin(u.x * 30.), q = clamp(1. - fwidth(u.x) * 12., 0., 1.); c *= .95 + .13 * v * q; c *= .95 + .09 * fbm(u * vec2(.8, .3) + sd * 9.); ru = .55; }
       else { c *= .94 + .12 * fbm(u * 2.4 + sd * 9.); }
+      ${detalj ? `// Existing wood, stone and organic surfaces: filtered micro-roughness.
+        if(k==0 || k==1 || k==3 || k==5){
+          vec2 pq=u*(k==1?vec2(4.,24.):vec2(13.,17.));
+          float d=finyta(pq), b=finyta(pq*.28+sd*9.);
+          float ink=(d*.19+b*.16)*${detalj.toFixed(2)};
+          c *= 1.+ink; ru=clamp(ru+d*.14*${detalj.toFixed(2)},.28,.97);
+        }` : ""}
       ${farglyft ? `/* Ett svagt neutralt färggolv bara på mättade, ljusa detaljer. Mörk bark och bakgrunder får inget lyft. */ float fgMax = max(c.r, max(c.g, c.b)), fgMin = min(c.r, min(c.g, c.b)); float accent = smoothstep(.10, .36, fgMax - fgMin) * smoothstep(.13, .40, fgMax); ljus = max(ljus, max(c, vec3(0.)) * accent * ${farglyft.toFixed(2)});` : ""}
       diffuseColor.rgb = mustig(c);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = ru;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += ljus;' + KAUSTIK(kaustik)).replace('#include <lights_fragment_end>', KANT); if (kaustik) { Object.assign(s.uniforms, tid); s.fragmentShader = 'uniform float uT;\n' + LJUSNAT + s.fragmentShader; }
-  }; return medKant(m, (kaustik ? 'k' + kaustik : '') + (farglyft ? 'farglyft' + farglyft : '')); };
+  }; return medKant(m, (kaustik ? 'k' + kaustik : '') + (farglyft ? 'farglyft' + farglyft : '') + (detalj?'fin'+detalj:'')); };
 
 const M4 = new T.Matrix4(), EU = new T.Euler(), QU = new T.Quaternion(), C = new T.Color();
 export const laga = (x, y, z, rx = 0, ry = 0, rz = 0, s = 1) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), Array.isArray(s) ? new T.Vector3(...s) : new T.Vector3(s, s, s));
@@ -110,9 +122,9 @@ export function gras(pkt, seed, basC = '#3f7d26', tpC = '#b6dc58') {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T.Float32BufferAttribute(K, 3)); g.setAttribute('gung', new T.Float32BufferAttribute(G, 1)); g.setIndex(I); g.computeBoundingSphere(); return g; }
 
 // ---- mark: stig, gräs och jordkant målas efter läget ----
-export const markMaterial = (P = {}) => { const g = P.g || ['#4f9a2c', '#9ccb47', '#7cbf5a'], sa = P.s || ['#c9b08a', '#e2cba2', '#bda98b', '#d9cbb0'], a = P.a || ['#77797f', '#93959a'], j = P.j || ['#8b5a34', '#523220', '#a06a3a'], st = P.st || ['#7a4f2e', '#bfa07c'], rt = P.r || '#c8a674', gu = P.gr || ['#8d7b74', '#a8968c'], kau = P.kaustik ? KAUSTYRKA() : 0; const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .95 });
+export const markMaterial = (P = {}, detalj = 0) => { const g = P.g || ['#4f9a2c', '#9ccb47', '#7cbf5a'], sa = P.s || ['#c9b08a', '#e2cba2', '#bda98b', '#d9cbb0'], a = P.a || ['#77797f', '#93959a'], j = P.j || ['#8b5a34', '#523220', '#a06a3a'], st = P.st || ['#7a4f2e', '#bfa07c'], rt = P.r || '#c8a674', gu = P.gr || ['#8d7b74', '#a8968c'], kau = P.kaustik ? KAUSTYRKA() : 0; const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .95 });
   m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 typ; varying vec2 vT; varying vec3 vW, vNw;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvT = typ; vW = position; vNw = normal;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vT; varying vec3 vW, vNw; ${MUSTIG} ${GLSL}
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vT; varying vec3 vW, vNw; ${MUSTIG} ${GLSL} ${detalj?FINYTA:""}
       vec3 sten(vec2 p){ vec2 i = floor(p), f = fract(p); float d1 = 9., d2 = 9., id = 0.; for (int a = -1; a < 2; a++) for (int b = -1; b < 2; b++) { vec2 g = vec2(a, b), o = vec2(h21(i + g), h21(i + g + 17.)) * .7 + .15; float d = length(g + o - f); if (d < d1) { d2 = d1; d1 = d; id = h21(i + g + 5.); } else if (d < d2) d2 = d; } return vec3(d1, d2 - d1, id); }`)
       .replace('#include <color_fragment>', `float n1 = fbm(vW.xz * .45), n2 = fbm(vW.xz * 2.3 + 11.), n3 = brus(vW.xz * 13.);
       vec3 gr = mix(${c3(g[0])}, ${c3(g[1])}, smoothstep(.25, .75, n1 * .6 + n2 * .4)); gr *= .84 + .30 * n3; gr = mix(gr, ${c3(g[2])}, smoothstep(6., 40., -vW.z) * .5);
@@ -140,7 +152,10 @@ export const markMaterial = (P = {}) => { const g = P.g || ['#4f9a2c', '#9ccb47'
         jo *= mix(1., .46, smoothstep(.9, 3.8, ner));
         float flik = .16 + .13 * brus(vec2(vW.x * 2.6, 3.)) + .07 * brus(vec2(vW.x * 9., 1.)); c = mix(c, jo, smoothstep(flik, flik + .04, ner)); c *= 1. - .38 * smoothstep(flik + .16, flik + .02, ner) * smoothstep(flik, flik + .03, ner); }
       ${kau || P.kaustik ? 'c = mix(c, vec3(.10, .27, .27) * (.75 + .5 * n3), smoothstep(-.2, -1.6, vW.y) * .8); /* sandbotten under vattnet */' : ''}
-      diffuseColor.rgb = mustig(c * vColor.rgb);`).replace('#include <lights_fragment_end>', KANT); if (kau) { Object.assign(s.uniforms, tid); s.fragmentShader = 'uniform float uT;\n' + LJUSNAT + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + KAUSTIK(kau)); } }; return medKant(m, JSON.stringify(P) + kau); };
+      ${detalj?`vec2 grain=mix(vW.xz,vW.xy,step(.05,ner))*vec2(20.,27.);
+      float gFine=finyta(grain), gClump=finyta(grain*.21);
+      c *= 1.+(gFine*.22+gClump*.19)*${detalj.toFixed(2)};`:""}
+      diffuseColor.rgb = mustig(c * vColor.rgb);`).replace('#include <lights_fragment_end>', KANT); if (kau) { Object.assign(s.uniforms, tid); s.fragmentShader = 'uniform float uT;\n' + LJUSNAT + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + KAUSTIK(kau)); } }; return medKant(m, JSON.stringify(P) + kau + (detalj?"fin"+detalj:"")); };
 // ---- vatten ----
 // En och samma våg överallt: ytan, den lysande linjen och speglingarna ligger alltid på samma höjd
 export const VAG = 'float vag(float x){ return .04 * sin(x * 1.96 + uT * .6) + .02 * sin(x * 4.8 - uT * 1.1); }', vagY = x => { const t = tid.uT.value; return .04 * Math.sin(x * 1.96 + t * .6) + .02 * Math.sin(x * 4.8 - t * 1.1); };

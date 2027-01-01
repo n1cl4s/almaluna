@@ -1,4 +1,4 @@
-import { NY_MILJO } from './miljostil.js';
+import { NY_MILJO, NY_DETALJ } from './miljostil.js';
 import { K } from './kvalitet.js'; import { mystiskaLjus, lysandeKanter } from './mystiskaLjus.js';
 import { kantljus, kant } from './figurmaterial.js';
 // Drömvärlden, bana 1: den lysande skogen. Målade siluetter i dis, bakljus och glödande växter. Allt är eget, inget är hämtat ur något annat spel.
@@ -10,12 +10,20 @@ export const SKOGSBAKLJUS = 1.28;
 
 // ---- en siluett av gammal skog: knotiga stammar, rötter, grenar, lövklasar, lianer och ormbunkar ----
 export function siluett(sd, { stammar = 5, tjock = 46, löv = 1, golv = 90, tak = 0 } = {}) {
-  const W = 2048, H = 1024, q = K.dukStorlek / W, c = document.createElement('canvas'); c.width = W * q; c.height = H * q; const g = c.getContext('2d'), r = slump(sd); g.scale(q, q); g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round';
+  const W = 2048, H = 1024, q = K.dukStorlek / W, c = document.createElement('canvas'); c.width = W * q; c.height = H * q; const g = c.getContext('2d'), r = slump(sd), rd = slump(sd+9127); g.scale(q, q); g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round';
   const varv = f => { for (const q of [-W, 0, W]) { g.save(); g.translate(q, 0); f(); g.restore(); } }; // skarvfri i sidled
   const klase = (x, y, R) => { const P = []; for (let i = 0; i < 46 * löv; i++) { const a = r() * 6.283, l = R * Math.sqrt(r()); P.push([x + cos(a) * l * 1.5, y + sin(a) * l * .72, 7 + r() * 13, r() * 3.1]); } varv(() => { for (const [a, b, s, v] of P) { g.beginPath(); g.ellipse(a, b, s * 1.5, s * .55, v, 0, 6.3); g.fill(); } }); };
   const gren = (x, y, a, l, w, n) => { const S = [[x, y, w]]; let k = (r() - .5) * .16; for (let i = 0; i < 9; i++) { a += k + (r() - .5) * .20; if (r() < .3) k = (r() - .5) * .22; x += cos(a) * l / 9; y += sin(a) * l / 9; S.push([x, y, w * (1 - (i + 1) / 9 * .62)]); }
     varv(() => { for (let i = 1; i < S.length; i++) { g.lineWidth = S[i][2]; g.beginPath(); g.moveTo(S[i - 1][0], S[i - 1][1]); g.lineTo(S[i][0], S[i][1]); g.stroke(); } });
-    if (n > 0) for (let i = 0, m = 2 + (r() < .5); i < m; i++) { const q = S[4 + floor(r() * 5)]; gren(q[0], q[1], a + (i % 2 ? 1 : -1) * (.45 + r() * .6), l * (.55 + r() * .2), q[2] * .68, n - 1); } else if (löv) klase(x, y, 40 + r() * 46); 
+    if (n > 0) for (let i = 0, m = 2 + (r() < .5); i < m; i++) { const q = S[4 + floor(r() * 5)]; gren(q[0], q[1], a + (i % 2 ? 1 : -1) * (.45 + r() * .6), l * (.55 + r() * .2), q[2] * .68, n - 1); } else if (löv) klase(x, y, 40 + r() * 46);
+    // Delicate terminal branches are drawn into the same background texture.
+    // Separate random generator means the approved tree silhouettes stay put.
+    if(NY_DETALJ && löv && n===0) for(let j=0;j<2;j++){
+      const [px,py]=S[5+j*2], len=17+rd()*36, ang=a+(j?1:-1)*(.43+rd()*.6);
+      const tx=px+cos(ang)*len, ty=py+sin(ang)*len, width=1.5+rd()*.8, leaf=Array.from({length:3},()=>[4+rd()*4,1.7+rd()*1.1]);
+      varv(()=>{g.lineWidth=width;g.beginPath();g.moveTo(px,py);g.quadraticCurveTo(px+cos(ang-.2)*len*.6,py+sin(ang-.2)*len*.6,tx,ty);g.stroke();
+        for(let k=0;k<3;k++){const u=(k+1)/3;g.beginPath();g.ellipse(px+(tx-px)*u,py+(ty-py)*u,leaf[k][0],leaf[k][1],ang+(k%2?.6:-.6),0,6.283);g.fill();}});
+    }
     if (n < 2 && r() < .55) { const L = 60 + r() * 210, q = S[5]; varv(() => { g.lineWidth = 2.6; g.beginPath(); g.moveTo(q[0], q[1]); g.quadraticCurveTo(q[0] + 14, q[1] + L * .6, q[0] + 4, q[1] + L); g.stroke(); for (let y2 = 12; y2 < L; y2 += 15) { g.beginPath(); g.ellipse(q[0] + 10 * sin(y2 / L * 3) + (y2 % 2 ? 6 : -6), q[1] + y2, 7, 3.4, y2, 0, 6.3); g.fill(); } }); } };
   for (let i = 0; i < stammar; i++) { const x = (i + .25 + r() * .5) * W / stammar, w = tjock * (.6 + r() * .8), y0 = H - golv + 30; for (const q of [-1, -.4, .5, 1]) { const dx = q * w * (1.3 + r()); varv(() => { g.lineWidth = w * .42; g.beginPath(); g.moveTo(x + q * w * .2, y0 - w * 1.9); g.quadraticCurveTo(x + dx * .4, y0 - w * .3, x + dx * 1.25, y0 + 16); g.stroke(); }); } gren(x, y0 - 10, -PI / 2 + (r() - .5) * .3, 420 + r() * 220, w, 3); }
   if (tak) for (let i = 0; i < 16; i++) klase(r() * W, r() * tak, 70 + r() * 60);

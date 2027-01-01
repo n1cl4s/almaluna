@@ -1,4 +1,4 @@
-import { NY_MILJO, MANATT, miljoProfil } from './miljostil.js';
+import { NY_MILJO, MANATT, miljoProfil, detaljProfil } from './miljostil.js';
 // Färger, ljus och himmel för varje bana. Mörkare, mustigare Rayman/Yooka-färger: djup skugga, mättad sol och färgstark horisont.
 const S = (låg, mitt, topp, horisont, sol, solstyrka = 1, stjärnor = 0, norrsken = 0) => ({ låg, mitt, topp, horisont, sol, solstyrka, stjärnor, norrsken });
 export const TEMAN = {
@@ -148,6 +148,7 @@ export const STANDARD = {
   bak: { farg: [.2, .2, .2], styrka: 0 }, // mellantonen bakom flickorna, så att de syns mot bakgrunden. Sätts per bana i BAK
   luft: { farg: [.6, .66, .8], styrka: 0, mark: 0 }, // ljusa banor: blekare fjärran och mättad mark. Sätts per bana i LUFT
   regi: { djup: [.12, .23, .36], skugga: [.70, .83, 1.02], sol: [1.18, 1.05, .86], styrka: 0, svamp: 0 },
+  detalj: 0, // finare miljökontrast oberoende av karaktärerna
   natt: 0, // slutbildens djupare skuggor; dagbanorna behåller sin egen ljuskaraktär
   over: {}, // temavärden som läggs in av anpassaTeman i kvalitet.js
 };
@@ -313,14 +314,15 @@ TEMAN.sockervadd.sky = S('#ffc6d9', '#b08bdc', '#6253bf', '#ffd29e', '#fff4d2', 
 
 // New color direction: locally illuminated, highly chromatic dream worlds.
 if (NY_MILJO) for (const [id, t] of Object.entries(TEMAN)) {
-  const f=t.film, m=miljoProfil(id);
+  const f=t.film, m=miljoProfil(id), d=detaljProfil(id);
+  t.detalj=f.detalj=d;
   f.natt=m.natt; f.grade.matning=Math.max(f.grade.matning,m.matning);
   f.stral={...f.stral,pa:0,styrka:0}; // no straight screen-space ray fans
-  f.dis={...STANDARD.dis,...f.dis,styrka:(f.dis?.styrka ?? STANDARD.dis.styrka)*m.dis};
+  f.dis={...STANDARD.dis,...f.dis,styrka:(f.dis?.styrka ?? STANDARD.dis.styrka)*m.dis*(1-.12*d)};
   f.bak={...f.bak,styrka:(f.bak?.styrka||0)*.62};
   if(f.luft) f.luft={...f.luft,styrka:f.luft.styrka*.60};
   // Keep the glare around small sources instead of spreading it into every color.
-  f.bloom={...STANDARD.bloom,...f.bloom,styrka:(f.bloom?.styrka ?? STANDARD.bloom.styrka)*.80,troskel:Math.max(.66,f.bloom?.troskel ?? STANDARD.bloom.troskel)};
+  f.bloom={...STANDARD.bloom,...f.bloom,styrka:(f.bloom?.styrka ?? STANDARD.bloom.styrka)*.80*(1-.10*d),troskel:Math.max(.66,f.bloom?.troskel ?? STANDARD.bloom.troskel)};
 }
 
 // Månsjön only: dark sapphire, violet depth and jewel-tone highlights.

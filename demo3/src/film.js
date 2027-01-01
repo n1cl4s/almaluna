@@ -5,7 +5,7 @@ import { STANDARD } from './teman.js'; import { VAG } from './tripp.js'; import 
 // Alla filmens färger kommer ur temats film-block i teman.js. Här ligger de som en enda lång lista med tal, så att två teman eller ljuszoner kan blandas.
 const FALT = [['dis', 'fjarr', 'uDis1'], ['dis', 'sol', 'uDis2'], ['dis', 'styrka', 'uDis'], ['dis', 'start', 'uDisS'], ['dis', 'tathet', 'uDisT'], ['ao', 'farg', 'uAoF'], ['ao', 'styrka', 'uAoS'],
   ['lov', 'pa', 'uLov'], ['lov', 'mork', 'uLovM'], ['lov', 'ljus', 'uLovL'], ['stral', 'pa', 'uStrP'], ['stral', 'farg', 'uStrF'], ['stral', 'styrka', 'uStrS'], ['grade', 'skugga', 'uSkug'], ['grade', 'ljus', 'uLjus'], ['grade', 'exp', 'uExp'], ['grade', 'kurva', 'uKurva'], ['grade', 'gronTillRod', 'uGron'], ['grade', 'matning', 'uMatning'], ['regi', 'djup', 'uRegiD'], ['regi', 'skugga', 'uRegiN'], ['regi', 'sol', 'uRegiL'], ['regi', 'styrka', 'uRegiS'], ['regi', 'svamp', 'uRegiSvamp'],
-  ['bloom', 'troskel', 'uTro'], ['bloom', 'styrka', 'uGlod'], ['vinjett', 'styrka', 'uVin'], ['vinjett', 'farg', 'uVinF'], ['bak', 'farg', 'uBakF'], ['bak', 'styrka', 'uBakS'], ['luft', 'farg', 'uLuftF'], ['luft', 'styrka', 'uLuftS'], ['luft', 'mark', 'uMarkS'], ['foljDimma', null, 'uFolj'], ['solHimmel', null, 'uSolH'], ['natt', null, 'uNatt']];
+  ['bloom', 'troskel', 'uTro'], ['bloom', 'styrka', 'uGlod'], ['vinjett', 'styrka', 'uVin'], ['vinjett', 'farg', 'uVinF'], ['bak', 'farg', 'uBakF'], ['bak', 'styrka', 'uBakS'], ['luft', 'farg', 'uLuftF'], ['luft', 'styrka', 'uLuftS'], ['luft', 'mark', 'uMarkS'], ['foljDimma', null, 'uFolj'], ['solHimmel', null, 'uSolH'], ['natt', null, 'uNatt'], ['detalj',null,'uDetalj']];
 const hamta = (film, a, b) => b ? film?.[a]?.[b] : film?.[a], U = {}, PLATS = []; { let i = 0; for (const [a, b, n] of FALT) { const v = hamta(STANDARD, a, b), k = Array.isArray(v) ? 3 : 1; U[n] = { value: k === 3 ? new T.Vector3() : 0 }; PLATS.push([a, b, U[n], i, k]); i += k; } }
 const platt = (film, under) => { const ut = under ? [...under] : []; for (const [a, b, , i, k] of PLATS) { const v = hamta(film, a, b); if (v === undefined) continue; if (k === 1) ut[i] = v; else for (let j = 0; j < 3; j++) ut[i + j] = v[j]; } return ut; };
 let bas = platt(STANDARD), nu = [...bas], mal = bas, delen, visad = null;
@@ -47,7 +47,7 @@ export function film(R, scen, cam, SOL, ljus, tjejer, niva, syns = () => true, m
   // så att tjejerna och banan aldrig smetar ut sig i bakgrunden och får ett sken runt sig.
   const LANGT = NY_MILJO ? 'float langt(float z){ return smoothstep(fokL + 13., fokL + 50., z); }' : 'float langt(float z){ return smoothstep(fokL + 7., fokL + 36., z); }';
   const mBl = K.djup && mat(`${DJUP} ${LANGT} void main(){ vec4 s = vec4(0.); for (int i = 0; i < 4; i++) { vec2 q = u + (vec2(i & 1, i >> 1) * 2. - 1.) * px; float w = langt(zz(q)); s += vec4(clamp(texture2D(tC, q).rgb, 0., 6.), 1.) * w; } gl_FragColor = s * .25; }`), mBl2 = K.djup && mat('void main(){ vec4 s = vec4(0.); for (int i = -1; i < 2; i++) for (int j = -1; j < 2; j++) s += texture2D(tC, u + vec2(i, j) * px * 1.15) * float((2 - abs(i)) * (2 - abs(j))); gl_FragColor = s / 16.; }');
-  const mA = mat(`uniform sampler2D tAO, tBl; uniform vec3 uF[2], uG[2], uBakF, uLuftF, uDis1, uDis2, uAoF, uLovM, uLovL, uRegiD, uRegiN, uRegiL; uniform float uRegiS, uLov, uDis, uDisS, uDisT, uAoS, uBakS, uLuftS, uMarkS, uMatning; ${DJUP} ${K.dof ? '' : SISTA} ${GLSL} ${LANGT} float figur(vec3 w){ float m = 0.; for (int i = 0; i < 2; i++) { vec3 d = w - uF[i]; float y = clamp(d.y, .3, 1.35); m = max(m, smoothstep(.75, .5, length(vec3(d.x, d.y - y, d.z))) * smoothstep(.02, .10, d.y)); } return m; } void main(){ vec3 c = max(texture2D(tC, u).rgb, vec3(0.)); vec3 p = vy(u); float z = -p.z;
+  const mA = mat(`uniform sampler2D tAO, tBl; uniform vec3 uF[2], uG[2], uBakF, uLuftF, uDis1, uDis2, uAoF, uLovM, uLovL, uRegiD, uRegiN, uRegiL; uniform float uRegiS, uLov, uDis, uDisS, uDisT, uAoS, uBakS, uLuftS, uMarkS, uMatning, uDetalj; ${DJUP} ${K.dof ? '' : SISTA} ${GLSL} ${LANGT} float figur(vec3 w){ float m = 0.; for (int i = 0; i < 2; i++) { vec3 d = w - uF[i]; float y = clamp(d.y, .3, 1.35); m = max(m, smoothstep(.75, .5, length(vec3(d.x, d.y - y, d.z))) * smoothstep(.02, .10, d.y)); } return m; } void main(){ vec3 c = max(texture2D(tC, u).rgb, vec3(0.)); vec3 p = vy(u); float z = -p.z;
 #ifdef DJUPT
  vec4 bl = texture2D(tBl, u); float lz = langt(z); if (bl.a > .001) c = mix(c, bl.rgb / bl.a, min(1., lz * ${NY_MILJO ? '.48' : '1.6'}) * smoothstep(0., .06, bl.a));
 #endif
@@ -73,6 +73,19 @@ export function film(R, scen, cam, SOL, ljus, tjejer, niva, syns = () => true, m
       vec3 malt = mix(reg, uRegiD * (.24 + .86 * min(lm, 1.8)), ${NY_MILJO ? '.32' : '.70'} * (1. - glod));
       reg = mix(reg, malt, fjarr);
       c = max(mix(c, reg, fri), vec3(0.));
+      // Preserve the established hue and bright hazards. Give the middle
+      // tones and existing fine details more tonal separation, not more glow.
+      if(uDetalj>.001){
+        float ll=dot(c,vec3(.2126,.7152,.0722));
+        float peak=max(c.r,max(c.g,c.b)), low=min(c.r,min(c.g,c.b));
+        float skydd=(1.-smoothstep(.08,.70,fi))*(1.-smoothstep(.65,1.8,peak));
+        float dk=uDetalj*skydd;
+        float gain=mix(.88,1.13,smoothstep(.035,.36,ll));
+        gain=mix(gain,max(gain,1.04),fjarr*.48);
+        c *= mix(1.,gain,dk);
+        float sat=clamp((peak-low)/max(.01,peak),0.,1.);
+        c=max(mix(vec3(ll*mix(1.,gain,dk)),c,1.+dk*.13*(1.-sat)),vec3(0.));
+      }
       ${NY_MILJO ? `// Real surface-depth illumination: a subtle warm/cool reveal behind the characters,
       // in linear light and before bloom. Preserve the girls, and already luminous objects.
       float lp = 0.; for(int i=0;i<2;i++){if(uG[i].z>-.51)continue;

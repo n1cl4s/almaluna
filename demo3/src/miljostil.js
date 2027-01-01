@@ -2,6 +2,10 @@
 // ?env=original; no changes to movement, level geometry or the girls' materials.
 export const NY_MILJO = typeof location === 'undefined' || new URLSearchParams(location.search).get('env') !== 'original';
 export const MANATT = NY_MILJO && (typeof location === 'undefined' || new URLSearchParams(location.search).get('mansjo') !== 'previous');
+// A/B comparison preserves the approved palette and the older Månsjön look.
+export const NY_DETALJ = NY_MILJO && (typeof location === 'undefined' || new URLSearchParams(location.search).get('detail') !== 'previous');
+const DETALJ = { lysskog:.84, svamptrippen:.90, klockgrotta:.85, dimdjungel:.72, ljustrad:.65, molnriket:.38, morkskogen:.60 };
+export const detaljProfil = id => NY_DETALJ ? DETALJ[id] || 0 : 0;
 const DROM = new Set(['lysskog','mansjo','mansjois','klockgrotta','molnriket','svamptrippen','dimdjungel','ljustrad','drom','morkskogen']);
 const NATT = new Set(['skuggstad','skuggstaden','nojesfaltet','nattemporia','fallet','skuggslottet','konsert','klock','hemresan']);
 const LJUSA = new Set(['skolgard','emporia','skatepark','planen','cykel','godis','choklad','glass','glassmalt','sockervadd','bakverk','orkester','godisbutik']);
