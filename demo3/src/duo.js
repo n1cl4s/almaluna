@@ -20,7 +20,7 @@ export function duo({ $, bana, S, H, hamta, borta, FL, P, ljud, bytt, spelar }) 
   // tangenterna: Alma på W A D, Luna på pilarna
   const T = { a: ['alma', 'v'], d: ['alma', 'h'], w: ['alma', 'j'], ' ': ['alma', 'j'], arrowleft: ['luna', 'v'], arrowright: ['luna', 'h'], arrowup: ['luna', 'j'], enter: ['luna', 'j'] };
   const tang = ner => e => { if (!pa || !spelar()) return; const k = T[e.key.toLowerCase()]; if (!k) return; e.preventDefault(); e.stopImmediatePropagation(); if (k[1] !== 'j') I[k[0]][k[1]] = ner; else if (ner) { if (!e.repeat) tryck(k[0]); } else slapp(k[0]); }; addEventListener('keydown', tang(1), true); addEventListener('keyup', tang(0), true);
-  const stilla = () => { for (const q of ['alma', 'luna']) I[q].v = I[q].h = 0; };
+  const stilla = () => { for (const q of ['alma', 'luna']) I[q].v = I[q].h = 0; S2.slapp(); };
   return {
     S2, I, get pa() { return pa; }, get egen() { return pa && egen; }, stilla, inp: () => I[S.vem].h - I[S.vem].v, tryck, slapp,
     vaxla(v = !pa) { pa = v; egen = false; borttid = 0; stilla(); document.body.classList.toggle('duo', pa); return pa; },

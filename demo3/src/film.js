@@ -1,3 +1,4 @@
+import { SPELFIGUR_SKALA } from './flicka.js';
 import { NY_MILJO, MANATT, NY_RELIEF, NY_DJUP, LOKALT_LJUS_GLSL } from './miljostil.js';
 // Bildbehandlingen: kontaktskuggor, lövskuggor, dis, mjuk bakgrund, glöd, solstrålar och färgton. Vad som är på bestäms i kvalitet.js.
 import * as T from 'three'; import { GLSL, tid } from './bygge.js';
@@ -48,7 +49,7 @@ export function film(R, scen, cam, SOL, ljus, tjejer, niva, syns = () => true, m
   // så att tjejerna och banan aldrig smetar ut sig i bakgrunden och får ett sken runt sig.
   const LANGT = NY_MILJO ? 'float langt(float z){ return smoothstep(fokL + 13., fokL + 50., z); }' : 'float langt(float z){ return smoothstep(fokL + 7., fokL + 36., z); }';
   const mBl = K.djup && mat(`${DJUP} ${LANGT} void main(){ vec4 s = vec4(0.); for (int i = 0; i < 4; i++) { vec2 q = u + (vec2(i & 1, i >> 1) * 2. - 1.) * px; float w = langt(zz(q)); s += vec4(clamp(texture2D(tC, q).rgb, 0., 6.), 1.) * w; } gl_FragColor = s * .25; }`), mBl2 = K.djup && mat('void main(){ vec4 s = vec4(0.); for (int i = -1; i < 2; i++) for (int j = -1; j < 2; j++) s += texture2D(tC, u + vec2(i, j) * px * 1.15) * float((2 - abs(i)) * (2 - abs(j))); gl_FragColor = s / 16.; }');
-  const mA = mat(`uniform sampler2D tAO, tBl; uniform vec3 uF[2], uG[2], uBakF, uLuftF, uDis1, uDis2, uAoF, uLovM, uLovL, uRegiD, uRegiN, uRegiL; uniform vec4 uManL[8], uManF[8]; uniform float uMiljoL; uniform float uRegiS, uLov, uDis, uDisS, uDisT, uAoS, uBakS, uLuftS, uMarkS, uMatning, uDetalj; ${DJUP} ${K.dof ? '' : SISTA} ${GLSL} ${LANGT} float figur(vec3 w){ float m = 0.; for (int i = 0; i < 2; i++) { vec3 d = w - uF[i]; float y = clamp(d.y, .3, 1.35); m = max(m, smoothstep(.75, .5, length(vec3(d.x, d.y - y, d.z))) * smoothstep(.02, .10, d.y)); } return m; } void main(){ vec3 c = max(texture2D(tC, u).rgb, vec3(0.)); vec3 p = vy(u); float z = -p.z;
+  const mA = mat(`uniform sampler2D tAO, tBl; uniform vec3 uF[2], uG[2], uBakF, uLuftF, uDis1, uDis2, uAoF, uLovM, uLovL, uRegiD, uRegiN, uRegiL; uniform vec4 uManL[8], uManF[8]; uniform float uMiljoL; uniform float uRegiS, uLov, uDis, uDisS, uDisT, uAoS, uBakS, uLuftS, uMarkS, uMatning, uDetalj; ${DJUP} ${K.dof ? '' : SISTA} ${GLSL} ${LANGT} float figur(vec3 w){ float m = 0.; for (int i = 0; i < 2; i++) { vec3 d = (w - uF[i]) / ${SPELFIGUR_SKALA.toFixed(2)}; float y = clamp(d.y, .3, 1.35); m = max(m, smoothstep(.75, .5, length(vec3(d.x, d.y - y, d.z))) * smoothstep(.02, .10, d.y)); } return m; } void main(){ vec3 c = max(texture2D(tC, u).rgb, vec3(0.)); vec3 p = vy(u); float z = -p.z;
 #ifdef DJUPT
  vec4 bl = texture2D(tBl, u); float lz = langt(z); if (bl.a > .001) c = mix(c, bl.rgb / bl.a, min(1., lz * ${NY_MILJO ? '.48' : '1.6'}) * smoothstep(0., .06, bl.a));
 #endif
@@ -124,7 +125,7 @@ export function film(R, scen, cam, SOL, ljus, tjejer, niva, syns = () => true, m
       }
       // ljusa banor: det som är långt bort blir ljusare och blekare, och det man springer på mörkare och mer mättat. Flickorna rörs inte
       if (uLuftS + uMarkS > .001) { float l = dot(c, vec3(.2126, .7152, .0722)), lk = smoothstep(fokL + 5., fokL + 26., z) * uLuftS * mix(1., .40, step(250., z)); /* himlen behåller mer av sin egen färg */ c = mix(mix(c, vec3(l), lk * .6), uLuftF, lk);
-        if (uMarkS > .001) { vec3 w = (iV * vec4(p, 1.)).xyz; float fri = 1.; for (int i = 0; i < 2; i++) { vec3 d = w - uF[i]; fri = min(fri, smoothstep(.62, .95, length(vec3(d.x, d.y - clamp(d.y, .15, 1.65), d.z)))); } float mk = (1. - smoothstep(fok + 2.5, fok + 6., z)) * fri * uMarkS; l = dot(c, vec3(.2126, .7152, .0722)); c = max(mix(vec3(l), c, 1. + .38 * mk), vec3(0.)) * (1. - .36 * mk); } }
+        if (uMarkS > .001) { vec3 w = (iV * vec4(p, 1.)).xyz; float fri = 1.; for (int i = 0; i < 2; i++) { vec3 d = (w - uF[i]) / ${SPELFIGUR_SKALA.toFixed(2)}; fri = min(fri, smoothstep(.62, .95, length(vec3(d.x, d.y - clamp(d.y, .15, 1.65), d.z)))); } float mk = (1. - smoothstep(fok + 2.5, fok + 6., z)) * fri * uMarkS; l = dot(c, vec3(.2126, .7152, .0722)); c = max(mix(vec3(l), c, 1. + .38 * mk), vec3(0.)) * (1. - .36 * mk); } }
       // bakom flickorna drar bakgrunden sig mot en mellanton, brett och mjukt som ett dis. Då syns både den svarta tröjan och de vita byxorna, på mörka och ljusa banor. Inget läggs på dem själva
       if (uBakS > .001) { float bk = 1.; for (int i = 0; i < 2; i++) { vec2 q = (p.xy / z + uG[i].xy / uG[i].z) * uG[i].z * vec2(.40, .60); bk *= 1. - exp(-dot(q, q)) * smoothstep(.25, 1.7, z + uG[i].z); } bk = (1. - bk) * uBakS; /* det mörka lyfts, det ljusa dämpas lika många steg */ if (bk > .004) c = mix(mix(c, uBakF, bk), pow(max(c, vec3(.001)), vec3(1. - bk)) * pow(uBakF, vec3(bk)), step(uBakF, c)); }
       gl_FragColor = vec4(${K.dof ? 'c' : 'sista(c)'}, 1.); }`, { uG: { value: GG }, uManL:{value:ML}, uManF:{value:MF}, uMiljoL:EL, tS: { value: ST.texture }, tAO: { value: AO2 ? AO2.texture : null }, tBl: { value: BL2 ? BL2.texture : null }, uF: { value: tjejer } });
@@ -172,7 +173,7 @@ export function film(R, scen, cam, SOL, ljus, tjejer, niva, syns = () => true, m
       varld *= mix(vec3(1.), vec3(.67, .84, 1.), uNatt * skydd * dunkelt * max(bakplan, framplan));
       vec4 r = iP * vec4(q * 2. - 1., .5, 1.);
       vec2 ray = r.xy / -r.z;
-      vec2 a = abs(ray * (-uG[0].z) - uG[0].xy), b = abs(ray * (-uG[1].z) - uG[1].xy);
+      vec2 a = abs(ray * (-uG[0].z) - uG[0].xy) / ${SPELFIGUR_SKALA.toFixed(2)}, b = abs(ray * (-uG[1].z) - uG[1].xy) / ${SPELFIGUR_SKALA.toFixed(2)};
       float fa = (1. - smoothstep(.60, .95, a.x)) * (1. - smoothstep(1.05, 1.35, a.y));
       float fb = (1. - smoothstep(.60, .95, b.x)) * (1. - smoothstep(1.05, 1.35, b.y));
       if (max(fa, fb) < .001) return varld;
@@ -187,7 +188,7 @@ export function film(R, scen, cam, SOL, ljus, tjejer, niva, syns = () => true, m
       vec4 r=iP*vec4(q*2.-1.,.5,1.); vec2 ray=r.xy/-r.z;
       float iBild=0.; for(int i=0;i<2;i++){
         if(uG[i].z>-.51)continue;
-        vec2 d=abs(ray*(-uG[i].z)-uG[i].xy);
+        vec2 d=abs(ray*(-uG[i].z)-uG[i].xy)/${SPELFIGUR_SKALA.toFixed(2)};
         iBild=max(iBild,(1.-smoothstep(.85,1.15,d.x))*(1.-smoothstep(1.05,1.48,d.y)));
       }
       if(iBild<.005)return 0.;
@@ -224,7 +225,7 @@ export function film(R, scen, cam, SOL, ljus, tjejer, niva, syns = () => true, m
   const rent = (r, f, a) => { const c0 = R.getClearColor(new T.Color()), a0 = R.getClearAlpha(); R.setRenderTarget(r); R.setClearColor(f, a); R.clear(); R.setClearColor(c0, a0); }; let slackt = false;
   let skala = 1; const matt = v => { R.getDrawingBufferSize(v); return v.set(Math.max(2, Math.round(v.x * skala)), Math.max(2, Math.round(v.y * skala))); };
   const rita = () => { skriv(scen, ljus); matt(st); if (st.x !== W || st.y !== H) { W = st.x; H = st.y; slackt = false; const f = (r, d) => r.setSize(Math.max(2, W / d | 0), Math.max(2, H / d | 0)); f(A, 1); f(B, 1); if (E !== B) f(E, 1); if (K.ao) { f(AO, 2); f(AO2, 2); } if (K.djup) { f(BL, 4); f(BL2, 4); } f(ST, K.stralDel); ner.forEach((r, i) => f(r, 2 << i)); if (SV) { for (const r of SV) f(r, 4); svPa = false; } upp.forEach((r, i) => f(r, 2 << i)); G.asp.value = W / H; }
-    G.nf.value.set(cam.near, cam.far); G.fok.value = cam.userData.fok || cam.position.z; G.fokL.value = G.fok.value + (cam.userData.hojd || 0); /* högt över marken börjar diset först vid marken */ /* rakt uppifrån (farder.js) är avståndet ett annat än z */ GG.forEach((g, i) => { if (NY_MILJO && !syns(i)) { g.set(0,0,-.5); return; } g.copy(tjejer[i]); g.y += 1.05; g.applyMatrix4(cam.matrixWorldInverse); if (g.z > -.5) g.z = -.5; }); const kallar=MANATT&&mankallor(), miljok=NY_RELIEF&&!kallar&&miljokallor(); MN.value=kallar?1:0; EL.value=miljok?U.uDetalj.value*(1-.95*U.uRegiSvamp.value*VAG.uGra.value):0; if(kallar||miljok)(kallar||miljok).skriv(cam,G.fok.value,ML,MF,scen); const lager = cam.layers.mask; cam.layers.set(0); R.setRenderTarget(A); R.render(scen, cam); v.copy(U.uSolH.value).normalize().multiplyScalar(200).add(cam.position).project(cam); G.uSp.value.set(v.x * .5 + .5, v.y * .5 + .5, 0);
+    G.nf.value.set(cam.near, cam.far); G.fok.value = cam.userData.fok || cam.position.z; G.fokL.value = G.fok.value + (cam.userData.hojd || 0); /* högt över marken börjar diset först vid marken */ /* rakt uppifrån (farder.js) är avståndet ett annat än z */ GG.forEach((g, i) => { if (NY_MILJO && !syns(i)) { g.set(0,0,-.5); return; } g.copy(tjejer[i]); g.y += 1.05 * SPELFIGUR_SKALA; g.applyMatrix4(cam.matrixWorldInverse); if (g.z > -.5) g.z = -.5; }); const kallar=MANATT&&mankallor(), miljok=NY_RELIEF&&!kallar&&miljokallor(); MN.value=kallar?1:0; EL.value=miljok?U.uDetalj.value*(1-.95*U.uRegiSvamp.value*VAG.uGra.value):0; if(kallar||miljok)(kallar||miljok).skriv(cam,G.fok.value,ML,MF,scen); const lager = cam.layers.mask; cam.layers.set(0); R.setRenderTarget(A); R.render(scen, cam); v.copy(U.uSolH.value).normalize().multiplyScalar(200).add(cam.position).project(cam); G.uSp.value.set(v.x * .5 + .5, v.y * .5 + .5, 0);
     if (K.ao) { kor(mAO, null, AO); kor(mSud, AO, AO2); } if (K.djup) { kor(mBl, A, BL); kor(mBl2, BL, BL2); } if (U.uStrP.value > .001) { kor(mSt, null, ST); slackt = false; } else if (!slackt) { rent(ST, 0, 1); slackt = true; } kor(mA, A, B); if (K.dof) kor(mDof, B, E);
     cam.layers.set(FX); R.autoClear = scen.matrixWorldAutoUpdate = false; R.setRenderTarget(E); R.render(scen, cam); R.autoClear = scen.matrixWorldAutoUpdate = true; cam.layers.mask = lager;
     svansen(); mNer.uniforms.tro.value = 1; kor(mNer, E, ner[0]); mNer.uniforms.tro.value = 0; for (let i = 1; i < N; i++) kor(mNer, ner[i - 1], ner[i]); for (let i = N - 2; i >= 0; i--) { mUpp.uniforms.tB.value = ner[i].texture; kor(mUpp, i === N - 2 ? ner[N - 1] : upp[i + 1], upp[i]); } kor(mUt, E, null); };

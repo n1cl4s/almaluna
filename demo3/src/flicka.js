@@ -13,8 +13,11 @@ const RING = Object.fromEntries([8,10,12].map(n=>[n,{cs:Array.from({length:n},(_
 const HL = new T.Matrix4();
 // minerna: [bryn (.4 är lugnt), hur stora ögonen är, leende (1 är lugnt), munnens bredd, liten rund öppen mun]. Den lugna minen är godkänd och står inte här
 const MINER = { radd: [1.15, 1.20, .15, .84, .16], oj: [1.45, 1.26, .55, .72, .85], fokus: [-.35, .86, .62, .94, 0], ont: [-.80, .35, -.25, .92, .10] }, LUGN = [.4, 1, 1, 1, 0];
+// Spelfigurerna växer visuellt; studions modeller och spelarfysiken förblir oförändrade.
+export const SPELFIGUR_SKALA = 1.15;
 export class Flicka {
-  constructor(vem, data, scen) {
+  constructor(vem, data, scen, grundskala = 1) {
+    this.grundskala = grundskala;
     this.vem = vem; this.A = vem !== 'luna'; this.kort = vem === 'malvakt' || vem === 'lillebror'; /* kort hår: det sitter fast på huvudet */ this.d = data; const D = this.D = data.D, B = this.B = data.B; this.uMun = { value: new T.Vector4(1, 0, 1, 0) }; this.uOga = { value: new T.Vector4(0, 0, 1, 0) }; this.uK0 = { value: new T.Vector4() }; this.uK1 = { value: new T.Vector4() }; this.uK2 = { value: new T.Vector4() }; this.uKF = { value: Array.from({ length: 7 }, () => new T.Vector3(1, 1, 1)) }; if (vem === 'alma' || vem === 'luna') { this.uK2.value.x = 4; ['a', 'b', 'c'].forEach((k, i) => { const c = new T.Color(EGNA_SKOR[vem][k]); this.uKF.value[4 + i].set(c.r, c.g, c.b); }); } this.hatten = null; this.hattId = ''; this.uAnd = { value: 0 }; this.uMoss = { value: 0 }; this.uMH = { value: new T.Matrix4() }; this.uMI = { value: new T.Matrix4() }; this.scen = scen;
     const names = Object.keys(B), bones = this.bones = names.map(() => { const b = new T.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; return b; });
     this.J = Object.fromEntries(names.map(n => [n, V(...data.J[n])])); this.P = names.map(() => V()); this.Q = names.map(() => new T.Quaternion());
@@ -118,7 +121,7 @@ export class Flicka {
   // s: { mark, vx (i färdriktningen), vy, max, dir, broms, glid, kryp, rutsch, jubel, lut, skala, vandMot, blick, volt, vind, titta }
   uppdatera(dt, s) {
     lanN = 0;
-    this.t += dt; this.ihopkrupen = s.ihop; const A = this.A, fart = abs(s.vx), n = clamp(fart / s.max); this.storlek = s.skala || 1; let m, yaw = .62, snabb = 16, hjalte = 0;
+    this.t += dt; this.ihopkrupen = s.ihop; const A = this.A, fart = abs(s.vx), n = clamp(fart / s.max); this.storlek = this.grundskala * (s.skala || 1); let m, yaw = .62, snabb = 16, hjalte = 0;
     this.tidLand += dt; this.tidHopp += dt; this.tidLuft = s.mark ? 0 : this.tidLuft + dt;
     const dy = s.dyk;
     const normal = !s.skate && !this.skridskor && !s.pose && !s.rygg && !s.svim && !s.ihop && !dy && !s.simma && !s.akt && !s.kryp && !s.jubel && !s.hang && !s.rutsch && !s.glid;
