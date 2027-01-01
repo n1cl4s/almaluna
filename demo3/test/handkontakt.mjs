@@ -98,8 +98,8 @@ for (const q of ['alma','luna']) {
 for(const q of ['alma','luna'])for(const fps of [30,60,120]){
   const f=new Flicka(q,data[q],scen), step=1/fps, max=KAN[q].max;
   let previous, peak=0, jumps=0, lands=0;
-  const frame=(vx,dir,mark,vy=0)=>{
-    const s={vx,dir,mark,vy,max,skala:1.2};
+  const frame=(vx,dir,mark,vy=0,landGap)=>{
+    const s={vx,dir,mark,vy,max,skala:1.2,landGap};
     const copy={...s};
     f.pos.x+=vx*dir*step;
     f.uppdatera(step,s);
@@ -116,7 +116,7 @@ for(const q of ['alma','luna'])for(const fps of [30,60,120]){
     const dir=j?-1:1;
     for(let i=0;i<Math.ceil(fps*.4);i++)frame(max,dir,true);
     f.hopp(true);
-    for(let i=0;i<Math.ceil(fps*.65);i++)frame(max,dir,false,8-16*i/Math.ceil(fps*.65));
+    for(let i=0;i<Math.ceil(fps*.65);i++)frame(max,dir,false,8-16*i/Math.ceil(fps*.65),Math.max(0, 4*(1-i/Math.ceil(fps*.65))));
     f.landa(9);
     for(let i=0;i<Math.ceil(fps*.4);i++)frame(max,dir,true);
   }

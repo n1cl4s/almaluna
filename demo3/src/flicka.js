@@ -1,6 +1,6 @@
 import { naturligBlick, blinkForm } from './ansiktsliv.js';
-import { motionStep, landingPhase } from './rorelseovergang.js';
-import * as T from 'three'; import { figurMaterial } from './figurmaterial.js'; import { K as KVAL } from './kvalitet.js'; import { arLugn } from './rus.js'; import { skuggLod } from './skugglod.js'; import { hatt, EGNA_SKOR } from './klader.js'; import { luvNat, LUV } from './luva.js'; import { kladNat } from './kladform.js'; import { fred, svimma, trampa, skata, sparka, N, ix, clamp, mix, ss, pose, vila, spegla, spring, stil, KLIV, avstamp, hejda, terrang, YTOR, skrida, luft, sitta, krypa, glida, jubel, BROMSA, HUKAD, simma, dyk, kicka, sjung, vingla, kasta, dans, aka, grensla, kanthang, hanga, ihop, rygg } from './poser.js';
+import { motionStep, landingPhase, landingReadiness } from './rorelseovergang.js';
+import * as T from 'three'; import { figurMaterial } from './figurmaterial.js'; import { K as KVAL } from './kvalitet.js'; import { arLugn } from './rus.js'; import { skuggLod } from './skugglod.js'; import { hatt, EGNA_SKOR } from './klader.js'; import { luvNat, LUV } from './luva.js'; import { kladNat } from './kladform.js'; import { fred, svimma, trampa, skata, sparka, N, ix, clamp, mix, ss, pose, vila, spegla, spring, stil, KLIV, avstamp, hejda, terrang, YTOR, skrida, luft, landningsbered, sitta, krypa, glida, jubel, BROMSA, HUKAD, simma, dyk, kicka, sjung, vingla, kasta, dans, aka, grensla, kanthang, hanga, ihop, rygg } from './poser.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), { sin, cos, PI, max, min, abs, exp, sqrt } = Math, TAU = PI * 2;
 const t1 = V(), t2 = V(), t3 = V(), m1 = new T.Matrix4(), m2 = new T.Matrix4(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), eu = new T.Euler(0, 0, 0, 'YXZ'), ETT = V(1, 1, 1);
 // Lånade vektorer: de räcker en bild och används om i nästa, så att inget skräp blir kvar att städa. Det som ska sparas till nästa bild måste vara en egen V()
@@ -123,6 +123,7 @@ export class Flicka {
     const dy = s.dyk;
     const normal = !s.skate && !this.skridskor && !s.pose && !s.rygg && !s.svim && !s.ihop && !dy && !s.simma && !s.akt && !s.kryp && !s.jubel && !s.hang && !s.rutsch && !s.glid;
     const motion = this.motion = motionStep(this.motion, s, dt, normal);
+    this.landBered = landingReadiness(this.landBered || 0, s, dt, normal);
     this.skateNu = s.skate ? { ...s.skate, dir: s.dir } : null; if (s.skate) { const K = s.skate; if (K.cykel) { m = trampa(this.t, K); yaw = PI / 2 - .12; } else if (A) { m = skata(this.t, K); yaw = .30; if (s.dir < 0) m = spegla(m); } else { this.sk = K.sparka ? ((this.sk || 0) + dt * 1.7) % 1 : max(0, (this.sk || 0) - dt * 4); m = sparka(this.t, K, clamp(this.sk * 1.6)); yaw = 1.22; } snabb = K.cykel ? 40 : 16; }
     else if (s.pose) { m = s.pose; snabb = s.snabb || 16; } // en färdig pose utifrån
     else if (s.rygg) { m = rygg(this.leg, this.t); yaw = 1.05; snabb = 18; }
@@ -144,6 +145,7 @@ export class Flicka {
       if (motion.launch) this.airMirror = n > .25 && (this.cur[ix.fLz]-this.cur[ix.fRz])*(m[ix.fLz]-m[ix.fRz]) < 0;
       else if (this.tidLuft <= dt*1.5) this.airMirror = false;
       if (normal && this.airMirror) m = spegla(m);
+      if (this.landBered > .005) landningsbered(m, n, this.landBered);
       yaw = 1; snabb = this.tidHopp < .16 ? mix(18,26,ss(.04,.12,this.tidHopp)) : 11;
     }
     else if (s.broms) { m = BROMSA; yaw = 1.15; snabb = 24; this.ph = .1; }
@@ -169,7 +171,7 @@ export class Flicka {
     if (this.ansats) { const T = this.tidHopp, k = 1 - ss(.045, .115, T); if (k <= 0 || s.mark) this.ansats = 0; else { this.ansY += s.vy * dt; m = this.mot(m, .85 * k); snabb = 60; } }
     if (s.orka !== undefined && !s.ihop && !s.svim && !s.skate && !s.dyk && !s.simma && !s.kryp && !s.rutsch) m = this.hallning(m, s.orka, dt, n);
     if (this.tungT > 0) { this.tungT -= dt; m = this.mot(m, .6); snabb = max(snabb, 30); }
-    const c = this.cur, e = 1 - exp(-dt * snabb); for (let i = 0; i < N; i++) c[i] += (m[i] - c[i]) * e;
+    const c = this.cur, e = 1 - exp(-dt * snabb); const footE = this.landBered > .005 ? 1 - exp(-dt * mix(snabb, max(snabb,25), this.landBered)) : e; for (let i = 0; i < N; i++) c[i] += (m[i] - c[i]) * (i >= ix.fLx && i <= ix.kR ? footE : e);
     this.yaw += ((s.vandMot ?? s.dir * yaw) - this.yaw) * (1 - exp(-dt * 13));
     // töj och tryck ihop, med bevarad volym
     this.sqv += (-this.sq * 520 - this.sqv * 24) * dt; this.sq += this.sqv * dt; const sy = 1 + (s.mark || dy ? 0 : clamp(abs(s.vy) / 16 * .13, 0, .125)) + this.sq, sx = 1 / sqrt(sy);

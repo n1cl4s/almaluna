@@ -134,6 +134,21 @@ export const luft = (A, vy, s, tid) => { const u = clamp(-vy / 11, -1, 1), up = 
   for (let i = 0; i < N; i++) o[i] = M[i] * (1 - up - dn) + R[i] * up + D[i] * dn; o[ix.hp] += .12 * s; return o; };
 
 
+// Extend the feet just before contact. Keep the existing arm and head animation.
+export function landningsbered(m, speed, weight) {
+  const running=ss(.14,.75,speed), left=m[ix.fLz]>=m[ix.fRz], k=weight;
+  for(const q of ['L','R']){
+    const lead=(q==='L')===left, g=q==='L'?1:-1;
+    const targetZ=mix(.05,lead?.28:-.16,running);
+    m[ix['f'+q+'y']]=mix(m[ix['f'+q+'y']],lead?.015:mix(.02,.09,running),k);
+    m[ix['f'+q+'z']]=mix(m[ix['f'+q+'z']],targetZ,k);
+    m[ix['f'+q+'p']]=mix(m[ix['f'+q+'p']],lead?-.06:.14,k);
+    m[ix['f'+q+'x']]=mix(m[ix['f'+q+'x']],g*.06,k*.65);
+  }
+  m[ix.hp]=mix(m[ix.hp],mix(.10,.19,running),k*.35);
+  return m;
+}
+
 export const sitta = leg => pose({ hy: -leg * .88, hp: -.35, sp: .10, cp: .12, hdp: .12, fLy: .10, fLz: .92, fLp: -.5, fRy: .14, fRz: .88, fRp: -.55, kL: .3, kR: -.3, aLx: .85, aLy: .45, aLz: 0, eLx: .4, eLy: -1, aRx: -.80, aRy: .55, aRz: .05, eRx: -.4, eRy: -1, cuL: .1, cuR: .1 });
 export const krypa = (leg, ph) => { const a = pose({ hy: -leg * .50, hz: -.18, hp: 1.12, sp: .28, cp: .10, hdp: -.25 }); for (const q of ['L', 'R']) { const g = q === 'L' ? 1 : -1, v = (ph + (g > 0 ? 0 : .5)) * TAU, s = sin(v); set(a, { ['f' + q + 'y']: .07 + max(0, cos(v)) * .05, ['f' + q + 'z']: -.82 + s * .16, ['f' + q + 'p']: 1.5, ['k' + q]: g * .15, ['a' + q + 'x']: g * .12, ['a' + q + 'y']: -.42, ['a' + q + 'z']: .80 - s * .14, ['e' + q + 'x']: g, ['e' + q + 'z']: -.2, ['cu' + q]: 0, ['w' + q]: 1.1 }); } return a; };
 export const glida = t => { const w = sin(t * 3); return pose({ hp: .10 + .05 * w, sp: -.05, cp: -.06, hdp: -.12, hr: .03 * w, fLy: .16, fLz: -.18 + .06 * w, fLp: .9, fRy: .30, fRz: .08 + .05 * w, fRp: .8, kL: .1, kR: -.2, aLx: -.02, aLy: .94, aLz: .18, eLx: 1, eLz: .1, cuL: 1.5, aRx: -.30, aRy: .90, aRz: .18, eRx: -1, eRz: .1, cuR: 1.5 }); };

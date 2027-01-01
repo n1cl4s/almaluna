@@ -21,3 +21,12 @@ export function landingPhase(ph, leftZ, rightZ) {
   const offset=leftZ>=rightZ?0:.5;
   return Math.round(ph-offset)+offset;
 }
+
+// Predict contact visually from the existing ground height; never move the player.
+export function landingReadiness(prev, s, dt, normal) {
+  if (!normal || s.mark || s.hand || s.hander || s.volt || s.tryckt || !(s.vy < -.65)) return 0;
+  const gap=s.landGap, valid=Number.isFinite(gap) && gap>=-.12;
+  const time=valid?Math.max(0,gap)/Math.max(2,-s.vy):Infinity;
+  const target=1-smooth(.045,.23,time);
+  return prev+(target-prev)*(1-Math.exp(-dt*(target>prev?24:18)));
+}
