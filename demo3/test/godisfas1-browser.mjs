@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 // node test/kor.mjs godisfas1-browser godis
 export default async ({p}) => {
-  await p.waitForFunction('window.SPEL?.S && SPEL.bana?.godisFriktion',null,{timeout:90000});
+  await p.waitForFunction('window.SPEL?.S && SPEL.bana?.godisStuds',null,{timeout:90000});
   const result=await p.evaluate(()=>{
     const G=SPEL,S=G.S,B=G.bana;
     G.hand=true;if(G.lage!=='spel')G.borja();
@@ -19,7 +19,7 @@ export default async ({p}) => {
     G.flytta(8);G.bild();
     return {chocolate,normal,jelly:jelly.mjuk,optional:!B.studsvag.some(n=>n.p===gum),contacts};
   });
-  assert.ok(result.chocolate.vx>result.normal.vx);
+  assert.ok(Math.abs(result.chocolate.vx-result.normal.vx)<.0001,'chocolate removed');
   assert.equal(result.jelly,1.45);assert.ok(result.optional);
   assert.ok(result.contacts.every(x=>x.vx>=9&&x.vy>0&&!x.contact));
   return result;

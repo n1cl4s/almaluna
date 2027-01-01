@@ -212,6 +212,16 @@ export const ljud = {
   puka(v = 1) { this.sp(t => { const a = nu(t); let n = a.r + 12; while (n > 48) n -= 12; pukor(t, f(n), .34 * v); ton(f(n), t, .5, .20 * v, 'sine', ut, f(n) * .94); }); },
   klockton(n, v = 1, stor = 0) { this.sp(t => { const F = f((M.rot || 45) + fas + (stor ? 0 : 24) + n), L = stor ? 5.5 : 2.4; for (const [m, a, l] of [[.5, .5, 1], [1, 1, .9], [1.5, .14, .5], [2, .42, .55], [2.99, .2, .3], [4.1, .10, .18]]) { ton(F * m, t, L * l, .15 * a * v, 'sine', ut); ton(F * m, t, L * l * 1.2, .05 * a * v, 'sine', klangTill); } sus(t, .03, .12 * v, 5200, 2600, .8); if (stor) { ton(F * .25, t, 3, .35, 'sine', ut); sus(t, 2.5, .10, 900, 140, .6, 'lowpass'); } }); },
   // en studs på en rytmbana: en ton ur ackordet som spelas just då, så att den alltid passar låten. En lång kombo klättrar som en melodi
+  // Lösgodisdalens egna spelstyrda originalmelodi: korta svar, långa
+  // arpeggion vid jättestudsar och fylligare harmoni när kedjan växer.
+  godisStuds(kraft, kedja, i) { this.sp(t => { const L = stege(t, 60), n = (i + min(kedja, 6)) % 5; med('mel', () => {
+    const stor = kraft >= 19, kort = kraft < 10, inst = i < 13 ? 'marimba' : i < 22 ? 'plock' : 'marimba';
+    INSTR[inst](L[n], t, kort ? .13 : .30, .85);
+    if (stor) for (let j = 1; j <= 3; j++) INSTR[j === 3 ? 'klocka' : 'plock'](L[n+j], t+j*S16, .32, .62);
+    else if (!kort) INSTR[inst](L[n+1], t+2*S16, .2, .55);
+    if (kedja >= 3) INSTR['klocka'](L[n+2]-12, t, .45, .45);
+    if (kedja >= 6) INSTR['plock'](L[n+4], t+3*S16, .25, .48);
+  }); }); },
   studston(n, v = 1) { this.sp(t => { const L = stege(t, 67), i = n < 1 ? 0 : [0, 2, 1, 3, 2, 4, 3, 5, 4, 6, 5, 7][min(n - 1, 11)], m = L[i]; marimba(m, t, .24 * v, .42); if (n > 2) ton(f(m + 12), t, .7, .05 * v, 'sine', klangTill); if (n > 6) marimba(L[i + 2], t + S16 * 2, .13 * v); }); },
   // världen byter färg: ett glid uppåt för Luna och nedåt för Alma
   fargbyte(luna) { this.sp(t => { const L = stege(t, 64), a = luna ? [0, 2, 4, 6] : [6, 4, 2, 0]; a.forEach((q, i) => ton(f(L[q]), t + i * .045, .5, .07, 'sine', klangTill)); a.forEach((q, i) => marimba(L[q] + 12, t + i * .045, .09)); sus(t, .5, .10, luna ? 500 : 3200, luna ? 3200 : 500, 2.5); }); },
