@@ -8,6 +8,24 @@ globalThis.document = {createElement:()=>({width:1,height:1,getContext:()=>ctx})
 globalThis.location = {search:'?film=latt'};
 const {godisdalen}=await import('../src/godis.js');
 const scene = new T.Scene(), b = godisdalen(scene), V = b.studsvag;
+// The shore is decorative only: the four solid spans keep their exact walkable
+// height, the three lakes keep their original physics and recovery.
+const strand=scene.children.filter(o=>o.name==='godis-strand-socker');
+assert.equal(strand.length,4);
+for(const o of strand){
+  const pos=o.geometry.attributes.position;
+  let low=Infinity, high=-Infinity, center=0;
+  for(let i=0;i<pos.count;i++){
+    low=Math.min(low,pos.getY(i)); high=Math.max(high,pos.getY(i));
+    if(Math.abs(pos.getZ(i))<.001 && pos.getY(i)===0) center++;
+  }
+  assert.ok(low>=-1.081 && high===0 && center>10,'thin round shore with flat play surface');
+  assert.ok(o.receiveShadow && o.material.isMeshStandardMaterial);
+}
+assert.equal(scene.getObjectByName('godis-vatten').position.y,-.94);
+assert.ok(scene.children.filter(o=>o.name==='godis-strand-linser').every(o=>o.isInstancedMesh));
+for(const [x,y] of [[0,0],[56.9,0],[60,-4],[85.1,0],[130,-4],[170,0],[222,-4],[246.1,0],[400,0]]) assert.equal(b.mark(x),y);
+console.log('PASS thin shore, continuous water and unchanged mark collision');
 assert.equal(b.godisFriktion, undefined);
 assert.equal(b.hot.length,4);
 assert.ok(b.plattor.filter(p=>p.godisNat).length===3);
