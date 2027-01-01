@@ -337,6 +337,29 @@ if(MANATT){
   f.vinjett={...f.vinjett,styrka:.42};
 }
 
+// Lösgodisdalen: kartans neutrala tonkurva och varma/lila ljus, med
+// skogens separation mellan färgstarkt spelplan och svalare bilddjup.
+// Lägg sist så att de gemensamma profilerna inte skriver över banans färgregi.
+{
+  const t = TEMAN.godis, f = t.film;
+  Object.assign(t, { neutralTon: true, sol: '#ffe8cc', solI: 2.45,
+    fyll: '#e0b0ff', fyllI: 1.35, env: .68, exp: 1.04,
+    fog: '#457fa9', fogN: 24, fogF: 76, solRikt: [48, 41],
+    kant: 0, rim: '#fff0d4', dromFarg: .20 });
+  Object.assign(f, {
+    // Mättnad och kurva på miljön, medan figurmasken skyddar hud och hår.
+    grade: { ...f.grade, exp: 1.14, matning: .72, kurva: .40,
+      skugga: [.90, .90, 1.02], ljus: [1.035, 1.0, .98] },
+    natt: .34, regi: { ...f.regi, djup: [.055, .20, .34],
+      skugga: [.72, .76, .99], sol: [1.18, 1.09, .97], styrka: .63 },
+    luft: { farg: [.13, .38, .56], styrka: .035, mark: .27 },
+    bak: { farg: [.16, .21, .37], styrka: .07 },
+    bloom: { troskel: .81, styrka: .026 },
+    vinjett: { styrka: .21, farg: [.10, .09, .25] },
+    dis: { ...f.dis, styrka: 0 }, stral: { ...f.stral, pa: 0, styrka: 0 }
+  });
+}
+
 const MALMO = ['skolgard', 'emporia', 'skatepark', 'planen', 'cykel', 'xzone'];
 
 // Varifrån solen lyser, och var den syns på himlen.
