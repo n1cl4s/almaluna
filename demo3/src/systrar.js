@@ -178,8 +178,8 @@ export function systrar({ scen, P, FL, ljud }) {
         ? handkontakt(FL[led],FL[fv],handMote,shoulders,dt) : null;
       grip = sides ? min(1,grip + dt*7) : 0;
       if (sides) {
-        av[led].hand = {p:handMote,k:grip,sida:sides[0]};
-        av[fv].hand = {p:handMote,k:grip,sida:sides[1]};
+        av[led].hand = {p:handMote,k:grip,sida:sides[0],systerhand:true};
+        av[fv].hand = {p:handMote,k:grip,sida:sides[1],systerhand:true};
       }
       for (const q of ['alma', 'luna']) { const a = av[q]; if (!a.min) a.min = oro > .3 ? 'radd' : c.spelar && S.kedja >= 5 ? 'glad' : c.lugn && c.spelar ? 'forundran' : null; }
       bollSteg(dt, t, av.alma.akt === 'boll' && !(ens && led !== 'alma'), S, c.golv); sangSteg(dt, t, av.luna.akt === 'sang' && !(ens && led !== 'luna'), c.bana);

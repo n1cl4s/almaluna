@@ -142,3 +142,19 @@ for(const quality of ['full','latt']) {
 }
 lana(level);
 console.log('PASS Three.js shader construction for both characters, full/lite, hair/body');
+
+// A quiet shared smile and glance change only the face/head, never limb poses.
+for(const q of ['alma','luna']) {
+  const plain=new Flicka(q,data[q],scen), social=new Flicka(q,data[q],scen);
+  plain.t=social.t=0;
+  const state={mark:true,vx:0,vy:0,dir:1,max:KAN[q].max,skala:1.2};
+  for(let i=0;i<60;i++) {
+    plain.uppdatera(dt,state);social.uppdatera(dt,{...state,blick:[q==='alma'?-.8:.8,q==='alma'?-.15:.15],socialSmile:.6});
+    assert.ok(plain.cur.every((v,j)=>Math.abs(v-social.cur[j])<1e-7),'social face does not replace idle pose');
+  }
+  assert.ok(social.le>plain.le+.15 && social.le<1.4);
+  assert.ok(social.look[0]*(q==='alma'?-1:1)>.55);
+  for(let i=0;i<60;i++)social.uppdatera(dt,{...state,vx:KAN[q].max});
+  assert.ok(Math.abs(social.look[0])<.3,'returns gaze to running direction');
+  console.log('PASS actual rig subtle social expression',q);
+}
