@@ -20,3 +20,18 @@ for(const hz of [30,60,120]){
 assert.ok(Math.abs(cameraLead(1,0,1,-1.4)+.35)<1e-8);
 assert.equal(cameraLead(1,8,0),4.51);
 console.log('PASS pair-centering and running lookahead');
+
+// Zoom preference is a distance change, not a crop of the protective margins.
+const {framingScale,cameraDistance}=await import('../src/kameraflyt.js');
+assert.equal(framingScale(calm),.85);
+assert.ok(Math.abs(cameraDistance(11.6,{scale:.85,close:0})-9.86)<1e-8);
+assert.ok(Math.abs(cameraDistance(11.6-NARBILD,{scale:.85,close:1})-5.7975)<1e-8);
+for(const q of [{scripted:true},{vista:true},{danger:true},{combo:true},{blocked:true},{ground:false,vertical:18},{ground:false,jumpHeight:7},{gap:6}]){
+ assert.equal(framingScale({...calm,...q}),1,'wide safety view preserved');
+}
+assert.ok(framingScale({...calm,ground:false,vertical:10})>.85&&framingScale({...calm,ground:false,vertical:10})<1);
+assert.ok(framingScale({...calm,speed:8,intent:true})===.85);
+const tight={...calm,gap:2.7,aspect:1.2};const k={ro:0,nara:0,vid:0};
+for(let i=0;i<180;i++)kameraFlyt(k,1/60,tight);
+assert.equal(k.nara,0,'separated sisters must fit on narrow displays');
+console.log('PASS 15% everyday zoom, reinforced close-up, safe wide shots and portrait guard');
