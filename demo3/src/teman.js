@@ -328,12 +328,12 @@ if (NY_MILJO) for (const [id, t] of Object.entries(TEMAN)) {
 // Månsjön only: dark sapphire, violet depth and jewel-tone highlights.
 if(MANATT){
   const t=TEMAN.mansjo, f=t.film;
-  Object.assign(t,{fog:'#091435',fogN:20,fogF:66});
-  t.sky=S('#263b6f','#20265e','#070924','#5264a4','#c4edff',.85,.85,.25);
+  Object.assign(t,{fog:'#102748',fogN:20,fogF:66});
+  t.sky=S('#486a9d','#2d397a','#0b102e','#75a9c9','#d5faff',.95,.85,.35);
   f.foljDimma=0;
-  f.dis={...f.dis,fjarr:[.012,.025,.075],sol:[.025,.045,.12],styrka:.075};
+  f.dis={...f.dis,fjarr:[.012,.039,.084],sol:[.025,.070,.135],styrka:.075};
   f.bak={...f.bak,styrka:.025};
-  f.regi={...f.regi,djup:[.035,.035,.16],skugga:[.38,.49,1.04],sol:[1.15,1.23,1.42],styrka:.75};
+  f.regi={...f.regi,djup:[.028,.065,.16],skugga:[.42,.66,1.04],sol:[1.11,1.27,1.42],styrka:.68};
   // Do not change global exposure or character lighting; the final depth mask darkens scenery.
   f.bloom={troskel:.63,styrka:.115};
   f.vinjett={...f.vinjett,styrka:.42};
