@@ -325,18 +325,16 @@ if (NY_MILJO) for (const [id, t] of Object.entries(TEMAN)) {
   f.bloom={...STANDARD.bloom,...f.bloom,styrka:(f.bloom?.styrka ?? STANDARD.bloom.styrka)*.80*(1-.10*d),troskel:Math.max(.66,f.bloom?.troskel ?? STANDARD.bloom.troskel)};
 }
 
-// Månsjön only: dark sapphire, violet depth and jewel-tone highlights.
+// Månsjön: the frozen lake above water; its original underwater world with 80% ice palette.
 if(MANATT){
-  const t=TEMAN.mansjo, f=t.film;
-  Object.assign(t,{fog:'#091435',fogN:20,fogF:66});
-  t.sky=S('#263b6f','#20265e','#070924','#5264a4','#c4edff',.85,.85,.25);
-  f.foljDimma=0;
-  f.dis={...f.dis,fjarr:[.012,.025,.075],sol:[.025,.045,.12],styrka:.075};
-  f.bak={...f.bak,styrka:.025};
-  f.regi={...f.regi,djup:[.035,.035,.16],skugga:[.38,.49,1.04],sol:[1.15,1.23,1.42],styrka:.75};
-  // Do not change global exposure or character lighting; the final depth mask darkens scenery.
-  f.bloom={troskel:.63,styrka:.115};
-  f.vinjett={...f.vinjett,styrka:.42};
+  const t=TEMAN.mansjo, ice=TEMAN.mansjois, old=t.film, f=ice.film;
+  const blend=(a,b)=>a.map((v,i)=>v+(b[i]-v)*.8);
+  t.filmUnder={
+    dis:{...old.dis,fjarr:blend([.012,.039,.084],f.dis.fjarr),sol:blend([.025,.070,.135],f.dis.sol),styrka:.075},
+    regi:{...old.regi,djup:blend([.026,.080,.18],f.regi.djup),skugga:blend([.52,.72,1.04],f.regi.skugga),sol:blend([1.10,1.25,1.38],f.regi.sol),styrka:.68},
+    grade:{...f.grade,matning:1.28},bloom:{troskel:.63,styrka:.115},foljDimma:0,natt:1
+  };
+  Object.assign(t,{fog:ice.fog,fogN:ice.fogN,fogF:ice.fogF,sky:ice.sky,solI:ice.solI,fyllI:ice.fyllI,exp:ice.exp,env:ice.env,film:{...f}});
 }
 
 // A little deeper in the candy valley, protecting the masked sisters and highlights.

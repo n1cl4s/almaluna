@@ -71,13 +71,14 @@ export const LOKALT_LJUS_GLSL = `
     float fram = 1. - smoothstep(fok - 5., fok - 1.6, z);
     float djup = max(bak, fram);
     float golv = mix(.77, .43, uNatt) * mix(1., .74, djup);
-    if(uManN > .5) golv *= mix(.64,.74,djup);
+    float man = uManN * (1.-smoothstep(-1.5,.35,(iV*vec4(p*min(1.,fok/max(z,1.)),1.)).y));
+    golv *= mix(1.,mix(.64,.74,djup),man);
     // Keep fine midtones, bright objects, hazards and the contrast of silhouettes.
     golv = mix(golv, .85, glod * .72);
     float narljus = mix(golv, .99, na * (1. - .15 * djup));
-    narljus = max(narljus, mix(mix(.30,.19,uManN), mix(.40,.29,uManN), smoothstep(.05, .40, lum)));
+    narljus = max(narljus, mix(mix(.30,.19,man), mix(.40,.29,man), smoothstep(.05, .40, lum)));
     vec3 varld=vec3(narljus);
-    if(uManN > .5){
+    if(man > .001){
       vec3 spill=vec3(0.); float ljus=0.;
       for(int i=0;i<8;i++){
         if(uManL[i].w<=0.)continue;
@@ -86,9 +87,9 @@ export const LOKALT_LJUS_GLSL = `
         ljus=max(ljus,k); spill=max(spill,mix(vec3(.32),uManF[i].rgb,.82)*k);
       }
       // Colored pools reveal the actual depth surface; highlights and silhouettes remain crisp.
-      varld=mix(varld,vec3(max(narljus,.91)),ljus*.88);
-      varld+=spill*.46*(1.-glod*.65);
-      varld=mix(varld,vec3(max(narljus,.84)),glod*.60);
+      varld=mix(varld,vec3(max(narljus,.91)),ljus*.88*man);
+      varld+=spill*.46*(1.-glod*.65)*man;
+      varld=mix(varld,vec3(max(narljus,.84)),glod*.60*man);
     }
     return mix(varld,vec3(.90),kropp);
   }`;
