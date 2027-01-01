@@ -86,3 +86,13 @@ for(const lead of ['alma','luna'])for(const side of [-1,1]){
  for(let i=0;i<15;i++)pose(dt);control.mark=false;for(let i=0;i<3;i++)SY.femmaStuds();control.mark=true;SY.femmaLand();
  for(let i=0;i<65;i++)pose(dt);assert.ok(full>10&&closest<.075,`${lead} side ${side}: gap ${closest}`);console.log('PASS palm gesture',lead,side,'wrist gap',closest.toFixed(3),peakGap.toFixed(3));
 }
+
+// Actual air swap: both models and the original cast physics, while steering.
+for(const lead of ['alma','luna']){
+ SY.nolla();const before=claps;hands=0;minHandgap=Infinity;maxHandgap=0;
+ S.x=324;S.y=bana.mark(S.x)+5;S.vx=6;S.vy=3;S.dir=1;S.mark=false;S.vem=lead;S.kast();
+ const launch=[S.x,S.y,S.vx,S.vy,S.kastad];SY.femmaByte();assert.deepEqual([S.x,S.y,S.vx,S.vy,S.kastad],launch);
+ for(let i=0;i<36;i++)frame(1);
+ assert.equal(claps,before+1,'air switch claps once');assert.ok(hands>5 && minHandgap<.085,`air wrist gap ${minHandgap}`);
+ console.log('PASS actual air switch',lead,'wrist gap min/max',minHandgap.toFixed(3),maxHandgap.toFixed(3));
+}

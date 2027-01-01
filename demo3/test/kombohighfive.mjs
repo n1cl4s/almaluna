@@ -22,7 +22,8 @@ assert.equal(KOMBO_FIVE,3);
 {const a=setup();a.bounce(3);a.SY.komboInk(0);a.c.inp=1;a.S.vx=8;a.land();a.run(15);a.c.inp=0;a.S.vx=0;a.run(60);assert.equal(a.claps,0);}
 {const a=setup();a.bounce(3);a.S.vx=3;a.land();assert.equal(a.SY.femmaTyp,'');a.run(8);a.S.vx=.1;a.frame();assert.equal(a.SY.femmaTyp,'land');a.run(24);assert.equal(a.claps,1);}
 {const a=setup();a.bounce(3);a.land();a.run(4);a.c.inp=1;a.S.vx=2;a.frame();assert.equal(a.SY.femmaTyp,'');assert.equal(a.claps,0);assert.equal(a.states.alma.hand,undefined);}
-{const a=setup();a.bounce(3);a.SY.femmaByte();assert.equal(a.SY.femmaTyp,'');a.land();a.run(30);assert.equal(a.claps,1);}
+{const a=setup();a.bounce(3);a.S.vx=8;a.S.vy=4;a.c.inp=1;a.SY.femmaByte();assert.equal(a.SY.femmaTyp,'byte');a.run(15);assert.equal(a.claps,1);assert.equal(a.states.alma.mark,false);assert.equal(a.states.alma.vx,8);assert.ok(a.states.alma.hand.k>.95&&a.states.luna.hand.k>.95);assert.equal(a.SY.femmaLandningar,3);a.run(25);assert.equal(a.SY.femmaTyp,'');a.S.vx=0;a.c.inp=0;a.land();a.run(30);assert.equal(a.claps,2);}
+{const a=setup();a.S.mark=false;a.S.vx=9;a.c.inp=1;a.SY.femmaByte();a.run(16);a.land();a.run(30);assert.equal(a.claps,1);assert.equal(a.S.vx,9);}
 {const a=setup();a.bounce(3);a.SY.komboAvbryt();a.land();a.run(30);assert.equal(a.claps,0);}
 {const a=setup();for(let i=0;i<3;i++){a.SY.femmaHopp();a.S.mark=false;a.land();}a.run(70);assert.equal(a.claps,0,'standalone jumps not a bounce chain');}
 {const a=setup();a.SY.five();a.run(30);assert.equal(a.claps,1,'legacy checkpoints remain independent');}

@@ -12,6 +12,7 @@ export const FRED = 2.9;
 // Three physical bounces (or three timing hits) earn one stationary celebration.
 export const KOMBO_FIVE = 3;
 export const FEMMA_TID = 1.04;
+export const LUFTFEMMA_TID = .60;
 export function systrar({ scen, P, FL, ljud }) {
   // ---- bollen ----
   const boll = fotboll(.15); boll.visible = false; scen.add(boll); const B = { lage: 0, s: 0, T: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, ph: 0 };
@@ -43,27 +44,29 @@ export function systrar({ scen, P, FL, ljud }) {
     if(max(studsAntal,lyckade)>=KOMBO_FIVE) { A.komboVantar=1; vantetid=.72; }
     studsAntal=lyckade=0;
   };
-  const startFemma=()=>{ A.komboVantar=A.komboAntal=0; vantetid=0; femmaTyp='land'; femmaTid=0; femmaSida=null; A.komboAnim=true; A.smack=0;
+  const startFemma=(typ='land')=>{ if(typ==='land'){ A.komboVantar=A.komboAntal=0; vantetid=0; } femmaTyp=typ; femmaTid=0; femmaSida=null; A.komboAnim=true; A.smack=0;
     A.fiveT=A.five=A.hjalpT=A.puffT=A.kast=0; A.T=A.akt=0; };
   return { av, get nar() { return nar; }, get hinder() { return A.akt; },
     // Follower simulation remains entirely original. Only its rendered pose is blended.
-    get komboSamling() { return !!(A.komboVantar || A.komboAnim); },
+    get komboSamling() { return !!(A.komboVantar || femmaTyp==='land'); },
     get komboNara() { return 0; },
     get komboX() { return 0; },
     get femmaLandningar() { return studsAntal; },
     get femmaTyp() { return femmaTyp; }, get femmaTid() { return femmaTid; },
-    femmaHopp() { if(A.komboVantar || A.komboAnim) komboAvbryt(); },
-    femmaStuds() { if(A.komboVantar || A.komboAnim) komboAvbryt(); studsAntal++; },
+    femmaHopp() { if(A.komboVantar || femmaTyp==='land') komboAvbryt(); },
+    femmaStuds() { if(A.komboVantar || femmaTyp==='land') komboAvbryt(); studsAntal++; },
     femmaLand() { landningsKvitto(); },
-    // Air swaps preserve their normal cast animation; the earned high-five is only on the ground.
-    femmaByte() {},
+    // The swap gesture is visual only, and preserves the earned bounce receipt.
+    femmaByte() { startFemma('byte'); },
     femmaBild(vem,S,st,golv) {
-      if(!A.komboAnim || femmaTyp!=='land')return;
+      if(!A.komboAnim)return;
+      const luft=femmaTyp==='byte';
       const led=S.vem,fv=led==='alma'?'luna':'alma',l=FL[led],f=FL[vem],u=femmaTid,i=vem===led?0:1;
-      const gather=ss(0,.27,u)*(1-ss(.76,FEMMA_TID,u)), handK=ss(.07,.34,u)*(1-ss(.61,.91,u));
+      const gather=luft?ss(0,.14,u)*(1-ss(.40,LUFTFEMMA_TID,u)):ss(0,.27,u)*(1-ss(.76,FEMMA_TID,u)),
+        handK=luft?ss(.02,.19,u)*(1-ss(.36,.53,u)):ss(.07,.34,u)*(1-ss(.61,.91,u));
       if(i===0){
-        if(femmaSida===null){ const d=FL[fv].pos.x<l.pos.x? -1:1, ok=x=>abs(golv(x,l.pos.y+.15)-l.pos.y)<.26; femmaSida=ok(l.pos.x+d*.60)?d:ok(l.pos.x-d*.60)?-d:0; }
-        femmaBak.set(l.pos.x+femmaSida*.60,l.pos.y+(femmaSida?clamp(golv(l.pos.x+femmaSida*.60,l.pos.y+.15)-l.pos.y,-.20,.20):0),l.pos.z-(femmaSida?.16:.66));
+        if(femmaSida===null){ const d=FL[fv].pos.x<l.pos.x? -1:1, ok=x=>abs(golv(x,l.pos.y+.15)-l.pos.y)<.26; femmaSida=luft?d:ok(l.pos.x+d*.60)?d:ok(l.pos.x-d*.60)?-d:0; }
+        femmaBak.set(l.pos.x+femmaSida*.60,l.pos.y+(luft?.03:femmaSida?clamp(golv(l.pos.x+femmaSida*.60,l.pos.y+.15)-l.pos.y,-.20,.20):0),l.pos.z-(femmaSida?.16:.66));
         const a=l.pos,b=femmaBak; femmaMal.copy(a).lerp(b,.5);
         // Wrists meet near the shorter sister's upper forehead; fingers extend above them.
         femmaMal.y=(led==='alma'?a.y:b.y)+1.68; femmaMal.z+=.13;
@@ -75,7 +78,7 @@ export function systrar({ scen, P, FL, ljud }) {
           // Once both have gathered, use their actual animated shoulder heights
           // instead of asking the shorter sister to reach beyond her arm length.
           const ax=person.bones?.[person.B['arm'+femmaArmar[j]]];
-          if(u>.28&&ax&&person.arm>0){
+          if(u>(luft?.15:.28)&&ax&&person.arm>0){
             femmaAxel.setFromMatrixPosition(ax.matrixWorld);
             const h=hypot(handleder[j].x-femmaAxel.x,handleder[j].z-femmaAxel.z), r=person.arm*person.storlek*.985;
             if(h<r)femmaMal.y=min(femmaMal.y,femmaAxel.y+Math.sqrt(r*r-h*h));
@@ -86,10 +89,10 @@ export function systrar({ scen, P, FL, ljud }) {
       const forward=riktningar[i], face=clamp(Math.atan2(forward.x,forward.z),-1.22,1.22), toward=handleder[i], side=femmaArmar[i];
       // A planted stance, facing the other sister, and opposite palm normals.
       Object.assign(st,{akt:null,pose:null,hander:null,kant:null,rygg:false,jubel:false,heja:0,glad:1,min:'glad',
-        mark:gather>.5?true:st.mark,vx:gather>.5?0:st.vx,vy:gather>.5?0:st.vy,volt:0,
+        mark:gather>.5?(luft?S.mark:true):st.mark,vx:gather>.5?(luft?abs(S.vx):0):st.vx,vy:gather>.5?(luft?S.vy:0):st.vy,volt:0,
         ...(gather>.5?{simma:false,hang:null,skate:null,glid:false,rutsch:false,kryp:false,tryckt:0}:null),vandMot:mix((S.dir||1)*.62,face,gather),
         blick:[clamp(forward.x*.85,-.85,.85),-.22], hand:{p:toward,k:handK,sida:side,highfive:true,normal:forward}});
-      if(i===1&&!A.smack&&u>=.37){ A.smack=1; ljud.klapp(); P.gnistor(femmaMal.x,femmaMal.y+.06,10,'#ffe9a0',2.4); P.ring(femmaMal.x,femmaMal.y+.06,'#ffffff',.12,2.5); }
+      if(i===1&&!A.smack&&u>=(luft?.23:.37)){ A.smack=1; ljud.klapp(); P.gnistor(femmaMal.x,femmaMal.y+.06,10,'#ffe9a0',2.4); P.ring(femmaMal.x,femmaMal.y+.06,'#ffffff',.12,2.5); }
     },
     A, B, boll, noter,
     // den ena kastar den andra: kastaren slänger upp armarna
@@ -128,12 +131,12 @@ export function systrar({ scen, P, FL, ljud }) {
         if(S.mark && (studsAntal || lyckade))landningsKvitto();
         if(A.komboVantar){
           vantetid-=dt;
-          if(c.inp || S.buf>0 || !S.mark || vantetid<=0)komboAvbryt();
-          else if(abs(S.vx)<.65)startFemma();
+          if(c.inp || S.buf>0 || !S.mark || vantetid<=0){ A.komboVantar=A.komboAntal=0; vantetid=0; }
+          else if(abs(S.vx)<.65 && femmaTyp!=='byte')startFemma();
         }
         if(A.komboAnim){
-          if(c.inp || S.buf>0 || !S.mark || abs(S.vx)>.9)stoppaFemma();
-          else { femmaTid+=dt; if(femmaTid>=FEMMA_TID)stoppaFemma(); }
+          if(femmaTyp==='land' && (c.inp || S.buf>0 || !S.mark || abs(S.vx)>.9))stoppaFemma();
+          else { femmaTid+=dt; if(femmaTid>=(femmaTyp==='byte'?LUFTFEMMA_TID:FEMMA_TID))stoppaFemma(); }
         }
       }
       // Checkpoint gestures retain their original quiet-ground behaviour.
