@@ -56,8 +56,13 @@ export function systrar({ scen, P, FL, ljud }) {
     femmaHopp() { if(A.komboVantar || femmaTyp==='land') komboAvbryt(); },
     femmaStuds() { if(A.komboVantar || femmaTyp==='land') komboAvbryt(); studsAntal++; },
     femmaLand() { landningsKvitto(); },
-    // The swap gesture is visual only, and preserves the earned bounce receipt.
-    femmaByte() { startFemma('byte'); },
+    // A normal swap keeps its original animation; only a completed bounce chain
+    // earns the shared gesture. Spend the receipt once, just as on landing.
+    femmaByte() {
+      if(A.komboAnim || max(studsAntal,lyckade)<KOMBO_FIVE) return false;
+      studsAntal=lyckade=0;
+      startFemma('byte'); return true;
+    },
     femmaBild(vem,S,st,golv) {
       if(!A.komboAnim)return;
       const luft=femmaTyp==='byte';

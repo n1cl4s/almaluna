@@ -91,7 +91,7 @@ for(const lead of ['alma','luna'])for(const side of [-1,1]){
 for(const lead of ['alma','luna']){
  SY.nolla();const before=claps;hands=0;minHandgap=Infinity;maxHandgap=0;
  S.x=324;S.y=bana.mark(S.x)+5;S.vx=6;S.vy=3;S.dir=1;S.mark=false;S.vem=lead;S.kast();
- const launch=[S.x,S.y,S.vx,S.vy,S.kastad];SY.femmaByte();assert.deepEqual([S.x,S.y,S.vx,S.vy,S.kastad],launch);
+ const launch=[S.x,S.y,S.vx,S.vy,S.kastad];assert.equal(SY.femmaByte(),false);for(let j=0;j<3;j++)SY.femmaStuds();assert.equal(SY.femmaByte(),true);assert.deepEqual([S.x,S.y,S.vx,S.vy,S.kastad],launch);
  for(let i=0;i<36;i++)frame(1);
  assert.equal(claps,before+1,'air switch claps once');assert.ok(hands>5 && minHandgap<.085,`air wrist gap ${minHandgap}`);
  console.log('PASS actual air switch',lead,'wrist gap min/max',minHandgap.toFixed(3),maxHandgap.toFixed(3));
