@@ -1,4 +1,4 @@
-import { NY_MILJO, MANATT, NY_RELIEF, LOKALT_LJUS_GLSL } from './miljostil.js';
+import { NY_MILJO, MANATT, NY_RELIEF, NY_DJUP, LOKALT_LJUS_GLSL } from './miljostil.js';
 // Bildbehandlingen: kontaktskuggor, lövskuggor, dis, mjuk bakgrund, glöd, solstrålar och färgton. Vad som är på bestäms i kvalitet.js.
 import * as T from 'three'; import { GLSL, tid } from './bygge.js';
 import { STANDARD } from './teman.js'; import { VAG } from './tripp.js'; import { RUS, RUSKOD } from './rus.js'; import { FOKUS, FOKUSKOD } from './fokus.js'; import { FX } from './kvalitet.js';
@@ -37,8 +37,9 @@ export function film(R, scen, cam, SOL, ljus, tjejer, niva, syns = () => true, m
   // Det kostar en enda ny yta på full och ingen på latt. Alternativet, att rita FX i A, hade krävt en kopia av djupet och ändå gjort dem suddiga.
   const SISTA = 'uniform sampler2D tS; uniform float uStrP, uStrS; uniform vec3 uStrF; vec3 sista(vec3 c){ gl_FragDepth = texture2D(tD, u).x; return c + uStrF * texture2D(tS, u).x * exp(-length((u - uSp.xy) * vec2(asp, 1.)) * .85) * uStrS * uStrP; }', mDjup = m => Object.assign(m, { depthTest: true, depthWrite: true, depthFunc: T.AlwaysDepth });
   const mat = (f, un = {}) => { const m = new T.ShaderMaterial({ uniforms: { ...G, tC: { value: null }, ...un }, vertexShader: V, fragmentShader: DEF + 'varying vec2 u; uniform sampler2D tC; uniform vec2 px; uniform float fok, fokL, uT, asp; uniform vec3 uSol, uSp;' + f, depthTest: false, depthWrite: false }); mat_.push(m); return m; };
-  const mAO = K.ao && mat(`${DJUP} void main(){ vec3 p = vy(u); if (-p.z > 90.) { gl_FragColor = vec4(1.); return; } vec3 n = normalize(cross(dFdx(p), dFdy(p))); float a = 6.283 * fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584)))), s = 0., r = .95;
-    for (int i = 0; i < AO_STEG; i++) { float k = (float(i) + .5) / float(AO_STEG), an = a + float(i) * 2.4; vec2 q = u + vec2(cos(an), sin(an) * asp) * k * r * .98 / -p.z; vec3 d = vy(q) - p; float l = length(d) + 1e-4; s += max(0., dot(d / l, n) - .12) * smoothstep(r * 1.5, r * .3, l); }
+  const mAO = K.ao && mat(`${DJUP} uniform float uDetalj; void main(){ vec3 p = vy(u); if (-p.z > 90.) { gl_FragColor = vec4(1.); return; } vec3 n = normalize(cross(dFdx(p), dFdy(p))); float a = 6.283 * fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584)))), s = 0., r = .95;
+    for (int i = 0; i < AO_STEG; i++) { float k = (float(i) + .5) / float(AO_STEG), an = a + float(i) * 2.4; vec2 q = u + vec2(cos(an), sin(an) * asp) * k * r * .98 / -p.z; vec3 d = vy(q) - p; float l = length(d) + 1e-4; float contact=max(0., dot(d / l, n) - .12) * smoothstep(r * 1.5, r * .3, l);
+      ${NY_DJUP?`float same=1.-smoothstep(.48,1.12,abs(d.z)); contact*=mix(1.,same*(1.+.23*(1.-smoothstep(.13,.75,l))),uDetalj);`:""} s+=contact; }
     gl_FragColor = vec4(vec3(clamp(1. - s / float(AO_STEG) * 2.5, 0., 1.)), 1.); }`);
   const mSud = K.ao && mat(`${DJUP} void main(){ float z = zz(u), s = 0., w = 0.; for (int i = -AO_SUD; i <= AO_SUD; i++) for (int j = -AO_SUD; j <= AO_SUD; j++) { vec2 q = u + vec2(i, j) * px * (AO_SUD > 1 ? 2. : 1.7); float k = 1. / (.02 + abs(zz(q) - z)); s += texture2D(tC, q).x * k; w += k; } gl_FragColor = vec4(vec3(s / w), 1.); }`);
   const GG = [new T.Vector3(0, 0, -12), new T.Vector3(0, 0, -12)]; // flickornas mitt, sett från kameran
@@ -86,6 +87,16 @@ export function film(R, scen, cam, SOL, ljus, tjejer, niva, syns = () => true, m
         float sat=clamp((peak-low)/max(.01,peak),0.,1.);
         c=max(mix(vec3(ll*mix(1.,gain,dk)),c,1.+dk*.13*(1.-sat)),vec3(0.));
       }
+      ${NY_DJUP?`// Separation of solid foreground and playable depth, preserving hue.
+      float surfaceL=dot(c,vec3(.2126,.7152,.0722));
+      float surfacePeak=max(c.r,max(c.g,c.b));
+      float keepD=uDetalj*(1.-smoothstep(.04,.55,fi))*(1.-smoothstep(.70,1.9,surfacePeak));
+      float depthFront=(1.-smoothstep(fok-5.,fok-1.6,z));
+      float depthMiddle=smoothstep(fok-2.8,fok+.4,z)*(1.-smoothstep(fok+7.,fok+23.,z));
+      float depthFar=smoothstep(fokL+8.,fokL+32.,z);
+      float bodyTone=smoothstep(.026,.29,surfaceL);
+      c*=1.+keepD*(depthMiddle*.13*bodyTone-depthFront*.13-depthFar*.085*(1.-bodyTone));
+      `:""}
       ${NY_RELIEF ? `// Light reflected by existing scenery, not screen-space glow.
       // Apply before bloom, keep hazards, character colours and deep shadows.
       if(uMiljoL>.001){

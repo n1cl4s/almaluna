@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import * as T from 'three';
+const previous=process.argv.includes('--previous'), light=process.argv.includes('--light');
+const nop=()=>{}, gradient={addColorStop:nop};let paint=0;
+const ctx=new Proxy({}, {get:(o,k)=>k in o?o[k]:k==='createLinearGradient'||k==='createRadialGradient'?()=>gradient:k==='measureText'?()=>({width:100}):nop,set(o,k,v){if(k==='fillStyle'&&v==='#ff8080')paint++;o[k]=v;return true;}});
+globalThis.window=globalThis;globalThis.matchMedia=()=>({matches:false,addEventListener:nop});
+globalThis.document={createElement:()=>({getContext:()=>ctx}),createElementNS:()=>({}),getElementById:()=>null};
+globalThis.localStorage={getItem:()=>null}; globalThis.sessionStorage={getItem:()=>null};
+globalThis.location={search:'?film='+(light?'latt':'full')+(previous?'&depth=previous':''),hash:'#lysskog'};
+const {NY_DJUP,NY_RELIEF}=await import('../src/miljostil.js');
+const {skog,lager}=await import('../src/skog.js');
+const {svamptrippen}=await import('../src/svamp.js');
+const {klockgrotta}=await import('../src/grotta.js');
+const {molnriket}=await import('../src/moln.js');
+const {dimdjungel}=await import('../src/dimdjungel.js');
+const {morkskogen}=await import('../src/morkskog.js');
+const {mansjo}=await import('../src/mansjo.js');
+const {film,filmTema}=await import('../src/film.js');
+const {TEMAN}=await import('../src/teman.js');
+const {K}=await import('../src/kvalitet.js');
+assert.equal(NY_DJUP,!previous);assert.equal(NY_RELIEF,true);
+const stages=[['lysskog',skog,'uYta'],['klockgrotta',klockgrotta,'uYta'],['svamptrippen',svamptrippen,'nearWeight'],['molnriket',molnriket,'float soft=clamp'],['dimdjungel',dimdjungel,'vec2 pensel='],['morkskogen',morkskogen,'vec2 pensel='],['mansjo',mansjo,'uYta']];
+for(const [id,make,marker] of stages){
+ const scene=new T.Scene(),start=paint,b=make(scene),mat=new Set();let objects=0;
+ scene.traverse(o=>{objects++;if(o.material?.isShaderMaterial)mat.add(o.material);});
+ const relevant=[...mat].filter(m=>m.fragmentShader.includes(marker));
+ if(marker==='uYta'){
+  assert.ok(relevant.length,id);assert.equal(relevant.some(m=>m.uniforms.uYta.value>0),!previous&&id!=='mansjo',id);
+ }else assert.equal(relevant.length>0,!previous,id);
+ assert.equal(paint>start,!previous&&['lysskog','klockgrotta'].includes(id),id+' brushwork only on chosen maps');
+ const layout=JSON.stringify({objects,land:b.land,plattor:b.plattor.map(p=>[p.x0,p.x1,p.y,p.typ]),stars:b.stjarnor.map(s=>[s.x,s.y]),hot:b.hot?.map(h=>[h.x,h.y,h.typ])});
+ console.log(id,createHash('sha256').update(layout).digest('hex'));
+ scene.clear();
+}
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,16/9,.1,300);
+camera.position.set(6,2.1,12);camera.lookAt(6,1,0);camera.updateMatrixWorld(true);
+const shaders=new Set();let clear=new T.Color(),alpha=1;
+const renderer={shadowMap:{enabled:false},autoClear:true,getDrawingBufferSize(v){return v.set(640,360)},setRenderTarget(){},getClearColor(v){return v.copy(clear)},getClearAlpha(){return alpha},setClearColor(c,a){clear.set(c);alpha=a},clear(){},render(root){root.traverse(o=>{if(o.material?.isShaderMaterial)shaders.add(o.material)})}};
+const f=film(renderer,scene,camera,new T.Vector3(-.4,.6,.7),new T.DirectionalLight(),[new T.Vector3(6,0,0),new T.Vector3(7,0,0)],K);
+filmTema(TEMAN.lysskog);f.rita();const grade=[...shaders].find(m=>m.fragmentShader.includes('if(uDetalj>.001)'));assert.ok(grade);
+assert.equal(grade.fragmentShader.includes('float depthMiddle'),!previous);
+const ao=[...shaders].find(m=>m.fragmentShader.includes('float contact='));
+if(!light){assert.ok(ao);assert.equal(ao.fragmentShader.includes('contact*=mix'),!previous);}else assert.ok(!ao);
+filmTema(TEMAN.mansjo);f.rita();assert.equal(grade.uniforms.uDetalj.value,0);
+console.log('PASS painted depth, existing geometry, material profiles, AO and comparison');

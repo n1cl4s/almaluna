@@ -1,5 +1,5 @@
-import { NY_MILJO, NY_DETALJ } from './miljostil.js';
-import { K } from './kvalitet.js'; import { mystiskaLjus, lysandeKanter } from './mystiskaLjus.js';
+import { NY_MILJO, NY_DETALJ, NY_DJUP } from './miljostil.js';
+import { K } from './kvalitet.js'; import { maladYta } from './malardjup.js'; import { mystiskaLjus, lysandeKanter } from './mystiskaLjus.js';
 import { kantljus, kant } from './figurmaterial.js';
 // Drömvärlden, bana 1: den lysande skogen. Målade siluetter i dis, bakljus och glödande växter. Allt är eget, inget är hämtat ur något annat spel.
 // Sju delar med var sin idé och färg: gläntan, lila träsket, inne i jätteträdet, rotrutschen, mossjätten, skuggvågen och Nattmalen. Det som lever finns i skogsliv.js.
@@ -10,11 +10,12 @@ export const SKOGSBAKLJUS = 1.28;
 
 // ---- en siluett av gammal skog: knotiga stammar, rötter, grenar, lövklasar, lianer och ormbunkar ----
 export function siluett(sd, { stammar = 5, tjock = 46, löv = 1, golv = 90, tak = 0 } = {}) {
-  const W = 2048, H = 1024, q = K.dukStorlek / W, c = document.createElement('canvas'); c.width = W * q; c.height = H * q; const g = c.getContext('2d'), r = slump(sd), rd = slump(sd+9127); g.scale(q, q); g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round';
+  const W = 2048, H = 1024, q = K.dukStorlek / W, c = document.createElement('canvas'); c.width = W * q; c.height = H * q; const g = c.getContext('2d'), r = slump(sd), rd = slump(sd+9127), linjer=[]; g.scale(q, q); g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round';
   const varv = f => { for (const q of [-W, 0, W]) { g.save(); g.translate(q, 0); f(); g.restore(); } }; // skarvfri i sidled
   const klase = (x, y, R) => { const P = []; for (let i = 0; i < 46 * löv; i++) { const a = r() * 6.283, l = R * Math.sqrt(r()); P.push([x + cos(a) * l * 1.5, y + sin(a) * l * .72, 7 + r() * 13, r() * 3.1]); } varv(() => { for (const [a, b, s, v] of P) { g.beginPath(); g.ellipse(a, b, s * 1.5, s * .55, v, 0, 6.3); g.fill(); } }); };
   const gren = (x, y, a, l, w, n) => { const S = [[x, y, w]]; let k = (r() - .5) * .16; for (let i = 0; i < 9; i++) { a += k + (r() - .5) * .20; if (r() < .3) k = (r() - .5) * .22; x += cos(a) * l / 9; y += sin(a) * l / 9; S.push([x, y, w * (1 - (i + 1) / 9 * .62)]); }
     varv(() => { for (let i = 1; i < S.length; i++) { g.lineWidth = S[i][2]; g.beginPath(); g.moveTo(S[i - 1][0], S[i - 1][1]); g.lineTo(S[i][0], S[i][1]); g.stroke(); } });
+    if(NY_DJUP && w>7)linjer.push({P:S,bredd:w,fas:x*.023});
     if (n > 0) for (let i = 0, m = 2 + (r() < .5); i < m; i++) { const q = S[4 + floor(r() * 5)]; gren(q[0], q[1], a + (i % 2 ? 1 : -1) * (.45 + r() * .6), l * (.55 + r() * .2), q[2] * .68, n - 1); } else if (löv) klase(x, y, 40 + r() * 46);
     // Delicate terminal branches are drawn into the same background texture.
     // Separate random generator means the approved tree silhouettes stay put.
@@ -37,17 +38,23 @@ export function siluett(sd, { stammar = 5, tjock = 46, löv = 1, golv = 90, tak 
         for(const dir of [-1,1]){g.beginPath();g.ellipse(X+dir*(6+4*(1-u)),Y-3,8+5*(1-u),2.4,-dir*.7,0,6.283);g.fill();}}
     });
   }
-  const t = new T.CanvasTexture(c); t.wrapS = T.RepeatWrapping; t.anisotropy = 4; return t;
+  if(NY_DJUP)maladYta(g,W,H,linjer,varv);
+  const t = new T.CanvasTexture(c); t.userData.ytstruktur=NY_DJUP; t.wrapS = T.RepeatWrapping; t.anisotropy = 4; return t;
 }
 // varje del av banan har sin egen färgton: mörkt drar åt uA, ljust åt uB
 export const TON = { uA: { value: new T.Color(1, 1, 1) }, uB: { value: new T.Color(1, 1, 1) }, uM: { value: 0 }, /* hur mörk skogen bakom är, 0..1 (src/aura.js) */ uMork: { value: 0 } }, TONA = 'uniform float uMork; vec3 tona(vec3 c){ float l = dot(c, vec3(.16, .54, .30)); return mix(c, l * mix(uA, uB, smoothstep(.0, .62, l)), uM) * mix(vec3(1.), mix(vec3(.20, .27, .42), vec3(.26, .36, .49), smoothstep(.25, .95, l)), uMork); }', norm = f => { const c = new T.Color(f), l = c.r * .16 + c.g * .54 + c.b * .30; return c.multiplyScalar(1 / max(.05, l)); };
 // lagret färgas i ljusprogrammet: disigt nertill, ljus kant mot månskenet och varm genomlysning nära ljuskällan
 export const lager = (scen, t, { x0, x1, y, h, z, mörk, dis, kant = '#dffcff', oskarp = 0, rim = .5, a = 1, ord = 2, fas = 0, disH = .5, lasbar = 0, fargstyrka = 1 }) => {
   // Bakgrundens lager ska vara lugnare än spelplanen: en tredjedel så stark kantljus, lägre opacitet och mer dis.
-  const w = x1 - x0, m = new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, uniforms: { ...tid, ...TON, t: { value: t }, rep: { value: w / (h * 2) }, fas: { value: fas }, bredd: { value: w }, /* lagrets egna färger och tal. De får inte stå i själva programmet: då bygger varje lager ett eget */ dis: vf(dis, fargstyrka), mork: vf(mörk, fargstyrka), kantF: vf(kant, fargstyrka), uTrad: { value: lasbar }, pL: { value: new T.Vector4(+(disH * 1.25).toFixed(2), +(.62 * (1 - (ord - 2) * 1.6)).toFixed(2), +(rim * .34).toFixed(2), +(a * .82).toFixed(2)) }, pO: { value: new T.Vector2(+(oskarp * (NY_MILJO ? .42 : 1)).toFixed(1), +(oskarp * (NY_MILJO ? .42 : 1) + 1.2).toFixed(1)) } }, vertexShader: 'varying vec2 u; varying vec4 s; void main(){ u = uv; s = gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: `varying vec2 u; varying vec4 s; uniform sampler2D t; uniform float uT, rep, fas, uM, uTrad; uniform vec3 uA, uB, dis, mork, kantF; uniform vec4 pL; uniform vec2 pO; ${TONA} void main(){ vec2 q = vec2(u.x * rep + fas, u.y); q.x += sin(uT * .5 + u.y * 5. + u.x * 40.) * .0016 * u.y; float a = texture2D(t, q, pO.x).r * texture2D(t, q, pO.x).a * smoothstep(1., .80, u.y); if (a < .01) discard;
+  const w = x1 - x0, m = new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, uniforms: { ...tid, ...TON, t: { value: t }, rep: { value: w / (h * 2) }, fas: { value: fas }, bredd: { value: w }, /* lagrets egna färger och tal. De får inte stå i själva programmet: då bygger varje lager ett eget */ dis: vf(dis, fargstyrka), mork: vf(mörk, fargstyrka), kantF: vf(kant, fargstyrka), uTrad: { value: lasbar }, uYta: { value: NY_DJUP&&t.userData.ytstruktur ? (z>0?.25:z < -30?.48:.93):0 }, pL: { value: new T.Vector4(+(disH * 1.25).toFixed(2), +(.62 * (1 - (ord - 2) * 1.6)).toFixed(2), +(rim * .34).toFixed(2), +(a * .82).toFixed(2)) }, pO: { value: new T.Vector2(+(oskarp * (NY_MILJO ? .42 : 1)).toFixed(1), +(oskarp * (NY_MILJO ? .42 : 1) + 1.2).toFixed(1)) } }, vertexShader: 'varying vec2 u; varying vec4 s; void main(){ u = uv; s = gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `varying vec2 u; varying vec4 s; uniform sampler2D t; uniform float uT, rep, fas, uM, uTrad, uYta; uniform vec3 uA, uB, dis, mork, kantF; uniform vec4 pL; uniform vec2 pO; ${TONA} void main(){ vec2 q = vec2(u.x * rep + fas, u.y); q.x += sin(uT * .5 + u.y * 5. + u.x * 40.) * .0016 * u.y; vec4 tavla=texture2D(t,q,pO.x); float a = tavla.r * tavla.a * smoothstep(1., .80, u.y); if (a < .01) discard;
       vec2 sp = s.xy / s.w, d = vec2(.12, .42) - sp; float nar = mix(exp(-dot(d, d) * 1.5), .55, uTrad); vec2 r = normalize(d + 1e-3) * vec2(.0016, .0036); float k = clamp(a - texture2D(t, q + r, pO.y).a, 0., 1.); k *= k;
-      vec3 c = mix(dis, mork, smoothstep(.02, pL.x, u.y)); float bort = mix(1. - exp(-dot(d, d) * .85), .22, uTrad); c = mix(c, dis * 1.12, nar * pL.y); c = mix(c, c * vec3(.40, .52, .62), bort * .60); c += mix(dis, kantF, .35) * k * (.05 + nar * 1.5) * pL.z; /* Lysskog har redan en mörk, handvald djuppalett; låt den synas utan dubbel mörkning. */ gl_FragColor = vec4(mix(tona(c), c, uTrad), a * pL.w);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
+      vec3 c = mix(dis, mork, smoothstep(.02, pL.x, u.y)); float bort = mix(1. - exp(-dot(d, d) * .85), .22, uTrad); c = mix(c, dis * 1.12, nar * pL.y); c = mix(c, c * vec3(.40, .52, .62), bort * .60); c += mix(dis, kantF, .35) * k * (.05 + nar * 1.5) * pL.z; if(uYta>.001){
+        // Interior brushwork is separate from the silhouette alpha and palette.
+        float relief=(tavla.b-.502); float solid=smoothstep(.35,.90,tavla.a);
+        c*=1.+uYta*solid*relief*.88;
+        c*=1.+uYta*(k*.22-.045)*solid;
+      } /* Lysskog har redan en mörk, handvald djuppalett; låt den synas utan dubbel mörkning. */ gl_FragColor = vec4(mix(tona(c), c, uTrad), a * pL.w);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
   const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set((x0 + x1) / 2, y + h / 2, z); o.renderOrder = ord; o.frustumCulled = false; scen.add(o); return o;
 };
 export const dimma = (scen, x0, x1, y, h, z, f, a, ord) => { const o = new T.Mesh(new T.PlaneGeometry(x1 - x0, h), new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, blending: T.AdditiveBlending, uniforms: { ...tid, ...TON, dF: vf(f), dA: { value: +a.toFixed(2) } }, vertexShader: 'varying vec2 u; varying vec3 p; void main(){ u = uv; p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `varying vec2 u; varying vec3 p; uniform float uT, uM, dA; uniform vec3 uA, uB, dF; ${TONA} void main(){ float n = .5 + .25 * sin(p.x * .23 + uT * .16) + .25 * sin(p.x * .11 - uT * .1 + p.y * .7); float a = smoothstep(0., .4, u.y) * smoothstep(1., .45, u.y) * n; gl_FragColor = vec4(tona(dF) * a * dA, 1.); }` })); o.position.set((x0 + x1) / 2, y, z); o.renderOrder = ord; scen.add(o); return o; };
