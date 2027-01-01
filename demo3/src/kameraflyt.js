@@ -2,7 +2,7 @@
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const smooth=(a,b,x)=>{const u=clamp((x-a)/(b-a));return u*u*(3-2*u);};
 const ease=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
-export const NARBILD = 4.25;
+export const NARBILD = 5.25;
 export const NORMAL_ZOOM = .85; // 15% shorter distance in ordinary gameplay
 export const EXTRA_CLOSE = .45; // additional resting close-up, after normal zoom
 export function framingScale(q) {
