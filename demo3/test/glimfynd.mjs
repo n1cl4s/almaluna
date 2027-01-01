@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import * as T from 'three';
+globalThis.location={search:'?film=av'};
+const data=new Map();
+globalThis.localStorage={getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)};
+const {gomda}=await import('../src/gomda.js');
+const {Bygg}=await import('../src/bygge.js');
+const scene=new T.Scene(), build=new Bygg(1);
+const v={sm:new T.MeshBasicMaterial(),b:()=>build,glöd(x,y,z){const g=new T.Sprite(new T.SpriteMaterial());g.position.set(x,y,z);scene.add(g);return g;}};
+const G=gomda(v,scene,[{x:10,y:2,bo:0}],[0,0,-1,.85],'testglim');
+let points=0,fynd=0,sound=0,ring=0,tracking=0;
+G.koppla({spelar:true,ljud:{glim(){sound++;}},fynd(){fynd++;},poang(n){points+=n;},visa(){},P:{ring(){ring++;},gnistor(){},ny(){tracking++;}}});
+const q=G.L[0], S={x:7,y:2,dod:0};
+G.steg(1/60,0,S);
+assert.ok(q.g.visible&&q.ljus.visible);
+S.x=10;G.steg(1/60,1,S);
+assert.equal(G.antal(),1);assert.equal(G.alla(),1);
+assert.equal(points,300);assert.equal(fynd,1);assert.equal(sound,1);assert.equal(ring,1);
+assert.equal(q.g.visible,false);assert.equal(q.ljus.visible,false);
+const pos=q.g.position.clone();
+for(let i=0;i<600;i++){S.x+=.1;G.steg(1/60,1+i/60,S);assert.equal(q.g.visible,false);}
+assert.ok(q.g.position.equals(pos));assert.equal(tracking,0);
+assert.deepEqual(JSON.parse(data.get('alma3d-gomda')).testglim,[0]);
+G.nolla();S.x=7;G.steg(1/60,12,S);assert.ok(q.g.visible);assert.equal(G.antal(),0);assert.equal(G.alla(),1);
+console.log('PASS collectible remains functional: saved, awarded, disappears instantly and never follows');
