@@ -2,7 +2,7 @@
 // Delarna: glödknopparna, krokodilfloden, ögonen i mörkret, jakten rakt mot kameran, jakten genom träden och lampan i mörkret.
 // Och på slutet visar det sig vad det var: skuggan av en liten, liten mus.
 import { NY_DJUP } from "./miljostil.js"; import { DJUPSTRUKTUR } from "./malardjup.js";
-import * as T from 'three'; import { Bygg, laga, slump, tid, GLSL } from './bygge.js'; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { bana as flykt } from './studsvag.js'; import { MUSIK } from './musik.js'; import { kantljus, kant, KANT_FARG } from './figurmaterial.js';
+import * as T from 'three'; import { Bygg, laga, slump, tid, GLSL } from './bygge.js'; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { bana as flykt } from './studsvag.js'; import { MUSIK } from './musik.js'; import { kantljus, kant, KANT_FARG } from './figurmaterial.js'; import { lagdimma } from './natur.js';
 const { sin, cos, PI, abs, min, max, floor, exp, random } = Math, mjuk = (a, b, k, dt) => a + (b - a) * (1 - exp(-k * dt)), clamp = (v, a = 0, b = 1) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const LUFT = [[44.5, 96], [112, 176], [262, 356]], BIT = [[284, 292.5, .9], [321.5, 330, 1.7]], MOT = [196, 256], LAMPA = 384, SLUT = 408, BPM = MUSIK.morkskogen.bpm, S = 60 / BPM;
 const VS = 'varying vec3 w; varying vec2 u; void main(){ u = uv; w = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }', UT = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n', VIT = '#ffffff', GLOD = '#ffb53a', TUR = '#3af0d0', MAG = '#ff4ab8', BLAD = ['#0f5a4a', '#14705a', '#1a4a6a', '#2a3a7a'];
@@ -19,6 +19,7 @@ const djur = (scen, mat, ogon, h = 1) => { const g = new T.Group(), del = (bygg,
 
 export function morkskogen(scen) {
   const v = new Varld(scen, TEMAN.morkskogen, { seed: 407, minX: -2, maxX: SLUT + 6, har: false, skog: false, ridå: 0, inne: true, moln: false, land: [[-40, 0], [700, 0]] }), b = x => v.b(x), sm = v.sm, r = slump(77); v.strålar = []; v.mark = x => LUFT.some(([a, c]) => x > a && x < c) ? -5 : 0;
+  /* sval markdimma mellan träden och spelytan, svagare över vattnet */ lagdimma(scen, { x0: -30, x1: SLUT + 26, mark: () => 0, farg: '#1a5e58', tunn: x => LUFT.some(([a, c]) => x > a - 3 && x < c + 3) ? .22 : 1 });
   const nat = (g, m, till = scen, sk = true) => { const o = new T.Mesh(g, m); o.castShadow = sk; o.receiveShadow = true; till.add(o); return o; }, uLj = { value: 0 }, uOg = { value: 0 }, uK = { value: 0 }, FOLJ = [];
   const shader = (f, o = {}) => new T.ShaderMaterial({ fog: false, uniforms: { ...tid, uLj, uOg, uK }, vertexShader: VS, fragmentShader: `varying vec3 w; varying vec2 u; uniform float uT, uLj, uOg, uK; ${GLSL} ${f}`, ...o });
 
