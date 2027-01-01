@@ -134,6 +134,48 @@ export const luft = (A, vy, s, tid) => { const u = clamp(-vy / 11, -1, 1), up = 
   for (let i = 0; i < N; i++) o[i] = M[i] * (1 - up - dn) + R[i] * up + D[i] * dn; o[ix.hp] += .12 * s; return o; };
 
 
+// Sister-specific visual accents. Preserve the existing foot travel, gait clock,
+// and running arms. Both feet always get the same treatment.
+export function personligLop(A, m, ph, speed) {
+  const k=ss(.18,.75,speed), bob=cos((ph-.11)*2*TAU), twist=sin(ph*TAU);
+  m[ix.hy]+=k*(A?-.019-.012*bob:.009-.006*bob);
+  m[ix.hp]+=k*(A?.035:-.027);
+  m[ix.sp]+=k*(A?.018:-.014);
+  m[ix.cw]+=k*(A?.025:.014)*twist;
+  for(const q of ['L','R']){
+    const i=ix['f'+q+'y'];
+    // Modify swing-foot clearance only. Keep the stance foot at its old height.
+    m[i]*=1+(A?.08:-.035)*k*ss(.10,.26,m[i]);
+  }
+  return m;
+}
+
+// A compact athletic jump for Alma; softer, more open balance for Luna.
+// Keep the original jump silhouette, but reduce high reaches in routine jumps.
+export function personligLuft(A,m,vy,landing) {
+  const rise=ss(-2,8,vy), airborne=1-clamp(landing);
+  for(const q of ['L','R']){
+    const y=ix['a'+q+'y'], x=ix['a'+q+'x'], g=q==='L'?1:-1;
+    const high=ss(.16,.76,m[y]);
+    m[y]-=high*(A?.21:.27);
+    m[x]=mix(m[x],g*(A?.40:.59),(A?.19:.14)*airborne);
+    m[ix['f'+q+'y']]*=1+(A?.09:-.07)*rise*airborne;
+  }
+  m[ix.hp]+=airborne*rise*(A?.035:-.025);
+  return m;
+}
+
+// A small shift of weight after settling, with both feet planted. No new
+// gestures; the existing idle expressions, hand contact and dances remain.
+export function personligVila(A,m,t,stilla) {
+  const k=ss(.55,1.55,stilla), swing=sin(t*(A?1.13:.72)+(A?.4:1.9));
+  m[ix.hx]+=k*(A?.017:.026)*swing;
+  m[ix.hr]+=k*(A?.035:.050)*swing;
+  m[ix.sr]-=k*(A?.025:.033)*swing;
+  m[ix.hy]+=k*(A?.007:.004)*cos(t*(A?1.80:1.10));
+  return m;
+}
+
 // Extend the feet just before contact. Keep the existing arm and head animation.
 export function landningsbered(m, speed, weight) {
   const running=ss(.14,.75,speed), left=m[ix.fLz]>=m[ix.fRz], k=weight;

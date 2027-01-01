@@ -1,6 +1,6 @@
 import { naturligBlick, blinkForm, landningsblick } from './ansiktsliv.js';
 import { motionStep, landingPhase, landingReadiness } from './rorelseovergang.js';
-import * as T from 'three'; import { figurMaterial } from './figurmaterial.js'; import { K as KVAL } from './kvalitet.js'; import { arLugn } from './rus.js'; import { skuggLod } from './skugglod.js'; import { hatt, EGNA_SKOR } from './klader.js'; import { luvNat, LUV } from './luva.js'; import { kladNat } from './kladform.js'; import { fred, svimma, trampa, skata, sparka, N, ix, clamp, mix, ss, pose, vila, spegla, spring, stil, KLIV, avstamp, hejda, terrang, YTOR, skrida, luft, landningsbered, sitta, krypa, glida, jubel, BROMSA, HUKAD, simma, dyk, kicka, sjung, vingla, kasta, dans, aka, grensla, kanthang, hanga, ihop, rygg } from './poser.js';
+import * as T from 'three'; import { figurMaterial } from './figurmaterial.js'; import { K as KVAL } from './kvalitet.js'; import { arLugn } from './rus.js'; import { skuggLod } from './skugglod.js'; import { hatt, EGNA_SKOR } from './klader.js'; import { luvNat, LUV } from './luva.js'; import { kladNat } from './kladform.js'; import { fred, svimma, trampa, skata, sparka, N, ix, clamp, mix, ss, pose, vila, spegla, spring, stil, KLIV, avstamp, hejda, terrang, YTOR, skrida, luft, landningsbered, personligLop, personligLuft, personligVila, sitta, krypa, glida, jubel, BROMSA, HUKAD, simma, dyk, kicka, sjung, vingla, kasta, dans, aka, grensla, kanthang, hanga, ihop, rygg } from './poser.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), { sin, cos, PI, max, min, abs, exp, sqrt } = Math, TAU = PI * 2;
 const t1 = V(), t2 = V(), t3 = V(), m1 = new T.Matrix4(), m2 = new T.Matrix4(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), eu = new T.Euler(0, 0, 0, 'YXZ'), ETT = V(1, 1, 1);
 // Lånade vektorer: de räcker en bild och används om i nästa, så att inget skräp blir kvar att städa. Det som ska sparas till nästa bild måste vara en egen V()
@@ -123,6 +123,7 @@ export class Flicka {
     const dy = s.dyk;
     const normal = !s.skate && !this.skridskor && !s.pose && !s.rygg && !s.svim && !s.ihop && !dy && !s.simma && !s.akt && !s.kryp && !s.jubel && !s.hang && !s.rutsch && !s.glid;
     const motion = this.motion = motionStep(this.motion, s, dt, normal);
+    const syster = this.vem === 'alma' || this.vem === 'luna';
     this.landBered = landingReadiness(this.landBered || 0, s, dt, normal);
     this.skateNu = s.skate ? { ...s.skate, dir: s.dir } : null; if (s.skate) { const K = s.skate; if (K.cykel) { m = trampa(this.t, K); yaw = PI / 2 - .12; } else if (A) { m = skata(this.t, K); yaw = .30; if (s.dir < 0) m = spegla(m); } else { this.sk = K.sparka ? ((this.sk || 0) + dt * 1.7) % 1 : max(0, (this.sk || 0) - dt * 4); m = sparka(this.t, K, clamp(this.sk * 1.6)); yaw = 1.22; } snabb = K.cykel ? 40 : 16; }
     else if (s.pose) { m = s.pose; snabb = s.snabb || 16; } // en färdig pose utifrån
@@ -145,6 +146,7 @@ export class Flicka {
       if (motion.launch) this.airMirror = n > .25 && (this.cur[ix.fLz]-this.cur[ix.fRz])*(m[ix.fLz]-m[ix.fRz]) < 0;
       else if (this.tidLuft <= dt*1.5) this.airMirror = false;
       if (normal && this.airMirror) m = spegla(m);
+      if (syster && normal && !s.hand && !s.hander && !s.tryckt && !s.volt && !s.skadad) personligLuft(A,m,s.vy,this.landBered);
       if (this.landBered > .005) landningsbered(m, n, this.landBered);
       yaw = 1; snabb = this.tidHopp < .16 ? mix(18,26,ss(.04,.12,this.tidHopp)) : 11;
     }
@@ -152,6 +154,7 @@ export class Flicka {
     else if (this.skridskor && n > .06) { const g = ss(.1, .9, n); this.ph += dt * mix(.75, 1.25, g); m = skrida(A, this.ph, g); if (n < .24) { const v = vila(A, this.t), u = ss(.06, .24, n); for (let i = 0; i < N; i++) m[i] = mix(v[i], m[i], u); } yaw = mix(.85, 1.12, g); snabb = 15; } // skridskor: banan sätter skridskor på flickan när hon står på is
     else if (n > .04) { const g = ss(.1, .95, n); if ((motion.land || this.tidLand <= dt * 1.5) && n > .45) this.ph = landingPhase(this.ph, this.cur[ix.fLz], this.cur[ix.fRz]); /* landar i farten: foten som sätts i är redan nästa steg */ const full = ss(.55, 1, n), a = normal ? motion.acc : (s.vx - this.fvx) / max(dt,.004); this.ph += dt * (fart + (s.yta === 'is' && a > 1.5 ? 3.2 : 0) /* på is snurrar fötterna innan de får fäste */) / mix(mix(1.5, A ? 2.75 : 3.15, g), this.leg * 4.22 * (1 + (KLIV(A) - 1) * full), ss(.35, .85, g)); /* 4,22 = fotens väg i marken genom STOD i poser.js */ m = stil(A, spring(A, this.ph, g), this.ph, full, clamp((fart / s.max - 1) / .22));
       { /* sätter av, stannar och vänder */ this.vandT = motion.turn; const st = this.varB = (this.varB || 0) + ((a > 6 && n < .85 ? 1 : 0) - (this.varB || 0)) * (1 - exp(-dt * 16)), br = this.hejd = (this.hejd || 0) + ((a < -14 ? 1 : 0) - (this.hejd || 0)) * (1 - exp(-dt * 15)); const tr = min(1, st * .8 + ss(0, .16, this.vandT) * .6); if (tr > .02) avstamp(m, tr); if (br > .02) hejda(m, br * ss(.04, .25, n)); const Y = this.yk ||= [0, 0, 0, 0]; let nagot = abs(s.lut || 0) > .06; for (let i = 0; i < 4; i++) { Y[i] += ((s.yta === YTOR[i] ? 1 : 0) - Y[i]) * (1 - exp(-dt * 7)); if (Y[i] > .02) nagot = true; } if (nagot) terrang(m, Y, clamp(s.lut || 0, -.8, .8), n, this.t, this.ph); } if (n < .22) { const v = vila(A, this.t), u = ss(.04, .22, n); for (let i = 0; i < N; i++) m[i] = mix(v[i], m[i], u); } yaw = mix(.62,mix(.85,1.16,g),ss(.04,.22,n)); snabb = mix(30, 46, g);
+      if (syster && normal && !s.hand && !s.hander && !s.tryckt && !s.skadad && !s.yta && abs(s.lut || 0)<.1) personligLop(A,m,this.ph,n);
       if (normal && !s.hand && s.vandMot == null && motion.turning > 0) {
         const k = motion.turning * ss(.04,.25,n);
         // Hips initiate the turn; chest and shoulders follow with a small counter-rotation.
@@ -161,7 +164,7 @@ export class Flicka {
       if (s.heja > 0 && !s.hand && !s.tryckt) m[ix.hdp] += .11 * ss(0, .15, s.heja) * (1 - ss(.65, .9, s.heja));
     }
     else if (s.heja > 0 && !s.hand && s.mark && !s.tryckt) { m = jubel(A, this.t); yaw = .25; } // heja med hela kroppen bara när hon verkligen står still
-    else { this.tv = (this.tv || 0) + dt; m = vila(A, this.t, this.tv); if (s.dir < 0) m = spegla(m); yaw = .62; hjalte = 1; }
+    else { this.tv = (this.tv || 0) + dt; m = vila(A, this.t, this.tv); if (syster && normal && !s.hand && !s.hander && !s.skadad && !s.tryckt && s.vandMot == null) personligVila(A,m,this.t,this.tv); if (s.dir < 0) m = spegla(m); yaw = .62; hjalte = 1; }
     if (s.mark && this.tidLand < .34 && !s.rutsch && !s.kryp && !s.simma && !s.skate) { /* ner fort, hålls kvar 0,08–0,16 s efter hur hårt det var, och upp igen */ const kvar = .04 + .08 + .08 * this.landK, vikt = ss(0, .04, this.tidLand) * (1 - ss(kvar, kvar + .12, this.tidLand)) * this.landK * (1 - (.62 + .24 * ss(.5, .9, n)) * n); /* i farten rullar hon vidare i stället för att sätta sig */ if (normal && n > .25 && !s.tryckt) {
       const b = this.landPose ||= pose();
       for (let i=0;i<N;i++) b[i]=mix(m[i],HUKAD[i],vikt*(i >= ix.aLx ? .20 : 1));
