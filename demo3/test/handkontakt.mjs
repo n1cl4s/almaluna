@@ -15,8 +15,8 @@ globalThis.localStorage={getItem:()=>null};
 globalThis.sessionStorage={getItem:()=>null};
 globalThis.location={search:'',hash:'#svamptrippen'};
 for(const f of ['tjejer','gaster','klader','syskon'])if(fs.existsSync(new URL('../del/'+f+'.js',import.meta.url)))vm.runInThisContext(fs.readFileSync(new URL('../del/'+f+'.js',import.meta.url),'utf8'));
-const r=await build({stdin:{contents:"export * as T from 'three'; export { Spelare, KAN } from './spelare.js'; export { handkontakt } from './handkontakt.js'; export {spring,stil,ix} from './poser.js'; export { systrar } from './systrar.js'; export { Flicka } from './flicka.js'; export { laddaFigurer } from './figurdata.js';",resolveDir:new URL('../src/',import.meta.url).pathname},bundle:true,format:'esm',platform:'node',write:false,loader:{'.bin':'binary'}});
-const {T,Spelare,KAN,handkontakt,spring,stil,ix,systrar,Flicka,laddaFigurer}=await import('data:text/javascript;base64,'+Buffer.from(r.outputFiles[0].contents).toString('base64')).catch(e=>{console.error(e.message);process.exit(1)});
+const r=await build({stdin:{contents:"export * as T from 'three'; export { Spelare, KAN } from './spelare.js'; export { handkontakt } from './handkontakt.js'; export {spring,stil,ix} from './poser.js'; export { systrar } from './systrar.js'; export { Flicka } from './flicka.js'; export { laddaFigurer } from './figurdata.js'; export { figurMaterial } from './figurmaterial.js'; export { K, lana } from './kvalitet.js';",resolveDir:new URL('../src/',import.meta.url).pathname},bundle:true,format:'esm',platform:'node',write:false,loader:{'.bin':'binary'}});
+const {T,Spelare,KAN,handkontakt,spring,stil,ix,systrar,Flicka,laddaFigurer,figurMaterial,K,lana}=await import('data:text/javascript;base64,'+Buffer.from(r.outputFiles[0].contents).toString('base64')).catch(e=>{console.error(e.message);process.exit(1)});
 const scen=new T.Scene(), data=laddaFigurer(), dt=1/60;
 const FL={alma:new Flicka('alma',data.alma,scen),luna:new Flicka('luna',data.luna,scen)};
 const S={x:0,y:0,mark:true,vx:1.6,dir:1,vem:'alma',dod:0,topp:0,kedja:0};
@@ -124,3 +124,21 @@ for(const q of ['alma','luna'])for(const fps of [30,60,120]){
   assert.ok(peak<1.1,'no instantaneous whole-body turn');
   console.log('PASS transitions',q,fps+'fps');
 }
+
+// Generate every new character shader variant against Three's real shader templates.
+const level = K.niva;
+for(const quality of ['full','latt']) {
+  lana(quality);
+  for(const q of ['alma','luna'])for(const hair of [false,true]){
+    const material=figurMaterial(q,data[q],FL[q],hair);
+    const lib=quality==='full'?T.ShaderLib.physical:T.ShaderLib.standard;
+    const shader={uniforms:{...lib.uniforms},vertexShader:lib.vertexShader,fragmentShader:lib.fragmentShader};
+    material.onBeforeCompile(shader);
+    assert.ok(shader.fragmentShader.includes(hair?'fiberAA':'cheekPlane'));
+    assert.ok(!shader.fragmentShader.includes('${'),'all shader templates expanded');
+    assert.ok(shader.fragmentShader.includes('roughnessFactor = glansF'));
+    material.dispose();
+  }
+}
+lana(level);
+console.log('PASS Three.js shader construction for both characters, full/lite, hair/body');
