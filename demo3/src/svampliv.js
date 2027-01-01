@@ -3,6 +3,13 @@
 import * as T from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'; import { Bygg, laga, tid } from './bygge.js'; import { VAG, trippM, blomM, MONSTER as MO } from './tripp.js';
 const { sin, cos, PI, abs, min, max, floor, exp, hypot, atan2 } = Math, mjuk = (a, b, k, dt) => a + (b - a) * (1 - exp(-k * dt)), clamp = (v, a = 0, b = 1) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t;
 
+// Only the queen: all attack timings and patterns are local, the player physics is unchanged.
+export const DROTTNING = Object.freeze({
+  intro:2.5, vila:1.75, varning:[.85,.78,.70], falltid:.92, tarar:[4,5,6],
+  takt:[1.05,.94,.87], vagVarning:[1.0,.90,.80], vagFart:[6.5,7.2,8.0],
+  vagAntal:[0,2,2], vagTakt:2.75, fargTakt:[0,4.0,2.9], radie:1.15,
+  rundor:[[[0,0],[1,1]],[[2,1],[3,0],[4,1]],[[0,0],[1,1],[3,0],[2,1]]]
+});
 export function svampliv(v, scen, r, L, lin) {
   let ton = 0, c = null, KX = 0; const studsvag = [], VP = [], RORL = [], SYNS = [], nara = (x, d = 28) => abs(x - KX) < d, ror = (x, f) => RORL.push([x, f]);
   // varje bit minns var den satt på saken den hör till (aO), så mönstren håller även när bitarna slås ihop
@@ -98,21 +105,79 @@ export function svampliv(v, scen, r, L, lin) {
     const TA = Array.from({ length: 10 }, () => { const G = new T.Group(), B = new Bygg(3); B.lagg(new T.LatheGeometry([[.001, .75], [.10, .42], [.27, .08], [.32, -.14], [.22, -.34], [.001, -.42]].map(q => new T.Vector2(...q)), 18), '#f2f6ff', 0, laga(0, 0, 0)).lagg(new T.TorusGeometry(.27, .05, 8, 22).rotateX(PI / 2), '#0c0c14', 0, laga(0, -.26, 0)); for (const q of [-1, 1]) B.klot(.055, '#0c0c14', 0, laga(q * .12, .04, .27), 1); const m = new T.Mesh(B.geo(), v.sm); m.castShadow = true; G.add(m); const ring = new T.Mesh(new T.RingGeometry(.62, .80, 34).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .8, depthWrite: false })); scen.add(G, ring); G.visible = ring.visible = false; return { G, ring, pa: 0, x: 0, T: 0 }; });
     const VG = [0, 1].map(i => { const m = new T.Mesh(new T.TorusGeometry(.75, .20, 10, 26, PI), new T.MeshStandardMaterial({ color: '#f4f6ff', roughness: .3, emissive: '#c0c8ff', emissiveIntensity: .35 })), k = new T.Mesh(new T.TorusGeometry(.75, .24, 6, 26, PI), new T.MeshBasicMaterial({ color: '#0c0c14', side: T.BackSide })); m.add(k); m.visible = false; scen.add(m); return { m, d: i ? 1 : -1, x: 0, pa: 0 }; });
     const PLATS = [[-9, 3.5], [9, 3.5], [-4.6, 6.1], [4.6, 6.1], [0, 2.5]], DR = PLATS.map(([x, y]) => { const G = [0, 1].map(k => { const q = new T.Group(); ton = .4; nat(new T.LatheGeometry([[.001, .85], [.12, .5], [.36, .12], [.44, -.14], [.32, -.38], [.001, -.50]].map(p => new T.Vector2(...p)), 24), mDropp[k], 0, 0, 0, q, false); scen.add(q); q.visible = false; return q; }); return { x: NX + x, y: Y + y, G, vem: 0, pa: 0, s: 0 }; }), sken = v.glöd(NX, Y + 4, -2.6, 5, '#fff0c8'); sken.visible = false;
-    const F = { lage: 'vila', T: 0, n: 0, sa: 0, gra: 1, DR, TA, VG, g, fl: 0 }, KV = () => DR.filter(d => d.pa).length; const w = q => q.set(NX + .4, Y + 6.4, 0);
-    F.ater = () => { Object.assign(F, { lage: 'vila', T: 0, n: 0, sa: 0, gra: 1, sl: 0, fl: 0 }); for (const q of TA) { q.pa = 0; q.G.visible = q.ring.visible = false; } for (const q of VG) { q.pa = 0; q.m.visible = false; } for (const d of DR) { d.pa = 0; d.s = 0; } };
-    F.borja = () => { F.lage = 'hej'; F.T = 0; c.ljud.prat(8, 1); };
-    const slapp = x => { const q = TA.find(k => !k.pa); if (!q) return; q.pa = 1; q.T = 0; q.x = clamp(x, NX - 14, NX + 14); }, runda = () => { F.lage = 'farg'; F.T = 0; const val = [[[0, 0], [1, 1]], [[2, 1], [3, 0], [4, 1]], [[0, 0], [3, 0], [2, 1], [1, 1]]][min(2, F.n)]; for (const [i, k] of val) Object.assign(DR[i], { pa: 1, vem: k }); F.antal = val.length; c.ljud.hage(3); c.ljud.hage(6); if (!F.tips) { F.tips = 1; c.saga('Där är hennes färger! Vi tar varsin!', 2.4, c.S.vem); c.ljud.prat(7); } };
-    F.steg = (dt, t, S) => { F.T += dt; const hot = c.spelar && S.dod <= 0, nr = nara(NX, 40); const vemNu = S.vem === 'luna' ? 1 : 0;
-      if (F.lage === 'hej' && F.T > 2.8) { F.lage = 'grater'; F.T = 0; F.sl = 0; }
-      else if (F.lage === 'grater') { const antal = 4 + F.n * 2, takt = .85 - F.n * .13; if (F.sl < antal && F.T > .3 + F.sl * takt) { F.sl++; slapp(S.x + S.vx * .55); if (F.n && F.sl % 2 === 0) slapp(S.x + (S.x < NX ? 4.5 : -4.5)); } if (F.T > .8 + antal * takt + .6) { F.T = 0; if (F.n > 0) { F.lage = 'hickar'; F.sl = 0; } else runda(); } }
-      else if (F.lage === 'hickar') { if (F.sl < F.n && F.T > .9 + F.sl * 1.7) { F.sl++; for (const q of VG) { q.pa = 1; q.x = NX + q.d * 1.2; } c.skak(.45); c.ljud.vid(NX).pang(); } if (F.T > 1.3 + F.n * 1.7) runda(); }
-      else if (F.lage === 'farg') { if (F.n === 2 && F.T - (F.byt || 0) > 3) { F.byt = F.T; for (const d of DR) if (d.pa) { d.vem = 1 - d.vem; c.P.ring(d.x, d.y, '#ffffff', .4, 5); } c.ljud.fargbyte?.(vemNu); } if (F.n && F.T % 3.4 < dt) slapp(S.x + S.vx * .4); if (F.T > 24 && F.n) { F.lage = 'grater'; F.T = 0; F.sl = 0; F.byt = 0; for (const d of DR) d.pa = 0; } for (const d of DR) if (d.pa && d.s > .6 && hot && (c.ensam || d.vem === vemNu) && hypot(S.x - d.x, S.y + .8 - d.y) < 1.15) { d.pa = 0; F.fl++; c.ljud.stjarna(3 + F.fl); c.ljud.hage(min(8, F.fl)); c.poang(100); c.P.gnistor(d.x, d.y, 24, d.vem ? '#ff9ad0' : '#6affe0', 6); for (let i = 0; i < 14; i++) c.P.ny({ x: d.x, y: d.y, z: 0, vx: (NX - d.x) * (1 + Math.random() * .6), vy: (Y + 6 - d.y) * 1.2 + Math.random() * 3, dr: .4, s: .2, vs: -.1, k: 1, T: .9, f: d.vem ? '#ff9ad0' : '#6affe0' }); if (!KV()) { F.n++; F.lage = 'skratt'; F.T = 0; F.byt = 0; c.visa(`${F.n} / 3`, true); c.poang(F.n === 3 ? 500 : 250); c.ljud.glim(); } } }
-      else if (F.lage === 'skratt') { if (!F.sagt && F.T > .3) { F.sagt = 1; c.ljud.prat(6, 1); } if (F.T > 2.2) { F.sagt = 0; if (F.n >= 3) { F.lage = 'slut'; F.T = 0; F.sa = 0; c.ljud.apple(); } else { F.lage = 'grater'; F.T = 0; F.sl = 0; } } }
-      else if (F.lage === 'slut') 
-      // tårarna: en vit ring varnar innan de landar
-      for (const q of TA) { q.G.visible = q.ring.visible = !!q.pa; if (!q.pa) continue; q.T += dt; const u = q.T / 1.15, y = Y + .55 + max(0, 1 - u) ** .8 * 13; q.G.position.set(q.x, y, 0); q.ring.position.set(q.x, Y + .06, 0); q.ring.scale.setScalar(1.5 - .5 * min(1, u) + .06 * sin(t * 16)); q.ring.material.opacity = .35 + .55 * min(1, u); if (hot && abs(S.x - q.x) < .72 && abs(S.y + .7 - y) < 1.0) { c.skada(S.x < q.x ? -1 : 1); q.pa = 0; } if (u >= 1.04) { q.pa = 0; c.ljud.vid(q.x).plask(); c.P.gnistor(q.x, Y + .2, 14, '#e8f6ff', 5); c.P.ring(q.x, Y + .08, '#ffffff', .5, 5); } }
-      for (const q of VG) { q.m.visible = !!q.pa; if (!q.pa) continue; q.x += q.d * (7.4 + F.n * .6) * dt; q.m.position.set(q.x, Y, 0); q.m.scale.setScalar(1 + .08 * sin(t * 14)); if (hot && abs(S.x - q.x) < .75 && S.y < Y + .78) { c.skada(q.d * -1 || 1); } if (abs(q.x - NX) > 17) q.pa = 0; }
-      for (const d of DR) { d.s = mjuk(d.s, d.pa ? 1 : 0, 6, dt); for (const k of [0, 1]) { const G = d.G[k]; G.visible = d.s > .03 && d.vem === k; G.position.set(d.x, d.y + .15 * sin(t * 2.2 + d.x), .1); G.scale.setScalar(d.s * (1 + .07 * sin(t * 4 + d.x))); G.rotation.y = t * 1.2; } }
+    const F = { lage:'vila', T:0, n:0, sa:0, gra:1, DR, TA, VG, g, fl:0, sl:0, stegNr:0, hotNr:0, nasta:0 }, cfg=DROTTNING;
+    const rensaHot=()=>{ for(const q of TA){q.pa=0;q.G.visible=q.ring.visible=false;} for(const q of VG){q.pa=0;q.m.visible=false;} };
+    const rensaFarg=()=>{for(const d of DR){d.pa=0;d.s=0;for(const m of d.G)m.visible=false;}};
+    F.ater=()=>{Object.assign(F,{lage:'vila',T:0,n:0,sa:0,gra:1,sl:0,fl:0,stegNr:0,hotNr:0,nasta:0,tips:0,sagt:0,gl:0});rensaHot();rensaFarg();sken.visible=false;};
+    F.borja=()=>{F.ater();F.lage='hej';c.ljud.prat(8,1);c.saga('Håll utkik efter ringarna. Vi hjälper henne!',2.3,c.S.vem);};
+    const fas=()=>min(2,F.n), namn=v=>v?'Luna':'Alma';
+    // The marker is visible and harmless for a full warning window before the tear falls.
+    const slapp=x=>{const q=TA.find(k=>!k.pa);if(!q)return;Object.assign(q,{pa:1,T:0,x:clamp(x,NX-14,NX+14),varning:cfg.varning[fas()]});};
+    const vagor=()=>{if(VG.some(q=>q.pa))return false;for(const q of VG)Object.assign(q,{pa:1,T:0,x:NX+q.d*1.2,varning:cfg.vagVarning[fas()]});c.ljud.vid(NX).narmar?.('svamp',.8);return true;};
+    const farg=(i,k)=>{const d=DR[i];Object.assign(d,{pa:1,vem:k,s:0});};
+    const nastaDroppe=()=>{const steg=cfg.rundor[2][F.stegNr];if(!steg)return;farg(...steg);c.saga(namn(steg[1])+', nästa färg!',1.35,c.S.vem);};
+    const runda=()=>{rensaHot();rensaFarg();F.lage='farg';F.T=0;F.hotNr=0;F.nasta=cfg.fargTakt[fas()];F.stegNr=0;const val=cfg.rundor[fas()];F.antal=val.length;
+      if(F.n===2)nastaDroppe();else for(const [i,k] of val)farg(i,k);
+      c.ljud.hage(3);c.ljud.hage(6);
+      if(!F.tips){F.tips=1;c.saga('Ta er egen färg! Byt syster när det behövs.',2.4,c.S.vem);}
+    };
+    const startGrat=()=>{F.lage='grater';F.T=0;F.sl=0;rensaHot();c.visa(['TÅRREGN','TÅRAR OCH VÅGOR','FÄRGDANS'][fas()],true);if(F.n===1)c.saga('Hoppa över vågorna!',2,c.S.vem);if(F.n===2)c.saga('En färg i taget – varannan syster!',2.2,c.S.vem);};
+    const amne=S=>S.vem==='luna'?1:0;
+    const traff=(s,dir)=>{if(s===c.S)c.skada(dir);else {s.dod=.5;s.mark=false;s.p=null;s.vx=-dir*3;s.vy=3;}};
+    const samlat=d=>{
+      d.pa=0;F.fl++;F.stegNr++;c.ljud.stjarna(3+F.fl);c.ljud.hage(min(8,F.fl));c.poang(100);
+      const color=d.vem?'#ff9ad0':'#6affe0';c.P.gnistor(d.x,d.y,24,color,6);
+      for(let i=0;i<14;i++)c.P.ny({x:d.x,y:d.y,z:0,vx:(NX-d.x)*(1+Math.random()*.6),vy:(Y+6-d.y)*1.2+Math.random()*3,dr:.4,s:.2,vs:-.1,k:1,T:.9,f:color});
+      if(F.stegNr>=F.antal){F.n++;F.lage='skratt';F.T=0;F.sagt=0;rensaHot();rensaFarg();c.visa(`${F.n} / 3`,true);c.poang(F.n===3?500:250);c.ljud.glim();}
+      else if(F.n===2)nastaDroppe();
+    };
+    F.steg=(dt,t,S)=>{
+      const hot=c.spelar&&S.dod<=0,nr=nara(NX,40),spelare=[S,...(c.andra&&c.andra!==S&&c.andra.dod<=0?[c.andra]:[])];
+      if(c.spelar&&S.dod<=0){F.T+=dt;
+        if(F.lage==='hej'&&F.T>=cfg.intro)startGrat();
+        else if(F.lage==='grater'){
+          const i=fas(),antal=cfg.tarar[i],takt=cfg.takt[i];
+          if(F.sl<antal&&F.T>=.25+F.sl*takt){F.sl++;slapp(S.x+clamp(S.vx*.48,-3.0,3.0));if(i===2&&F.sl%3===0)slapp(S.x+(S.x<NX?4.3:-4.3));}
+          if(F.sl>=antal&&!TA.some(q=>q.pa)){if(i){F.lage='hickar';F.T=0;F.sl=0;}else runda();}
+        }
+        else if(F.lage==='hickar'){
+          if(F.sl<cfg.vagAntal[fas()]&&F.T>=.45+F.sl*cfg.vagTakt&&vagor())F.sl++;
+          if(F.sl>=cfg.vagAntal[fas()]&&!VG.some(q=>q.pa))runda();
+        }
+        else if(F.lage==='farg'){
+          const i=fas();
+          if(i&&F.T>=F.nasta){F.nasta+=cfg.fargTakt[i];F.hotNr++;if(i===2&&F.hotNr%2===0)vagor();else slapp(S.x+clamp(S.vx*.40,-2.8,2.8));}
+          // In solo mode swap sisters; in couch co-op either independently controlled sister can collect her own colour.
+          for(const d of DR){if(F.lage!=='farg')break;if(!d.pa||d.s<=.6)continue;
+            const p=spelare.find(p=>p.dod<=0&&(c.ensam||d.vem===amne(p))&&hypot(p.x-d.x,p.y+.8-d.y)<cfg.radie);
+            if(p)samlat(d);
+          }
+        }
+        else if(F.lage==='skratt'){
+          if(!F.sagt&&F.T>.3){F.sagt=1;c.ljud.prat(6,1);}
+          if(F.T>=cfg.vila){if(F.n>=3){F.lage='slut';F.T=0;F.sa=0;c.ljud.apple();}else startGrat();}
+        }
+      }
+      // Important: update hazards in the actual combat phases, never under the victory sequence.
+      const farligt=['grater','hickar','farg'].includes(F.lage);
+      if(!farligt)rensaHot();
+      for(const q of TA){
+        q.G.visible=q.ring.visible=!!q.pa;if(!q.pa)continue;if(hot)q.T+=dt;
+        const u=(q.T-q.varning)/cfg.falltid,fall=u>=0,y=Y+.55+max(0,1-max(0,u))**.8*13;
+        q.G.visible=fall;q.G.position.set(q.x,y,0);q.ring.position.set(q.x,Y+.065,0);q.ring.material.color.set(fall?'#ffffff':'#ffe0a0');
+        q.ring.scale.setScalar(1.6-.6*clamp(q.T/(q.varning+cfg.falltid))+.06*sin(t*16));q.ring.material.opacity=.45+.45*clamp(q.T/q.varning);
+        if(hot&&fall&&u<1.04){const p=spelare.find(p=>abs(p.x-q.x)<.72&&abs(p.y+.7-y)<1.0);if(p){traff(p,p.x<q.x?1:-1);q.pa=0;}}
+        if(q.pa&&u>=1.04){q.pa=0;c.ljud.vid(q.x).plask();c.P.gnistor(q.x,Y+.2,14,'#e8f6ff',5);c.P.ring(q.x,Y+.08,'#ffffff',.5,5);}
+        if(!q.pa)q.G.visible=q.ring.visible=false;
+      }
+      for(const q of VG){
+        q.m.visible=!!q.pa;if(!q.pa)continue;const innan=q.T;if(hot)q.T+=dt;const igang=q.T>=q.varning;
+        if(igang&&hot){if(innan<q.varning){c.skak(.28);c.ljud.vid(NX).pang();}q.x+=q.d*cfg.vagFart[fas()]*min(dt,q.T-q.varning);}
+        q.m.position.set(q.x,Y+.06,0);q.m.material.color.set(igang?'#f4f6ff':'#ffe0a0');q.m.scale.setScalar(igang?1+.08*sin(t*14):.55+.45*clamp(q.T/q.varning)+.07*sin(t*14));
+        if(hot&&igang)for(const p of spelare)if(abs(p.x-q.x)<.75&&p.y<Y+.85&&p.dod<=0)traff(p,-q.d);
+        if(abs(q.x-NX)>17){q.pa=0;q.m.visible=false;}
+      }
+      for(const d of DR){d.s=mjuk(d.s,d.pa?1:0,6,dt);for(const k of [0,1]){const G=d.G[k];G.visible=d.s>.03&&d.vem===k;G.position.set(d.x,d.y+.15*sin(t*2.2+d.x),.1);G.scale.setScalar(d.s*(1+.07*sin(t*4+d.x)));G.rotation.y=t*1.2;}}
       if (!nr) { for (const m of ta) m.visible = false; return; } const glad = F.lage === 'skratt' || F.lage === 'slut'; F.gl = mjuk(F.gl || 0, glad ? 1 : F.lage === 'farg' ? .45 : 0, 4, dt); le.m.scale.y = F.gl > .3 ? 1 : -1; le.m.position.y = 3.5 - .22 * 1.75 - (F.gl > .3 ? 0 : .42); le(F.gl > .3 ? F.gl * .8 : .18 + .14 * abs(sin(t * 5)) * (F.lage === 'grater' ? 1 : 0)); const sk = glad ? sin(t * 9) * .035 : F.lage === 'grater' ? sin(t * 13) * .014 : 0, a2 = 1 + .018 * sin(t * 1.5) + sk; hg.scale.set(a2, 2 - a2, a2); g.rotation.z = glad ? .05 * sin(t * 4) : .012 * sin(t * .9); g.scale.y = F.lage === 'hickar' && F.sl && (F.T - .9) % 1.7 < .25 ? .92 : mjuk(g.scale.y, 1, 9, dt); F.gra = mjuk(F.gra, F.lage === 'slut' ? 0 : F.lage === 'vila' ? 1 : 1 - F.n * .27, F.lage === 'slut' ? 1.2 : 2, dt);
       ta.forEach((m, i) => { const u = (t * .7 + i * .27) % 1, s = i % 2 ? 1 : -1; m.visible = !glad && F.lage !== 'vila' || F.lage === 'vila' && i < 2; m.position.set(NX + s * (.92 + .22 * u), Y + 3.05 - u * 1.7, -3.7 + 1.55 - .1 * u); m.scale.setScalar(sin(min(1, u * 1.3) * PI) * 1.1 + .01); }); sken.visible = glad; sken.material.opacity = .8 * F.gl; };
     return F; };
