@@ -2,18 +2,20 @@
 // kombohallen, och till sist stängningen i mörkret med pallar som faller och block som skjuter iväg. Ett hinder hör hemma i ETT rum. Upprepa det inte i ett annat.
 import * as T from 'three'; import { laga } from './bygge.js'; import { epik } from './epik.js'; import { bana as flykt, sikte } from './studsvag.js';
 const { sin, cos, PI, abs, min, max, floor, hypot, sign } = Math, clamp = (v, a = 0, b = 1) => max(a, min(b, v)), ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-const ROD = '#d8202a', SVART = '#1b1c20', rnd = s => { s = sin(s * 127.1 + 3.7) * 43758.5; return s - floor(s); };
+const ROD = '#c20e1e', SVART = '#1b1c20', rnd = s => { s = sin(s * 127.1 + 3.7) * 43758.5; return s - floor(s); };
 export const RINGAV = 6.3, HAND = 1.86, HANG_Y = 4.1; // händernas höjd över fötterna och stångens höjd över golvet
 
 // ---- kombohallen: EN lång väg som ägaren har bestämt. Studsmattor, upp i riggen, studsmatta, över hinder, studsmatta, över hinder, jättestudsmattan, fem ringar och ner igen ----
-// s = studsmatta [höjd], rigg = armgång [stångens höjd, längd], h = hinder på golvet [höjd], J = jättestudsmattan, r = ring [händernas höjd]. Golvet går hela vägen under, så den som missar springer vidare till nästa matta
-export const FLODE = [['s', .36], ['s', .36], ['s', 1.1], ['s', 1.9], ['rigg', 5.9, 7.5], ['s', .36], ['h', 1.4], ['s', .36], ['h', 1.8], ['J', .62], ['r', 8.2], ['r', 8.2], ['r', 8.2], ['r', 8.2], ['r', 8.2], ['s', 1.9], ['s', .36]];
+// s = studsmatta [höjd], rigg = armgång [stångens höjd, längd], h = hinder på golvet [höjd], J = jättestudsmattan, r = ring [händernas höjd], R = jättering, g = gunga [höjd], l = linbana [höjd, längd, höjd i slutet]. Golvet går hela vägen under, så den som missar springer vidare till nästa matta
+export const FLODE = [['s', .36], ['s', .36], ['s', 1.1], ['s', 1.9], ['rigg', 5.9, 7.5], ['s', .36], ['h', 1.4], ['s', .36], ['h', 1.8], ['J', .62], ['r', 8.2], ['r', 8.2], ['r', 8.2], ['r', 8.2], ['r', 8.2], ['s', 1.9], ['s', .36],
+  // andra halvan: trappa upp till linbanan, jättestudsmattan, tre gungor, två stänger uppför, jätteringen och ner
+  ['s', 1.3], ['s', 2.5], ['l', 6.4, 17, 3.7], ['s', .36], ['h', 1.6], ['J', .62], ['g', 4.6], ['g', 5.2], ['g', 4.8], ['rigg', 6.9, 4.5], ['rigg', 7.9, 4.5], ['R', 8.3], ['s', 2.4], ['s', .36]];
 // fötternas höjd när man är där, och avståndet till nästa: så långt ett hopp i full fart bär
-const fot = q => q[0] === 'rigg' || q[0] === 'r' ? q[1] - 1.96 : q[1];
-export const FLODEX = (() => { let x = 2.5, f = null; const ut = []; for (const q of FLODE) { if (q[0] === 'h') { ut.push(null); continue; } if (f) { const dy = fot(q) - fot(f); x += f[0] === 'rigg' ? f[2] + 6.6 : f[0] === 'r' && q[0] === 'r' ? 6.3 : max(7.1, .1 + 8.05 * sikte(0, fot(f), { x: 7.1, y: fot(q), typ: 'studs' }).T) + .32 * max(0, min(1.2, dy)) - (q[0] === 'rigg' ? 1 : 0); } ut.push(x); f = q; } return ut.map((v, i) => v ?? (ut[i - 1] + ut[i + 1]) / 2); })(), FLYTW = FLODEX.at(-1) + 6;
+const HANGS = new Set(['rigg', 'r', 'R', 'l']), fot = q => HANGS.has(q[0]) ? q[1] - 1.96 : q[1];
+export const FLODEX = (() => { let x = 2.5, f = null; const ut = []; for (const q of FLODE) { if (q[0] === 'h') { ut.push(null); continue; } if (f) { const dy = fot(q) - fot(f); x += f[0] === 'rigg' ? f[2] + (q[0] === 'rigg' ? 4.6 : q[0] === 'R' ? 6.4 : 6.6) : f[0] === 'l' ? f[2] + 6.8 : f[0] === 'R' ? 9 : f[0] === 'r' && q[0] === 'r' ? 6.3 : max(7.1, .1 + 8.05 * sikte(0, fot(f), { x: 7.1, y: fot(q), typ: 'studs' }).T) + .32 * max(0, min(1.2, dy)) - (q[0] === 'rigg' || q[0] === 'l' ? 1 : 0); } ut.push(x); f = q; } return ut.map((v, i) => v ?? (ut[i - 1] + ut[i + 1]) / 2); })(), FLYTW = FLODEX.at(-1) + 6;
 // ---- banans ritning: fem rum. Först en sak i taget, sedan två ihop, till sist allt ----
 export const ritning = () => {
-  let x = 9; const G = [], O = [], rum = [0], grop = w => { G.push([x, x + w]); x += w; }, op = (n, o = {}) => O.push({ n, x, ...o });
+  let x = 9; const G = [], O = [], rum = [0], ramper = [], grop = w => { G.push([x, x + w]); x += w; }, op = (n, o = {}) => O.push({ n, x, ...o });
   const c = {
     golv(w = 3.5) { x += w; return c; }, kub() { op('kub'); x += 1; return c; },
     glipa(w) { op('glipa', { w }); grop(w); return c; },
@@ -22,7 +24,11 @@ export const ritning = () => {
     ringar(k, upp = 0) { const w = k * RINGAV + 2.2; op('ringar', { w, k, upp }); grop(w); return c; },
     fall(k) { const w = k * 3 + 1.4; op('fall', { w, k }); grop(w); return c; },
     hissar() { op('hissar', { w: 9.4 }); grop(9.4); return c; },
-    lina(w = 20) { op('lina', { w }); grop(w); return c; }, storring() { op('storring', { w: 13 }); grop(13); return c; }, skjut(w = 13) { op('skjut', { w }); grop(w); return c; },
+    lina(w = 20, y = 4.75) { op('lina', { w, y }); grop(w); return c; }, storring(k = 1) { const w = 13 + (k - 1) * 9.6; op('storring', { w, k }); grop(w); return c; }, skjut(w = 13, k = 1) { op('skjut', { w, k }); grop(w); return c; },
+    korta(k) { const w = k * 5.6 + .6; op('korta', { w, k }); grop(w); return c; },
+    // från den riktiga hallen: ninjaväggar, wall jump, kubparkour, halfpipe och tumbling line
+    ninja(k) { const w = k * 4.4 + 2.4; op('ninja', { w, k }); grop(w); return c; }, schakt() { op('schakt'); x += 10; return c; }, kuber(k) { const w = k * 3.9 + .8; op('kuber', { w, k }); grop(w); return c; },
+    pipe(w) { op('pipe'); ramper.push([x, x + 6]); x += 6; grop(w); return c; }, tumbling(w) { op('tumbling', { w }); x += w; return c; },
     jaga(w) { op('jaga', { w }); return c; }, bok(b, dx = 0, y = 2) { op('bok', { b, dx, y }); return c; }, nytt() { rum.push(x); return c; },
     säck(k = 1) { op('säck', { k }); x += k * 3.4 + 1; return c; }, bom(k = 1) { op('bom', { k }); x += 7; return c; },
     kanon(w = 14, s = 0) { op('kanon', { w, s }); x += w; return c; },
@@ -30,21 +36,22 @@ export const ritning = () => {
     // kombohallen: mattorna på golvet är den lätta vägen, dukarna och gungorna ovanför är kombovägen
     flyt() { op('flyt'); x += FLYTW; return c; },
   };
-  // 1. Armgången: först över, sedan uppför, sedan förbi en säck. Händelsen: linbanan ut ur rummet
-  c.kub().golv(8).glipa(4).golv(5).bar(9).golv(6).stegar(3).golv(4).mat().golv(3).bar(14, [.5]).golv(8).bok('Z', 15, 2.6).lina(21).golv(5).nytt();
-  // 2. Ringarna i svartljus: två, sedan uppåt. Händelsen: jätteringen som bär över hela gropen
-  c.golv(5).ringar(2).golv(9).mat().ringar(3, .55).golv(10).bok('O', 9, 4.2).storring().golv(6).nytt();
-  // 3. Bollarna: rulla, ducka för bommen, båda ihop. Händelsen: jättebollen jagar dem till gropen, där den trillar i
-  c.golv(3).kanon(14).golv(4).bom().golv(3).mat().kanon(15, 1).golv(8).jaga(50).golv(9).kub().golv(8).block().golv(8).kub().golv(6).bok('N', 2, 3.4).golv(5.8).glipa(5.6).golv(7).nytt();
+  // Hela banan ska ta ungefär tre minuter när man gör allt rätt (ägarens mål). Hindren är hämtade från en riktig trampolinhall
+  // 1. Armgången: över, uppför, förbi en säck, från stång till stång, och ninjaväggarna. Händelsen: wall jump upp i taket och linbanan hela vägen ner
+  c.kub().golv(8).glipa(4).golv(5).bar(9).golv(6).stegar(3).golv(4).mat().golv(3).bar(14, [.5]).golv(7).ninja(5).golv(6).mat().korta(4).golv(8).schakt().bok('Z', 20, 5.6).lina(38, 9.5).golv(5).nytt();
+  // 2. Ringarna i svartljus: två, sedan uppåt. Händelsen: tre jätteringar över en enda lång grop
+  c.golv(5).ringar(2).golv(9).mat().ringar(3, .55).golv(9).tumbling(24).golv(6).mat().bok('O', 9, 4.2).storring(3).golv(6).nytt();
+  // 3. Bollarna och kubparkouren: rulla, ducka för bommen, säckarna, kuberna och halfpipen. Händelsen: jättebollen jagar dem till gropen, där den trillar i
+  c.golv(3).kanon(14).golv(4).bom().golv(3).mat().säck(4).golv(5).kuber(6).golv(7).pipe(11).golv(6).mat().golv(6).jaga(80).golv(9).kub().golv(8).block().golv(8).kub().golv(3.4).kub().golv(9).block().golv(9).kub().golv(6).bok('N', 2, 3.4).golv(5.8).glipa(5.6).golv(7).nytt();
   // 4. Kombohallen
   c.flyt().golv(4).mat().nytt();
-  // 5. Stängning: ljuset går, golvet sviker och blocken skjuter iväg
-  c.golv(7).fall(4).golv(7).skjut(13).golv(7).hissar().golv(6).mat().bok('E', 8, 3).skjut(15).golv(3.5).fall(5).golv(5).glipa(5.6).golv(4).mål(); rum.push(x);
-  return { G, O, slut: x, rum };
+  // 5. Stängning: ljuset går, golvet sviker och blocken skjuter iväg. Händelsen: den långa bron som rasar bakom dem, och ninjaväggarna en sista gång, i mörkret
+  c.golv(7).fall(4).golv(7).skjut(13).golv(7).hissar().golv(6).mat().skjut(28, 2).golv(8).fall(10).golv(6).mat().bok('E', 8, 3).ninja(7).golv(7).pipe(11).golv(6).glipa(5.6).golv(4).mål(); rum.push(x);
+  return { G, O, slut: x, rum, ramper, ramp: q => { for (const [a, b] of ramper) if (q > a && q < b) return 2.6 * ((q - a) / (b - a)) ** 2.2; return 0; } };
 };
 
 export function hinder(scen, v, R, hj) {
-  const E = { kanoner: [], blommor: [], löv: [], fi: [], mynt: [], luftK: 0, tid: 0, mynten: 0, utanLjus: true }, stänger = [], ringar = [], fara = [], bollar = [], väg = [], linor = [], block = [], igrop = x => R.G.some(([a, b]) => x > a && x < b), M = new T.MeshStandardMaterial({ vertexColors: false, color: '#fff' });
+  const E = { kanoner: [], blommor: [], löv: [], fi: [], mynt: [], luftK: 0, tid: 0, mynten: 0, utanLjus: true }, stänger = [], ringar = [], fara = [], bollar = [], väg = [], spärr = [], linor = [], block = [], grepp = [], tumlor = [], igrop = x => R.G.some(([a, b]) => x > a && x < b), M = new T.MeshStandardMaterial({ vertexColors: false, color: '#fff' });
   const mynt = (x, y) => E.mynt.push({ x, y }), rep = (B, x, y, z, y2 = 13) => B.mellan([x, y, z], [x, y2, z], .02, .02, SVART, 4, 5);
   // ---- delarna ----
   const stång = (x0, x1, y) => { const B = v.b(x0); for (const z of [-.34, .34]) { B.mellan([x0, y, z], [x1, y, z], .05, .05, '#23242a', 4, 9); for (const x of [x0, x1]) rep(B, x, y, z); } for (let x = x0 + .2; x < x1; x += .45) B.mellan([x, y, -.34], [x, y, .34], .035, .035, '#8a8e9a', 4, 7); for (const x of [x0, x1]) B.lada(.2, .24, .95, ROD, 0, laga(x, y, 0), .06); const b = { x0, x1, y, typ: 'stång' }; stänger.push(b); väg.push({ t: 'bar', b }); return b; };
@@ -62,10 +69,23 @@ export function hinder(scen, v, R, hj) {
   const linbana = (x0, x1, y0, y1) => { const B = v.b(x0), yAv = q => y0 + (y1 - y0) * clamp((q - x0) / (x1 - x0)); B.mellan([x0 - 1, y0 + .1, 0], [x1 + 1, y1 - .1, 0], .05, .05, '#23242a', 4, 8); for (const q of [x0 - .8, x1 + .8]) B.mellan([q, 0, -1.3], [q, yAv(q) + .7, -1.3], .11, .11, ROD, 0, 12).mellan([q, yAv(q) + .1, 0], [q, yAv(q) + .5, -1.3], .07, .07, ROD, 0, 10);
     const g = v.obj(Q => Q.lada(.5, .16, .16, SVART, 4, laga(0, .06, 0), .04).mellan([-.34, -.12, 0], [.34, -.12, 0], .045, .045, '#ffd23a', 4, 10).mellan([0, .0, 0], [0, -.12, 0], .04, .04, SVART, 4, 8)), b = { x0, x1, y: y0, typ: 'stång', lina: 1, yAv, g, k: 0, pa: 0 }; g.position.set(x0 + .6, yAv(x0 + .6), 0); stänger.push(b); linor.push(b); väg.push({ t: 'bar', b }); for (let i = 1; i < 8; i++) { const q = x0 + (x1 - x0) * i / 8; v.rad(q, yAv(q) - 1.1, q, yAv(q) - 1.1, 1); } };
   // blocket som skjuter iväg när man landar på det (som i Celeste): en kort darrning, full fart till andra sidan, och långsamt tillbaka
-  const skjutblock = (xa, xb) => { const w = 2.8, y = .55, g = v.obj(B => { B.lada(w, .5, 1.7, '#ffb01f', 0, laga(0, -.25, 0), .1).lada(w - .5, .04, 1.2, SVART, 0, laga(0, .0, 0), .01); for (const q of [-.55, .1, .75]) for (const e of [1, -1]) B.mellan([q - .25, .03, e * .36], [q + .1, .03, 0], .05, .05, '#ffb01f', 12, 6); }), sp = v.b(xa); sp.mellan([xa - 1, y - .7, -.5], [xb + 1, y - .7, -.5], .07, .07, '#4a4d58', 4, 8).mellan([xa - 1, y - .7, .5], [xb + 1, y - .7, .5], .07, .07, '#4a4d58', 4, 8);
+  const skjutblock = (xa, xb) => { const w = 2.8, y = .55, g = v.obj(B => { B.lada(w, .5, 1.7, ROD, 0, laga(0, -.25, 0), .1).lada(w - .5, .04, 1.2, SVART, 0, laga(0, .0, 0), .01); for (const q of [-.55, .1, .75]) for (const e of [1, -1]) B.mellan([q - .25, .03, e * .36], [q + .1, .03, 0], .05, .05, '#ffffff', 12, 6); }), sp = v.b(xa); sp.mellan([xa - 1, y - .7, -.5], [xb + 1, y - .7, -.5], .07, .07, '#4a4d58', 4, 8).mellan([xa - 1, y - .7, .5], [xb + 1, y - .7, .5], .07, .07, '#4a4d58', 4, 8);
     const p = v.platta({ x0: xa - w / 2, x1: xa + w / 2, y, typ: 'gunga', w, runt: false }), k = { p, g, xa, xb, x: xa, lage: 0, t: 0 }; p.yAt = () => y; p.skjut = k; block.push(k); väg.push({ t: 'skjut', p }); v.rad(xa + 2.5, 1.5, xb - 1, 1.5, 4);
     k.steg = dt => { const S = c?.S, pa = S && S.p === p && S.mark; let n = k.x; k.t += dt; if (k.lage === 0 && pa) { k.lage = 1; k.t = 0; c.ljud.land(.6, false); } else if (k.lage === 1 && k.t > .24) { k.lage = 2; k.t = 0; c.ljud.pang(); c.skak(.25); } else if (k.lage === 2) { const u = min(1, k.t / ((xb - xa) / 13)); n = xa + (xb - xa) * u * u * (3 - 2 * u) ; if (u >= 1) { k.lage = 3; k.t = 0; c?.ljud.land(.8, false); } } else if (k.lage === 3 && k.t > 1.3 && !pa) n = max(xa, k.x - 5 * dt); if (k.lage === 3 && n <= xa) { k.lage = 0; }
       p.vx = n - k.x; k.x = n; p.cx = n; p.cy = y; /* systern bakom räknar sin plats från cx: saknas den blir kameran ogiltig */ p.x0 = n - w / 2; p.x1 = n + w / 2; g.position.set(n + (k.lage === 1 ? .05 * sin(k.t * 90) : 0), y, 0); }; v.rorliga.push((t, dt) => k.steg(dt)); };
+  // ninjaväggen: en lutande vadderad vägg, röd med svart framsida. Hon tar spjärn, glider sakta ner, och hoppet skjuter henne vidare till nästa
+  const ninja = (x, i) => { const s = i % 2 ? 1 : -1, B = v.b(x), M = new T.Matrix4().makeTranslation(x, 1.7, -1.0).multiply(new T.Matrix4().makeRotationZ(s * .16)).multiply(new T.Matrix4().makeRotationX(-.30)); B.lada(1.9, 4.6, .5, ROD, 0, M, .08); B.lada(1.5, 4.3, .12, SVART, 0, M.clone().multiply(new T.Matrix4().makeTranslation(0, 0, .25)), .04); for (const q of [-1.1, .2, 1.5]) B.lada(1.0, .09, .06, '#ffffff', 0, M.clone().multiply(new T.Matrix4().makeTranslation(0, q, .32)), .02); B.lada(.3, 3.4, .3, SVART, 4, laga(x, -1.5, -1.5), .03);
+    grepp.push({ typ: 'vägg', X: x, rx: .72, y0: -.1, y1: 3.3, d: 1, vx: 7.6, vy: 9.4 }); väg.push({ t: 'bar', b: { x0: x - .5, y: 1.9 + HAND } }); v.rad(x + 2.2, 3.4, x + 2.2, 3.4, 1); };
+  // wall jump: två höga väggar mitt emot varandra. Varje hopp bär över till den andra väggen och en bit upp, ända till taket
+  const TAK = 7.6, schakt = x => { const B = v.b(x), V = (a, b, y0, y1, f) => { B.lada(b - a, y1 - y0, 2.2, SVART, 0, laga((a + b) / 2, (y0 + y1) / 2, -.25), .08); for (let q = y0 + .7; q < y1 - .3; q += 1.5) B.lada(.1, .5, 1.5, q % 3 < 1.5 ? ROD : '#ffffff', 0, laga(f, q, -.2), .03); for (const z of [.86, -1.36]) B.lada(b - a + .04, y1 - y0, .06, ROD, 0, laga((a + b) / 2, (y0 + y1) / 2, z), .02); };
+    V(x + .6, x + 1.5, 2.5, 10, x + 1.5); V(x + 5.2, x + 6, 0, TAK, x + 5.2); for (const q of [x + .8, x + 1.3]) rep(B, q, 10, 0, 22); B.lada(4.4, .3, 2.2, ROD, 0, laga(x + 7.3, TAK - .15, -.25), .06); for (const q of [x + 6.6, x + 9.1]) B.mellan([q, 0, -1.1], [q, TAK, -1.1], .09, .09, SVART, 4, 10);
+    v.platta({ x0: x + 5.2, x1: x + 9.5, y: TAK, typ: 'sten' }); spärr.push({ x0: x + 5.2, x1: x + 6, y: TAK + .1, y0: -9 }); grepp.push({ typ: 'vägg', schakt: 1, X: x + 4.94, rx: .3, y0: .5, y1: TAK + .3, d: -1, vx: 6.4, vy: 10.6, topp: TAK }, { typ: 'vägg', schakt: 1, X: x + 1.78, rx: .32, y0: 2.3, y1: 9.6, d: 1, vx: 6.4, vy: 10.6 }); for (let i = 0; i < 4; i++) v.rad(x + 3.3, 2.6 + i * 1.5, x + 3.3, 2.6 + i * 1.5, 1); };
+  // kubparkour: svarta lådor med röda kanter, olika höga
+  const kuber = (x, k) => { for (let i = 0; i < k; i++) { const a = x + 2.1 + i * 3.9, y = [.8, 1.7, 1.0, 2.3, 1.3, .7][i % 6], B = v.b(a); B.lada(1.9, y + 3, 1.7, '#26262c', 0, laga(a, (y - 3) / 2, -.1), .04); for (const q of [-.93, .93]) B.lada(.09, y + 3, 1.76, ROD, 0, laga(a + q, (y - 3) / 2, -.1), .02); B.lada(2.0, .08, 1.8, '#e8e4de', 0, laga(a, y - .03, -.1), .02); for (const q of [-.5, 0, .5]) B.lada(.12, .12, .03, '#e8e4de', 0, laga(a + q, y - .45, .76), .03); const p = v.platta({ x0: a - .95, x1: a + .95, y, typ: 'sten', stock: true }); väg.push({ t: 'pall', p }); v.rad(a, y + 1.1, a, y + 1.1, 1); } };
+  // halfpipen: en svart båge med röd linje. Farten uppför den kastar iväg dem med en volt
+  const pipe = ([x0, x1]) => { const B = v.b(x0), n = 16, P = i => { const q = x0 + (x1 - x0) * i / n; return [q, i ? R.ramp(min(q, x1 - .001)) : 0]; }; for (let i = 0; i < n; i++) { const [ax, ay] = P(i), [bx, by] = P(i + 1), l = hypot(bx - ax, by - ay), m = laga((ax + bx) / 2, (ay + by) / 2 - .08, -.25, 0, 0, Math.atan2(by - ay, bx - ax)); B.lada(l + .03, .16, 2.9, SVART, 0, m, .01); for (const z of [.98, -1.5]) B.lada(l + .03, .18, .09, ROD, 0, laga((ax + bx) / 2, (ay + by) / 2 - .06, z, 0, 0, Math.atan2(by - ay, bx - ax)), .01); if (i > 3) B.lada((x1 - x0) / n + .01, ay, 2.5, '#2c2e37', 0, laga((ax + bx) / 2, ay / 2 - .1, -.25), .01); } for (let i = 0; i < 5; i++) v.rad(x1 + 1.5 + i * 1.8, [4.6, 5.6, 5.9, 5.4, 4.0][i], x1 + 1.5 + i * 1.8, [4.6, 5.6, 5.9, 5.4, 4.0][i], 1); };
+  // tumbling line: en lång svart studsduk. Varje studs i rad blir högre än den förra
+  const tumbling = (x, w) => { const B = v.b(x); B.lada(w, .07, 1.9, '#17181c', 0, laga(x + w / 2, .03, -.1), .01); for (const z of [.8, -1.0]) B.lada(w, .09, .1, ROD, 0, laga(x + w / 2, .035, z), .02); for (const q of [.1, w - .1]) B.lada(.1, .09, 1.9, ROD, 0, laga(x + q, .035, -.1), .02); for (let q = 2; q < w; q += 4) B.lada(.5, .08, .1, '#ffffff', 0, laga(x + q, .035, -.1, 0, .8), .01).lada(.5, .08, .1, '#ffffff', 0, laga(x + q, .035, -.1, 0, -.8), .01); const p = v.platta({ x0: x + .2, x1: x + w - .2, y: .08, typ: 'studs', studs: 9.5, runt: false }); tumlor.push({ p, n: 0, sist: 9 }); for (let i = 0; i < 4; i++) v.rad(x + 4 + i * 5, 2 + i * .5, x + 4 + i * 5, 2 + i * .5, 1); };
   // jättebollen: rullar in bakom dem och håller sig tätt efter. Den hinner aldrig ikapp den som springer, men den som stannar får en knuff framåt
   const JB = { x0: 1e9, x1: 1e9, x: 0, y: 0, v: 0, pa: 0, R: 1.75, o: new T.Mesh(new T.SphereGeometry(1.75, 40, 26).rotateX(.7), hj.bollM) }; JB.o.castShadow = true; JB.o.visible = false; scen.add(JB.o);
   const jbSteg = (dt, S, spelar) => { const J = JB, slut = R.G.find(g => g[0] > J.x0 + 10)?.[0] ?? 1e9; if (!J.pa) { if (spelar && S.dod <= 0 && S.x > J.x0 && S.x < slut - 12) { Object.assign(J, { pa: 1, x: S.x - 12, y: J.R, v: 7, vy: 0 }); J.o.visible = true; c.ljud.pang(); c.skak(.6); } return; }
@@ -80,9 +100,15 @@ export function hinder(scen, v, R, hj) {
     else if (o.n === 'bar') { stång(x - .9, x + w + .9, HANG_Y); for (let q = 1.2; q < w; q += 1.1) if (!o.s.some(s => abs(s * w - q) < .7)) v.rad(x + q, 2.9, x + q, 2.9, 1); o.s.forEach((s, i) => säck(x + s * w, 3.15, i * 2.1 + nr)); if (o.s.length) mynt(x + w * .5 + 1.6, 3); if (o.bok) v.bokstav(o.bok, x + w * .62, 2.9); }
     else if (o.n === 'stegar') for (let i = 0; i < o.k; i++) { const a = x - .9 + i * 6.4, y = HANG_Y + i * 1.15; stång(a, a + 4.7, y); v.rad(a + 1.2, y - 1.1, a + 3.6, y - 1.1, 3); mynt(a + 5.4, y + .2); if (o.s.includes(i)) säck(a + 2.6, y - .95, nr); }
     else if (o.n === 'ringar') for (let i = 0; i < o.k; i++) { /* ringarna går i otakt, så att man får vänta in nästa i stället för att bara trycka direkt */ const a = x + 4.4 + i * RINGAV, y = HANG_Y + i * o.upp; ring(a, [0, 2.3, 4.1, .9][i % 4] + nr, { y, f: [2.15, 1.85, 2.35][i % 3] }); v.rad(a - 1, y - 1.4, a + 1, y - 1.4, 3, -.15); }
-    else if (o.n === 'storring') { ring(x + 6.2, 0, { L: 8.4, y: HANG_Y - .1, amp: .50, f: 1.45, r0: .42 }); v.rad(x + 2.6, 3.9, x + 10, 3.9, 7, -.4); }
-    else if (o.n === 'lina') linbana(x - 2.2, x + w + 1.2, 4.75, 2.75);
-    else if (o.n === 'skjut') skjutblock(x + 1.9, x + w - 1.9);
+    else if (o.n === 'storring') for (let i = 0; i < o.k; i++) { const a = x + 6.2 + i * 9.6; /* olika takt: med samma takt kan två ringar svinga så att de aldrig möts */ ring(a, i * 1.5, { L: 8.4, y: HANG_Y - .1, amp: .46, f: [1.45, 1.22, 1.6][i % 3], r0: .42 }); v.rad(a - 3.6, 3.9, a + 3.6, 3.9, 5, -.4); }
+    else if (o.n === 'ninja') for (let i = 0; i < o.k; i++) ninja(x + 3.2 + i * 4.4, i);
+    else if (o.n === 'schakt') schakt(x);
+    else if (o.n === 'kuber') kuber(x, o.k);
+    else if (o.n === 'pipe') pipe(R.ramper.find(q => q[0] === x));
+    else if (o.n === 'tumbling') tumbling(x, w);
+    else if (o.n === 'korta') for (let i = 0; i < o.k; i++) { /* korta stänger: hopp från stång till stång, varannan lite högre */ const a = x + .8 + i * 5.6, y = HANG_Y + (i % 2) * .8; stång(a, a + 2.6, y); v.rad(a + 3.9, y - .2, a + 3.9, y - .2, 1); }
+    else if (o.n === 'lina') linbana(x - (o.y > 5 ? 1 : 2.2), x + w + 1.2, o.y, 2.75);
+    else if (o.n === 'skjut') { const d = w / o.k; for (let i = 0; i < o.k; i++) skjutblock(x + i * d + 1.9, x + (i + 1) * d - (i < o.k - 1 ? 2.4 : 1.9)); }
     else if (o.n === 'jaga') Object.assign(JB, { x0: x, x1: x + w });
     else if (o.n === 'bok') v.bokstav(o.b, x + o.dx, o.y);
     else if (o.n === 'fall') for (let i = 0; i < o.k; i++) { const a = x + 2.2 + i * 3, y = [.35, 1.1, .5, 1.4, .7][i % 5]; pall(a, y); v.rad(a, y + 1.1, a, y + 1.1, 1); }
@@ -93,32 +119,41 @@ export function hinder(scen, v, R, hj) {
     else if (o.n === 'block') { hj.block(x + 1, 1.5, 1.4, ROD); hj.block(x + 2.6, 1.6, 2.5); v.rad(x + .6, 2.3, x + 3, 3.6, 4); }
     else if (o.n === 'mat') v.äpple(x + .6, o.y);
     else if (o.n === 'flyt') { E.flyt = { x0: x - 1, x1: x + FLYTW + 2, n: FLODE.filter(q => q[0] !== 'h').length }; E.noder = []; const X0 = FLODEX.map(q => x + q);
-      FLODE.forEach((q, i) => { const a = X0[i], [typ, y] = q; if (typ === 'h') { hj.block(a, 1.3, y, i % 4 ? '#ffb01f' : ROD); return; }
+      FLODE.forEach((q, i) => { const a = X0[i], [typ, y] = q; if (typ === 'h') { hj.block(a, 1.3, y); return; }
         if (typ === 'rigg') { const b = stång(a - .7, a + q[2], y); väg.pop(); b.nod = { typ: 'rigg', exakt: 1, x: a, y: y - HAND, p: { yAt: () => y - HAND } }; E.noder.push(b.nod); for (let k = 1; k < 6; k++) v.rad(a + k * q[2] / 6, y - 1.2, a + k * q[2] / 6, y - 1.2, 1); return; }
+        if (typ === 'l') { linbana(a - 1, a + q[2], y, q[3]); väg.pop(); const b = linor.at(-1); b.nod = { typ: 'linbana', exakt: 1, x: a, y: b.yAv(a) - HAND, p: { yAt: () => b.yAv(a) - HAND } }; E.noder.push(b.nod); return; }
+        if (typ === 'g') { const L = 4.3, amp = .10, freq = 1.5, yT = y + L - .05, p = v.gunga(a, yT, { w: 2.1, L, amp, freq, färg: ROD, rep: SVART }); for (const q2 of [-.97, .97]) rep(v.b(a), a + q2, yT, -.1, 22); E.noder.push({ typ: 'gunga', exakt: 1, x: a, y, p, sikt: s => { const u = amp * sin((tNu + s) * freq); return [a + sin(u) * L, yT - cos(u) * L + .05]; } }); return; }
+        if (typ === 'R') { ring(a, 0, { L: 8.4, y, amp: .24, f: 1.5, r0: .42 }); väg.pop(); const R1 = ringar.at(-1); R1.nod = { typ: 'jättering', exakt: 1, x: a, y: y - HAND - .12, p: { yAt: () => R1.py - HAND }, sikt: s => { const m = R1.vid(tNu + s); return [m[0], m[1] - HAND - .12]; } }; E.noder.push(R1.nod); return; }
         if (typ === 'r') { ring(a, i * 1.4, { y, amp: FLODE[i - 1][0] === 'r' ? .42 : .2 /* den första hänger lugnt, så att jättestudsen alltid når den */, f: 1.9 }); väg.pop(); const R1 = ringar.at(-1); R1.nod = { typ: 'ring', exakt: 1, x: a, y: y - HAND - .12, p: { yAt: () => R1.py - HAND }, sikt: s => { const m = R1.vid(tNu + s); return [m[0], m[1] - HAND - .12]; } }; E.noder.push(R1.nod); return; }
         // en vanlig studs bär också fram till nästa, men bara den som trycker i tid får kombo
         let k = i + 1; while (FLODE[k]?.[0] === 'h') k++; const m = FLODE[k], kraft = m ? sikte(a, y, { x: X0[k], y: fot(m), typ: 'studs' }).vy / .95 * 1.02 : 11.6; E.noder.push({ typ: 'studs', x: a, y, p: hj.pad(a, kraft, typ === 'J' ? 3.6 : 2.1, y), exakt: typ === 'J' ? 1 : 0, jatte: typ === 'J' }); });
       E.noder.forEach((n, i) => { const m = E.noder[i + 1]; if (m && n.typ === 'studs') for (const u of n.jatte ? [.25, .5, .75] : [.5]) { const [[mx, my]] = flykt(n.x, n.y, { x: m.x, y: m.y, typ: 'studs' }, [u]); v.rad(mx, my + .9, mx, my + .9, 1); } if (i % 3 === 1) v.rad(n.x + 2.6, .9, n.x + 4.4, .9, 2); }); }
     else if (o.n === 'mål') hj.mål(x); }
   // ---- styrning och träffar ----
-  const X = epik(E, scen, v), bas = { ...X }; let vila = 0, simK = 0; Object.assign(X, { JB, fara, bollar, väg, R, igrop, nu: () => tNu, skydd: () => c.skyddad(true) });
+  const X = epik(E, scen, v), bas = { ...X }; let vila = 0, simK = 0; const wj = { t: 0, vx: 0 }; let sistVagg = null; Object.assign(X, { JB, grepp, spärr, fara, bollar, väg, R, igrop, nu: () => tNu, skydd: () => c.skyddad(true) });
   X.koppla = q => { c = q; bas.koppla(q); }; X.ny = () => { bas.ny(); c.S.hang = c.S.sistHang = null; vila = 0; jbNolla(); for (const k of block) Object.assign(k, { x: k.xa, lage: 0, t: 0 }); };
   X.miss = (S, t, fall) => { S.hang = null; bas.miss(S, t, fall); }; X.ater = S => { S.hang = null; bas.ater(S); if (JB.pa === 1) jbNolla(); if (!S.p) { if (igrop(S.x + .55)) S.x -= .7; else if (igrop(S.x - .55)) S.x += .7; S.y = v.mark(S.x); } c.skydda(1.1); };
   X.kamera = (S, x) => { const h = ss(2.5, 8, S.y); const F = E.flyt, n = F ? ss(F.x0 - 4, F.x0 + 6, x) * (1 - ss(F.x1 - 6, F.x1 + 4, x)) : 0; /* närmare i kombohallen, så att tjejerna inte blir små */ simK += ((S.simma ? 1 : 0) - simK) * .06; /* nära i skumgropen, så att armarna syns */ return { x: x + .8 + n * 1.2, d: 1.9 + h * 2.6 - n * (.5 + h * 1.7) - simK * 2.6, upp: .35 - h * .6 }; };
   X.styr = (S, dt, inp) => {
-    vila = max(0, vila - dt); let b = S.hang;
+    vila = max(0, vila - dt); let b = S.hang; if (S.mark) { sistVagg = null; wj.t = 0; }
+    if (wj.t > 0 && !b) { wj.t -= dt; S.vx = wj.vx; S.dir = sign(wj.vx); }
+    // halfpipens kant kastar iväg henne
+    if (S.mark && !S.p && S.vx > 3) for (const [, rx] of R.ramper) if (S.x > rx - .5 && S.x < rx + .2) { Object.assign(S, { mark: false, kant: 0, buf: 0, vy: 12.6, vx: max(S.vx, 8.6), voltT: .7, hoppat: false }); c.ljud.hopp(true); c.skak(.15); c.P.ring(S.x, S.y, '#ffffff', .5, 6); return true; }
+    if (!b && !S.mark && S.vy < 7 && S.dod <= 0) for (const q of grepp) if (q !== sistVagg && abs(S.x - q.X) < q.rx && S.y > q.y0 && S.y < q.y1) { b = q; sistVagg = q; wj.t = 0; Object.assign(S, { hang: b, arm: 0, glid: false, voltT: 0, hoppat: false, dir: q.schakt ? -q.d : 1 }); E.luftK = 0; c.ljud.land(.6, false); c.P.damm(S.x, S.y + .6, 5, .5); break; }
+    if (b?.typ === 'vägg') { S.mark = false; S.p = null; S.glid = false; S.vx = 0; S.vy = 0; S.x += (b.X - S.x) * min(1, dt * 24); S.y -= 1.3 * dt; const hopp = (vx, vy) => { S.hang = null; vila = .12; Object.assign(wj, { t: b.schakt ? .44 : .30, vx }); Object.assign(S, { vx, vy, kant: 0, buf: 0, hoppat: true, hall: true, dir: sign(vx), voltT: S.vem === 'alma' && !b.schakt ? .5 : 0 }); c.H.hopp(S); return true; };
+      if (b.topp && S.y > b.topp - 1.1) { sistVagg = b; return hopp(2.4, 9.4); } /* nära kanten tar hon sig upp av sig själv */ if (S.buf > 0) return hopp(b.d * b.vx, b.vy); if (S.y < b.y0) { S.hang = null; vila = .3; } return true; }
     if (!b && !S.mark && !vila && S.vy < 6 && S.dod <= 0) { for (const q of stänger) if (S.x > q.x0 - .1 && S.x < q.x1 - .15 && abs(S.y + HAND - (q.yAv ? q.yAv(S.x) : q.y)) < (q.lina ? .45 : .34)) { b = q; break; } if (!b) for (const q of ringar) if (hypot(S.x - q.px, S.y + HAND - q.py) < .95) { b = q; break; } if (b) { Object.assign(S, { hang: b, hv: clamp(S.vx, -3, 3), arm: S.arm || 0, glid: false, voltT: 0, buf: 0, hoppat: false }); E.luftK = 0; if (b.nod && S.b.rytm && S.sistHang !== b) { S.perfekt(b.nod.typ, 15); } S.sistHang = b; if (b.nod) { S.sistNod = b.nod; S.sikte = null; } c.ljud.land(.5, false); c.P.gnistor(S.x, b.py ?? b.y, 7, '#ffffff', 3); } }
     if (!b) return bas.styr(S, dt);
     S.mark = false; S.p = null; S.glid = false; S.vy = 0; const slapp = (vx, vy) => { S.hang = null; vila = .32; S.vx = vx; S.vy = vy; S.kant = 0; S.buf = 0; if (vy > 1) { S.hoppat = true; c.H.hopp(S); } return true; };
     // i kombohallen siktar språnget på nästa sak. Från en ring måste man släppa när den svingar framåt, annars blir det ett vanligt hopp
-    if (b.nod && S.buf > 0 && inp >= 0 && (b.typ === 'stång' ? S.x > b.x1 - 2.6 : b.vx > .6)) { S.sikta(true); const g = S.sikte; if (g && g.mx - S.x < 11) { slapp(g.fart, g.vy); S.sikte = g; return true; } S.sikte = null; }
+    if (b.nod && (S.buf > 0 || b.lina && S.x > b.x1 - .4) && inp >= 0 && (b.typ === 'stång' ? S.x > b.x1 - 2.6 : b.vx > .6)) { S.sikta(true); const g = S.sikte; if (g && g.mx - S.x < 11) { if (g.n.typ === 'jättering') g.fart = (g.mx - S.x + .4) / g.T; slapp(g.fart, g.vy); S.sikte = g; return true; } S.sikte = null; }
     if (b.lina) { if (!b.pa) { b.pa = 1; S.hv = max(3, S.hv); } S.hv = min(13, S.hv + 8.5 * dt); S.x += S.hv * dt; S.vx = S.hv; S.dir = 1; S.y += (b.yAv(S.x) - HAND - .1 - S.y) * min(1, dt * 26); b.k = S.x; b.ljudT = (b.ljudT || 0) + dt; if (b.ljudT > .09) { b.ljudT = 0; c.P.gnistor(S.x, b.yAv(S.x), 2, '#ffe2a0', 3); } if (S.buf > 0) return slapp(min(9.6, S.hv), 9); if (S.x > b.x1 - .2) return slapp(min(9.2, S.hv), 3.5); return true; }
     if (b.typ === 'stång') { S.hv += (inp * 3.7 - S.hv) * min(1, dt * 12); S.x += S.hv * dt; S.vx = S.hv; if (inp) S.dir = sign(inp); S.y += (b.y - HAND - S.y) * min(1, dt * 22); const f = floor(S.arm / PI); S.arm += abs(S.hv) * dt * 3.6; if (floor(S.arm / PI) !== f) c.ljud.steg(false, .8); if (S.buf > 0) return slapp(inp * 6.4, 9.6); if (S.x > b.x1 - .1 && inp > 0) return slapp(4.2, 1); if (S.x < b.x0 && inp < 0) return slapp(-4, 1); }
     else { S.x += (b.px - S.x) * min(1, dt * 30); S.y += (b.py - HAND - .12 - S.y) * min(1, dt * 30); S.vx = b.vx * .4; if (inp) S.dir = sign(inp); if (S.buf > 0) return slapp(clamp(b.vx * .75 + inp * 3.6, -8.6, 8.6), 9.8); }
     return true;
   };
   X.steg = (dt, t, spelar) => {
-    const S = c.S; tNu = t; jbSteg(dt, S, spelar); for (const b of linor) { const pa = S.hang === b; if (!pa) b.pa = 0; const m = pa ? S.x : b.x0 + .6; b.gx = pa ? m : max(m, (b.gx ?? m) - 9 * dt); b.g.position.set(b.gx, b.yAv(b.gx), 0); } S.tryggY = -1e9; bas.steg(dt, t, spelar && !S.hang); if (spelar && S.hang) { E.tid += dt; S.tryggY = max(S.tryggY, S.y - 3); for (const m of E.mynt) if (!m.t && abs(S.x - m.x) < .8 && m.y > S.y - .5 && m.y < S.y + 2.2) { m.t = 1; m.g.visible = false; X.taMynt(m.x, m.y); } }
+    const S = c.S; tNu = t; jbSteg(dt, S, spelar); for (const q of tumlor) { if (S.mark) q.n = 0; if (S.sedanStuds < q.sist && S.x > q.p.x0 - .5 && S.x < q.p.x1 + .5) q.n++; q.sist = S.sedanStuds; q.p.studs = min(15.5, 9.5 + q.n * 1.5); } for (const b of linor) { const pa = S.hang === b; if (!pa) b.pa = 0; const m = pa ? S.x : b.x0 + .6; b.gx = pa ? m : max(m, (b.gx ?? m) - 9 * dt); b.g.position.set(b.gx, b.yAv(b.gx), 0); } S.tryggY = -1e9; bas.steg(dt, t, spelar && !S.hang); if (spelar && S.hang) { E.tid += dt; S.tryggY = max(S.tryggY, S.y - 3); for (const m of E.mynt) if (!m.t && abs(S.x - m.x) < .8 && m.y > S.y - .5 && m.y < S.y + 2.2) { m.t = 1; m.g.visible = false; X.taMynt(m.x, m.y); } }
     for (const r of ringar) r.rita(t, dt); for (const f of fara) if (abs(f.x - S.x) < 26) f.rita(t); const kan = spelar && S.dod <= 0 && !c.skyddad();
     if (kan) for (const f of fara) if (abs(f.x - S.x) < 3.2 && f.träff(S.x, S.y, t)) { c.skada(sign(f.x - S.x) || S.dir); vila = .4; break; }
     for (const b of bollar) { const q = b.läge(t); if (q.varv !== b.varv) { b.varv = q.varv; b.borta = false; if (abs(b.x1 - S.x) < 18 && spelar) c.ljud.vid(b.x1).kluck(); } const inne = q.x > b.x0 - .3 && !b.borta; b.o.visible = inne; b.x = q.x; if (!inne) continue; b.o.position.set(q.x, b.y + .05 * abs(sin(q.x * 2.2)), 0); b.o.rotation.z = -q.x / b.r;
