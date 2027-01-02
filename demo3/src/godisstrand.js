@@ -4,7 +4,7 @@ import * as T from 'three';
 import { GLSL, slump, tid } from './bygge.js';
 import { K as KVAL } from './kvalitet.js';
 import { lin } from './godismaterial.js';
-import { GODIS_LJUS, GODIS_PASTELL, GODIS_KULOR, GODIS_TROLL, GODIS_POP, GODIS_POP_DJUP, godisPastell } from './miljostil.js';
+import { GODIS_LJUS, GODIS_PASTELL, GODIS_KULOR, GODIS_TROLL, GODIS_POP, GODIS_POP_DJUP, GODIS_MAX, godisPastell } from './miljostil.js';
 const REF = { '#f77fa9':'#efb1d6','#ffb762':'#edb5d7','#c77bd9':'#d8b5e7','#f7b386':'#f2c3d6','#ffddb0':'#ffe0d3','#fa4393':'#f4b4d2','#ffd13e':'#ffe1a0','#29d3bb':'#a3ded0','#ffd6b9':'#f8d7dc','#205b97':'#8c91c5','#1999bd':'#a4c6e2','#30d8d0':'#b0e1e3','#70c7f5':'#e9b9de','#c4d6ff':'#eac3eb','#f4bade':'#f7d1df','#528cc4':'#b2a5dd' };
 const pal=(ny,gammal)=>lin(GODIS_LJUS?godisPastell(ny,REF[ny]||ny):gammal);
 const { sin, cos, max, min, PI } = Math;
@@ -64,7 +64,7 @@ export function godisstrand(scen, land, lakes) {
       diffuseColor.rgb=col;`);
     if(GODIS_TROLL) s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * ${GODIS_POP_DJUP?'.13':GODIS_POP?'.24':'.16'};`);
   };
-  m.customProgramCacheKey=()=> 'godisstrand-v1/'+GODIS_LJUS+'/'+GODIS_PASTELL+'/'+GODIS_KULOR+'/'+GODIS_TROLL+'/'+GODIS_POP+'/'+GODIS_POP_DJUP;
+  m.customProgramCacheKey=()=> 'godisstrand-v1/'+GODIS_LJUS+'/'+GODIS_PASTELL+'/'+GODIS_KULOR+'/'+GODIS_TROLL+'/'+GODIS_POP+'/'+GODIS_POP_DJUP+'/'+GODIS_MAX;
   const surfaces=[];
   for(const [a,b] of land){
     const o=new T.Mesh(strandGeo(a,b),m);o.name='godis-strand-socker';o.receiveShadow=true;scen.add(o);surfaces.push(o);

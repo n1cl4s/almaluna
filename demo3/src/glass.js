@@ -113,10 +113,10 @@ export function glassberget(scen) {
   flottSteg(0,true);
   // Four flavours on the ice, then two smaller scoops in the final stretch.
   const scoopMat=SKOPAD?glasskulaMaterial():null;
-  const rullSpec=GLASSACTION?[[72,69.5,75.4,2.4,JO,'jordgubb'],[79.8,76.4,83.8,-2.8,VA,'vanilj'],[87.7,84.8,91.3,3.0,MI,'pistage'],[94.8,92.3,97.3,-2.8,CH,'choklad'],[354,351,358,2.6,JO,'jordgubb'],[368,365,372,-2.9,VA,'vanilj']]:[[74,71,79,2.6,JO,'jordgubb'],[84,80.5,89,-3.0,MI,'pistage'],[93,89.8,97,2.8,AP,'vanilj']];
+  const rullSpec=GLASSACTION?[[72,69.5,75.4,2.4,JO,'jordgubb'],[79.8,76.4,83.8,-2.8,VA,'vanilj'],[87.7,84.8,91.3,3.0,CH,'choklad'],[94.8,92.3,97.3,-2.8,CH,'choklad'],[354,351,358,2.6,JO,'jordgubb'],[368,365,372,-2.9,VA,'vanilj']]:[[74,71,79,2.6,JO,'jordgubb'],[84,80.5,89,-3.0,CH,'choklad'],[93,89.8,97,2.8,VA,'vanilj']];
   const RULL=rullSpec.map(([x,a,c,vx,f,smak],i)=>{
     const o=new T.Group(), R=.82;
-    if(SKOPAD)o.add(byggGlasskula(R,smak,x,false,scoopMat));
+    if(SKOPAD)o.add(byggGlasskula(R,smak,x,false,scoopMat,true));
     else {const C=new Bygg(round(x)), F=new Bygg(3);C.klot(R,f,0,laga(0,0,0),4);
       for(let j=0;j<9;j++){const q=j*2.4,e=Math.acos(1-2*(j+.5)/9);C.klot(.13,CH,0,laga(sin(e)*cos(q)*R*.96,cos(e)*R*.96,sin(e)*sin(q)*R*.96),1);}
       nat(C.geo(),GLASS,o);OGA(F,.05,R*.98,1.2);nat(F.geo(),sm,o,false);}
@@ -170,9 +170,9 @@ export function glassberget(scen) {
 
   // Rullande glasslaviner kommer in från sidan när man närmar sig.
   // De kan hoppas över, studsas på eller knuffas undan med en liten fartförlust.
-  const RAS=GLASSACTION?[[149,'jordgubb',.92,3.6],[174,'pistage',1.0,4.0],[265,'vanilj',1.02,3.4],[306,'choklad',1.08,4.1]].map(([x0,smak,R,vx],i)=>{
+  const RAS=GLASSACTION?[[149,'jordgubb',.92,3.6],[174,'vanilj',1.0,4.0],[265,'vanilj',1.02,3.4],[306,'choklad',1.08,4.1]].map(([x0,smak,R,vx],i)=>{
     const o=new T.Group();
-    if(SKOPAD)o.add(byggGlasskula(R,smak,x0,false,scoopMat));
+    if(SKOPAD)o.add(byggGlasskula(R,smak,x0,false,scoopMat,true));
     else{const C=new Bygg(450+i);kula(C,0,0,0,R,SMAKER[smak][0]);nat(C.geo(),GLASS,o);}
     o.position.set(x0,berg(x0)+R,-4.0);scen.add(o);return {x0,x:x0,smak,R,vx,pa:0,t:0,z:-4,o};
   }):[];
@@ -190,7 +190,7 @@ export function glassberget(scen) {
   // Alma åker på en glasspinne, Luna på en spark av pinnar
   const FORD = {}; for (const vem of ['alma', 'luna']) { const g = new T.Group(), d = new T.Group(), B = new Bygg(97), P = (L, W, z) => { const s = new T.Shape(); s.moveTo(-L + W, -W); s.lineTo(L - W, -W); s.absarc(L - W, 0, W, -PI / 2, PI / 2); s.lineTo(-L + W, W); s.absarc(-L + W, 0, W, PI / 2, PI * 1.5); B.lagg(new T.ExtrudeGeometry(s, { depth: .045, bevelEnabled: true, bevelThickness: .012, bevelSize: .012, bevelSegments: 2, curveSegments: 12 }).rotateX(-PI / 2), '#e8bf86', 0, laga(0, .05, z)); }; if (vem === 'alma') { P(.80, .17, 0); B.lada(.5, .012, .30, BL, 0, laga(0, .115, 0), .004); } else { P(.86, .055, -.17); P(.86, .055, .17); B.lada(.42, .03, .40, JO, 0, laga(-.06, .125, 0), .01); for (const z of [-.17, .17]) B.mellan([.42, .10, z], [.245, .80, z], .024, .022, '#e8bf86', 0, 8); B.mellan([.245, .80, -.25], [.245, .80, .25], .026, .026, JO, 0, 10).lada(.05, .22, .30, VIT, 0, laga(.33, .48, 0, 0, 0, .24), .01); } nat(B.geo(), sm, d); g.add(d); g.userData.del = d; g.visible = false; scen.add(g); FORD[vem] = g; }
   // jättekulan som rullar efter dem
-  const JATTE = (() => { const o = new T.Group(), C = new Bygg(5), F = new Bygg(6), R = 2.5; if(SKOPAD){const m=glasskulaMaterial();m.emissive=new T.Color('#9cc4f0');m.emissiveIntensity=0;o.add(byggGlasskula(R,'blabar',5,true,m));o.visible=false;scen.add(o);return {o,R,x:0,v:0,pa:0,dis(k){m.emissiveIntensity=k;}};}  C.klot(R, BLABAR, 0, laga(0, 0, 0), 5); for (let i = 0; i < 40; i++) { const q = i * 2.4, e = Math.acos(1 - 2 * (i + .5) / 40), n = [sin(e) * cos(q), cos(e), sin(e) * sin(q)]; if (i % 3) C.klot(.34 + .16 * r(), BLABAR, 0, laga(n[0] * R * .95, n[1] * R * .95, n[2] * R * .95), 2); else C.klot(.24, LROD, 0, laga(n[0] * R * .99, n[1] * R * .99, n[2] * R * .99), 2); } const DIS = [GLASS, sm].map(m => { const k = m.clone(); k.onBeforeCompile = m.onBeforeCompile; k.customProgramCacheKey = m.customProgramCacheKey; k.emissive = new T.Color('#9cc4f0'); k.emissiveIntensity = 0; return k; }); nat(C.geo(), DIS[0], o); OGA(F, .3, R * 1.02, 3.6); nat(F.geo(), DIS[1], o, false); o.visible = false; scen.add(o); return { o, R, x: 0, v: 0, pa: 0, /** 0 = nära, 1 = långt borta i diset */ dis(k) { for (const m of DIS) m.emissiveIntensity = k; } }; })();
+  const JATTE = (() => { const o = new T.Group(), C = new Bygg(5), F = new Bygg(6), R = 2.5; if(SKOPAD){const m=glasskulaMaterial();m.emissive=new T.Color('#e0b1a0');m.emissiveIntensity=0;o.add(byggGlasskula(R,'choklad',5,true,m,true));o.visible=false;scen.add(o);return {o,R,x:0,v:0,pa:0,dis(k){m.emissiveIntensity=k;}};}  C.klot(R, BLABAR, 0, laga(0, 0, 0), 5); for (let i = 0; i < 40; i++) { const q = i * 2.4, e = Math.acos(1 - 2 * (i + .5) / 40), n = [sin(e) * cos(q), cos(e), sin(e) * sin(q)]; if (i % 3) C.klot(.34 + .16 * r(), BLABAR, 0, laga(n[0] * R * .95, n[1] * R * .95, n[2] * R * .95), 2); else C.klot(.24, LROD, 0, laga(n[0] * R * .99, n[1] * R * .99, n[2] * R * .99), 2); } const DIS = [GLASS, sm].map(m => { const k = m.clone(); k.onBeforeCompile = m.onBeforeCompile; k.customProgramCacheKey = m.customProgramCacheKey; k.emissive = new T.Color('#9cc4f0'); k.emissiveIntensity = 0; return k; }); nat(C.geo(), DIS[0], o); OGA(F, .3, R * 1.02, 3.6); nat(F.geo(), DIS[1], o, false); o.visible = false; scen.add(o); return { o, R, x: 0, v: 0, pa: 0, /** 0 = nära, 1 = långt borta i diset */ dis(k) { for (const m of DIS) m.emissiveIntensity = k; } }; })();
 
 
   v.rad(356, 1.1, 368, 1.1, 6); v.port(378, 0, BL, '#fff1c4'); const U = v.slut(); U.mark = v.mark; U.hot = RULL; U.vaggar = [...(U.vaggar || []), ...VAGG];

@@ -1,6 +1,6 @@
 // Sockervaddsmolnen, godislandets fjärde bana: ett tivoli uppe bland molnen i kvällssol.
-// Allt är mjukt och ger efter. Delarna: vaddpinnarna, karusellen vars hästar går upp och ner i takt, vaddmaskinen som snurrar in dem i en boll,
-// studsturen som vaddboll, och sockerstormen som jagar dem tills den får en pinne i sig och blir världens största sockervadd.
+// Allt är mjukt och ger efter. Delarna: vaddpinnarna, karusellen vars hästar går upp och ner i takt, vaddmaskinen som ger dem fart,
+// rutschturen på rumpan, och sockerstormen som jagar dem tills den får en pinne i sig och blir världens största sockervadd.
 import { himmel, kuliss, kontakt, lampsken, FORM, GODISFARG, HIMMEL, FYLL, BLABAR, LROD, lin, hart } from './godismaterial.js';
 import { vaddvind } from './vaddvind.js';
 import { NY_YTA, VADDKV } from "./miljostil.js";
@@ -79,12 +79,12 @@ export function sockervaddsmolnen(scen) {
   // ljusen man samlar ligger längs en perfekt studs
   NOD.forEach((n, i) => { const m = NOD[i + 1]; if (!m || m.x - n.x > 12) return; const F = flykt(n.x, n.y, { x: m.x, y: m.y, typ: 'studs' }, [.3, .5, .7]), k = [2, 9, 17, 25].indexOf(i); if (k >= 0) { v.bokstav('LUNA'[k], F[1][0], F[1][1] + .9); F.splice(1, 1); } for (const [a, c] of F) v.stjarnor.push([a, c + .85]); }); v.ord = 'LUNA'; v.rad(5, 1.1, 14, 1.1, 5); v.äpple(67, 6.6); v.äpple(288.5, 4.2); for (let i = 0; i < 4; i++) { const x = KULLE[0] + 14 * i + 7; v.rad(x - 3.4, 4.2, x + 3.4, 4.2, 5, .55); } v.rad(380, 1.1, 388, 1.1, 5);
 
-  // ---- vaddmaskinen: ett snurrande hjul som spinner in dem i sockervadd ----
+  // ---- vaddmaskinen: ett snurrande hjul som skickar ut dem på rutschbanan ----
   const [HX, HY, HR] = HJUL, HJ = new T.Group(); { const B = new Bygg(61), L = new Bygg(62); B.lagg(new T.TorusGeometry(HR + .55, .22, 12, 48), ROD, 4, laga(0, 0, 0)).lagg(new T.CylinderGeometry(HR + .45, HR + .45, .3, 40).rotateX(PI / 2), '#ffd9ea', 4, laga(0, 0, -.95)).ror(.5, .5, 1.0, GU, 4, laga(0, 0, -.6, PI / 2), 20); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; B.lada(.16, HR * 1.7, .1, i % 2 ? RO : BL, 4, laga(cos(a) * HR * .5, sin(a) * HR * .5, -.74, 0, 0, a + PI / 2 + .3), .03); } for (let i = 0; i < 20; i++) { const a = i / 20 * 6.283; L.klot(.10, i % 2 ? GU : VIT, 0, laga(cos(a) * (HR + .55), sin(a) * (HR + .55), .24), 1); } nat(B.geo(), sm, HJ); nat(L.geo(), LAMP, HJ, false); HJ.position.set(HX, HY, 0); scen.add(HJ); const G = b(HX); G.lada(3.4, 1.1, 2.0, '#5a8aff', 4, laga(HX, .15, -1.5), .2).lada(3.6, .22, 2.2, GU, 4, laga(HX, .75, -1.5), .08); for (const q of [-1, 1]) G.mellan([HX + q * 1.5, .6, -1.4], [HX + q * .3, HY, -1.4], .2, .16, GR, 4, 10); G.lada(5.6, 1.0, .3, ROD, 4, laga(HX, HY + HR + 1.7, -1.3), .16); }
   // pilen som visar när man ska trycka
   const PIL = nat(new T.ConeGeometry(.34, .7, 4), new T.MeshBasicMaterial({ color: '#fff2a0', fog: false }), scen, false); { const a = PI * .75; PIL.position.set(HX + cos(a) * (HR + 1.35), HY + sin(a) * (HR + 1.35), .3); PIL.rotation.z = a + PI / 2; }
   { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96; const g = cv.getContext('2d'); g.font = '900 66px ui-rounded,system-ui,"Segoe UI",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff6e0'; g.fillText('SOCKERVADD', 256, 50); const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; const o = nat(new T.PlaneGeometry(5.2, .98), new T.MeshBasicMaterial({ map: t, transparent: true }), scen, false); o.position.set(HX, HY + HR + 1.7, -1.13); }
-  const BOLL = new T.Group(); { const J = new Bygg(63); J.klot(1, RO, 0, laga(0, 0, 0), 4); for (let i = 0; i < 26; i++) { const y = 1 - (i + .5) / 13, q = Math.sqrt(1 - y * y), a = i * 2.4; J.klot(.36, [RO, '#ff9cc8', BL, LI][i % 4], 0, laga(cos(a) * q * .82, y * .82, sin(a) * q * .82), 2); } nat(J.geo(), VADD, BOLL); BOLL.visible = false; scen.add(BOLL); }
+
 
   // ---- sockerstormen ----
   const STORM = (() => { const g = new T.Group(), H = 15, prof = (R0, k) => { const P = []; for (let i = 0; i <= 26; i++) { const t = i / 26; P.push(new T.Vector2((R0 + 4.4 * Math.pow(t, 1.5)) * k * (1 + .10 * sin(t * 13)), t * H)); } return new T.LatheGeometry(P, 40); }, mat = (sn, f) => new T.ShaderMaterial({ side: T.DoubleSide, fog: false, uniforms: un, vertexShader: 'varying vec3 w; varying vec2 u; varying float kv; uniform float uT; void main(){ u = uv; vec3 p = position; p.x += .55 * sin(uT * 2.1 + p.y * .42) * smoothstep(0., 9., p.y); p.z += .4 * cos(uT * 1.7 + p.y * .5); w = p; vec3 n = normalize(normalMatrix * normal); kv = abs(n.z); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }', fragmentShader: `varying vec3 w; varying vec2 u; varying float kv; uniform float uT; ${GLSL} void main(){ float a = u.x * 6.2832, y = u.y; float s = a * 1.0 + y * 9. - uT * ${sn.toFixed(1)}; float t1 = .5 + .5 * sin(s * 3. + 4. * brus(vec2(y * 9., 2.)) ), t2 = brus(vec2(cos(s) * 2.6 + 9., y * 34. + sin(s) * 2.4)), t3 = brus(vec2(cos(s * 2.) * 2. + 4., y * 80. + sin(s) * 5.)); float d = t1 * .40 + t2 * .40 + t3 * .20; if (d < ${f.toFixed(2)} + .16 * smoothstep(.72, 1., y) + .10 * smoothstep(.4, 0., kv)) discard; vec3 c = mix(vec3(.86, .20, .50), vec3(1., .56, .76), t1); c = mix(c, vec3(.36, .46, .96), smoothstep(.55, .85, brus(vec2(cos(s) + 3., y * 7. - uT)))); c *= .52 + .55 * t2 + .25 * kv; c += vec3(1., .7, .6) * pow(1. - kv, 3.) * .22; gl_FragColor = vec4(c * .82, 1.);${UT}}` }); const A = nat(prof(.55, 1), mat(5.2, .40), g, false), C = nat(prof(.40, .80), mat(7.6, .22), g, false); void A; void C;
@@ -102,7 +102,7 @@ export function sockervaddsmolnen(scen) {
   const VIND = vaddvind(scen, new URLSearchParams(location.search).get('vaddvind') !== 'previous');
   v.port(410, 0, RO, '#fff1c4'); const U = v.slut(); U.mark = v.mark; U.hot = [];
   // Vind fångar paraplyet och systerkastet över de öppna molnen.
-  // Aldrig på mark, i hjul/vaddboll, på säkerhetsnät eller mitt i en siktad kombo.
+  // Aldrig på mark, i hjul/rutsch, på säkerhetsnät eller mitt i en siktad kombo.
   U.luftAkrobatik = (P, typ) => {
     if (P.mark || P.styr || P.fangad || P.sikte?.perfekt || P.y < 1 || !LUFT.some(([a,b]) => P.x > a && P.x < b) || P.dyk) return;
     if (typ === "egen" && P.vem !== "luna") return;
@@ -110,24 +110,37 @@ export function sockervaddsmolnen(scen) {
     P.vy += min(max(0, 16 - P.vy), typ === "kast" ? 1.8 : 2.4);
     P.vx += d * min(max(0, 9.8 - d * P.vx), typ === "kast" ? .75 : 1.15);
   };
-  let c = null, hej = 0, hj = 0, varv = 0, vin = 0, snurr = 0, boll = 0, langst = 0, blas = 0, gomd = false, rak = 0; const DM = new T.Color(), D1 = new T.Color(HIMMEL.sockervadd.dis), D2 = new T.Color('#8a6ad0'), S1 = new T.Color(HIMMEL.sockervadd.sol), S2 = new T.Color('#d8b8ff'), SF = new T.Color(), F1 = new T.Color(FYLL), S3 = new T.Color('#ffb8dc'), D3 = new T.Color('#a04a98');
+  let c = null, hej = 0, hj = 0, varv = 0, vin = 0, snurr = 0, sitt = 0, sittMark = false, langst = 0, rak = 0; const DM = new T.Color(), D1 = new T.Color(HIMMEL.sockervadd.dis), D2 = new T.Color('#8a6ad0'), S1 = new T.Color(HIMMEL.sockervadd.sol), S2 = new T.Color('#d8b8ff'), SF = new T.Color(), F1 = new T.Color(FYLL), S3 = new T.Color('#ffb8dc'), D3 = new T.Color('#a04a98');
   const puffar = (x, y, n, f, u = 1) => { for (let i = 0; i < n; i++) { const a = random() * 6.283; c?.P.ny({ x: x + cos(a) * .5, y: y + sin(a) * .3, z: .3 + random() * .5, vx: cos(a) * 3 * u, vy: 1 + sin(a) * 2.4 * u, g: 2.5, dr: 2.2, s: .20 + random() * .22, vs: .15, a: .95, T: .5 + random() * .4, f }); } };
-  const slapp = P => { boll = 0; BOLL.visible = false; P.styr = null; P.trygg = P.x; if (c) { puffar(P.x, P.y + .8, 26, RO, 2); c.P.ring(P.x, P.y + .8, VIT, .5, 11); c.ljud.hopp(true); } };
+  const slapp = P => { sitt = 0; sittMark = false; P.styr = null; P.trygg = P.x; if (c) { puffar(P.x, P.y + .8, 26, RO, 2); c.P.ring(P.x, P.y + .8, VIT, .5, 11); c.ljud.hopp(true); } };
   // i hjulet: varv efter varv, snabbare och snabbare. Trycker man när man passerar pilen flyger man längst
   const spinn = (P, d) => { hj += d; const om = 4.6 + hj * 1.5; vin -= om * d; varv += om * d / (2 * PI); const k = ss(0, .35, hj), X = HX + cos(vin) * HR * .86, Y = HY + sin(vin) * HR * .86 - .8; P.x = mix(P.x, X, k); P.y = mix(P.y, Y, k); Object.assign(P, { vx: 0, vy: 0, mark: false, p: null, glid: false, kant: 0, sikte: null, voltT: 0, dir: 1, trygg: 194 });
-    if (varv > .55 && P.buf > 0 || varv > 4) { const a = ((vin - PI * .75) % (2 * PI) + 3 * PI) % (2 * PI) - PI, q = P.buf > 0 ? clamp(1.15 - abs(a) / 1.1) : .25; P.buf = 0; hj = 0; boll = 1; P.vx = 8.6 + 2.4 * q; P.vy = 9.5 + 7 * q; P.x = max(P.x, HX - 1); P.y = max(P.y, HY - .4); P.styr = (d2,inp) => rulla(P, d2, inp); c.ljud.virvel?.(); c.skak(.2 + .3 * q); c.P.gnistor(P.x, P.y + .8, 18 + 26 * q, GU, 5 + 5 * q); if (q > .72) { c.poang(300); } } return true; };
-  // vaddbollen studsar av sig själv, och högre om man trycker i takt
-  const rulla = (P, d, inp = 0) => { const fart = 9.2 + max(-1, min(1, inp)) * 2.2; P.vx = mjuk(P.vx, fart, 1.5, d); P.vy -= (P.vy > 0 ? 19 : 22) * d; P.x += P.vx * d; P.y += P.vy * d; const y = v.mark(P.x); Object.assign(P, { mark: false, p: null, glid: false, kant: 0, dir: 1, sikte: null, voltT: 0, trygg: P.x }); blas = mjuk(blas, 0, 7, d);
-    if (P.y <= y && P.vy < 0) { const v0 = -P.vy, lut = (v.mark(P.x + .3) - v.mark(P.x - .3)) / .6; P.y = y; blas = clamp(v0 / 14, .25, 1); puffar(P.x, y + .2, 8, RO, 1.4); if (P.buf > 0 && P.sedanTryck < P.fonster + .04) { P.buf = 0; P.vy = 14.6; P.perfekt(); P.sikte = null; c.ljud.studston?.(P.kedja); } else { P.vy = clamp(v0 * .60, 6.8, 9.2); c.ljud.studs(.35); } P.vx = clamp(P.vx - lut * 2.2, 7.4, 12.4); }
-    if (P.x > KULLE[1] + .5) { slapp(P); P.vy = max(P.vy, 5); P.vx = 8; } return true; };
+    if (varv > .55 && P.buf > 0 || varv > 4) { const a = ((vin - PI * .75) % (2 * PI) + 3 * PI) % (2 * PI) - PI, q = P.buf > 0 ? clamp(1.15 - abs(a) / 1.1) : .25; P.buf = 0; hj = 0; sitt = 1; sittMark = false; P.vx = 8.6 + 2.4 * q; P.vy = 9.5 + 7 * q; P.x = max(P.x, HX - 1); P.y = max(P.y, HY - .4); P.styr = (d2,inp) => rutsch(P, d2, inp); c.ljud.virvel?.(); c.skak(.2 + .3 * q); c.P.gnistor(P.x, P.y + .8, 18 + 26 * q, GU, 5 + 5 * q); if (q > .72) { c.poang(300); } } return true; };
+  // Båda åker på rumpan. Efter landning följer de kullarnas form; ett vältajmat
+  // hopp ger en liten studs utan att den andra systern försvinner.
+  const rutsch = (P, d, inp = 0) => {
+    const lut = (v.mark(P.x + .3) - v.mark(P.x - .3)) / .6;
+    const fart = clamp(9.2 + clamp(inp, -1, 1) * 2.2 - lut * 2.2, 6.8, 12.5);
+    P.vx = mjuk(P.vx, fart, 2.2, d); P.x += P.vx * d;
+    const y = v.mark(P.x);
+    if (!sittMark) {
+      P.vy -= (P.vy > 0 ? 19 : 22) * d; P.y += P.vy * d;
+      if (P.y <= y && P.vy <= 0) { P.y = y; P.vy = 0; sittMark = true; puffar(P.x,y+.2,8,RO,1.3); c.ljud.studs(.35); }
+    } else { P.vy = (y-P.y)/d; P.y = y; }
+    Object.assign(P, { mark: false, p: null, glid: false, kant: 0, dir: 1, sikte: null, voltT: 0, trygg: P.x });
+    if (sittMark && P.buf > 0 && P.sedanTryck < P.fonster + .04) { P.buf = 0; P.vy = 6.4; sittMark = false; P.perfekt(); P.sikte = null; c.ljud.studston?.(P.kedja); }
+    if (sittMark && random()<d*12) puffar(P.x-.65,y+.15,1,RO,.45);
+    if (P.x > KULLE[1] + .5) { slapp(P); P.vy = max(P.vy, 5); P.vx = 8; } return true;
+  };
   U.takt = () => { const u = pos - floor(pos); return [(1 - u) * S - .045, S]; }; const logg = U.logg = [];
   const nollaStorm = () => { Object.assign(STORM, { pa: 0, t: 0, v: 0 }); STORM.g.visible = STORM.snall.visible = false; STORM.g.scale.setScalar(1); };
   return Object.assign(U, { alltidSyns: true, mjuktNat: true, overKnappar: true, /* tjejerna syns alltid, även i fallet, och fötterna hålls ovanför pilarna på telefonen */ rytm: true, nu: () => pos, hogt: true, fron: false, golvF: '#ff9cc8', studsvag, vind: VIND.stations, storm: STORM, minK: 3.5, maxK: SLUT - 4, slut: 410, maxX: SLUT, lugn: () => false, jagare: (P, J) => { if (!(STORM.pa === 1 && P.x - STORM.x < 9)) return false; J.x = STORM.x; J.y = P.y + 3; return true; }, oro: P => STORM.pa === 1 && P.x - STORM.x < 9 ? .7 : 0, sjunger() {}, inne: () => true,
     ljus: () => { const u = uStorm.value; const k = uKv.value; return { sol: mix(VADDKV?2.25:2.6, 1.9, u), fyll: mix(VADDKV?.54:.60, .95, u), env: mix(VADDKV?.48:.55, .46, u), solF: SF.copy(S1).lerp(S3, k).lerp(S2, u), fyllF: F1, dimma: DM.copy(D1).lerp(D3, k).lerp(D2, u) }; },
     vy: x => { const k = ss(110, 118, x) * (1 - ss(182, 190, x)), h = ss(192, 198, x) * (1 - ss(KULLE[1] - 6, KULLE[1], x)), j = ss(JAKT, JAKT + 8, x) * (1 - ss(376, 384, x)), f = ss(380, 388, x) * (1 - ss(402, 410, x)); return { d: -1.1 + .7 * k + 1.6 * h + 1.9 * j + 3.4 * f, upp: .4 + .3 * h + .2 * j + 1.8 * f }; },
-    ater() { VIND.reset(); hej = hj = varv = boll = langst = 0; BOLL.visible = false; nollaStorm(); },
-    fortsatt(P) { if (langst < 190) return false; VIND.reset(false); const X = langst > JAKT ? JAKT - 4 : 191; nollaStorm(); hj = boll = 0; BOLL.visible = false; Object.assign(P, { x: X, y: 0, vx: 0, vy: 0, mark: true, dod: 0, p: null, kedja: 0, topp: 0, trygg: X, sikte: null, styr: null }); return true; },
-    tillbaka(P) { VIND.reset(false); const X = clamp(P.trygg, 1, SLUT - 6), y = max(kulle(X), LUFT.some(([a, c2]) => X > a && X < c2) ? (BIT.find(q => X > q[0] && X < q[1])?.[2] ?? 0) : 0), x = v.mark(X) < -1 && !BIT.some(q => X > q[0] && X < q[1]) ? LUFT.find(([a, c2]) => X > a && X < c2)[0] - 1 : X; hj = boll = 0; BOLL.visible = false; Object.assign(P, { x, y, vx: 0, vy: 0, p: null, mark: true, dod: 0, kedja: 0, topp: 0, sikte: null, sistNod: null, styr: null }); },
+    sits(P) { if (!sitt || !P.styr) return null; const x=P.x-.85, lut=Math.atan2(v.mark(P.x+.3)-v.mark(P.x-.3),.6); return {fram:{x:P.x,y:P.y,zz:.32},bak:{x,y:max(v.mark(x),P.y-.08),zz:-.38},vy:P.vy,dir:1,lut,z:0}; },
+    ater() { VIND.reset(); hej = hj = varv = sitt = langst = 0; sittMark = false; nollaStorm(); },
+    fortsatt(P) { if (langst < 190) return false; VIND.reset(false); const X = langst > JAKT ? JAKT - 4 : 191; nollaStorm(); hj = sitt = 0; sittMark = false; Object.assign(P, { x: X, y: 0, vx: 0, vy: 0, mark: true, dod: 0, p: null, kedja: 0, topp: 0, trygg: X, sikte: null, styr: null }); return true; },
+    tillbaka(P) { VIND.reset(false); const X = clamp(P.trygg, 1, SLUT - 6), y = max(kulle(X), LUFT.some(([a, c2]) => X > a && X < c2) ? (BIT.find(q => X > q[0] && X < q[1])?.[2] ?? 0) : 0), x = v.mark(X) < -1 && !BIT.some(q => X > q[0] && X < q[1]) ? LUFT.find(([a, c2]) => X > a && X < c2)[0] - 1 : X; hj = sitt = 0; sittMark = false; Object.assign(P, { x, y, vx: 0, vy: 0, p: null, mark: true, dod: 0, kedja: 0, topp: 0, sikte: null, sistNod: null, styr: null }); },
     steg(dt, t, P, q) { c = q; if (q.spelar) langst = max(langst, P.x); const k = q.ljud.takten?.(); if (k && k.bpm === BPM) { const d = k.pos - pos; pos = abs(d) > 1 ? k.pos : pos + d; } else pos += dt / S; const slag = exp(-(pos - floor(pos)) * 3.2); VIND.step(dt, pos, P, q);
       { const kv = ss(150, 400, q.kx); uKv.value = VADDKV ? kv*.58 : 0; glans(.25 + .35 * kv); }
       for (const n of NOD) if (n.runt) { const [dx, dy] = n.runt(pos), y = n.y0 + dy; n.x = n.sv.x = n.g.position.x = n.x0 + dx; n.p.x0 = n.x - n.w / 2; n.p.x1 = n.x + n.w / 2; n.p.vy = max(0, y - n.p.y0); n.p.y0 = n.y = y; }
@@ -142,9 +155,7 @@ export function sockervaddsmolnen(scen) {
       // vaddmaskinen
       HJ.rotation.z = -(snurr += dt * (hj ? 4.6 + hj * 1.5 : 1.2)); PIL.scale.setScalar(1 + .22 * slag + (hj ? .25 : 0)); PIL.visible = abs(HX - q.kx) < 30;
       if (q.spelar && !P.styr && P.dod <= 0 && P.x > HX - 2.2 && P.x < HX + 1.5 && P.y < HY + 1.5) { hj = .001; varv = 0; vin = atan2(P.y + .8 - HY, P.x - HX); P.styr = d => spinn(P, d); q.ljud.lyft?.(); }
-      if ((hj || boll) && !P.styr) { hj = boll = 0; BOLL.visible = false; }
-      /* systern sitter i samma boll */ if (!!boll !== gomd && !q.ensam) { gomd = !!boll; q.FL[P.vem === 'alma' ? 'luna' : 'alma'].syns(!gomd); }
-      if (hj || boll) { const R = hj ? .25 + .95 * ss(.5, 3.2, varv) : 1.18, X = P.x, Y = P.y + .80; BOLL.visible = R > .3; BOLL.position.set(X - .1, Y, -1.05); BOLL.rotation.z -= dt * (hj ? 7 : P.vx * .8); BOLL.scale.set(R * (1 + .28 * blas), R * (1 - .30 * blas), R * (1 + .28 * blas)); if (random() < dt * 20) puffar(X - .8, Y, 1, [RO, BL, LI][floor(random() * 3)], .5); }
+      if ((hj || sitt) && !P.styr) { hj = sitt = 0; sittMark = false; }
       // stormen jagar i lagom avstånd och far iväg med det de just stod på
       { const J = STORM; uStorm.value = mjuk(uStorm.value, J.pa === 1 ? 1 : 0, J.pa === 1 ? 1.2 : 1.6, dt); if (!J.pa && q.spelar && P.x > JAKT + 3) { J.pa = 1; J.x = P.x - 17; J.v = 7; J.t = 0; q.skak(.4); q.ljud.vid(J.x).aska(.6); }
         if (J.pa === 1) { J.t += dt; const gap = P.x - J.x; J.v = mjuk(J.v, gap > 11 ? P.vx + 3 : gap > 7.5 ? max(6, P.vx) : gap > 5.5 ? 6.2 : 4.8, 2.5, dt); J.x += max(2, J.v) * dt; J.g.visible = true; J.g.position.set(J.x, -4.5, -2.4); if (random() < dt * 22) { const a = random() * 6.283; q.P.ny({ x: J.x + cos(a) * 2.5, y: random() * 7 - 2, z: .2, vx: 4 + random() * 4, vy: 2, dr: .6, s: .26, a: .9, T: .8, f: [RO, BL, LI, '#fff3c4'][floor(random() * 4)] }); }

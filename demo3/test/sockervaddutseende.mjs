@@ -21,10 +21,10 @@ const load=async previous=>{location.search=previous?'?film=full&vadd=previous':
  safe.sikte=null;safe.vy=19;safe.vx=12;b.luftAkrobatik(safe,'kast');assert.equal(safe.vy,19);assert.equal(safe.vx,12);
  const route={mark:Array.from({length:450},(_,i)=>b.mark(i)), platforms:b.plattor.map(p=>[p.x0,p.x1,p.y0??p.y,p.typ,p.studs]), bounce:b.studsvag.map(n=>[n.x,n.y,n.p.studs])};
  if (!previous) {
-   const q={spelar:true,ensam:true,kx:199,ky:4,ljud:new Proxy({},{get:()=>nop}),P:new Proxy({},{get:()=>nop}),skak:nop,poang:nop};
+   const q={spelar:true,ensam:false,kx:199,ky:4,ljud:new Proxy({},{get:()=>nop}),P:new Proxy({},{get:()=>nop}),skak:nop,poang:nop};
    const roll=inp=>{b.ater();const p=fresh(199);p.y=2.7;b.steg(1/120,0,p,q);assert.equal(typeof p.styr,'function');let t=0;for(;t<12&&p.x<205;t+=1/120){p.styr(1/120,inp);}
-     assert.ok(p.x>=205,'wheel must release'); const start=p.x;for(let i=0;i<180;i++)p.styr?.(1/120,inp);return p.x-start;};
-   const slow=roll(-1),fast=roll(1);assert.ok(fast>slow+2,'holding right must speed up the cotton candy ball');
+     assert.ok(p.x>=205,'wheel must release'); const start=p.x;let onGround=0;for(let i=0;i<180;i++){p.styr?.(1/120,inp);const W=b.sits(p);assert.ok(W,'both sisters have separate seats');assert.ok(W.fram.x>W.bak.x&&W.fram.zz>W.bak.zz);if(Math.abs(p.y-b.mark(p.x))<.035)onGround++;}assert.ok(onGround>50,'ride follows the ground instead of auto bouncing');const travel=p.x-start;for(let i=0;i<1800&&p.styr;i++)p.styr(1/120,inp);assert.equal(p.styr,null);assert.equal(b.sits(p),null);return travel;};
+   const slow=roll(-1),fast=roll(1);assert.ok(fast>slow+2,'holding right must speed up the seated slide');
    b.ater();
  }
 

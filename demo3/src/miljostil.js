@@ -25,6 +25,17 @@ export const GODIS_TROLL = GODIS_KULOR && (typeof location === 'undefined' || ne
 export const GODIS_POP = GODIS_TROLL && (typeof location === 'undefined' || new URLSearchParams(location.search).get('dalpop') !== 'previous');
 // More tonal separation, independent from the approved pop palette.
 export const GODIS_POP_DJUP = GODIS_POP && (typeof location === 'undefined' || new URLSearchParams(location.search).get('daldjup') !== 'previous');
+// Stronger candy candy colors; preserve the previous palette with ?dalstyrka=previous.
+export const GODIS_MAX = GODIS_POP_DJUP && (typeof location === 'undefined' || new URLSearchParams(location.search).get('dalstyrka') !== 'previous');
+const DAL_MAX_KULOR=Object.freeze({
+  '#567bc2':'#cf43f3','#9772cf':'#f650cf','#a070ca':'#8c32df','#65ba78':'#95ed24',
+  '#da6ca3':'#f51a9b','#c77bd9':'#ab36e9','#f77fa9':'#ff439f','#ffb762':'#ffbc36',
+  '#ffd6b9':'#ff739e','#205b97':'#067c9a','#1999bd':'#00d6ca','#528cc4':'#2ecae8',
+  '#648ecb':'#f472d9','#ff6aa8':'#ff43c3','#ffd83a':'#ffe02c','#8ae83a':'#a3f51d',
+  '#2ad0c8':'#00ead3','#f7b386':'#ffad6e','#fa4393':'#ff259b','#ffd13e':'#ffea28',
+  '#29d3bb':'#00e4bd','#c4d6ff':'#d791ff','#f4bade':'#ff78da','#a17ce1':'#b953ff',
+  '#47c6d9':'#00e1d6','#65ce86':'#5bed55','#ff4a7e':'#ff35ac','#3962bf':'#ab49f4'
+});
 const DAL_DJUP_KULOR=Object.freeze({
   '#567bc2':'#c27aee', '#9772cf':'#e47bd4', '#a070ca':'#9e42e2',
   '#65ba78':'#95e845', '#da6ca3':'#ec32a3', '#c77bd9':'#b953ea',
@@ -72,8 +83,9 @@ const DAL_KULOR = Object.freeze({
   '#ff8420':'#ff8521', '#ff9ab8':'#ff65b6', '#ff4a7a':'#ff3e9f',
   '#ff9a2a':'#ffa220', '#ff5a9a':'#ff45b1', '#ffb01f':'#ffc328'
 });
-export const dalKulor = f => GODIS_TROLL ? (GODIS_POP_DJUP && DAL_DJUP_KULOR[f]) || (GODIS_POP && DAL_POP_KULOR[f]) || DAL_KULOR[f] || f : f;
+export const dalKulor = f => GODIS_TROLL ? (GODIS_MAX && DAL_MAX_KULOR[f]) || (GODIS_POP_DJUP && DAL_DJUP_KULOR[f]) || (GODIS_POP && DAL_POP_KULOR[f]) || DAL_KULOR[f] || f : f;
 export const godisPastell = (bas, ref) => {
+  if (GODIS_MAX && DAL_MAX_KULOR[bas]) return DAL_MAX_KULOR[bas];
   if (GODIS_POP_DJUP && DAL_DJUP_KULOR[bas]) return DAL_DJUP_KULOR[bas];
   if (GODIS_POP && DAL_POP_KULOR[bas]) return DAL_POP_KULOR[bas];
   if (GODIS_TROLL && DAL_KULOR[bas]) return DAL_KULOR[bas];

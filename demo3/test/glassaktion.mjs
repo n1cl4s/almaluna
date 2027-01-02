@@ -22,12 +22,15 @@ assert.equal(B.hot.length,previous?3:6);
 const sculpted=[];scene.traverse(o=>{if(o.geometry?.name.startsWith('skopad-glass-'))sculpted.push(o);});
 assert.equal(sculpted.length,previous?0:11);
 if(!previous){
-  assert.deepEqual(new Set(B.hot.map(h=>h.smak)),new Set(['jordgubb','vanilj','pistage','choklad']));
+  assert.deepEqual(new Set(B.hot.map(h=>h.smak)),new Set(['jordgubb','vanilj','choklad']));
+  assert.deepEqual(new Set(sculpted.map(o=>o.name)),new Set(['glasskula-jordgubb','glasskula-vanilj','glasskula-choklad']));
   for(const o of sculpted){
     const g=o.geometry, P=g.attributes.position, C=g.attributes.color;
     assert.ok(P.count>1500);assert.ok(P.array.every(Number.isFinite));assert.ok(g.attributes.normal.array.every(Number.isFinite));
     assert.ok(C.array.every(Number.isFinite));assert.ok(new Set(C.array).size>150);
     assert.ok(g.boundingSphere.radius>.995&&g.boundingSphere.radius<1.005);
+    const radii=Array.from({length:P.count},(_,i)=>Math.hypot(P.getX(i),P.getY(i),P.getZ(i)));
+    assert.ok(Math.min(...radii)>.92,'rolling scoops must be nearly spherical');
     assert.equal(o.material.roughness,.89);
     const s={vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader};
     o.material.onBeforeCompile(s);
