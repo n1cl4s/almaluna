@@ -19,7 +19,32 @@ export const GODIS_PASTELL = GODIS_LJUS && (typeof location === 'undefined' || n
 export const GODIS_PASTELL_ANDEL = GODIS_PASTELL ? .30 : 0;
 // Richer chroma on the 70/30 palette, independently switchable.
 export const GODIS_KULOR = GODIS_PASTELL && (typeof location === 'undefined' || new URLSearchParams(location.search).get('color') !== 'previous');
+// Lösgodisdalens egna färgpalett: klara juveltoner och varma sockerytor.
+export const GODIS_TROLL = GODIS_KULOR && (typeof location === 'undefined' || new URLSearchParams(location.search).get('troll') !== 'previous');
+const DAL_KULOR = Object.freeze({
+  // Himmel och parallax: blå/turkos längst bak, lila/rosa i mellandistans, lime som kontrast.
+  '#648ecb':'#478cc9', '#567bc2':'#365dc8', '#9772cf':'#985de5',
+  '#a070ca':'#af50dc', '#65ba78':'#61d54b', '#da6ca3':'#ec489d',
+  '#e8203a':'#fa385b', '#ff6aa8':'#ff55b5', '#ff8a1a':'#ff8b29',
+  '#ffd83a':'#ffdc35', '#8ae83a':'#89e738', '#2ad0c8':'#16dacc',
+  // Spelplan: tydlig varm matt gångbana, färg åt sidorna, blått vatten.
+  '#f77fa9':'#f25fa8', '#ffb762':'#ffae46', '#c77bd9':'#c35ce7',
+  '#f7b386':'#ffc17b', '#ffddb0':'#ffe6b7', '#fa4393':'#ff329b',
+  '#ffd13e':'#ffdb25', '#29d3bb':'#15e1c4', '#ffd6b9':'#ffbd91',
+  '#205b97':'#155cae', '#1999bd':'#0ba9cf', '#30d8d0':'#19e5d7',
+  '#70c7f5':'#58caff', '#c4d6ff':'#a2bfff', '#f4bade':'#ff95d8', '#528cc4':'#3b8ad7',
+  '#fa578f':'#fc3c96', '#ffb43a':'#ffb329', '#65ce86':'#69df54',
+  '#a17ce1':'#b462f0', '#47c6d9':'#1eddea', '#f38b59':'#ff8443',
+  '#f59dc7':'#ff7acb', '#edda50':'#f8e942',
+  '#ffccb2':'#ffc28f', '#73bde8':'#47c7ee', '#3962bf':'#2547d4', '#ffe6ad':'#ffdf89',
+  // Befintliga godisobjekt. Mörklila/röda faror och neutrala detaljer ändras inte.
+  '#ff4a7e':'#ff3199', '#ffc21a':'#ffd51c', '#8ac81f':'#81da27',
+  '#ff8420':'#ff8521', '#ff9ab8':'#ff65b6', '#ff4a7a':'#ff3e9f',
+  '#ff9a2a':'#ffa220', '#ff5a9a':'#ff45b1', '#ffb01f':'#ffc328'
+});
+export const dalKulor = f => GODIS_TROLL ? DAL_KULOR[f] || f : f;
 export const godisPastell = (bas, ref) => {
+  if (GODIS_TROLL && DAL_KULOR[bas]) return DAL_KULOR[bas];
   const a=GODIS_PASTELL_ANDEL;
   if (!a) return bas;
   const n=(f,i)=>parseInt(f.slice(i,i+2),16);
