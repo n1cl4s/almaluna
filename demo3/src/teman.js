@@ -350,7 +350,9 @@ if (GODIS_STRAND) {
 if (GODIS_TROLL) {
   const f=TEMAN.godis.film;
   f.natt=.045;
-  f.grade={...f.grade,matning:1.10,kurva:.34};
+  // A/B mot den godkända provpaletten; endast denna bana får mer exponering och kurva.
+  const ljusare=typeof location === 'undefined' || new URLSearchParams(location.search).get('dalljus') !== 'previous';
+  f.grade={...f.grade,matning:1.10,exp:f.grade.exp*(ljusare?1.20:1),kurva:.34*(ljusare?1.10:1)};
   f.regi={...f.regi,djup:[.13,.22,.49],skugga:[.94,.97,1.05],sol:[1.14,1.09,1.02],styrka:.23};
   f.luft={...f.luft,styrka:f.luft.styrka*.48,mark:f.luft.mark*.55};
   f.vinjett={...f.vinjett,styrka:.075};
