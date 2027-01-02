@@ -3,7 +3,7 @@
 import * as T from 'three'; import { laga } from './bygge.js'; import { epik } from './epik.js'; import { bana as flykt, sikte } from './studsvag.js';
 const { sin, cos, PI, abs, min, max, floor, hypot, sign } = Math, clamp = (v, a = 0, b = 1) => max(a, min(b, v)), ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const ROD = '#c20e1e', SVART = '#1b1c20', rnd = s => { s = sin(s * 127.1 + 3.7) * 43758.5; return s - floor(s); };
-export const RINGAV = 6.3, HAND = 1.86, HANG_Y = 4.1; // händernas höjd över fötterna och stångens höjd över golvet
+export const ARMFART = 6.2 /* m/s i armgången */, RINGAV = 6.3, HAND = 1.86, HANG_Y = 4.1; // händernas höjd över fötterna och stångens höjd över golvet
 
 // ---- kombohallen: EN lång väg som ägaren har bestämt. Studsmattor, upp i riggen, studsmatta, över hinder, studsmatta, över hinder, jättestudsmattan, fem ringar och ner igen ----
 // s = studsmatta [höjd], rigg = armgång [stångens höjd, längd], h = hinder på golvet [höjd], J = jättestudsmattan, r = ring [händernas höjd], R = jättering, g = gunga [höjd], l = linbana [höjd, längd, höjd i slutet]. Golvet går hela vägen under, så den som missar springer vidare till nästa matta
@@ -151,7 +151,7 @@ export function hinder(scen, v, R, hj) {
     // i kombohallen siktar språnget på nästa sak. Från en ring måste man släppa när den svingar framåt, annars blir det ett vanligt hopp
     if (b.nod && (S.buf > 0 || b.lina && S.x > b.x1 - .4) && inp >= 0 && (b.typ === 'stång' ? S.x > b.x1 - 2.6 : b.vx > .6)) { S.sikta(true); const g = S.sikte; if (g && g.mx - S.x < 11) { if (g.n.typ === 'jättering') g.fart = (g.mx - S.x + .4) / g.T; slapp(g.fart, g.vy); S.sikte = g; return true; } S.sikte = null; }
     if (b.lina) { if (!b.pa) { b.pa = 1; S.hv = max(3, S.hv); } S.hv = min(13, S.hv + 8.5 * dt); S.x += S.hv * dt; S.vx = S.hv; S.dir = 1; S.y += (b.yAv(S.x) - HAND - .1 - S.y) * min(1, dt * 26); b.k = S.x; b.ljudT = (b.ljudT || 0) + dt; if (b.ljudT > .09) { b.ljudT = 0; c.P.gnistor(S.x, b.yAv(S.x), 2, '#ffe2a0', 3); } if (S.buf > 0) return slapp(min(9.6, S.hv), 9); if (S.x > b.x1 - .2) return slapp(min(9.2, S.hv), 3.5); return true; }
-    if (b.typ === 'stång') { S.hv += (inp * 3.7 - S.hv) * min(1, dt * 12); S.x += S.hv * dt; S.vx = S.hv; if (inp) S.dir = sign(inp); S.y += (b.y - HAND - S.y) * min(1, dt * 22); const f = floor(S.arm / PI); S.arm += abs(S.hv) * dt * 3.6; if (floor(S.arm / PI) !== f) c.ljud.steg(false, .8); if (S.buf > 0) return slapp(inp * 6.4, 9.6); if (S.x > b.x1 - .1 && inp > 0) return slapp(4.2, 1); if (S.x < b.x0 && inp < 0) return slapp(-4, 1); }
+    if (b.typ === 'stång') { S.hv += (inp * ARMFART - S.hv) * min(1, dt * 12); S.x += S.hv * dt; S.vx = S.hv; if (inp) S.dir = sign(inp); S.y += (b.y - HAND - S.y) * min(1, dt * 22); const f = floor(S.arm / PI); S.arm += abs(S.hv) * dt * 2.5; if (floor(S.arm / PI) !== f) c.ljud.steg(false, .8); if (S.buf > 0) return slapp(inp * 6.8, 9.6); if (S.x > b.x1 - .1 && inp > 0) return slapp(5.2, 1); if (S.x < b.x0 && inp < 0) return slapp(-4, 1); }
     else { S.x += (b.px - S.x) * min(1, dt * 30); S.y += (b.py - HAND - .12 - S.y) * min(1, dt * 30); S.vx = b.vx * .4; if (inp) S.dir = sign(inp); if (S.buf > 0) return slapp(clamp(b.vx * .75 + inp * 3.6, -8.6, 8.6), 9.8); }
     return true;
   };

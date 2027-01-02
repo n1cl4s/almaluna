@@ -743,6 +743,8 @@ De sju drömbanorna och Malmö är inte ändrade. Drömbanorna är byggda som sj
 
 iPhone låter inte en webbsida låsa skärmen. `index.html` skickar därför telefoner och plattor (pekskärm utan mus) till `ligg.html`, som visar spelet i en ram. Hålls telefonen stående vrids ramen ett kvarts varv, och spelet ser alltid en liggande skärm. Webbläsaren räknar om trycken själv.
 
+- **Låst i telefonen:** spelets överkant sitter vid samma sida av telefonen hur man än vrider den (`varv` i `ligg.html`). När iPhone vrider sidan vrids ramen lika mycket tillbaka. Öppnas spelet liggande åt andra hållet gäller den sidan. Prov: `node test/kor.mjs las skolgard`.
+- **Hela skärmen i appen på hemskärmen:** iPhone läser `black-translucent` bara när ikonen läggs till. En gammal ikon kan därför ha en remsa vid klockan tills den tas bort och läggs till igen. `min-height` och `full` i `ligg.html` rättar att iPhone räknar skärmen för kort.
 - Spelet laddas inte om när telefonen vrids. Adressen ser ut som vanligt och följer med banan.
 - Kamerahålet och hemstrecket: ramen räknar ut kanterna och ger dem till spelet som `--stop`, `--sright`, `--sbottom` och `--sleft`. Skriv `var(--stop,env(safe-area-inset-top))` i stilarna, aldrig bara `env(...)`, för den är alltid 0 inne i ramen.
 - Avbryt aldrig sidan med `stop()` och bygg vidare på den: då slutar webbläsaren rita. Därför finns `ligg.html`.
