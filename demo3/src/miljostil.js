@@ -27,6 +27,8 @@ export const GODIS_POP = GODIS_TROLL && (typeof location === 'undefined' || new 
 export const GODIS_POP_DJUP = GODIS_POP && (typeof location === 'undefined' || new URLSearchParams(location.search).get('daldjup') !== 'previous');
 // Stronger candy candy colors; preserve the previous palette with ?dalstyrka=previous.
 export const GODIS_MAX = GODIS_POP_DJUP && (typeof location === 'undefined' || new URLSearchParams(location.search).get('dalstyrka') !== 'previous');
+// A distinct, sunlit candy landscape: varied materials and real midground relief.
+export const DAL_LEK = GODIS_MAX && (typeof location === 'undefined' || new URLSearchParams(location.search).get('dalmaterial') !== 'previous');
 // Object-specific pigment, distinct from the soft atmosphere and the bright pink sweets.
 const DAL_GODIS_FARG=Object.freeze({
   '#f5486e':'#b81938','#a9d640':'#398e2b','#ff5a96':'#bd172d',

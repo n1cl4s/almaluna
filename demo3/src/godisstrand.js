@@ -3,8 +3,9 @@
 import * as T from 'three';
 import { GLSL, slump, tid } from './bygge.js';
 import { K as KVAL } from './kvalitet.js';
+import { godislandskap } from './godislandskap.js';
 import { lin } from './godismaterial.js';
-import { GODIS_LJUS, GODIS_PASTELL, GODIS_KULOR, GODIS_TROLL, GODIS_POP, GODIS_POP_DJUP, GODIS_MAX, godisPastell } from './miljostil.js';
+import { GODIS_LJUS, GODIS_PASTELL, GODIS_KULOR, GODIS_TROLL, GODIS_POP, GODIS_POP_DJUP, GODIS_MAX, DAL_LEK, godisPastell } from './miljostil.js';
 const REF = { '#f77fa9':'#efb1d6','#ffb762':'#edb5d7','#c77bd9':'#d8b5e7','#f7b386':'#f2c3d6','#ffddb0':'#ffe0d3','#fa4393':'#f4b4d2','#ffd13e':'#ffe1a0','#29d3bb':'#a3ded0','#ffd6b9':'#f8d7dc','#205b97':'#8c91c5','#1999bd':'#a4c6e2','#30d8d0':'#b0e1e3','#70c7f5':'#e9b9de','#c4d6ff':'#eac3eb','#f4bade':'#f7d1df','#528cc4':'#b2a5dd' };
 const pal=(ny,gammal)=>lin(GODIS_LJUS?godisPastell(ny,REF[ny]||ny):gammal);
 const { sin, cos, max, min, PI } = Math;
@@ -35,7 +36,7 @@ export function strandGeo(a, b) {
 }
 
 export function godisstrand(scen, land, lakes) {
-  const m=new T.MeshStandardMaterial({roughness:.80,metalness:0,envMapIntensity:.35});
+  const m=new T.MeshStandardMaterial({roughness:.80,metalness:0,envMapIntensity:DAL_LEK?.28:.35});
   m.onBeforeCompile = s => {
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vStrand;')
       .replace('#include <begin_vertex>','#include <begin_vertex>\nvStrand=(modelMatrix*vec4(transformed,1.)).xyz;');
@@ -47,9 +48,17 @@ export function godisstrand(scen, land, lakes) {
       float v=.5+.5*sin(q.x*.032+sin(q.x*.017)*.7);
       vec3 side=mix(${pal('#f77fa9','#ec7895')},${pal('#ffb762','#edb371')},v);
       side=mix(side,${pal('#c77bd9','#b97aba')},smoothstep(4.,15.,-q.y)*.65);
+      ${DAL_LEK?`// Warm fruit-pigmented terrain, contrasting greens, gold, violet and red.
+      vec3 fruit=mix(${lin('#f1b85c')},${lin('#79c970')},smoothstep(-.30,.45,sin(q.x*.072)));
+      fruit=mix(fruit,${lin('#d975a5')},smoothstep(.42,.85,sin(q.x*.105+1.6))*.82);
+      fruit=mix(fruit,${lin('#7bd8cb')},smoothstep(.35,.8,sin(q.x*.046+2.1))*smoothstep(2.4,8.,abs(q.y)));
+      side=mix(side,fruit,.78);`:""}
       side*=${GODIS_POP_DJUP? ".78":GODIS_LJUS? ".88":".78"}+${GODIS_POP_DJUP?'.35':'.26'}*n+.15*fine;
       float way=abs(q.y+.05+.07*sin(q.x*.43));
       vec3 path=mix(${pal('#f7b386','#edbc99')},${pal('#ffddb0','#ffdbb0')}, n);
+      ${DAL_LEK?`path=mix(${lin('#d8a267')},${lin('#ffe1ac')},n*.76+.15);
+      // Softly baked, irregular crumb; no tiled pattern to distract from jumping.
+      path*=.93+.09*fine+.06*brus(q*3.1);`:""}
       path*=${GODIS_LJUS? ".93":".86"}+.15*fine;
       // Fyra mjukt böljande fruktremmar, en tunn detalj utanför löpytan.
       float edge=abs(way-1.42-.04*sin(q.x*.65));
@@ -60,11 +69,11 @@ export function godisstrand(scen, land, lakes) {
       vec3 col=mix(side,path,1.-smoothstep(1.13,1.30,way));
       col=mix(col,candy,ribbon*.82);
       float lip=smoothstep(.03,.58,-vStrand.y);
-      col=mix(col,${pal('#ffd6b9','#f4dfc7')}*(.78+.20*brus(vec2(q.x*7.,vStrand.y*5.))),lip);
+      col=mix(col,${DAL_LEK?lin('#f5d2a7'):pal('#ffd6b9','#f4dfc7')}*(.78+.20*brus(vec2(q.x*7.,vStrand.y*5.))),lip);
       diffuseColor.rgb=col;`);
-    if(GODIS_TROLL) s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * ${GODIS_POP_DJUP?'.13':GODIS_POP?'.24':'.16'};`);
+    if(GODIS_TROLL) s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * ${DAL_LEK?'.07':GODIS_POP_DJUP?'.13':GODIS_POP?'.24':'.16'};`);
   };
-  m.customProgramCacheKey=()=> 'godisstrand-v1/'+GODIS_LJUS+'/'+GODIS_PASTELL+'/'+GODIS_KULOR+'/'+GODIS_TROLL+'/'+GODIS_POP+'/'+GODIS_POP_DJUP+'/'+GODIS_MAX;
+  m.customProgramCacheKey=()=> 'godisstrand-v1/'+GODIS_LJUS+'/'+GODIS_PASTELL+'/'+GODIS_KULOR+'/'+GODIS_TROLL+'/'+GODIS_POP+'/'+GODIS_POP_DJUP+'/'+GODIS_MAX+'/'+DAL_LEK;
   const surfaces=[];
   for(const [a,b] of land){
     const o=new T.Mesh(strandGeo(a,b),m);o.name='godis-strand-socker';o.receiveShadow=true;scen.add(o);surfaces.push(o);
@@ -136,5 +145,6 @@ export function godisstrand(scen, land, lakes) {
     dummy.position.set(X,Y,Z);dummy.rotation.set(0,rot,.16);dummy.scale.set(size*1.18,size*.65,size);dummy.updateMatrix();
     bits.setMatrixAt(i,dummy.matrix);bits.setColorAt(i,color.set(f));
   });bits.computeBoundingSphere();scen.add(bits);
-  return {surfaces,ocean,groups};
+  const relief=DAL_LEK?godislandskap(scen,land):[];
+  return {surfaces,ocean,groups,relief};
 }
