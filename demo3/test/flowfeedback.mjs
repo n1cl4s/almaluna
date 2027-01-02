@@ -30,6 +30,8 @@ const scene=new T.Scene(), F=flowfeedback(scene);
 const initial=JSON.stringify(S);
 F.step(1/60,S,b,true);
 assert.equal(JSON.stringify(S),initial,'presentation must not write player state');
+assert.ok(F.state.cue?.ready,'timing forecast remains available to diagnostics');
+assert.equal(scene.children.filter(o=>o.visible).length,0,'no visible arrows or rings before contact');
 F.contact(S,true);assert.ok(F.impact(S,'bounce',true,.56));
 F.step(1/60,S,b,true);
 assert.equal(F.state.pulses.length,1);

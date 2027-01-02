@@ -79,20 +79,8 @@ const COLORS={approach:'#a1d1e4',ready:'#a4ffdc',buffered:'#fff0b0',land:'#d7dbe
 const material=()=>new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide,fog:false,toneMapped:false});
 
 export function flowfeedback(scene){
-  // Two inward chevrons and a thin ellipse near the surface. The cue changes
-  // shape as well as color, so it remains useful on a small phone display.
-  const cue=new T.Group();cue.visible=false;scene.add(cue);
-  const arrowGeo=new T.BufferGeometry();
-  arrowGeo.setAttribute('position',new T.Float32BufferAttribute([-.24,.16,0, .04,0,0, -.24,-.16,0, -.17,.16,0, .12,0,0, -.17,-.16,0],3));
-  arrowGeo.setIndex([0,3,4,0,4,1,1,4,5,1,5,2]);
-  const arrowMat=material(), ellipseMat=material(), tickMat=material();
-  const left=new T.Mesh(arrowGeo,arrowMat),right=new T.Mesh(arrowGeo,arrowMat);
-  right.rotation.z=Math.PI;cue.add(left,right);
-  const ellipse=new T.Mesh(new T.RingGeometry(.91,1,48),ellipseMat);
-  ellipse.scale.set(1,.15,1);ellipse.position.y=-.065;cue.add(ellipse);
-  const lock=new T.Mesh(new T.RingGeometry(.57,1,4).rotateZ(Math.PI/4),tickMat);
-  lock.position.y=.12;lock.scale.setScalar(.105);cue.add(lock);
-  for(const o of [left,right,ellipse,lock]){o.renderOrder=6;o.frustumCulled=false;}
+  // Keep the timing calculation for diagnostics, but never render a predicted
+  // landing marker. Players read the real platform instead of arrows/rings.
   // Contact ripples lie on the environment instead of lighting the characters.
   // Fixed capacity: no new geometry, material or mesh per bounce.
   const pool=Array.from({length:6},()=>{
@@ -104,7 +92,7 @@ export function flowfeedback(scene){
     return {group,a,b,m,inner,age:99,kind:'land',strength:0};
   });
   let active=null,index=0,clock=0,anchor=null;
-  const reset=()=>{cue.visible=false;active=anchor=null;clock=0;for(const q of pool){q.group.visible=false;q.age=99;}};
+  const reset=()=>{active=anchor=null;clock=0;for(const q of pool){q.group.visible=false;q.age=99;}};
   const contact=(s,playing)=>{
     if(!playing||!eligible(s))return;
     anchor={x:s.x,y:s.y,z:(s.z||0)+.10,vx:abs(s.vx),time:clock,pulse:null};
@@ -126,19 +114,7 @@ export function flowfeedback(scene){
     return true;
   }
   function step(dt,s,b,playing){
-    clock+=dt;if(!playing||s.dod>0)anchor=null;active=timingCue(s,b,playing,dt);cue.visible=!!active;
-    if(active){
-      const q=active,p=q.progress,tone=q.buffered?'buffered':q.ready?'ready':'approach';
-      cue.position.set(q.x,q.y+.20,.64+(s.z||0));
-      const w=q.half*(1+.60*(1-p))+.12*(1-p);
-      left.position.set(-w,0,0);right.position.set(w,0,0);
-      const scale=q.ready?1.06:.83+.12*p;
-      left.scale.setScalar(scale);right.scale.setScalar(scale);
-      arrowMat.color.set(COLORS[tone]);arrowMat.opacity=(.18+.65*p)*(q.ready?1:.80);
-      ellipse.scale.set(q.half*(.78+.20*(1-p)),.13,1);
-      ellipseMat.color.set(COLORS[tone]);ellipseMat.opacity=q.ready?.84:.19+.32*p;
-      lock.visible=q.ready;tickMat.opacity=q.buffered?.95:.82;tickMat.color.set(COLORS[tone]);
-    }
+    clock+=dt;if(!playing||s.dod>0)anchor=null;active=timingCue(s,b,playing,dt);
     for(const q of pool){
       q.age+=dt;const duration=q.kind==='finish'?.48:q.kind==='perfect'?.42:.28;
       if(!playing||s.dod>0){q.group.visible=false;q.age=99;continue;}
