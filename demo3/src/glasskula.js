@@ -9,6 +9,7 @@ export const SMAKER=Object.freeze({
   vanilj: ['#ffdc96','#fff1c7','#d99f55','#a84e12'],
   pistage: ['#a3cb65','#dceca4','#718d3d','#ab8234'],
   choklad: ['#935a39','#bf9070','#613521','#402414'],
+  persika: ['#ffc17b','#ffe9b8','#d68141','#ac5728'],
   blabar: ['#78549b','#c1a0d4','#4f2c6e','#cc4e72']
 });
 const noise=(x,y,z,s)=>sin(x*15.37+y*8.15+z*13.9+s)*sin(y*17.53-z*12.03+x*6.2-s)*cos(z*21.7+x*5.5+y*9.3+s*.7);

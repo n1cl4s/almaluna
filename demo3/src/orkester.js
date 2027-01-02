@@ -1,3 +1,4 @@
+import { taktpedaler } from './godisfinish.js';
 // Godisorkestern: Godislandets musikfinal. Banans enda idé: orkestern spelar allt utom melodin, för den spelar Alma och Luna. Varje studs i takt är nästa bit av låten (ljud.fras).
 // 1. Xylofonen: visa. 2. Trummorna över grädden: bygg ut. 3. Orgelpiporna som rör sig och notlinjerna man glider på: vänd på det. 4. Hela orkestern: slutprovet.
 // En grupp till börjar spela för varje del man kommer till (ljud.orkester), så låten växer med dem. Ingen fara utom grädden, som kastar upp en igen.
@@ -85,18 +86,18 @@ export function godisorkestern(scen) {
   const DPLATS = [[4.4, .8, -3.0], [FINAL + 7.5, .8, -2.6]];
 
   kontakt(scen, [...NOD.filter(n => !n.ly && v.mark(n.x) === 0 && n.y < 5).map(n => [n.x, 0, -.15, 1.5, .95]), [RADD, 0, -.2, 2.2, 1.3], ...DPLATS.map(q => [q[0], 0, q[2], 1.5, .9])]);
-  v.slutmal(432, 0); const HIM = { k: 0 }; /* så långt himlaljuset har kommit (farder.js): dagen mörknar runt det */ const U = v.slut(); U.mark = v.mark; U.hot = [];
+  const PEDAL = taktpedaler(scen,S); v.slutmal(432, 0); const HIM = { k: 0 }; /* så långt himlaljuset har kommit (farder.js): dagen mörknar runt det */ const U = v.slut(); U.mark = v.mark; U.hot = [];
   let c0 = null, langst = 0, del = -1, klar = 0, hav = 0, sistKana = 0, fyr = 0, hopp = 0; const DM = new T.Color(HIMMEL.orkester.dis), S1 = new T.Color(HIMMEL.orkester.sol), F1 = new T.Color('#a88aff'), logg = U.logg = [];
   const jubla = (g, k = 1) => { for (const q of BJ) if (q.g === g) q.hv = max(q.hv, (3.4 + (q.i % 3) * .5) * k); };
   const spela = (n, q, P) => { const antal = q.ljud.vid(n.x).fras?.(n.inst, 1.5, n.okt) || 0; if (n.puka) q.ljud.puka?.(n.puka); logg.push([n.x, pos, P.kedja, antal]); jubla(DEL.findLastIndex(d => n.x >= d - 2)); q.P.ring(n.x, n.y + .1, n.f, .4, 9); /* tonerna flyger iväg som godisprickar */ for (let i = 0; i < 6; i++) q.P.ny({ x: n.x + (random() - .5) * 1.4, y: n.y + .3, z: .2, vx: (random() - .5) * 3, vy: 3.5 + random() * 2.5, g: 3, dr: 1, s: .20, a: 1, T: 1.0, f: FARG[(n.i + i) % 6] }); };
   U.takt = () => { const u = pos - floor(pos); return [(1 - u) * S - .045, S]; }; // .045: bilderna mellan nedslag och ljud
-  return Object.assign(U, { rytm: true, hogt: true, fron: false, golvF: '#f0b860', studsvag, minK: 3.5, maxK: SLUT - 4, slut: 432, maxX: SLUT, NOD, BJ, lugn: () => false, oro: () => 0, sjunger() {}, inne: () => true, nu: () => pos, del: () => del,
+  return Object.assign(U, { rytm: true, hogt: true, fron: false, golvF: '#f0b860', studsvag, minK: 3.5, maxK: SLUT - 4, slut: 432, maxX: SLUT, NOD, BJ, pedaler: PEDAL.list, lugn: () => false, oro: () => 0, sjunger() {}, inne: () => true, nu: () => pos, del: () => del,
     HIM, ljus: () => ({ sol: HIMMEL.orkester.styrka * (1 - .62 * HIM.k), fyll: .80 * (1 - .45 * HIM.k), env: .55 * (1 - .5 * HIM.k), solF: S1, fyllF: F1, dimma: DM }),
     vy: x => { const k = ss(KANA[0] - 4, KANA[0] + 4, x) * (1 - ss(KANA[1] - 6, KANA[1], x)), f = ss(384, 398, x); return { d: .5 + .5 * k + 1.0 * f, upp: -.1 + .5 * f }; },
-    ater() { langst = klar = fyr = hopp = 0; del = -1; },
+    ater() { PEDAL.reset(); langst = klar = fyr = hopp = 0; del = -1; },
     fortsatt(P) { const d = DEL.findLast(q => q < langst - 4); if (!d) return false; const X = d - 5; Object.assign(P, { x: X, y: 0, vx: 0, vy: 0, mark: true, dod: 0, p: null, kedja: 0, topp: 0, trygg: X, sikte: null, sistNod: null }); return true; },
     tillbaka(P) { Object.assign(P, { x: clamp(P.trygg, 1, SLUT - 6), y: 0, vx: 0, vy: 0, p: null, mark: true, dod: 0, kedja: 0, topp: 0, sikte: null, sistNod: null }); },
-    steg(dt, t, P, q) { c0 = q; if (q.spelar) langst = max(langst, P.x); const k = q.ljud.takten?.(); if (k && k.bpm === BPM) { const d = k.pos - pos; pos = abs(d) > 1 ? k.pos : pos + d; } else pos += dt / S; const slag = exp(-(pos - floor(pos)) * 3.2), gung = sin(pos * PI);
+    steg(dt, t, P, q) { c0 = q; if (q.spelar) langst = max(langst, P.x); const k = q.ljud.takten?.(); if (k && k.bpm === BPM) { const d = k.pos - pos; pos = abs(d) > 1 ? k.pos : pos + d; } else pos += dt / S; const slag = exp(-(pos - floor(pos)) * 3.2), gung = sin(pos * PI); PEDAL.step(pos,P,q,p=>{q.ljud.studston?.(P.kedja);jubla(max(0,DEL.findLastIndex(d=>p.x>=d-2)),1.6);});
       { const n = klar ? 4 : max(0, DEL.findLastIndex(d => langst >= d - 3)); if (n !== del) { del = n; q.ljud.orkester?.(n); if (n > 0 && q.spelar) jubla(n, 1.3); } }
       for (const o of FOLJ) o.position.x = q.kx;
       // björnarna: gungar vartannat slag och hoppar när deras instrument spelar

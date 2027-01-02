@@ -1,3 +1,4 @@
+import { butikslyktor } from './godisfinish.js';
 // Godisbutiken på Entrés nedervåning. Hit kommer tjejerna när Extreme Zone har stängt. Det är helt mörkt och bara skylten lyser. Precis innanför ingången är det ett hål i golvet, och det syns inte förrän de har klivit i.
 // Lunas paraply bär dem hela vägen ner till Lösgodisdalen (farder.js).
 // Samma butik (butiken) finns i Hemresan, där de kommer upp igen och mamma väntar utanför.
@@ -53,12 +54,12 @@ export function godisbutik(scen) {
   { const B = b(9), an = Math.atan2(-H0, RULL[1] - RULL[0]), Lg = Math.hypot(H0, RULL[1] - RULL[0]), mx = (RULL[0] + RULL[1]) / 2, my = H0 / 2; for (let x = RULL[0] + .2; x < RULL[1]; x += .42) { const y = HOJD(x); B.lada(.42, .5, 2.4, '#4c5256', 4, laga(x, y - .27, -.1), .02).lada(.05, .05, 2.36, '#f0c23a', 0, laga(x + .19, y + .005, -.1), .01); } B.lada(Lg, .12, .16, '#17181d', 4, laga(mx, my + .98, -1.45, 0, 0, an), .05).lada(Lg, .7, .05, '#6f8aa0', 6, laga(mx, my + .55, -1.45, 0, 0, an), .01).lada(Lg, .5, 2.8, '#454258', 4, laga(mx - .3, my - .62, -.1, 0, 0, an), .02).lada(RULL[1] - RULL[0] + .6, 5, .3, '#1a1626', 0, laga(mx, -2.6, 1.95), .001).lada(RULL[1] - RULL[0], 11.6, .4, '#524c78', 0, laga(mx, 5.8, -7.6), .001).lada(RULL[1] - RULL[0], .4, 8, '#7a7694', 10, laga(mx, -.21, -3.5), .001).lada(RULL[1] - RULL[0], .5, 9, '#2a2538', 0, laga(mx, 11.6, -3), .001); }
   { const t = duk(700, 220, g => { g.fillStyle = '#141220'; g.fillRect(0, 0, 700, 220); text(g, 'EXTREME ZONE', 350, 74, 78, '#8a88a8', 660); text(g, 'STÄNGT', 350, 160, 60, '#ff5a6a'); }), o = nat(new T.PlaneGeometry(4.6, 1.45), new T.MeshBasicMaterial({ map: t, fog: false }), scen, false); o.position.set(-1.4, H0 + 4.7, -4.6); }
   const VAG = nat(new T.PlaneGeometry(13, 5).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: '#ff9ac0', transparent: true, opacity: .07, blending: T.AdditiveBlending, depthWrite: false, fog: false, alphaMap: duk(256, 8, g => { const q = g.createLinearGradient(0, 0, 256, 0); q.addColorStop(0, '#000'); q.addColorStop(1, '#fff'); g.fillStyle = q; g.fillRect(0, 0, 256, 8); }) }), scen, false); VAG.position.set(F[0] - 6.5, .03, -.4); // butikens ljus på golvet utanför
-  const R = { T: 0, lage: 'vantar' }; v.slutmal(84, 0);
-  const nolla = () => { Object.assign(R, { T: 0, lage: 'vantar' }); };
+  const LYKTOR=butikslyktor(scen); const R = { T: 0, lage: 'vantar' }; v.slutmal(84, 0);
+  const nolla = () => { LYKTOR.reset(); Object.assign(R, { T: 0, lage: 'vantar' }); };
   const LF = { solF: new T.Color('#8a90d8'), fyllF: new T.Color('#5a5ab0'), dimma: new T.Color('#1e1a38') }, S1 = new T.Color('#8a90d8'), S2 = new T.Color('#ff7ab0'), F1 = new T.Color('#5a5ab0'), D1 = new T.Color('#1e1a38'), D2 = new T.Color('#050308'), F2 = new T.Color('#b05a90');
-  const U = Q.klar({ nolla, bana: { film: true, strålar: [-15], /* bara uppe vid Extreme Zone */ R, minX: -24, minK: -200, maxX: SX + 7.6, S, inifran() {},
+  const U = Q.klar({ nolla, bana: { film: true, strålar: [-15], /* bara uppe vid Extreme Zone */ R, lyktor: LYKTOR.list, minX: -24, minK: -200, maxX: SX + 7.6, S, inifran() {},
       kamera: P => P.x > F[0] - 6 ? { x: mix(P.x, S.HX + 1.4, .6), d: .3, upp: 1.2, k: 2.0 } : null, vy: x => ({ d: 1.4 - 1.0 * ss(16, 28, x), upp: .5 }), lugn: () => R.lage === 'vantar',
       ljus: x => { const g = ss(6, 27, x); /* mörkare och mörkare ju närmare de kommer, till slut lyser bara skylten */ return { sol: mix(2.6, .8, g), fyll: mix(3.2, .30, g), env: mix(1.1, .06, g), solF: LF.solF.copy(S1).lerp(S2, g), fyllF: LF.fyllF.copy(F1).lerp(F2, g), dimma: LF.dimma.copy(D1).lerp(D2, g) }; } },
-    steg(dt) { R.T += dt; } }); /* hålet tar färden över (farder.js) */
+    steg(dt,t,P) { R.T += dt; if(P)LYKTOR.step(dt,P); } }); /* hålet tar färden över (farder.js) */
   void sm; return U;
 }
