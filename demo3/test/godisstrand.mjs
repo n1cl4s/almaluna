@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import * as T from 'three';
+const oldPop=process.argv.includes('--old-pop');
 const oldTroll=process.argv.includes('--old-troll');
 const previous=process.argv.includes('--previous'), oldColor=process.argv.includes('--old-color'), oldPastel=process.argv.includes('--old-pastel'), oldStrength=process.argv.includes('--old-strength'), light=process.argv.includes('--light');
 const nop=()=>{}, gradient={addColorStop:nop};
@@ -9,17 +10,19 @@ const ctx=new Proxy({}, {get:(o,k)=>k in o?o[k]:k==='createLinearGradient'||k===
 globalThis.window=globalThis;globalThis.addEventListener=nop;globalThis.matchMedia=()=>({matches:false,addEventListener:nop});
 globalThis.document={createElement:()=>({getContext:()=>ctx}),createElementNS:()=>({}),getElementById:()=>null};
 globalThis.localStorage={getItem:()=>null}; globalThis.sessionStorage={getItem:()=>null};
-globalThis.location={search:'?film='+(light?'latt':'full')+(previous?'&shore=previous':'')+(oldColor?'&candy=previous':'')+(oldPastel?'&pastel=previous':'')+(oldStrength?'&color=previous':'')+(oldTroll?'&troll=previous':''),hash:'#godis'};
+globalThis.location={search:'?film='+(light?'latt':'full')+(previous?'&shore=previous':'')+(oldColor?'&candy=previous':'')+(oldPastel?'&pastel=previous':'')+(oldStrength?'&color=previous':'')+(oldTroll?'&troll=previous':'')+(oldPop?'&dalpop=previous':''),hash:'#godis'};
 const {godisdalen}=await import('../src/godis.js');
-const {GODIS_STRAND,GODIS_LJUS,GODIS_PASTELL_ANDEL,GODIS_KULOR,GODIS_TROLL,dalKulor,godisPastell}=await import('../src/miljostil.js');
+const {GODIS_STRAND,GODIS_LJUS,GODIS_PASTELL_ANDEL,GODIS_KULOR,GODIS_TROLL,GODIS_POP,dalKulor,godisPastell}=await import('../src/miljostil.js');
 const {HIMMEL}=await import('../src/godismaterial.js');
 assert.equal(GODIS_STRAND,!previous);assert.equal(GODIS_LJUS,!previous&&!oldColor);
 assert.equal(GODIS_PASTELL_ANDEL,!previous&&!oldColor&&!oldPastel?.30:0);
 assert.equal(godisPastell("#000000","#ffffff"), GODIS_PASTELL_ANDEL?"#4d4d4d":"#000000");
 assert.equal(GODIS_KULOR,!!GODIS_PASTELL_ANDEL&&!oldStrength);
 assert.equal(GODIS_TROLL,GODIS_KULOR&&!oldTroll);
+assert.equal(GODIS_POP,GODIS_TROLL&&!oldPop);
 assert.equal(dalKulor('#34106a'),'#34106a');
-assert.equal(dalKulor('#ff4a7e'),GODIS_TROLL?'#ff3199':'#ff4a7e');
+assert.equal(dalKulor('#ff3a5a'),'#ff3a5a');
+assert.equal(dalKulor('#ff4a7e'),GODIS_POP?'#ff58b5':GODIS_TROLL?'#ff3199':'#ff4a7e');
 const scene=new T.Scene(), b=godisdalen(scene), surfaces=[], water=[], pebbles=[];
 scene.traverse(o=>{if(o.name==='godis-strand-socker')surfaces.push(o);if(o.name==='godis-vatten')water.push(o);if(o.name==='godis-strand-linser')pebbles.push(o);});
 assert.equal(surfaces.length,previous?0:4);assert.equal(water.length,previous?0:1);
@@ -36,10 +39,18 @@ if(!previous){
     o.material.onBeforeCompile(s);
     assert.match(s.fragmentShader,/vStrand/);assert.match(s.fragmentShader,/dFdx\(q\)/);
   }
-  assert.equal(HIMMEL.godis.topp,oldColor?'#233d9e':GODIS_TROLL?'#2448c9':'#3454b8');
+  assert.equal(HIMMEL.godis.topp,oldColor?'#233d9e':GODIS_POP?'#bb73ff':GODIS_TROLL?'#2448c9':'#3454b8');
   const {TEMAN}=await import('../src/teman.js');
-  assert.equal(TEMAN.godis.film.natt,oldColor?.39:GODIS_TROLL?.045:.17);
-if(GODIS_KULOR)assert.equal(TEMAN.godis.film.grade.matning,GODIS_TROLL?1.10:1);
+  assert.equal(TEMAN.godis.film.natt,oldColor?.39:GODIS_POP?0:GODIS_TROLL?.045:.17);
+  if(GODIS_POP){
+    assert.equal(TEMAN.godis.film.luft.styrka,0);
+    assert.equal(TEMAN.godis.film.bak.styrka,0);
+    assert.equal(HIMMEL.godis.hor,'#ffb3c9');
+    assert.equal(godisPastell('#567bc2','#c3a9de'),'#cf86f5');
+    assert.equal(godisPastell('#29d3bb','#a3ded0'),'#34ebd4');
+    assert.match(water[0].material.fragmentShader,/smoothstep\(39\.,92\.,d\)\*\.35/);
+  }
+if(GODIS_KULOR)assert.equal(TEMAN.godis.film.grade.matning,GODIS_POP?1.16:GODIS_TROLL?1.10:1);
 }
 assert.equal(b.mark(30),0);assert.equal(b.mark(70),-4);
 for(const [a,c] of [[57,85],[116,164],[206,246]])assert.ok(b.plattor.some(p=>Math.abs(p.x0-(a-.1))<.001&&Math.abs(p.x1-(c+.1))<.001&&p.y0===-.9&&p.studs===13.8));

@@ -4,7 +4,7 @@ import * as T from 'three';
 import { GLSL, slump, tid } from './bygge.js';
 import { K as KVAL } from './kvalitet.js';
 import { lin } from './godismaterial.js';
-import { GODIS_LJUS, GODIS_PASTELL, GODIS_KULOR, GODIS_TROLL, godisPastell } from './miljostil.js';
+import { GODIS_LJUS, GODIS_PASTELL, GODIS_KULOR, GODIS_TROLL, GODIS_POP, godisPastell } from './miljostil.js';
 const REF = { '#f77fa9':'#efb1d6','#ffb762':'#edb5d7','#c77bd9':'#d8b5e7','#f7b386':'#f2c3d6','#ffddb0':'#ffe0d3','#fa4393':'#f4b4d2','#ffd13e':'#ffe1a0','#29d3bb':'#a3ded0','#ffd6b9':'#f8d7dc','#205b97':'#8c91c5','#1999bd':'#a4c6e2','#30d8d0':'#b0e1e3','#70c7f5':'#e9b9de','#c4d6ff':'#eac3eb','#f4bade':'#f7d1df','#528cc4':'#b2a5dd' };
 const pal=(ny,gammal)=>lin(GODIS_LJUS?godisPastell(ny,REF[ny]||ny):gammal);
 const { sin, cos, max, min, PI } = Math;
@@ -62,9 +62,9 @@ export function godisstrand(scen, land, lakes) {
       float lip=smoothstep(.03,.58,-vStrand.y);
       col=mix(col,${pal('#ffd6b9','#f4dfc7')}*(.78+.20*brus(vec2(q.x*7.,vStrand.y*5.))),lip);
       diffuseColor.rgb=col;`);
-    if(GODIS_TROLL) s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * .16;');
+    if(GODIS_TROLL) s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * ${GODIS_POP?'.24':'.16'};`);
   };
-  m.customProgramCacheKey=()=> 'godisstrand-v1/'+GODIS_LJUS+'/'+GODIS_PASTELL+'/'+GODIS_KULOR+'/'+GODIS_TROLL;
+  m.customProgramCacheKey=()=> 'godisstrand-v1/'+GODIS_LJUS+'/'+GODIS_PASTELL+'/'+GODIS_KULOR+'/'+GODIS_TROLL+'/'+GODIS_POP;
   const surfaces=[];
   for(const [a,b] of land){
     const o=new T.Mesh(strandGeo(a,b),m);o.name='godis-strand-socker';o.receiveShadow=true;scen.add(o);surfaces.push(o);
@@ -95,7 +95,7 @@ export function godisstrand(scen, land, lakes) {
       col+=vec3(.90,.77,.60)*spec*.35;
       float streak=smoothstep(.89,.99,.5+.5*sin(p.y*8.6+p.x*.47+a*.86+uT*.8));
       col+=vec3(.19,.39,.45)*streak*.12*(1.-smoothstep(14.,55.,d));
-      col=mix(col,${pal('#528cc4','#347dac')},smoothstep(39.,92.,d)*.65);
+      col=mix(col,${pal('#528cc4','#347dac')},smoothstep(39.,92.,d)*${GODIS_POP?'.35':'.65'});
       gl_FragColor=vec4(col,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>

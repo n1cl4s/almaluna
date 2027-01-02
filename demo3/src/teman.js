@@ -1,4 +1,4 @@
-import { GODIS_STRAND, GODIS_LJUS, GODIS_KULOR, GODIS_TROLL, godisPastell, VADDKV, NY_MILJO, MANATT, miljoProfil, detaljProfil, ytaProfil } from './miljostil.js';
+import { GODIS_STRAND, GODIS_LJUS, GODIS_KULOR, GODIS_TROLL, GODIS_POP, godisPastell, VADDKV, NY_MILJO, MANATT, miljoProfil, detaljProfil, ytaProfil } from './miljostil.js';
 // Färger, ljus och himmel för varje bana. Mörkare, mustigare Rayman/Yooka-färger: djup skugga, mättad sol och färgstark horisont.
 const S = (låg, mitt, topp, horisont, sol, solstyrka = 1, stjärnor = 0, norrsken = 0) => ({ låg, mitt, topp, horisont, sol, solstyrka, stjärnor, norrsken });
 export const TEMAN = {
@@ -356,6 +356,18 @@ if (GODIS_TROLL) {
   f.regi={...f.regi,djup:[.13,.22,.49],skugga:[.94,.97,1.05],sol:[1.14,1.09,1.02],styrka:.23};
   f.luft={...f.luft,styrka:f.luft.styrka*.48,mark:f.luft.mark*.55};
   f.vinjett={...f.vinjett,styrka:.075};
+}
+// Pastelltryck i hela dalen: lokalt, utan den tidigare blå filmtonen.
+if (GODIS_POP) {
+  const t=TEMAN.godis, f=t.film;
+  t.fog='#f396e1'; t.fyll='#ffe2ef';
+  f.natt=0;
+  f.grade={...f.grade,matning:1.16,skugga:[1.02,.99,1.0],ljus:[1.04,1.01,.98]};
+  f.regi={...f.regi,djup:[.45,.17,.39],skugga:[1.02,.97,1.0],sol:[1.13,1.08,1.03],styrka:.10};
+  f.luft={...f.luft,styrka:0,mark:0};
+  f.bak={...f.bak,styrka:0};
+  f.vinjett={...f.vinjett,styrka:.045};
+  f.bloom={...f.bloom,styrka:.018};
 }
 // Sockervadd: mörkare färgdjup i rummet, inte en ökad glöd på figurerna.
 if (VADDKV) {

@@ -21,6 +21,28 @@ export const GODIS_PASTELL_ANDEL = GODIS_PASTELL ? .30 : 0;
 export const GODIS_KULOR = GODIS_PASTELL && (typeof location === 'undefined' || new URLSearchParams(location.search).get('color') !== 'previous');
 // Lösgodisdalens egna färgpalett: klara juveltoner och varma sockerytor.
 export const GODIS_TROLL = GODIS_KULOR && (typeof location === 'undefined' || new URLSearchParams(location.search).get('troll') !== 'previous');
+// Varm, intensiv pastellpalett för just Lösgodisdalen. A/B: ?dalpop=previous.
+export const GODIS_POP = GODIS_TROLL && (typeof location === 'undefined' || new URLSearchParams(location.search).get('dalpop') !== 'previous');
+const DAL_POP_KULOR = Object.freeze({
+  '#567bc2':'#cf86f5', '#9772cf':'#f08bdc', '#a070ca':'#b96af3',
+  '#65ba78':'#a9ee62', '#da6ca3':'#ff69be', '#648ecb':'#f49cde',
+  '#e8203a':'#ff527f', '#ff6aa8':'#ff65c5', '#ff8a1a':'#ffad61',
+  '#ffd83a':'#ffe755', '#8ae83a':'#adf35b', '#2ad0c8':'#42f2d5',
+  '#f77fa9':'#ff79c6', '#ffb762':'#ffcf6d', '#c77bd9':'#cf83ff',
+  '#f7b386':'#ffb999', '#ffddb0':'#ffe3bd', '#fa4393':'#ff42ab',
+  '#ffd13e':'#fff056', '#29d3bb':'#34ebd4', '#ffd6b9':'#ffa9b7',
+  '#205b97':'#179ece', '#1999bd':'#35d9df', '#30d8d0':'#67f5d6',
+  '#70c7f5':'#79e6ff', '#c4d6ff':'#dca7ff', '#f4bade':'#ff9bdf', '#528cc4':'#58c7e9',
+  '#fa578f':'#ff59b3', '#ffb43a':'#ffd05c', '#65ce86':'#72f3aa',
+  '#a17ce1':'#c180ff', '#47c6d9':'#37e9e2', '#f38b59':'#ff9f70',
+  '#f59dc7':'#ff9bdc', '#edda50':'#fff066',
+  '#ffccb2':'#ffc0bb', '#73bde8':'#f180d9', '#3962bf':'#af73f2', '#ffe6ad':'#ffe1a0',
+  '#ff4a7e':'#ff58b5', '#ffc21a':'#ffe34d', '#8ac81f':'#a9f24e',
+  '#ff8420':'#ffad63', '#ff9ab8':'#ff92d9', '#ff4a7a':'#ff5db9',
+  '#ff9a2a':'#ffb759', '#ff5a9a':'#ff62ca', '#ffb01f':'#ffe357',
+  '#ff4a4a':'#ff648b', '#ff8a2a':'#ffba70', '#e8283c':'#bd82ff',
+  '#ffb80f':'#fff064', '#ff5a30':'#ff906e'
+});
 const DAL_KULOR = Object.freeze({
   // Himmel och parallax: blå/turkos längst bak, lila/rosa i mellandistans, lime som kontrast.
   '#648ecb':'#478cc9', '#567bc2':'#365dc8', '#9772cf':'#985de5',
@@ -42,8 +64,9 @@ const DAL_KULOR = Object.freeze({
   '#ff8420':'#ff8521', '#ff9ab8':'#ff65b6', '#ff4a7a':'#ff3e9f',
   '#ff9a2a':'#ffa220', '#ff5a9a':'#ff45b1', '#ffb01f':'#ffc328'
 });
-export const dalKulor = f => GODIS_TROLL ? DAL_KULOR[f] || f : f;
+export const dalKulor = f => GODIS_TROLL ? (GODIS_POP && DAL_POP_KULOR[f]) || DAL_KULOR[f] || f : f;
 export const godisPastell = (bas, ref) => {
+  if (GODIS_POP && DAL_POP_KULOR[bas]) return DAL_POP_KULOR[bas];
   if (GODIS_TROLL && DAL_KULOR[bas]) return DAL_KULOR[bas];
   const a=GODIS_PASTELL_ANDEL;
   if (!a) return bas;
