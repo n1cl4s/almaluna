@@ -1,4 +1,4 @@
-import { GODIS_STRAND, GODIS_LJUS, GODIS_KULOR, GODIS_TROLL, GODIS_POP, godisPastell, VADDKV, NY_MILJO, MANATT, miljoProfil, detaljProfil, ytaProfil } from './miljostil.js';
+import { GODIS_STRAND, GODIS_LJUS, GODIS_KULOR, GODIS_TROLL, GODIS_POP, GODIS_POP_DJUP, godisPastell, VADDKV, NY_MILJO, MANATT, miljoProfil, detaljProfil, ytaProfil } from './miljostil.js';
 // Färger, ljus och himmel för varje bana. Mörkare, mustigare Rayman/Yooka-färger: djup skugga, mättad sol och färgstark horisont.
 const S = (låg, mitt, topp, horisont, sol, solstyrka = 1, stjärnor = 0, norrsken = 0) => ({ låg, mitt, topp, horisont, sol, solstyrka, stjärnor, norrsken });
 export const TEMAN = {
@@ -368,6 +368,13 @@ if (GODIS_POP) {
   f.bak={...f.bak,styrka:0};
   f.vinjett={...f.vinjett,styrka:.045};
   f.bloom={...f.bloom,styrka:.018};
+}
+// Richer local contrast, keeping the light pastel highlights and no blue night tint.
+if (GODIS_POP_DJUP) {
+  const f=TEMAN.godis.film;
+  f.grade={...f.grade,kurva:.54,skugga:[.92,.84,.91],ljus:[1.045,1.015,.98]};
+  f.regi={...f.regi,djup:[.38,.13,.35],skugga:[.78,.59,.78],sol:[1.15,1.08,1.02],styrka:.32};
+  f.vinjett={...f.vinjett,styrka:.065,farg:[.35,.13,.30]};
 }
 // Sockervadd: mörkare färgdjup i rummet, inte en ökad glöd på figurerna.
 if (VADDKV) {
