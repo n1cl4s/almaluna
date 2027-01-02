@@ -143,10 +143,54 @@ export function chokladfabriken(scen) {
   const KAM = new T.Group(); { const s = new T.Shape(); s.moveTo(-9, -1.4); s.bezierCurveTo(-6.5, .4, -5.2, 2.9, -2.6, 3.7); s.bezierCurveTo(-1.0, 4.1, .5, 3.5, .7, 2.3); s.bezierCurveTo(.1, 2.9, -1.0, 2.8, -1.4, 2.0); s.bezierCurveTo(-1.9, .9, -.9, .2, .6, -.1); s.lineTo(.6, -1.4); s.closePath(); const g = new T.ExtrudeGeometry(s, { depth: 8.6, bevelEnabled: false, curveSegments: 22 }).translate(0, 0, -6.7); nat(g, new T.ShaderMaterial({ fog: false, uniforms: { ...un }, vertexShader: 'varying vec3 w, n; void main(){ w = position; n = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `varying vec3 w, n; uniform float uT; ${GLSL} ${PAL} void main(){ float l = length(w.xy - vec2(-1.2, 1.4)), a = atan(w.y - 1.4, w.x + 1.2); vec3 c = abs(n.z) > .5 ? bada(vec2(l * 1.1, a * .7), uT * 1.2) * (.72 + .12 * w.y) : bada(vec2(w.z * .5, a * 1.2), uT * 1.2) * (.60 + .5 * max(0., n.y) + .2 * max(0., n.x)); gl_FragColor = vec4(c, 1.);${UT}}` }), KAM, false); for (let i = 0; i < 15; i++) { const o = nat(new T.SphereGeometry(1, 14, 10), CHOKv(LJ), KAM, false); const z = 1.7 - i * .56; o.position.set(.45 + .25 * sin(i * 2.3), 2.55 + .35 * cos(i * 1.7), z); o.userData.r = .34 + .22 * abs(sin(i * 1.9)); KAM.userData.skum = [...(KAM.userData.skum || []), o]; } KAM.visible = false; scen.add(KAM); }
   v.rad(178.6, 1.1, 183, 1.1, 3); v.port(404, 0, '#b0622a', '#fff0d2'); const U = v.slut(); U.mark = v.mark; U.hot = []; U.vaggar = [...(U.vaggar || []), ...U0];
   let c = null, hej = 0, surf = 0, sT = 0, sam = 0, langst = 0; const D1 = new T.Color('#362018'), D2 = new T.Color('#362018'), DM = new T.Color(), S1 = new T.Color('#ffe7ca'), F1 = new T.Color('#e9c9b0'), F2 = new T.Color('#e9c9b0'), FF = new T.Color();
-  // på vågen: den bär dem framåt av sig själv, hopp är hopp och hålls man in hoppas det högre
-  const surfa = (S, d) => { sT += d; const y = yta(S.x); S.vx = mjuk(S.vx, S.x > VAG[1] - 9 ? 8.4 : 9.4, 3, d); S.x += S.vx * d; const y2 = yta(S.x), lut = (yta(S.x + .3) - yta(S.x - .3)) / .6; if (S.mark) { S.y = y2; S.vy = 0; if (S.buf > 0) { S.buf = 0; S.mark = false; S.vy = 10.6 + max(0, lut * S.vx); c.ljud.hopp(S.vem === 'luna'); c.P.gnistor(S.x, y + .1, 16, '#f0c080', 5); } } else { S.vy -= (S.vy > 0 && !S.hall ? 46 : 25) * d; S.y += S.vy * d; if (S.y <= y2 && S.vy < lut * S.vx + 1) { S.y = y2; S.mark = true; c.P.gnistor(S.x, y2 + .1, 22, '#f0c080', 6); c.P.gnistor(S.x, y2 + .1, 12, '#8a4a22', 5); c.ljud.plask(); } }
-    Object.assign(S, { dir: 1, p: null, glid: false, hoppat: false, sikte: null, voltT: 0, kant: 0, rutsch: false, kryp: false, trygg: S.x, kastad: false, skate: { roll: S.mark ? Math.atan(lut) : clamp(S.vy * .03, -.35, .35), flip: 0, snurr: 0, luft: !S.mark, rail: false, sparka: 0, lag: S.mark ? .35 : .7, v: S.vx } });
-    for (const n of NOT) if (abs(n.x - S.x) < 1.0 && S.y < yta(n.x) + 1.05) c.skada(-1); for (const b2 of BRO) if (abs(b2.x - S.x) < .95 && S.y + 1.55 > b2.y && S.y < b2.y + 1) c.skada(-1); if (S.x > VAG[1] - .4) { S.styr = S.skate = null; surf = 0; Object.assign(S, { mark: false, vy: 6.5, fartT: 1.2 }); /* farten följer med i land */ c.ljud.hopp(true); c.P.gnistor(S.x, .4, 40, '#f0c080', 8); } return true; };
+  // Vågen bär dem även utan knapptryck. Bromsa för att placera nästa hopp,
+  // luta framåt för fart och tryck igen strax före landningen för en surfkombo.
+  const SURF = { lugn: 9.4, fart: 10.0, broms: 6.2, topp: 13.0, boost: 2.4, fonster: .18 };
+  const surfa = (S, d, inp = 0) => {
+    sT += d;
+    const x0 = S.x, y = yta(x0), lut0 = (yta(x0 + .3) - yta(x0 - .3)) / .6;
+    const mal = (inp < -.1 ? SURF.broms : inp > .1 ? SURF.fart : SURF.lugn)
+      + (S.mark ? clamp(-lut0 * 2.8, -.8, 1.2) : 0);
+    // Farten från en perfekt landning klingar av, den försvinner inte nästa bild.
+    const sluttopp = x0 > VAG[1] - 9 ? 10.4 : SURF.topp;
+    S.vx = clamp(mjuk(S.vx, min(mal, sluttopp), inp < -.1 ? 4.8 : S.mark ? 1.4 : .65, d), 4.8, sluttopp);
+    S.x += S.vx * d;
+    const y2 = yta(S.x), lut = (yta(S.x + .3) - yta(S.x - .3)) / .6;
+    if (S.mark) {
+      S.y = y2; S.vy = 0;
+      if (S.buf > 0) {
+        S.buf = 0; S.mark = false; S.vy = 10.6 + max(0, lut * S.vx);
+        c.ljud.hopp(S.vem === 'luna'); c.P.gnistor(S.x, y + .1, 16, '#f0c080', 5);
+      }
+    } else {
+      S.vy -= (S.vy > 0 && !S.hall ? 46 : 25) * d;
+      S.y += S.vy * d;
+      if (S.y <= y2 && S.vy < lut * S.vx + 1) {
+        S.y = y2; S.mark = true; S.vy = 0;
+        const tajmad = S.buf > 0 && !S.spam && S.sedanTryck <= (S.snall ? .26 : SURF.fonster);
+        // Förbruka trycket här: en perfekt landning är ingen oavsiktlig dubbelstuds.
+        S.buf = 0; S.sedanLand = S.sedanStuds = 9;
+        if (tajmad) {
+          S.vx = min(sluttopp, S.vx + SURF.boost);
+          S.h.femmaStuds?.(S);
+          S.perfekt('chokladsurf', 20);
+          S.sikte = null;
+          c.P.ring(S.x, y2 + .08, '#ffe4a8', .5, 9);
+        } else if (S.kedja > 0) S.inkassera();
+        S.h.femmaLand?.(S, null);
+        c.P.gnistor(S.x, y2 + .1, 22, '#f0c080', 6); c.P.gnistor(S.x, y2 + .1, 12, '#8a4a22', 5); c.ljud.plask();
+      }
+    }
+    Object.assign(S, { dir: 1, p: null, glid: false, hoppat: false, sikte: null, voltT: 0, kant: 0, rutsch: false, kryp: false, trygg: S.x, kastad: false, skate: { roll: S.mark ? Math.atan(lut) : clamp(S.vy * .03, -.35, .35), flip: 0, snurr: 0, luft: !S.mark, rail: false, sparka: 0, lag: S.mark ? (inp < -.1 ? .75 : inp > .1 ? .55 : .35) : .7, v: S.vx } });
+    for (const n of NOT) if (abs(n.x - S.x) < 1.0 && S.y < yta(n.x) + 1.05) c.skada(-1);
+    for (const b2 of BRO) if (abs(b2.x - S.x) < .95 && S.y + 1.55 > b2.y && S.y < b2.y + 1) c.skada(-1);
+    if (S.x > VAG[1] - .4) {
+      S.styr = S.skate = null; surf = 0;
+      Object.assign(S, { mark: false, vy: 6.5, fartT: 1.2 });
+      c.ljud.hopp(true); c.P.gnistor(S.x, .4, 40, '#f0c080', 8);
+    }
+    return true;
+  };
   return Object.assign(U, { rytm: true, hogt: true, fron: false, golvF: '#c88a52', studsvag, band: BAND, ladfri: [VAG], minK: 3.5, maxK: SLUT - 4, slut: 404, maxX: SLUT, lugn: () => false, oro: () => 0, sjunger() {}, inne: () => true,
     ljus: x => { const u = ss(HX - 3, HX + 5, x ?? 0) * (1 - ss(HY - 4, HY + 5, x ?? 0)); return { sol: 3.05, fyll: .72, env: .64, solF: S1, fyllF: FF.copy(F1).lerp(F2, u), dimma: DM.copy(D1).lerp(D2, u) }; },
     vy: x => { const u = ss(HX, HX + 8, x) * (1 - ss(180, 188, x)), k = ss(184, 190, x) * (1 - ss(222, 230, x)), f = ss(VAG[0], VAG[0] + 6, x) * (1 - ss(VAG[1] - 10, VAG[1], x)); return { d: .1 + 1.5 * u + 1.2 * k + 1.5 * f, upp: .4 + .5 * u - .5 * f }; },
@@ -159,7 +203,7 @@ export function chokladfabriken(scen) {
       for (const s of SPRUT) { if (s.dv > 3) { s.dv = 0; if (s === SPRUT[2] && P.x > 205) { /* missar man de sista strålarna skjuter karet upp dem i tornet ändå */ P.x = min(P.x, 211); Object.assign(P, { vy: 23.5, vx: (217 - P.x) / 1.3, las: 1.3, dir: 1, mark: false, p: null, sikte: null, hoppat: false }); q.ljud.pang(); q.skak(.3); } q.P.gnistor(P.x, -.6, 30, '#8a4418', 8); q.P.gnistor(P.x, -.6, 12, '#ffd2a0', 6); q.ljud.plask(); } s.dip = 0; }
       for (const s of STRAL) { const w = sin(t * 1.45 + s.f), y = mix(s.y0, s.y1, .5 + .5 * w); s.p.vy = max(0, y - s.p.cy); s.p.cy = y; if (abs(s.x - q.kx) > 30) continue; s.g.position.y = y; s.g.rotation.z = .03 * sin(t * 3 + s.x); s.s.scale.y = y + 1.2; s.s.position.y = (y - .3 - 1) / 2 - .1; if (Math.random() < dt * 9) q.P.ny({ x: s.x - 1 + Math.random() * 2, y: y - .4, z: 1, vx: (Math.random() - .5) * 1.5, vy: .6, g: 9, dr: .4, s: .14, a: 1, T: .9, f: Math.random() < .5 ? '#f0c080' : '#8a4a22' }); }
       if (!sam && q.spelar && P.mark && P.x > TORN[0] + 1.5 && P.y > 7) { sam = 1; q.skak(.6); q.ljud.aska(.5); } if (sam && P.x > TORN[0] && P.x < VAG[0] + 4 && Math.random() < dt * 26) q.P.ny({ x: P.x - 6 + Math.random() * 12, y: 13, z: -2 + Math.random() * 2, vx: 0, vy: -3, g: 12, dr: .3, s: .26, a: 1, T: 1, f: Math.random() < .5 ? '#f0c080' : '#6a3414' });
-      if (q.spelar && !P.styr && P.dod <= 0 && P.x > VAG[0] + .5 && P.x < VAG[1] - 1.5) { surf = 1; sT = 0; P.styr = d => surfa(P, d); P.mark = P.y < yta(P.x) + .3; q.ljud.virvel?.(); q.skak(.4); } else if (P.skate && (P.x < VAG[0] || P.x > VAG[1])) { surf = 0; P.styr = P.skate = null; } stallFordon(RAN, q, P, true); { const f = q.FL[P.vem === 'alma' ? 'luna' : 'alma'].pos, vis = P.x > VAG[0] + 1 && P.x < VAG[1] + 6; KAM.visible = vis; if (vis) { const X = min(P.x, abs(f.x - P.x) < 4 ? f.x : P.x) - 3.0, k = ss(0, 1.2, sT) * (1 - ss(VAG[1] - 14, VAG[1] - 1, P.x)); KAM.position.set(X, yta(X) - .1, 0); KAM.scale.set(1, max(.02, k * (1 + .05 * sin(t * 5))), 1); KAM.rotation.z = Math.atan((yta(X + 1) - yta(X - 1)) / 2) * .8; KAM.userData.skum.forEach((o, i) => o.scale.setScalar(o.userData.r * (1 + .3 * sin(t * 7 + i * 1.9)))); } if (surf && P.mark) for (const F of [P, f]) if (Math.random() < dt * 34) q.P.ny({ x: F.x - .5, y: F.y + .1, z: .3, vx: -2.5 - Math.random() * 2, vy: 2 + Math.random() * 2, g: 9, dr: .6, s: .15, a: 1, T: .6, f: Math.random() < .6 ? '#e8b878' : '#9c5a30' }); }
+      if (q.spelar && !P.styr && P.dod <= 0 && P.x > VAG[0] + .5 && P.x < VAG[1] - 1.5) { surf = 1; sT = 0; P.styr = (d, inp) => surfa(P, d, inp); if (P.x < VAG[0] + 10) q.saga?.('Bromsa åt vänster. Tryck hopp igen precis när du landar!', 4, 'luna'); P.mark = P.y < yta(P.x) + .3; q.ljud.virvel?.(); q.skak(.4); } else if (P.skate && (P.x < VAG[0] || P.x > VAG[1])) { surf = 0; P.styr = P.skate = null; } stallFordon(RAN, q, P, true); { const f = q.FL[P.vem === 'alma' ? 'luna' : 'alma'].pos, vis = P.x > VAG[0] + 1 && P.x < VAG[1] + 6; KAM.visible = vis; if (vis) { const X = min(P.x, abs(f.x - P.x) < 4 ? f.x : P.x) - 3.0, k = ss(0, 1.2, sT) * (1 - ss(VAG[1] - 14, VAG[1] - 1, P.x)); KAM.position.set(X, yta(X) - .1, 0); KAM.scale.set(1, max(.02, k * (1 + .05 * sin(t * 5))), 1); KAM.rotation.z = Math.atan((yta(X + 1) - yta(X - 1)) / 2) * .8; KAM.userData.skum.forEach((o, i) => o.scale.setScalar(o.userData.r * (1 + .3 * sin(t * 7 + i * 1.9)))); } if (surf && P.mark) for (const F of [P, f]) if (Math.random() < dt * 34) q.P.ny({ x: F.x - .5, y: F.y + .1, z: .3, vx: -2.5 - Math.random() * 2, vy: 2 + Math.random() * 2, g: 9, dr: .6, s: .15, a: 1, T: .6, f: Math.random() < .6 ? '#e8b878' : '#9c5a30' }); }
       for (const n of NOT) if (abs(n.x - q.kx) < 28) { n.g.position.y = yta(n.x) - .12 + .10 * sin(t * 2.6 + n.i); n.g.rotation.z = .16 * sin(t * 1.9 + n.i * 2); }
       for (const B of BAND) { if (q.kx < B.x0 - 26 || q.kx > B.x1 + 26) continue; for (const g of B.RU) g.rotation.z = -t * B.f / .33; if (q.spelar && P.mark && P.p?.band === B.f) P.x += B.f * dt;
         for (const o of B.VAROR) { const d = ((abs(B.f) * t + o.k * B.steg) % (B.VAROR.length * B.steg)), x = B.f > 0 ? B.x0 + d : B.x1 - d, inne = d < B.L; o.g.visible = d < B.L + 1.2; o.g.position.set(x, B.y - (inne ? 0 : (d - B.L) ** 2 * 3), -.80); o.g.scale.setScalar(ss(0, .8, d) * .88 || .001); const n = B.STAMP.filter(s => d > s.d - .02).length; o.lag.forEach((g, i) => { g.visible = i === min(2, n); }); }
