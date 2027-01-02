@@ -5,7 +5,7 @@
 import { passager } from './djup.js'; import { himmel, kuliss, kontakt, lampsken, FORM, GODISFARG, HIMMEL, FYLL, BLABAR, LROD, lin, hart } from './godismaterial.js';
 import { NY_YTA } from "./miljostil.js";
 import * as T from 'three'; import { Bygg, laga, slump, tid, GLSL } from './bygge.js'; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { bana as flykt } from './studsvag.js'; import { stallFordon } from './skatepark.js';
-import { byggGlasskula, glasskulaMaterial, SMAKER } from './glasskula.js';
+import { byggGlasskula, glasskulaMaterial, glassSmalt, SMAKER } from './glasskula.js';
 const { sin, cos, PI, abs, min, max, floor, exp, round } = Math, mjuk = (a, b, k, dt) => a + (b - a) * (1 - exp(-k * dt)), clamp = (v, a = 0, b = 1) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const ISDJUP = typeof location === 'undefined' || new URLSearchParams(location.search).get('ice') !== 'previous';
 // Glassbergets egen åkstil: blankis bär fart, snö ger grepp för att bromsa och ducka.
@@ -121,11 +121,13 @@ export function glassberget(scen) {
       for(let j=0;j<9;j++){const q=j*2.4,e=Math.acos(1-2*(j+.5)/9);C.klot(.13,CH,0,laga(sin(e)*cos(q)*R*.96,cos(e)*R*.96,sin(e)*sin(q)*R*.96),1);}
       nat(C.geo(),GLASS,o);OGA(F,.05,R*.98,1.2);nat(F.geo(),sm,o,false);}
     o.position.set(x,R,0);scen.add(o);
-    return {x,y:R,r:R,a,b:c,vx,o,z:0,bitar:SKOPAD?SMAKER[smak].slice(0,3):[f,f,CH],ljus:'#fff6e8',R0:R,u:.3,smak};
+    const melt=glassSmalt(scen,o,smak,v.mark);
+    const h={x,y:R,r:R,a,b:c,vx,o,z:0,R0:R,u:.3,smak,melt};
+    h.smalt=()=>melt.start(h.x,h.z,h.r,h.r/h.R0);
+    return h;
   });
   const vaxKula=(h,dt,q)=>{const u=h.vx>0?(h.x-h.a)/(h.b-h.a):(h.b-h.x)/(h.b-h.a);
-    if(u<h.u-.4){q.ljud.vid(h.x).krossa?.();q.P.gnistor(h.x,h.r*1.6,16,h.bitar[0],5);}
-    h.u=u;h.r=.46+.66*u;h.o.scale.setScalar(h.r/h.R0);
+    h.u=u;h.r=mjuk(h.r,.46+.66*u,7,dt);h.o.scale.setScalar(h.r/h.R0);
   };
   v.rad(72,2.9,96,2.9,9);v.bokstav('U',88,3.5);
 
@@ -174,14 +176,15 @@ export function glassberget(scen) {
     const o=new T.Group();
     if(SKOPAD)o.add(byggGlasskula(R,smak,x0,false,scoopMat,true));
     else{const C=new Bygg(450+i);kula(C,0,0,0,R,SMAKER[smak][0]);nat(C.geo(),GLASS,o);}
-    o.position.set(x0,berg(x0)+R,-4.0);scen.add(o);return {x0,x:x0,smak,R,vx,pa:0,t:0,z:-4,o};
+    o.position.set(x0,berg(x0)+R,-4.0);scen.add(o);return {x0,x:x0,smak,R,vx,pa:0,t:0,z:-4,o,melt:glassSmalt(scen,o,smak,berg)};
   }):[];
-  const nollaRas=()=>{for(const h of RAS){h.x=h.x0;h.pa=h.t=0;h.z=-4;h.o.visible=true;h.o.scale.setScalar(1);h.o.rotation.z=0;h.o.position.set(h.x,berg(h.x)+h.R,h.z);}};
+  const nollaRas=()=>{for(const h of RAS){h.melt.reset();h.x=h.x0;h.pa=h.t=0;h.z=-4;h.o.visible=true;h.o.scale.setScalar(1);h.o.rotation.z=0;h.o.position.set(h.x,berg(h.x)+h.R,h.z);}};
   const rasSteg=(dt,P,q)=>{for(const h of RAS){
     if(!h.pa&&q.spelar&&P.styr&&P.x>h.x0-15&&P.x<h.x0+2){h.pa=1;h.t=0;q.ljud.vid(h.x).klockton(8,.50);}
     if(h.pa===1){h.t+=dt;h.x+=h.vx*dt;h.z=mix(-4,0,ss(0,.82,h.t));h.o.rotation.z-=h.vx*dt/h.R;
       if(P.x>h.x+8||h.x>h.x0+15){h.pa=2;h.t=0;}}
-    else if(h.pa===2){h.t+=dt;h.x+=h.vx*dt;h.z=mix(0,-4,ss(0,.65,h.t));h.o.rotation.z-=h.vx*dt/h.R;h.o.scale.setScalar(max(.01,1-ss(.15,.80,h.t)));if(h.t>.82){h.pa=3;h.o.visible=false;}}
+    else if(h.pa===2){if(!h.melt.active)h.melt.start(h.x,h.z,h.R);h.t+=dt;h.melt.step(dt);if(h.t>.82)h.pa=3;continue;}
+    else if(h.pa===3){h.melt.step(dt);continue;}
     h.o.position.set(h.x,berg(h.x)+h.R,h.z);
   }};
   // jättestruten som väntar på kulan
@@ -197,16 +200,16 @@ export function glassberget(scen) {
   let c = null, hej = 0, aker = 0, lv = 0, isV = 0, langst = 0; const D1 = new T.Color(ISDJUP?'#6ca8d9':'#8fdcff'), D2 = new T.Color(ISDJUP?'#153b79':'#1a5ab8'), DM = new T.Color(), S1 = new T.Color('#ffffff'), S2 = new T.Color('#a8e0ff'), SF = new T.Color(), F1 = new T.Color(FYLL), inne2 = x => ss(G0 - 3, G0 + 6, x) * (1 - ss(G1 - 6, G1 + 3, x));
   // backen: höger gasar, vänster bromsar, och far marken undan snabbare än de faller så flyger de
   const ak = (S, d, inp) => { const foreY=S.y, lut = (berg(min(S.x + .25, KANTER.find(q => q >= S.x) ?? 1e4)) - berg(S.x - .25)) / .5; if (S.mark) { const g=ISGREPP?grepp(S.x):0, kraft=ISGREPP?(inp>.1?mix(5.8,8.3,g):inp<-.1?mix(-10,-19,g):mix(-.15,-2.2,g)):(inp > 0 ? 7 : inp < 0 ? -15 : -.6); S.vx += (-lut * 16 + kraft) * d; } else S.vx += inp * 3 * d; S.vx = clamp(S.vx, 4.6, 13.2); S.x += S.vx * d; const y = berg(S.x);
-    if (S.mark) { const vy = (y - S.y) / d; if (S.buf > 0) { S.buf = 0; S.mark = false; S.vy = 9.8 + max(0, lv) * .9; lv = 0; c.ljud.hopp(S.vem === 'luna'); } else if (vy < lv - 1.6 - 30 * d && lv > -2) { S.mark = false; S.vy = lv * 1.45 + 1.5; if (lv > 1.5) { c.poang(100); c.P.gnistor(S.x, S.y, 20, '#ffffff', 6); c.ljud.virvel?.(); } lv = 0; } else { S.y = y; S.vy = 0; lv = clamp(vy, -6, 6); } }
+    if (S.mark) { const vy = (y - S.y) / d; if (S.buf > 0 || S.sedanTryck < .18 && S.buf > -.07) { S.buf = 0; S.sedanTryck = 9; S.mark = false; S.vy = 11.2 + max(0, lv) * .9; lv = 0; c.ljud.hopp(S.vem === 'luna'); } else if (vy < lv - 1.6 - 30 * d && lv > -2) { S.mark = false; S.vy = lv * 1.45 + 1.5; if (lv > 1.5) { c.poang(100); c.P.gnistor(S.x, S.y, 20, '#ffffff', 6); c.ljud.virvel?.(); } lv = 0; } else { S.y = y; S.vy = 0; lv = clamp(vy, -6, 6); } }
     if (!S.mark) { S.vy -= (S.vy > 0 && !S.hall ? 34 : 22) * d; S.y += S.vy * d; if (S.y <= y) { const v0 = -S.vy; S.y = y; S.mark = true; S.vy = 0; lv = lut * S.vx; c.P.gnistor(S.x, y + .1, 14 + v0 * 2, '#ffffff', 5); if (v0 > 7) { c.skak(.18); c.ljud.land(1, false); } } }
     for(const h of RAS) {
       if(h.pa!==1 || abs(h.z)>.65 || abs(h.x-S.x)>h.R+.34)continue;
       const botten=berg(h.x), topp=botten+2*h.R;
       if(!S.mark&&S.vy<0&&foreY>=topp-.15&&S.y<=topp+.05){
         S.y=topp+.04;S.vy=10.4;h.pa=2;h.t=0;c.poang?.(100);c.ljud.studs?.(.75);
-        c.P.gnistor(h.x,topp,8,SMAKER[h.smak][0],5);
+        c.ljud.vid(h.x).plask();
       }else if(S.y<topp-.12&&S.y+1.50>botten+.2){
-        S.vx=min(S.vx,7.2);h.pa=2;h.t=0;c.ljud.vid(h.x).krossa?.();c.skak(.13);
+        S.vx=min(S.vx,7.2);h.pa=2;h.t=0;c.ljud.vid(h.x).plask();c.skak(.13);
       }
     }
     const duck=ISGREPP && S.mark ? mjuk(S.skate?.iceDuck||0,inp<-.1?1:0,inp<-.1?15:19,d):0;
@@ -229,14 +232,18 @@ export function glassberget(scen) {
   return Object.assign(U, { jatte: JATTE, flottar:FLOTTAR, ras:RAS, isportar:ISPORTAR, isgrepp:x=>ISGREPP?grepp(x):0, rytm: true, hogt: true, fron: false, golvF: '#a8d8ff', studsvag, vax: VAX, hind: HIND, ladfri: [BACKE], minK: 3.5, maxK: SLUT - 4, slut: 378, maxX: SLUT, lugn: () => false, jagare: (P, J) => { if (!(JATTE.pa === 1 && P.x - JATTE.x < 9)) return false; J.x = JATTE.x; J.y = P.y + 1.5; return true; }, oro: S => JATTE.pa === 1 && S.x - JATTE.x < 7 ? .7 : 0, sjunger() {}, inne: () => true,
     ljus: x => { const u = inne2(x ?? 0); return { sol: mix(ISDJUP?2.65:3.0, ISDJUP?1.50:1.7, u), fyll: mix(.55, ISDJUP ? .83:1.2, u), env: mix(.55, ISDJUP ? .68:.80, u), solF: SF.copy(S1).lerp(S2, u), fyllF: F1, dimma: DM.copy(D1).lerp(D2, u) }; },
     vy: x => { const k = ss(100, 106, x) * (1 - ss(130, 138, x)), f = ss(BACKE[0], BACKE[0] + 8, x) * (1 - ss(BACKE[1] - 10, BACKE[1], x)); const g = ss(322, 330, x) * (1 - ss(366, 374, x)); return { d: .1 + 1.3 * k + 1.9 * f + 3.2 * g, upp: .4 - .6 * f + 2.1 * g }; },
-    ater() { BORTA.nolla(); hej = aker = isV = langst = 0; nollaTapp(); nollaPortar(); nollaRas(); flottSteg(0,true); JATTE.pa = 0; KRON.visible = JATTE.o.visible = FORD.alma.visible = FORD.luna.visible = false; for (const s of VAX) s.p.cy = s.y0; },
+    ater() { BORTA.nolla(); hej = aker = isV = langst = 0; nollaTapp(); nollaPortar(); nollaRas(); for(const h of RULL){h.melt.reset();h.borta=0;h.ater=0;h.o.visible=true;} flottSteg(0,true); JATTE.pa = 0; KRON.visible = JATTE.o.visible = FORD.alma.visible = FORD.luna.visible = false; for (const s of VAX) s.p.cy = s.y0; },
     halt: (x, p) => !p && x > IS[0] && x < IS[1],
-    fortsatt(P) { if (langst < 126) return false; const X = langst > G0 + 2 ? G0 - 3 : 127; nollaTapp(); nollaPortar(); nollaRas(); flottSteg(0,true); JATTE.pa = 0; KRON.visible = JATTE.o.visible = false; Object.assign(P, { x: X, y: berg(X), vx: 0, vy: 0, mark: true, dod: 0, p: null, kedja: 0, topp: 0, trygg: X, sikte: null, styr: null, skate: null }); return true; },
+    fortsatt(P) { if (langst < 126) return false; const X = langst > G0 + 2 ? G0 - 3 : 127; nollaTapp(); nollaPortar(); nollaRas(); for(const h of RULL){h.melt.reset();h.borta=0;h.ater=0;h.o.visible=true;} flottSteg(0,true); JATTE.pa = 0; KRON.visible = JATTE.o.visible = false; Object.assign(P, { x: X, y: berg(X), vx: 0, vy: 0, mark: true, dod: 0, p: null, kedja: 0, topp: 0, trygg: X, sikte: null, styr: null, skate: null }); return true; },
     tillbaka(P) { const X = clamp(P.trygg, 1, SLUT - 6); P.styr = P.skate = null; Object.assign(P, { x: X, y: max(0, v.mark(X)), vx: 0, vy: 0, p: null, mark: true, dod: 0, kedja: 0, topp: 0, sikte: null, sistNod: null }); },
     steg(dt, t, P, q) { c = q; flottSteg(t); rasSteg(dt,P,q); for(const g of ISPORTAR){g.open=mjuk(g.open,g.pass===2?1:0,8,dt);g.g.position.y=g.y+ISPORT.fri+g.open*.85;g.g.rotation.z=.38*g.open;} if (q.spelar) langst = max(langst, P.x); for (const o of FOLJ) o.position.x = q.kx;
       for (const n of NOD) { if (abs(n.x - q.kx) > 26) { n.vaxt = n.a = 0; continue; } const p = n.p; /* idén: glassen växer för varje studs, och sjunker ihop igen när man gått vidare */ { n.vT -= dt; if (n.vT <= 0 && n.vaxt) { n.vaxt--; n.vT = 1.2; } const a = n.a; n.a = mjuk(n.a, n.vaxt * .55, 7, dt); p.vy = max(0, n.a - a); p.y0 = n.y = n.sv.y = n.y0 + n.a; } if (p.dv > 5.5 && !n.tr) { n.tr = 1; n.bl = 1; if (n.vaxt < 3) n.vaxt++; n.vT = 3.2; q.ljud.vid(n.x).klockton(n.not, .6); q.P.ring(n.x, n.y + .1, n.f, .4, 9); q.P.gnistor(n.x, n.y + .2, 10, n.f, 4); } if (p.dv < 1) n.tr = 0; p.dv += (-p.dip * 230 - p.dv * 5.5) * dt; p.dip = clamp(p.dip + p.dv * dt, -.28, .34); n.bl = max(0, n.bl - dt * 2); const s = p.dip / max(1, n.h), vx = 1 + n.a * .16; n.g.scale.set((1 + s * .7) * vx, (1 - s) * (n.h + n.a) / n.h, (1 + s * .7) * vx); n.g.rotation.z = (n.fl ? .05 : .012) * sin(t * 1.5 + n.x); }
       for (const s of SPRUT) { if (s.dv > 3) { s.dv = 0; if (s === SPRUT[1] && P.x > 114.5) { /* missar man mjukglassen skjuter slushen upp dem ändå */ P.x = min(P.x, 119.5); Object.assign(P, { vy: 26.5, vx: (127 - P.x) / 1.5, las: 1.5, dir: 1, mark: false, p: null, sikte: null, hoppat: false }); q.ljud.pang(); q.skak(.3); } q.P.gnistor(P.x, -.6, 30, P.x > 90 ? '#ff6a9a' : '#5ac8ff', 8); q.P.gnistor(P.x, -.6, 12, '#ffffff', 6); q.ljud.plask(); } s.dip = 0; }
-      for (const h of RULL) if (!h.borta && abs(h.x - q.kx) < 32) vaxKula(h, dt, q);
+      for (const h of RULL) {
+        if(h.borta){if(h.melt.active)h.melt.step(dt);continue;}
+        if(h.melt.active)h.melt.reset();
+        if(abs(h.x-q.kx)<32)vaxKula(h,dt,q);
+      }
       // isen är hal: farten ändras långsamt
       if (P.mark && !P.p && !P.styr && P.x > IS[0] && P.x < IS[1]) { P.vx = mix(isV, P.vx, .16); if (abs(P.vx) > 4 && Math.random() < dt * 22) q.P.ny({ x: P.x - .2, y: P.y + .06, z: .3, vx: -P.vx * .2, vy: 1.2, g: 6, dr: .5, s: .09, a: 1, T: .4, f: '#e8fbff' }); } isV = P.vx;
       for (const s of VAX) { const pa = q.spelar && P.mark && P.p === s.p, y = pa ? min(s.y1, s.p.cy + 3.3 * dt) : max(s.y0, s.p.cy - (abs(P.x - s.x) < 9 ? .5 : 2) * dt); s.p.vy = max(0, y - s.p.cy); if (y > s.p.cy) { s.snurr += dt * 3; if (Math.random() < dt * 16) q.P.ny({ x: s.x - 1 + Math.random() * 2, y: y - .5, z: 1, vx: (Math.random() - .5) * 2, vy: .8, g: 9, dr: .4, s: .14, a: 1, T: .7, f: s.f }); } s.p.cy = y; s.g.position.y = y; s.g.rotation.y = .22 * sin(s.snurr); }

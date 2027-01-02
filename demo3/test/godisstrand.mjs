@@ -43,14 +43,14 @@ if(!previous){
     o.material.onBeforeCompile(s);
     assert.match(s.fragmentShader,/vStrand/);assert.match(s.fragmentShader,/dFdx\(q\)/);
   }
-  assert.equal(HIMMEL.godis.topp,oldColor?'#233d9e':GODIS_MAX?'#a02ce8':GODIS_POP_DJUP?'#a34af0':GODIS_POP?'#bb73ff':GODIS_TROLL?'#2448c9':'#3454b8');
+  assert.equal(HIMMEL.godis.topp,oldColor?'#233d9e':GODIS_MAX?'#ffe1ef':GODIS_POP_DJUP?'#a34af0':GODIS_POP?'#bb73ff':GODIS_TROLL?'#2448c9':'#3454b8');
   const {TEMAN}=await import('../src/teman.js');
   assert.equal(TEMAN.godis.film.natt,oldColor?.39:GODIS_POP?0:GODIS_TROLL?.045:.17);
   if(GODIS_POP){
     assert.equal(TEMAN.godis.film.luft.styrka,0);
     assert.equal(TEMAN.godis.film.bak.styrka,0);
     if(GODIS_POP_DJUP){assert.equal(TEMAN.godis.film.grade.kurva,GODIS_MAX?.58:.54);assert.equal(TEMAN.godis.film.regi.styrka,GODIS_MAX?.30:.32);}
-    assert.equal(HIMMEL.godis.hor,GODIS_MAX?'#ff8bcb':'#ffb3c9');
+    assert.equal(HIMMEL.godis.hor,GODIS_MAX?'#fff1f6':'#ffb3c9');
     assert.equal(godisPastell('#567bc2','#c3a9de'),GODIS_MAX?'#cf43f3':GODIS_POP_DJUP?'#c27aee':'#cf86f5');
     assert.equal(godisPastell('#29d3bb','#a3ded0'),GODIS_MAX?'#00e4bd':'#34ebd4');
     assert.match(water[0].material.fragmentShader,/smoothstep\(39\.,92\.,d\)\*\.35/);

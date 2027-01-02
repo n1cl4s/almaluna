@@ -36,6 +36,15 @@ if(!previous){
     o.material.onBeforeCompile(s);
     assert.match(s.fragmentShader,/float pores=/);assert.match(s.fragmentShader,/float dhx=dFdx/);
   }
+  // Generic collision uses the level-specific melt hook instead of enemy debris.
+  const roll=B.hot[0];assert.equal(typeof roll.smalt,'function');assert.equal(roll.bitar,undefined);
+  roll.borta=1;roll.smalt(roll.y);const p=new Spelare(B,hook);p.x=roll.x;context.kx=p.x;
+  for(let i=0;i<60;i++)B.steg(dt,i*dt,p,context);
+  assert.ok(roll.melt.pool.visible && roll.o.scale.y<roll.o.scale.x*.6);
+  assert.ok(Math.abs(roll.melt.pool.position.y-B.mark(roll.x))<.08);
+  for(let i=0;i<300;i++)B.steg(dt,(i+60)*dt,p,context);
+  assert.equal(roll.o.visible,false);assert.equal(roll.melt.pool.visible,false);
+  B.ater();assert.equal(roll.o.visible,true);assert.equal(roll.melt.active,false);
   for(const f of B.flottar){assert.ok(B.plattor.includes(f.p));assert.ok(f.p.yAt(f.p.cx)===f.g.position.y);}
   // Ride each moving wafer with the normal player's platform follow logic.
   for(const vem of ['alma','luna']){
@@ -53,7 +62,7 @@ if(!previous){
     assert.equal(h.pa,1);assert.ok(h.x>h.x0&&Math.abs(h.z)<=.65);
     s.x=h.x-.05;s.y=B.mark(s.x);s.mark=true;s.vx=10;s.vy=0;damage=0;step(s,1);
     assert.equal(h.pa,2);assert.ok(s.vx<=7.2);assert.equal(damage,0);
-    for(let j=0;j<120;j++)step(s,1);assert.equal(h.pa,3);assert.equal(h.o.visible,false);
+    for(let j=0;j<120;j++)step(s,1);assert.equal(h.pa,3);assert.equal(h.o.visible,false);assert.ok(h.melt.pool.visible);assert.ok(Math.abs(h.melt.pool.position.y-B.mark(h.x))<.08);
     // Stomp the same sculpted scoop and check the bounce is a real takeoff.
     s=reset(144,vem,8);const k=B.ras[0];for(let j=0;j<120&&Math.abs(k.z)>.65;j++)step(s,-1);
     const top=B.mark(k.x)+2*k.R;Object.assign(s,{x:k.x-.04,y:top+.065,mark:false,vy:-9,vx:8});points=damage=0;

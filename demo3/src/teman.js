@@ -378,9 +378,9 @@ if (GODIS_POP_DJUP) {
 }
 if (GODIS_MAX) {
   const t=TEMAN.godis, f=t.film;
-  t.fog='#ed73d8';
+  t.fog='#ffdbea';
   f.grade={...f.grade,matning:1.50,kurva:.58,exp:f.grade.exp*1.04};
-  f.regi={...f.regi,djup:[.43,.10,.39],skugga:[.86,.60,.83],styrka:.30};
+  f.regi={...f.regi,djup:[.40,.23,.33],skugga:[.90,.79,.87],styrka:.30};
 }
 // Sockervadd: mörkare färgdjup i rummet, inte en ökad glöd på figurerna.
 if (VADDKV) {

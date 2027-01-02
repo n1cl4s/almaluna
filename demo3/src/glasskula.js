@@ -72,3 +72,26 @@ export function byggGlasskula(radius,smak,seed=1,large=false,material=null,round
   const o=new T.Mesh(glasskulaGeo(smak,seed,large,roundad),material||glasskulaMaterial());
   o.scale.setScalar(radius);o.castShadow=true;o.receiveShadow=true;o.name='glasskula-'+smak;return o;
 }
+
+// A soft scoop collapses and spreads into a glossy, irregular puddle on the
+// actual ground. The pool is visual only, and the original scoop can respawn.
+export function glassSmalt(scen,o,smak,mark){
+  const g=new T.SphereGeometry(1,36,14), P=g.attributes.position;
+  for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i),a=atan2(z,x),r=1+.09*sin(a*5)+.055*cos(a*9+1);P.setXYZ(i,x*r,P.getY(i),z*r);}
+  g.computeVertexNormals();
+  const mat=new T.MeshStandardMaterial({color:smak==='vanilj'?'#f6dfaa':SMAKER[smak][0],roughness:.27,transparent:true,opacity:1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
+  const pool=new T.Mesh(g,mat);pool.name='smalt-glass-'+smak;pool.visible=false;scen.add(pool);
+  let t=-1,x=0,z=0,R=1,k=1,startY=0,rot=0;
+  const reset=()=>{t=-1;pool.visible=false;mat.opacity=1;o.scale.setScalar(1);o.rotation.z=0;};
+  return {pool, get active(){return t>=0;},reset,
+    start(xx,zz,rr,scale=1){if(t>=0)return;x=xx;z=zz;R=rr;k=scale;startY=o.position.y;rot=o.rotation.z;t=0;pool.visible=true;pool.scale.set(.01,.01,.01);},
+    step(dt){if(t<0)return;t+=dt;const m=ss(0,.68,t),ground=mark(x),slope=Math.atan2(mark(x+.2)-mark(x-.2),.4);
+      const h=1-.94*m,wide=1+.42*m;
+      o.rotation.z=rot*(1-m);o.scale.set(k*wide,k*h,k*wide);
+      o.position.set(x,startY*(1-m)+(ground+R*h)*m,z);
+      o.visible=t<.72;
+      pool.position.set(x,ground+.036,z);pool.rotation.z=slope;
+      pool.scale.set(R*1.52*max(.01,m),.045+.025*m,R*1.28*max(.01,m));
+      mat.opacity=1-ss(1.7,2.7,t);pool.visible=t<2.7;
+    }};
+}

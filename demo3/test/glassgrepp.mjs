@@ -34,6 +34,9 @@ for(const vem of ['alma','luna']){
   s=reset(136,vem,11);while(s.x<141)step(s,1);
   if(!previous){assert.equal(B.isportar[0].pass,2);assert.equal(points,0);assert.ok(B.isportar[0].open>0);assert.ok(s.vx<9);}
   assert.equal(damage,0,'clip costs speed, not a heart');
+  // The downhill controller has its own takeoff; check both sisters clear the
+  // ice gate height using an ordinary held jump, without touching global physics.
+  s=reset(152,vem,9);const base=B.mark(s.x);s.tryck();let apex=0;for(let i=0;i<100;i++){step(s,1);apex=Math.max(apex,s.y-B.mark(s.x));}assert.ok(apex>2.6,'more forgiving downhill jump');
   // Full downhill, with a different input for each type of obstacle.
   s=reset(133,vem,8);
   const gates=[140,210.5,239,289], jumps=[183.5,215,246,261,278,297], jumped=new Set();
