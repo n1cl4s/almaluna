@@ -131,6 +131,8 @@ const H = { dt: 1 / 60,
   tryckt(s, p, v) { FL[s.vem].tryckt(v); fallTopp = s.y; kam.dipV -= min(1.5, v * .085); ljud.tryckt(clamp(v / 18, .3, 1)); P.damm(s.x, s.y, 4, .5, '#ffffff'); kann('duns'); },
   // … och skjuts iväg
   studs(s, p, f) { const shown=FB.impact(s,'bounce',lage==='spel',.56); fallTopp = s.y; if (s.g.kontakt) { FL[s.vem].studs(1.55); ljud.spanst(clamp(s.vy / 20, .4, 1.3)); if(!shown) P.ring(s.x, s.y + .1, '#ffffff', .45, 6); for (let i = 0; i < 7; i++) P.ny({ x: s.x + (Math.random() - .5) * .9, y: s.y + Math.random() * .3, z: .3, vx: s.vx * .3 + (Math.random() - .5) * 2, vy: s.vy * (.25 + Math.random() * .3), g: 16, dr: .6, s: .12, a: .9, T: .45, f: '#ffffff' }); kam.dipV += 1.3; return; } FL[s.vem].studs(); if (p.klang) p.klang(s); else ljud.studs(p.studs / 19); P.gnistor(s.x, s.y + .2, 4, '#bfeaff', 3); if(!shown) P.ring(s.x, s.y + .1, '#dff6ff', .35, 3.4); kam.dipV += .4; if (EP) EP.kedja(s.x, s.y); },
+  // Luftlänken är en del av den riktiga poängkedjan, men ingen ny studsmarkör.
+  flodetrick(s, namn, bas) { if (lage !== 'spel' || !s.kedja) return; PO.trick(s.vem + namn, bas); ljud.bra(s.kedja); kann('bra'); },
   broms(s) { ljud.broms(); for (let i = 0; i < 6; i++) P.puff(s.x + sign(s.vx) * .3, s.y, s.vx * .35, dammF(s)); },
   // kroppen och ljudet säger om trycket kom fel, inte text: för tidigt snubblar hon framåt, för sent blir knäna tunga
   // nästan i tid: kombon står kvar. En mjuk ton och en vit ring, mindre än den perfekta
