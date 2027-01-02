@@ -466,7 +466,7 @@ Bana 4 är Sockervaddsmolnen (`src/sockervadd.js`): ett tivoli i molnen, också 
 
 ## Ljud på mobil
 
-Spelets ljud går genom Web Audio, som iPhone tystar när telefonen står på ljudlöst, fast en film ändå hörs. Därför sätts `navigator.audioSession.type = 'playback'` i `ljud.start`. Ljudet väcks vid varje tryck så länge det inte spelar (`vack` i `src/ljud.js`). `intro.mp4` ska ligga runt −21 LUFS, som spelets musik: volymen på en film kan inte ändras från koden på iPhone.
+Spelets ljud går genom Web Audio, som iPhone tystar när telefonen står på ljudlöst, fast en film ändå hörs. Därför sätts `navigator.audioSession.type = 'playback'` i `ljud.start`. Ljudet väcks vid varje tryck så länge det inte spelar (`vack` i `src/ljud.js`). **Ljudvakten** (`spelaUt`): en helt tyst ljudfil spelar hela tiden på iPhone, så att telefonen behandlar spelet som musik och inte tystar det på ljudlöst. Den pausas när man lämnar spelet, pausar eller stänger av ljudet med knappen. Stannar ljudmotorn startas den direkt igen (`vakaOver`). Den gamla ljudmotorn stängs 3 s efter bytet på varje bana. Prov: `node test/kor.mjs ljudvakt skolgard`. `intro.mp4` ska ligga runt −21 LUFS, som spelets musik: volymen på en film kan inte ändras från koden på iPhone.
 
 ## Krav
 
