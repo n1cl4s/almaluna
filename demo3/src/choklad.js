@@ -2,8 +2,11 @@
 // Praliner att studsa på över en flod av smält choklad, rullband och stämplar som slår i takt, en klättring på strålarna i
 // fontänen och till sist en våg av choklad som de surfar på ut ur fabriken.
 import { himmel, kuliss, kontakt, lampsken, FORM, GODISFARG, HIMMEL, FYLL, BLABAR, LROD, lin, hart } from './godismaterial.js';
-import * as T from 'three'; import { Bygg, laga, slump, tid, GLSL } from './bygge.js'; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { bana as flykt } from './studsvag.js'; import { stallFordon } from './skatepark.js';
+import * as T from 'three'; import { Bygg, laga, slump, tid, GLSL } from './bygge.js'; import { TEMAN } from './teman.js'; import { Varld } from './delar.js'; import { KAN } from './spelare.js'; import { bana as flykt } from './studsvag.js'; import { stallFordon } from './skatepark.js';
 const { sin, cos, PI, abs, min, max, floor, exp, round } = Math, mjuk = (a, b, k, dt) => a + (b - a) * (1 - exp(-k * dt)), clamp = (v, a = 0, b = 1) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+// Chokladens rörelse påverkar marken och avstampet bara på den här banan.
+const CHOKLAD_MOMENTUM = typeof location === 'undefined' || new URLSearchParams(location.search).get('chokladflow') !== 'previous';
+const BACK = [26.4,46.4], BACK_FART=1.65, BAND_HOPP={andel:.72,kant:2.6,kantBonus:.55,tak:2.45};
 const FLOD = [51, 94], KAR = [113, 177], KAR2 = [184, 224], HUS = [104, 244], TORN = [214.6, 8.2], VAG = [224, 390], SLUT = 418, TAKT = 2.2;
 // vågens yta: ut ur fabriken, ner för ett brant fall och sedan i mjuka dyningar ner till marken
 const yta = x => { const u = clamp((x - VAG[0]) / (VAG[1] - VAG[0])); return mix(mix(mix(8.1, 7.7, ss(224, 240, x)), 4.5, ss(243, 259, x)), 0, .62 * clamp((x - 258) / 114) + .38 * ss(366, 390, x)) + .62 * sin((x - 259) * .20) * ss(259, 270, x) * (1 - ss(362, 380, x)) * (1 - .35 * u) + .06; };
@@ -85,7 +88,7 @@ export function chokladfabriken(scen) {
   ran(54.4, .9, { bas: -1 }); pralin(61, 1.5, MO, VI, { bas: -1, fl: 1 }); mugg(67.6, 1.7, LJ, { bas: -1, fl: 1 }); ran(74.4, 1.0, { bas: -1 }); hjarta(81, 2.1, MO, { bas: -1 }); kaka(87.7, 1.9, VI, MO, { bas: -1 }); agg(97.2, 1.8, MO, VI);
   // idén: chokladen rinner och allt följer med. De två första står still, sedan glider de på en bäck på marken där inget kan hända. På floden driver alla åt samma håll, och de sista mot varandra
   const DRIV = 1.15; [[2, .6, 0], [3, .6, 0], [4, .6, 0], [5, .85, 0], [6, .85, 0], [7, .85, 0], [8, .85, 0], [9, .8, PI], [10, .8, 0]].forEach(([i, A, fas]) => { const n = NOD[i]; n.A = A; n.fas = fas; n.sv.sikt = T => [n.x0 + A * sin((tid.uT.value + T) * DRIV + fas), n.y]; });
-  { const o = nat(new T.PlaneGeometry(20, 2.5).rotateX(-PI / 2), flodT, scen, false); o.position.set(36.4, .035, -.1); for (let i = 0; i < 22; i++) { const x = 26.6 + i * .93; for (const z of [1.25, -1.45]) b(x).klot(.17 + .05 * sin(i * 2.3), i % 3 ? MO : LJ, 0, laga(x, .03, z, 0, 0, 0, [1.4, .5, 1]), 2); } }
+  { const o = nat(new T.PlaneGeometry(BACK[1]-BACK[0], 2.5).rotateX(-PI / 2), flodT, scen, false); o.position.set((BACK[0]+BACK[1])/2, .035, -.1); for (let i = 0; i < 22; i++) { const x = 26.6 + i * .93; for (const z of [1.25, -1.45]) b(x).klot(.17 + .05 * sin(i * 2.3), i % 3 ? MO : LJ, 0, laga(x, .03, z, 0, 0, 0, [1.4, .5, 1]), 2); } }
   studsvag.sort((a, c) => a.x - c.x); studsvag.forEach((n, i) => { const m = studsvag[i + 1]; if (!m) return; const F = flykt(n.x, n.y, { x: m.x, y: m.y, typ: 'studs' }, [.3, .5, .7]), k = [2, 8].indexOf(i); if (k >= 0) { v.bokstav('AL'[k], F[1][0], F[1][1] + .9); F.splice(1, 1); } for (const [a, c] of F) v.stjarnor.push([a, c + .85]); }); v.ord = 'ALMA'; v.rad(5, 1.1, 12, 1.1, 5); v.äpple(70.9, 5.0);
   const SPRUT = HAL.map(([a, c]) => v.platta({ x0: a - .1, x1: c + .1, y: -.9, typ: 'studs', studs: 13.8 }));
 
@@ -109,7 +112,7 @@ export function chokladfabriken(scen) {
     [[111, .34, 0], [117.2, .24, 1], [123.4, .42, 0], [129.4, .24, 0], [133.2, .46, 1], [137.4, .26, 0], [143.2, .40, 0], [148.6, .24, 1], [153.7, .50, 0], [158.6, .26, 1], [164, .38, 0], [170, .26, 1], [175.6, .44, 0]].filter((_, i) => i % 3 === 0).forEach(([x, R, k], i) => strale(x, -5.2 - (i % 2) * .8, 10.4, -1, R, k)); }
   // rullbanden: [från, till, höjd, fart, stämplar]
   const BAND = [[113.2, 131, 1.0, 2.0, [119.4, 125.6]], [134.4, 152, 1.7, -1.5, [139.6, 146.2]], [155.4, 176.8, 1.1, 2.8, [161, 166.6, 172.2]]].map(([x0, x1, y, f, st], i) => {
-    const L = x1 - x0, steg = abs(f) * TAKT, m = shader(`void main(){ float s = fract((w.x - uT * ${f.toFixed(2)}) / 1.1), kant = smoothstep(.86, .90, abs(w.z + .1)); vec3 c = mix(MO * 1.3, HA * 1.5, smoothstep(.08, .14, s) * smoothstep(.98, .92, s)); float pil = abs(w.z + .1) * .55 * ${f > 0 ? '1.' : '-1.'} + (w.x - uT * ${f.toFixed(2)}) / 2.2; c = mix(c, VI, smoothstep(.10, .07, abs(fract(pil) - .5)) * step(abs(w.z + .1), .55) * .8); c = mix(c, GU, kant); gl_FragColor = vec4(c * .85, 1.);${UT}}`);
+    const L = x1 - x0, steg = abs(f) * TAKT, m = shader(`void main(){ float s = fract((w.x - uT * ${f.toFixed(2)}) / 1.1), kant = smoothstep(.86, .90, abs(w.z + .1)); vec3 c = mix(MO * 1.3, HA * 1.5, smoothstep(.08, .14, s) * smoothstep(.98, .92, s)); float pil = abs(w.z + .1) * .55 * ${f > 0 ? '1.' : '-1.'} + (w.x - uT * ${f.toFixed(2)}) / 2.2; c = mix(c, VI, smoothstep(.10, .07, abs(fract(pil) - .5)) * step(abs(w.z + .1), .55) * ${CHOKLAD_MOMENTUM?'mix(.70,1.0,1.-smoothstep(.0,2.6,abs(w.x-'+(f>0?x1:x0).toFixed(2)+')))':'.8'}); c = mix(c, GU, kant); gl_FragColor = vec4(c * .85, 1.);${UT}}`);
     nat(new T.PlaneGeometry(L, 2.1).rotateX(-PI / 2), m, scen, false).position.set((x0 + x1) / 2, y + .005, -.1); const fr = shader(`void main(){ float s = fract((w.x + uT * ${f.toFixed(2)}) / 1.1); vec3 c = abs(w.y - ${(y - .30).toFixed(2)}) > .22 ? GU * .9 : mix(LJ, VI, step(.5, fract((w.x + w.y) / .9))); gl_FragColor = vec4(c * .85, 1.);${UT}}`); nat(new T.BoxGeometry(L, .58, 2.08), fr).position.set((x0 + x1) / 2, y - .30, -.1); const RU = []; for (const x of [x0, x1]) { const g = new T.Group(), B = new Bygg(7); B.lagg(new T.CylinderGeometry(.33, .33, 2.12, 24).rotateX(PI / 2), GU, 4, laga(0, 0, 0)); for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283; B.klot(.05, MO, 0, laga(cos(a) * .2, sin(a) * .2, 1.07), 1); } nat(B.geo(), sm, g); g.position.set(x, y - .32, -.1); scen.add(g); RU.push(g); }
     const B = b(x0); for (let x = x0 + 1.6; x < x1; x += 5) B.lada(.34, y + 3.2, .34, HA, 0, laga(x, (y - .5 - 3.2) / 2, -.6), .05); v.platta({ x0: x0 - .2, x1: x1 + .2, y, typ: 'sten', band: f }); for (let x = x0 + 2.2; x < x1 - 1; x += 2.1) v.stjarnor.push([x, y + 1.0]);
     // pralinerna på bandet får kräm av den första stämpeln och ett ansikte av den andra
@@ -191,14 +194,28 @@ export function chokladfabriken(scen) {
     }
     return true;
   };
-  return Object.assign(U, { rytm: true, hogt: true, fron: false, golvF: '#c88a52', studsvag, band: BAND, ladfri: [VAG], minK: 3.5, maxK: SLUT - 4, slut: 404, maxX: SLUT, lugn: () => false, oro: () => 0, sjunger() {}, inne: () => true,
+  // Den grunda bäcken är en trygg introduktion till samma fart som rullbanden.
+  const backFart = S => S.mark && !S.p && abs(S.y)<.12 && S.x>BACK[0] && S.x<BACK[1]
+    ? BACK_FART * ss(BACK[0],BACK[0]+1.4,S.x) * (1-ss(BACK[1]-1.4,BACK[1],S.x)) : 0;
+  const avstamp = (S, inp) => {
+    if (!CHOKLAD_MOMENTUM || !S.mark || !S.nyFlode || S.las>0 || S.dod>0) return;
+    const p=S.p, f=p?.band || backFart(S);
+    // Farten är frivillig: broms, motsatt riktning och stillastående hopp förblir normala.
+    if (!f || inp*f<=0 || S.vx*f<=0 || abs(S.vx)<2) return;
+    const vidKant=!!p?.band && (f>0 ? p.x1-S.x : S.x-p.x0)<=BAND_HOPP.kant;
+    const v=abs(S.vx), tillagg=min(BAND_HOPP.tak,abs(f)*BAND_HOPP.andel+(vidKant?BAND_HOPP.kantBonus:0));
+    S.vx=Math.sign(f)*max(v,min(KAN[S.vem].max*1.30,v+tillagg)); S.fartT=max(S.fartT||0,1.2);
+    // Ingen konstgjord perfekt studs; bonusen är en extra rörelselänk i en aktiv kombo.
+    if (vidKant) S.flodeTrick('rullbandsavstamp',24);
+  };
+  return Object.assign(U, { rytm: true, hogt: true, fron: false, golvF: '#c88a52', studsvag, band: BAND, avstamp, ladfri: [VAG], minK: 3.5, maxK: SLUT - 4, slut: 404, maxX: SLUT, lugn: () => false, oro: () => 0, sjunger() {}, inne: () => true,
     ljus: x => { const u = ss(HX - 3, HX + 5, x ?? 0) * (1 - ss(HY - 4, HY + 5, x ?? 0)); return { sol: 3.05, fyll: .72, env: .64, solF: S1, fyllF: FF.copy(F1).lerp(F2, u), dimma: DM.copy(D1).lerp(D2, u) }; },
     vy: x => { const u = ss(HX, HX + 8, x) * (1 - ss(180, 188, x)), k = ss(184, 190, x) * (1 - ss(222, 230, x)), f = ss(VAG[0], VAG[0] + 6, x) * (1 - ss(VAG[1] - 10, VAG[1], x)); return { d: .1 + 1.5 * u + 1.2 * k + 1.5 * f, upp: .4 + .5 * u - .5 * f }; },
     ater() { hej = surf = sam = langst = 0; KAM.visible = RAN.alma.visible = RAN.luna.visible = false; },
     // tar energin slut efter fabriken fortsätter man vid fontänen
     fortsatt(P) { if (langst < 184) return false; surf = sam = 0; KAM.visible = false; Object.assign(P, { x: 180, y: 0, vx: 0, vy: 0, mark: true, dod: 0, p: null, kedja: 0, topp: 0, trygg: 180, sikte: null, styr: null, skate: null }); return true; },
     tillbaka(P) { const X = clamp(P.trygg, 1, SLUT - 6); surf = 0; P.styr = P.skate = null; Object.assign(P, { x: X, y: max(0, X > TORN[0] && X < VAG[0] ? TORN[1] + .1 : v.mark(X)), vx: 0, vy: 0, p: null, mark: true, dod: 0, kedja: 0, topp: 0, sikte: null, sistNod: null }); },
-    steg(dt, t, P, q) { c = q; if (q.spelar) langst = max(langst, P.x); for (const o of FOLJ) o.position.x = q.kx; for (const [g, s] of HJUL) if (abs(g.position.x - q.kx) < 26) g.rotation.z = t * s * .9; for (const [o, s, i] of SKUM) o.scale.setScalar(s * (1 + .18 * sin(t * 3 + i * 1.7)));
+    steg(dt, t, P, q) { c = q; if(CHOKLAD_MOMENTUM && q.spelar && P.dod<=0 && !P.styr && !(P.las>0) && !P.fangad) P.x += backFart(P)*dt; if (q.spelar) langst = max(langst, P.x); for (const o of FOLJ) o.position.x = q.kx; for (const [g, s] of HJUL) if (abs(g.position.x - q.kx) < 26) g.rotation.z = t * s * .9; for (const [o, s, i] of SKUM) o.scale.setScalar(s * (1 + .18 * sin(t * 3 + i * 1.7)));
       for (const n of NOD) { if (n.A) { const X = n.x0 + n.A * sin(tid.uT.value * DRIV + n.fas); n.x = n.sv.x = n.g.position.x = X; n.p.x0 = X - n.w / 2; n.p.x1 = X + n.w / 2; } if (abs(n.x - q.kx) > 26) continue; const p = n.p; if (p.dv > 5.5 && !n.tr) { n.tr = 1; n.bl = 1; q.ljud.vid(n.x).klockton(n.not, .6); q.P.ring(n.x, n.y + .1, n.f, .4, 9); q.P.gnistor(n.x, n.y + .2, 10, n.f, 4); } if (p.dv < 1) n.tr = 0; p.dv += (-p.dip * 230 - p.dv * 5.5) * dt; p.dip = clamp(p.dip + p.dv * dt, -.28, .34); n.bl = max(0, n.bl - dt * 2); const s = p.dip / max(1, n.h); n.g.scale.set(1 + s * .7, 1 - s, 1 + s * .7); n.g.rotation.z = (n.fl ? .05 : .012) * sin(t * 1.5 + n.x); }
       for (const s of SPRUT) { if (s.dv > 3) { s.dv = 0; if (s === SPRUT[2] && P.x > 205) { /* missar man de sista strålarna skjuter karet upp dem i tornet ändå */ P.x = min(P.x, 211); Object.assign(P, { vy: 23.5, vx: (217 - P.x) / 1.3, las: 1.3, dir: 1, mark: false, p: null, sikte: null, hoppat: false }); q.ljud.pang(); q.skak(.3); } q.P.gnistor(P.x, -.6, 30, '#8a4418', 8); q.P.gnistor(P.x, -.6, 12, '#ffd2a0', 6); q.ljud.plask(); } s.dip = 0; }
       for (const s of STRAL) { const w = sin(t * 1.45 + s.f), y = mix(s.y0, s.y1, .5 + .5 * w); s.p.vy = max(0, y - s.p.cy); s.p.cy = y; if (abs(s.x - q.kx) > 30) continue; s.g.position.y = y; s.g.rotation.z = .03 * sin(t * 3 + s.x); s.s.scale.y = y + 1.2; s.s.position.y = (y - .3 - 1) / 2 - .1; if (Math.random() < dt * 9) q.P.ny({ x: s.x - 1 + Math.random() * 2, y: y - .4, z: 1, vx: (Math.random() - .5) * 1.5, vy: .6, g: 9, dr: .4, s: .14, a: 1, T: .9, f: Math.random() < .5 ? '#f0c080' : '#8a4a22' }); }
