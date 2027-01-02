@@ -27,6 +27,20 @@ export const GODIS_POP = GODIS_TROLL && (typeof location === 'undefined' || new 
 export const GODIS_POP_DJUP = GODIS_POP && (typeof location === 'undefined' || new URLSearchParams(location.search).get('daldjup') !== 'previous');
 // Stronger candy candy colors; preserve the previous palette with ?dalstyrka=previous.
 export const GODIS_MAX = GODIS_POP_DJUP && (typeof location === 'undefined' || new URLSearchParams(location.search).get('dalstyrka') !== 'previous');
+// Object-specific pigment, distinct from the soft atmosphere and the bright pink sweets.
+const DAL_GODIS_FARG=Object.freeze({
+  '#f5486e':'#b81938','#a9d640':'#398e2b','#ff5a96':'#bd172d',
+  '#e8203a':'#b7132b','#ff4a4a':'#c11930','#ff8aa8':'#d42142','#ff4a72':'#c21d35',
+  '#ffd0dc':'#e45b6b','#f02850':'#a91136','#ff3a5a':'#ce1633','#ff5a86':'#c71d45',
+  '#e02058':'#b9133b','#8ac81f':'#349b32','#8fd01f':'#42ad27','#8ae83a':'#35b738',
+  '#7ac81f':'#258835','#8ad82a':'#39a52b','#6ab01a':'#1c792d','#3fce6a':'#139e4c',
+  '#3ac87a':'#148f4d','#ffc21a':'#e3a500','#ffb01f':'#df9600','#ffd83a':'#eeb800',
+  '#ffd23a':'#e3a500','#ffd81f':'#eeb600','#ffd22a':'#e3a000','#ffe14a':'#f3c21b',
+  '#ffe04a':'#efb700','#ffc83a':'#e4a300','#ffb80f':'#eaa000','#ff9a2a':'#e66c12',
+  '#ff8a1a':'#e8750f','#ff6a1f':'#e85b13','#ff8420':'#e47610','#ff8a2a':'#dc6815',
+  '#2ad0c8':'#009d9b','#4ad8ff':'#168bd0','#d8ff4a':'#76b921'
+});
+export const dalGodisFarg=f=>GODIS_MAX?(DAL_GODIS_FARG[f]||f):f;
 const DAL_MAX_KULOR=Object.freeze({
   '#567bc2':'#cf43f3','#9772cf':'#f650cf','#a070ca':'#8c32df','#65ba78':'#95ed24',
   '#da6ca3':'#f51a9b','#c77bd9':'#ab36e9','#f77fa9':'#ff439f','#ffb762':'#ffbc36',

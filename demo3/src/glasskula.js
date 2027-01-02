@@ -73,25 +73,56 @@ export function byggGlasskula(radius,smak,seed=1,large=false,material=null,round
   o.scale.setScalar(radius);o.castShadow=true;o.receiveShadow=true;o.name='glasskula-'+smak;return o;
 }
 
-// A soft scoop collapses and spreads into a glossy, irregular puddle on the
-// actual ground. The pool is visual only, and the original scoop can respawn.
+// One continuous deforming surface: the softened foot spreads out first,
+// while the cold crown stays tall, slumps unevenly, then runs into a thin pool.
+// The mesh follows the local terrain per vertex (not a shrinking ball plus disc).
 export function glassSmalt(scen,o,smak,mark){
-  const g=new T.SphereGeometry(1,36,14), P=g.attributes.position;
-  for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i),a=atan2(z,x),r=1+.09*sin(a*5)+.055*cos(a*9+1);P.setXYZ(i,x*r,P.getY(i),z*r);}
-  g.computeVertexNormals();
-  const mat=new T.MeshStandardMaterial({color:smak==='vanilj'?'#f6dfaa':SMAKER[smak][0],roughness:.27,transparent:true,opacity:1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
-  const pool=new T.Mesh(g,mat);pool.name='smalt-glass-'+smak;pool.visible=false;scen.add(pool);
-  let t=-1,x=0,z=0,R=1,k=1,startY=0,rot=0;
-  const reset=()=>{t=-1;pool.visible=false;mat.opacity=1;o.scale.setScalar(1);o.rotation.z=0;};
-  return {pool, get active(){return t>=0;},reset,
-    start(xx,zz,rr,scale=1){if(t>=0)return;x=xx;z=zz;R=rr;k=scale;startY=o.position.y;rot=o.rotation.z;t=0;pool.visible=true;pool.scale.set(.01,.01,.01);},
-    step(dt){if(t<0)return;t+=dt;const m=ss(0,.68,t),ground=mark(x),slope=Math.atan2(mark(x+.2)-mark(x-.2),.4);
-      const h=1-.94*m,wide=1+.42*m;
-      o.rotation.z=rot*(1-m);o.scale.set(k*wide,k*h,k*wide);
-      o.position.set(x,startY*(1-m)+(ground+R*h)*m,z);
-      o.visible=t<.72;
-      pool.position.set(x,ground+.036,z);pool.rotation.z=slope;
-      pool.scale.set(R*1.52*max(.01,m),.045+.025*m,R*1.28*max(.01,m));
-      mat.opacity=1-ss(1.7,2.7,t);pool.visible=t<2.7;
-    }};
+  const original=o.children.find(c=>c.geometry?.name.startsWith('skopad-glass-'));
+  const g=original?original.geometry.clone():glasskulaGeo(smak,7,false,true);
+  g.name='flytande-glass-yta';const P=g.attributes.position,C=g.attributes.color;
+  const source=P.array.slice(), colors=C.array.slice(), V=new Float32Array(P.count*3);
+  P.setUsage(T.DynamicDrawUsage);C.setUsage(T.DynamicDrawUsage);
+  const wet={value:0}, mat=glasskulaMaterial(), compile=mat.onBeforeCompile;
+  mat.onBeforeCompile=s=>{compile(s);s.uniforms.uVatska=wet;
+    s.fragmentShader=s.fragmentShader.replace('varying vec3 vScoop;','varying vec3 vScoop; uniform float uVatska;')
+      .replace('diffuseColor.rgb*=.91+.14*crumb-.13*pores;','diffuseColor.rgb*=mix(.91+.14*crumb-.13*pores,1.,uVatska);')
+      .replace('sign(det)*.006*','sign(det)*.006*(1.-uVatska)*');};
+  mat.customProgramCacheKey=()=> 'glass-smalt-viskos-v2';mat.transparent=true;mat.depthWrite=true;
+  const fluid=new T.Mesh(g,mat);fluid.name='smalt-glass-'+smak;fluid.visible=false;fluid.castShadow=true;fluid.receiveShadow=true;fluid.frustumCulled=false;scen.add(fluid);
+  const liquid=new T.Color(smak==='vanilj'?'#f6dfaa':SMAKER[smak][0]).lerp(new T.Color(SMAKER[smak][1]),.18);
+  let t=-1,x=0,z=0,R=1,startY=0,ground=0,seed=0;
+  const reset=()=>{t=-1;fluid.visible=false;mat.opacity=1;wet.value=0;o.scale.setScalar(1);o.rotation.z=0;};
+  const form=()=>{
+    if(t>=2.78){fluid.visible=false;return;}
+    const gloss=ss(.16,1.8,t),spread=ss(.06,1.85,t);
+    wet.value=gloss;mat.roughness=.89-.50*gloss;mat.envMapIntensity=.30+.24*gloss;
+    const fade=1-ss(2.22,2.77,t);mat.opacity=fade;fluid.castShadow=fade>.65;
+    for(let i=0;i<P.count;i++){
+      const j=i*3, ox=V[j],oy=V[j+1],oz=V[j+2],rad=Math.hypot(ox,oz),a=atan2(oz,ox),y=max(-1,min(1,oy));
+      const ux=rad>1e-5?ox/rad:0,uz=rad>1e-5?oz/rad:0;
+      // The lower half flows several beats before the upper half gives way.
+      const lag=.19+.18*y+.08*sin(a*3+seed)*rad;
+      const sink=ss(lag,1.70+.14*y,t),flow=ss(max(0,lag-.09),1.90,t);
+      const r01=sqrt(max(0,1-abs(y))), rim=1.79+.18*sin(a*3+seed)+.12*sin(a*5-seed)+.08*cos(a*8+2);
+      const rr=rad+(rim*r01-rad)*flow;
+      const sag=.20*R*spread*(1-spread)*sin(seed+1);
+      const dx=R*rr*ux+sag*(1-r01),dz=R*rr*uz+sag*.55*(1-r01);
+      const at=mark(x+dx)-ground;
+      const surface=y>=0?.025+.125*(1-r01*r01)+.018*sin(a*4+rr*9+seed)*r01*(1-r01):.011;
+      const initial=startY-ground+R*oy;
+      // Clamp against the terrain without tilting or flattening the whole object.
+      const h=max(at+.008,initial*(1-sink)+(at+R*surface)*sink);
+      P.setXYZ(i,dx,h,dz);
+      const c=gloss*.87;C.setXYZ(i,colors[j]*(1-c)+liquid.r*c,colors[j+1]*(1-c)+liquid.g*c,colors[j+2]*(1-c)+liquid.b*c);
+    }
+    P.needsUpdate=C.needsUpdate=true;g.computeVertexNormals();
+  };
+  return {pool:fluid,get active(){return t>=0;},reset,
+    start(xx,zz,rr){if(t>=0)return;x=xx;z=zz;R=rr;ground=mark(x);startY=o.position.y;seed=x*.37;
+      const c=cos(o.rotation.z),s=sin(o.rotation.z);
+      for(let j=0;j<V.length;j+=3){V[j]=source[j]*c-source[j+1]*s;V[j+1]=source[j]*s+source[j+1]*c;V[j+2]=source[j+2];}
+      t=0;fluid.position.set(x,ground,z);fluid.visible=true;o.visible=false;form();
+    },
+    step(dt){if(t<0||t>=2.78)return;t+=dt;form();}
+  };
 }

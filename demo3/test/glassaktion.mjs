@@ -39,10 +39,17 @@ if(!previous){
   // Generic collision uses the level-specific melt hook instead of enemy debris.
   const roll=B.hot[0];assert.equal(typeof roll.smalt,'function');assert.equal(roll.bitar,undefined);
   roll.borta=1;roll.smalt(roll.y);const p=new Spelare(B,hook);p.x=roll.x;context.kx=p.x;
+  const dims=()=>{roll.melt.pool.geometry.computeBoundingBox();const {min,max}=roll.melt.pool.geometry.boundingBox;return {h:max.y-min.y,w:max.x-min.x};};
+  const initial=dims();
   for(let i=0;i<60;i++)B.steg(dt,i*dt,p,context);
-  assert.ok(roll.melt.pool.visible && roll.o.scale.y<roll.o.scale.x*.6);
+  const mid=dims();assert.ok(roll.melt.pool.visible&&!roll.o.visible);
+  assert.ok(mid.h>initial.h*.60&&mid.w>initial.w,'base spreads before crown collapses');
+  for(let i=0;i<170;i++)B.steg(dt,(i+60)*dt,p,context);
+  const end=dims();assert.ok(end.h<initial.h*.15&&end.w>initial.w*1.35,'one continuous puddle spreads and settles');
+  assert.ok(roll.melt.pool.geometry.attributes.position.array.every(Number.isFinite));
+  assert.ok(roll.melt.pool.material.roughness<.5);
   assert.ok(Math.abs(roll.melt.pool.position.y-B.mark(roll.x))<.08);
-  for(let i=0;i<300;i++)B.steg(dt,(i+60)*dt,p,context);
+  for(let i=0;i<150;i++)B.steg(dt,(i+230)*dt,p,context);
   assert.equal(roll.o.visible,false);assert.equal(roll.melt.pool.visible,false);
   B.ater();assert.equal(roll.o.visible,true);assert.equal(roll.melt.active,false);
   for(const f of B.flottar){assert.ok(B.plattor.includes(f.p));assert.ok(f.p.yAt(f.p.cx)===f.g.position.y);}
