@@ -1,0 +1,16 @@
+// Kombohallen i Extreme Zone: springare, nybörjare, vanlig, duktig, perfekt och mästare (byter syster i luften). Skriver kombo, poäng och tid.   node test/kor.mjs kombohall xzone
+export default async ({ p }) => {
+  await p.waitForFunction('window.SPEL && SPEL.S', null, { timeout: 90000 });
+  const r = await p.evaluate(() => { const G = SPEL, S = G.S, ut = {}, F = G.bana.flyt; G.hand = true; if (G.lage !== 'spel') G.borja(); let fro = 7; const rnd = () => (fro = (fro * 16807) % 2147483647) / 2147483647, norm = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(6.2832 * rnd());
+    S.x = 5; const fore = G.bana.rytm; S.x = (F.x0 + F.x1) / 2; ut.rytm = [fore, G.bana.rytm].join(); ut.stracka = [F.x0, F.x1].map(Math.round).join('–');
+    for (const [namn, s, varv] of [['springer', null, 1], ['nyborjare', .095, 5], ['vanlig', .055, 5], ['duktig', .03, 5], ['perfekt', 0, 1], ['mastare', .02, 5]]) { const L = [], K = [], SLUT = []; let tid = 0, skott = 0, sist = 0, kom = 0;
+      for (let v = 0; v < varv; v++) { G.igen(); G.flytta(F.x0 - .6); S.trygg = F.x0 - .6; for (let i = 0; i < 20 + v * 17; i++) G.kor(1 / 60, () => {}); let plan = null, topp = 0, langst = 0, T = 0, sx = S.x, st = 0; const nodIn = new Set();
+        G.kor(70, () => { T += 1 / 60; const B = G.bana; G.energi.alma = G.energi.luna = 100; G.ned.h = 1; G.ned.v = 0; if (S.dod > 0 && !sist) skott++; sist = S.dod > 0; langst = Math.max(langst, S.topp); if (S.topp < topp && S.topp === 0) { if (topp > 1) { K.push(topp); SLUT.push(`${topp}@${G.bana.studsvag.filter(n => n.x < S.x).length - 1}`); } topp = 0; } topp = Math.max(topp, S.topp); if (S.x > sx + .5) { sx = S.x; st = T; } if (S.x > F.x1 + 1 || T - st > 9) return false;
+          if (s === null) return; const tryck = () => { if (S.hall) S.slapp(); S.tryck(); };
+          if (namn === 'mastare' && !S.mark && !S.kastad && S.kedja > 2 && S.trott > .35 && S.sikte?.perfekt && S.vy < 1 && S.vy > -3) { G.byt(); plan = null; }
+          if (S.vem === 'luna' && S.vy < 0 && S.hall && !S.sikte?.perfekt && !plan) S.slapp(); if (!S.mark && S.vy < 0) { let q = null, qy = -9; for (const n of B.studsvag) { const y = n.p.yAt(S.x); if (S.x > n.p.x0 - .6 && S.x < n.p.x1 + .6 && S.y >= y - .05 && y > qy) { q = n; qy = y; } } if (q) { const kvar = (S.y - qy) / -S.vy; if (kvar < .4 && !plan) plan = { d: s * norm() }; if (plan && !plan.klar && plan.d <= 0 && kvar <= -plan.d + .012) { plan.klar = 1; tryck(); } } }
+          else if (S.mark && S.p?.typ === 'gunga') { if (S.sedanTryck > .2 && S.sedanLand >= (plan?.d || 0)) tryck(); } else if (S.vy > 0 && plan) { if (!plan.klar && S.sedanStuds < 1 && S.sedanStuds >= plan.d) { plan.klar = 1; tryck(); } if (plan.klar && S.vy > 2 || S.sedanStuds > .4) plan = null; }
+          if (S.mark && !S.p) { plan = null; const n = B.studsvag.find(q => q.y < 1 && q.x > S.x + 8.2); if (n && n.x - S.x < 9 && n.x - S.x > 8.3 && S.sedanTryck > .5) tryck(); } });
+        if (topp > 1) K.push(topp); L.push(langst); tid += T; kom = Math.max(kom, S.x); }
+      ut[namn] = `längsta kombo per varv ${L.join(' ')}, alla ${K.sort((a, b) => b - a).slice(0, 12).join(' ')}, slut vid studs ${SLUT.join(' ')}, dog ${skott}, tid ${(tid / varv).toFixed(1)} s, poäng ${G.poang}, kom till ${kom.toFixed(0)}`; } G.ned.h = 0; return ut; });
+  return JSON.stringify(r, null, 1); };

@@ -1,9 +1,12 @@
 // Extreme Zones hinder: armgång, ringar, boxsäckar, snurrbommar, bollkanoner, pallar som faller och hissar över skumgropar.
-import * as T from 'three'; import { laga } from './bygge.js'; import { epik } from './epik.js';
+import * as T from 'three'; import { laga } from './bygge.js'; import { epik } from './epik.js'; import { bana as flykt, sikte } from './studsvag.js';
 const { sin, cos, PI, abs, min, max, floor, hypot, sign } = Math, clamp = (v, a = 0, b = 1) => max(a, min(b, v)), ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const ROD = '#d8202a', SVART = '#1b1c20', rnd = s => { s = sin(s * 127.1 + 3.7) * 43758.5; return s - floor(s); };
 export const HAND = 1.86, HANG_Y = 4.1; // händernas höjd över fötterna och stångens höjd över golvet
 
+// ---- kombohallen: höjden på varje studs, 'g' är en gunga. FLYTX räknar ut avstånden: så långt en perfekt studs bär i full fart, annars glider man längre och längre fel. Golvet går hela vägen under, så den som missar landar mjukt och når upp igen vid nästa duk på golvet ----
+export const FLYT = [.36, .36, 1.5, 2.7, 3.7, [3.9, 'g'], 2.6, .36, 1.5, 2.8, 4.1, 5.2, [5.0, 'g'], 3.4, .36, 1.6, 3.0, 4.4, 5.7, 6.6, [6.0, 'g'], 4.2, 2.4, .36];
+const hojdAv = q => Array.isArray(q) ? q[0] : q; export const FLYTX = FLYT.reduce((a, q, i) => { if (!i) return [2.5]; const d = max(7.1, .1 + 8.05 * sikte(0, hojdAv(FLYT[i - 1]), { x: 7.1, y: hojdAv(q), typ: 'studs' }).T) + .32 * max(0, hojdAv(q) - hojdAv(FLYT[i - 1])); /* uppåt bär en utvilad flicka lite längre */ return [...a, a[i - 1] + d]; }, []), FLYTW = FLYTX.at(-1) + 5;
 // ---- banans ritning: fem rum. Först en sak i taget, sedan två ihop, till sist allt ----
 export const ritning = () => {
   let x = 9; const G = [], O = [], grop = w => { G.push([x, x + w]); x += w; }, op = (n, o = {}) => O.push({ n, x, ...o });
@@ -19,11 +22,14 @@ export const ritning = () => {
     säck(k = 1) { op('säck', { k }); x += k * 3.4 + 1; return c; }, bom(k = 1) { op('bom', { k }); x += 7; return c; },
     kanon(w = 14, s = 0) { op('kanon', { w, s }); x += w; return c; }, sväng(b) { op('sväng', { b }); x += 12; return c; },
     block() { op('block'); x += 4.2; return c; }, mat(y = 1.4) { op('mat', { y }); return c; }, mål() { x += 5; op('mål'); return c; },
+    // kombohallen: mattorna på golvet är den lätta vägen, dukarna och gungorna ovanför är kombovägen
+    flyt() { op('flyt'); x += FLYTW; return c; },
   };
   c.kub().golv(8).glipa(4).golv(5).bar(9).golv().säck().golv(3).fall(3).golv(4).sväng('Z').mat()
     .golv(2).ringar(2).golv(4).bom().golv(2).bar(13, [.5]).golv(6).mat().hissar().golv(3).kanon(14).block().golv(4).glipa(5)
     .golv(4).sväng('O').golv(2).fall(5).golv(3).säck(3).färja().golv(3).mat().stegar(3).golv(6).bom(2).ringar(3).golv(4)
     .studsar(4).golv(3).mat().bar(16, [.3, .68]).golv(6).kanon(17, 1).glipa(5.4).golv(3).sväng('N').golv(2).fall(4).golv(3).hissar().golv(3).mat()
+    .flyt().golv(3).mat()
     .bom(2).stegar(3, [1]).golv(4).kanon(13, 1).ringar(3).golv(3.5).mat().säck(3).studsar(3).golv(3).bar(20, [.22, .48, .76], { bok: 'E' }).golv(3).bom(2).glipa(5.6).golv(3).mål();
   return { G, O, slut: x };
 };
@@ -44,7 +50,7 @@ export function hinder(scen, v, R, hj) {
   const ring = (x, fas) => { const L = 4.1, y0 = HANG_Y + L, g = v.obj(B => B.mellan([0, 0, 0], [0, -L + .2, 0], .028, .028, SVART, 0, 6).lagg(new T.TorusGeometry(.24, .055, 10, 26), '#e8343e', 4, laga(0, -L - .04, 0, 0, .5))); g.position.set(x, y0, 0); v.b(x).lada(.7, .16, .5, '#2a2c32', 4, laga(x, y0, 0), .04); rep(v.b(x), x, y0, 0); const a = t => .56 * sin(t * 2.15 + fas), r = { typ: 'ring', x, vid: t => [x + sin(a(t)) * L, y0 - cos(a(t)) * L], px: x, py: HANG_Y, vx: 0, vy: 0, rita(t, dt) { const q = a(t), nx = x + sin(q) * L, ny = y0 - cos(q) * L; g.rotation.z = q; r.vx = (nx - r.px) / max(dt, .004); r.vy = (ny - r.py) / max(dt, .004); r.px = nx; r.py = ny; } }; ringar.push(r); väg.push({ t: 'ring', r }); };
   const pall = (x, y) => { const w = .68, g = v.obj(B => { B.lada(w * 2, .3, 1.5, '#e8343e', 0, laga(0, -.15, 0), .08).lada(w * 2 - .1, .2, 1.4, '#7a141c', 0, laga(0, -.36, 0), .06).ror(.1, .1, 3, '#3a3d48', 4, laga(0, -1.9, 0), 10); }), p = v.platta({ x0: x - w, x1: x + w, y, typ: 'matta', stock: true }); E.löv.push({ p, g, x, y, w, t: 0 }); väg.push({ t: 'pall', p }); };
   // ---- bygg allt efter ritningen ----
-  let nr = 0; for (const o of R.O) { const { x, w } = o; nr++;
+  let nr = 0, tNu = 0; for (const o of R.O) { const { x, w } = o; nr++;
     if (o.n === 'kub') { hj.kub(x + .5); v.rad(x + .1, 1.6, x + .9, 1.6, 2); }
     else if (o.n === 'glipa') v.rad(x - .2, 1.5, x + w + .2, 1.5, 5, .95);
     else if (o.n === 'bar') { stång(x - .9, x + w + .9, HANG_Y); for (let q = 1.2; q < w; q += 1.1) if (!o.s.some(s => abs(s * w - q) < .7)) v.rad(x + q, 2.9, x + q, 2.9, 1); o.s.forEach((s, i) => säck(x + s * w, 3.15, i * 2.1 + nr)); if (o.s.length) mynt(x + w * .5 + 1.6, 3); if (o.bok) v.bokstav(o.bok, x + w * .62, 2.9); }
@@ -60,12 +66,17 @@ export function hinder(scen, v, R, hj) {
     else if (o.n === 'block') { hj.block(x + 1, 1.5, 1.4, ROD); hj.block(x + 2.6, 1.6, 2.5); v.rad(x + .6, 2.3, x + 3, 3.6, 4); }
     else if (o.n === 'mat') v.äpple(x + .6, o.y);
     else if (o.n === 'sväng') { hj.pad(x + 7, 17.6); hj.bord(x + 5.6, x + 8.2, 3.65); hj.bord(x + 1.3, x + 4.1, 5.25, false); hj.bord(x + 5.6, x + 9.6, 6.8, false); v.rad(x + 7, 1.6, x + 7, 3, 3); v.rad(x + 5.2, 5.4, x + 2, 6.1, 4, .4); v.rad(x + 4.4, 7.2, x + 8.6, 7.6, 5, .4); v.bokstav(o.b, x + 8.6, 8.5); mynt(x + 2.6, 6.5); mynt(x + 1.8, 6.5); säck(x + 4.9, 7.6, nr, 2.2); }
+    else if (o.n === 'flyt') { E.flyt = { x0: x - 1, x1: x + FLYTW + 2, n: FLYT.length }; E.noder = FLYT.map((q, i) => { const a = x + FLYTX[i], g = Array.isArray(q), y = g ? q[0] : q;
+      if (!g) return { typ: 'studs', x: a, y, p: hj.pad(a, 11.6, 1.9, y) };
+      const L = 4.3, amp = .30, freq = 1.5, fas = i, yT = y + L - .05, p = v.gunga(a, yT, { w: 2.1, L, amp, freq, fas, färg: ROD, rep: SVART }); for (const q2 of [-.97, .97]) rep(v.b(a), a + q2, yT, -.1, 22); return { typ: 'gunga', x: a, y, p, sikt: s => { const u = amp * sin((tNu + s) * freq + fas); return [a + sin(u) * L, yT - cos(u) * L + .05]; } }; });
+      // några få stjärnor på kombovägen visar var man flyger, resten ligger på golvet så att den lätta vägen räcker till medaljen. Inga hjärtmynt här
+      E.noder.forEach((n, i) => { const m = E.noder[i + 1]; if (m && n.y > 2 && i % 2) { const [[mx, my]] = flykt(n.x, n.y, m, [.5]); v.rad(mx, my + .9, mx, my + .9, 1); } if (i % 4 === 1) v.rad(n.x + 2.6, .9, n.x + 4.4, .9, 2); }); }
     else if (o.n === 'mål') hj.mål(x); }
   // ---- styrning och träffar ----
-  const X = epik(E, scen, v), bas = { ...X }; let c, vila = 0, tNu = 0; Object.assign(X, { fara, bollar, väg, R, igrop, nu: () => tNu, skydd: () => c.skyddad(true) });
+  const X = epik(E, scen, v), bas = { ...X }; let c, vila = 0; Object.assign(X, { fara, bollar, väg, R, igrop, nu: () => tNu, skydd: () => c.skyddad(true) });
   X.koppla = q => { c = q; bas.koppla(q); }; X.ny = () => { bas.ny(); c.S.hang = null; vila = 0; };
   X.miss = (S, t, fall) => { S.hang = null; bas.miss(S, t, fall); }; X.ater = S => { S.hang = null; bas.ater(S); if (!S.p) { if (igrop(S.x + .55)) S.x -= .7; else if (igrop(S.x - .55)) S.x += .7; S.y = v.mark(S.x); } c.skydda(1.1); };
-  X.kamera = (S, x) => { const h = ss(2.5, 8, S.y); return { x: x + .8, d: 1.9 + h * 2.6, upp: .35 - h * .6 }; };
+  X.kamera = (S, x) => { const h = ss(2.5, 8, S.y); const F = E.flyt, n = F ? ss(F.x0 - 4, F.x0 + 6, x) * (1 - ss(F.x1 - 6, F.x1 + 4, x)) : 0; /* närmare i kombohallen, så att tjejerna inte blir små */ return { x: x + .8 + n * 1.2, d: 1.9 + h * 2.6 - n * (.5 + h * 1.7), upp: .35 - h * .6 }; };
   X.styr = (S, dt, inp) => {
     vila = max(0, vila - dt); let b = S.hang;
     if (!b && !S.mark && !vila && S.vy < 6 && S.dod <= 0) { for (const q of stänger) if (S.x > q.x0 - .1 && S.x < q.x1 - .15 && abs(S.y + HAND - q.y) < .34) { b = q; break; } if (!b) for (const q of ringar) if (hypot(S.x - q.px, S.y + HAND - q.py) < .95) { b = q; break; } if (b) { Object.assign(S, { hang: b, hv: clamp(S.vx, -3, 3), arm: S.arm || 0, glid: false, voltT: 0, buf: 0, hoppat: false }); E.luftK = 0; c.ljud.land(.5, false); c.P.gnistor(S.x, b.py ?? b.y, 7, '#ffffff', 3); } }
